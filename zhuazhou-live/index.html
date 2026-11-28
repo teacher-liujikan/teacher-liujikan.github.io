@@ -186,7 +186,7 @@ const PH=[
 <p>來，宸宸，嘴巴張開～讓大家看看！</p>
 <p>答案是 ○ 顆！最接近的前兩名是……恭喜！</p>`},
   {id:'m',game:4,t:'活動四・照片排排站',short:'排照片',kind:'order',q:'這五張照片，請從最小排到最大！',script:`
-<span class="cue">五張照片要先在下方「題目照片」放好（第 1 張放最小的、第 5 張放最大的，網頁會自動打亂順序給大家看）。可以前一天就放。</span>
+<span class="cue">五張照片已經放好了（由小到大：剛出生、游泳、海邊、點點衣、地上爬），網頁會自動打亂給大家看。想換照片或加說明，在下方「題目照片」改。</span>
 <p>第四關：<b class="say">照片排排站！</b></p>
 <p>請看手機上的五張照片，這是宸宸五個不同時期的樣子。</p>
 <p>請大家<b class="say">從最小排到最大</b>——先點最小的那張，再依序點下去，點完五張按送出。</p>
@@ -290,12 +290,17 @@ async function gPoll(){
     if(v!==G.ver){G.ver=v;G.st=r||null;
       if(r&&r.reset&&LS.get(LK+'-reset',0)!==r.reset){LS.set(LK+'-reset',r.reset);myAns={};mySent={};me='';LS.set(LK+'-me','');LS.set(LK+'-ans',myAns);LS.set(LK+'-sent',mySent)}
       gRender()}
-    if(G.st&&G.st.ph==='m'&&G.st.pv&&G.photoV!==G.st.pv&&!G.photoLoading)loadPhotos(G.st.pv);
+    if(G.st&&G.st.ph==='m'&&G.photoV!==pvOf(G.st)&&!G.photoLoading)loadPhotos(pvOf(G.st));
   }catch(e){if(++G.fails>=3)$('net').style.display='block'}
 }
 /* 五張照片：第 k 張（k=0 最小）存在編號 PHOTO_SEAT+k；畫面上的 A～E 依 perm 打亂 */
 const NP=5, LET='ABCDE', IDX=[0,1,2,3,4];  // 照片張數
-async function fetchPhotos(){const out=[];for(let k=0;k<NP;k++){const j=await API.mine(C_PHOTO,PHOTO_SEAT+k);const r=(j.recs||[]).find(x=>x&&x.stage==='photo');out.push(r&&r.img?{img:r.img,label:r.label||''}:null)}return out}
+// 預設照片（由小到大）。主持人頁上傳新照片會蓋過去
+const DEFAULT_PHOTOS=['photos/1.jpg','photos/2.jpg','photos/3.jpg','photos/4.jpg','photos/5.jpg'];
+const DEFAULT_PERM=[1,3,0,4,2];   // 賓客看到的 A～E 各是第幾張（打亂過）
+const permOf=st=>st&&st.perm&&st.perm.length===NP?st.perm:DEFAULT_PERM;
+const pvOf=st=>(st&&st.pv)||'default';
+async function fetchPhotos(){const out=[];for(let k=0;k<NP;k++){const j=await API.mine(C_PHOTO,PHOTO_SEAT+k);const r=(j.recs||[]).find(x=>x&&x.stage==='photo');out.push(r&&r.img?{img:r.img,label:r.label||''}:(DEFAULT_PHOTOS[k]?{img:DEFAULT_PHOTOS[k],label:''}:null))}return out}
 async function loadPhotos(pv){G.photoLoading=true;try{const ps=await fetchPhotos();if(ps.every(Boolean)){G.photos=ps;G.photoV=pv;gRender()}}catch(e){}G.photoLoading=false}
 function orderKey(perm){return IDX.map(k=>LET[perm.indexOf(k)]).join('')}
 let gSeq=[];
@@ -344,8 +349,8 @@ function gMyScore(){
 }
 function gGame(g,st){
   const head=`<div style="text-align:center;margin:6px 0 12px"><span class="tag">${esc(g.t.split('・')[0])}</span><div class="qt h">${esc(g.q)}</div></div>`;
-  const perm=st.perm&&st.perm.length===NP?st.perm:IDX;
-  const photosOK=g.kind==='order'&&G.photos&&G.photoV===st.pv&&st.perm&&st.perm.length===NP;
+  const perm=permOf(st);
+  const photosOK=g.kind==='order'&&G.photos&&G.photoV===pvOf(st);
   const photo=g.kind==='order'&&st.s!=='ready'&&st.s!=='open'&&st.s!=='reveal'?(photosOK?`<div class="pgrid" style="margin-bottom:12px">${IDX.map(s=>`<div class="pcard"><img src="${G.photos[perm[s]].img}" alt="照片 ${LET[s]}"><b class="pl">${LET[s]}</b></div>`).join('')}</div>`:''):'';
   const mine=myAns[g.id], has=mine!==undefined&&mine!=='';
   if(st.s==='ready') return `${head}<div class="card" style="text-align:center"><div class="star" style="font-size:44px">👂</div><div class="wait" style="font-size:20px">主持人說明中<span class="dots"></span></div><p class="small">聽完說明，題目就會開放作答</p></div>`;
@@ -377,7 +382,7 @@ function gField(g){
     <div class="row" style="margin-top:10px"><input class="inp" id="gr" type="number" inputmode="numeric" min="0" max="999" value="${gr}" placeholder="500"><span>公克</span></div>`}
   if(g.kind==='sec')return `<div class="row"><input class="inp" id="num" type="number" inputmode="decimal" min="0" step="0.1" value="${v??''}" placeholder="30"><span>秒</span></div>`;
   if(g.kind==='teeth')return `<div class="grid g4">${Array.from({length:17},(_,i)=>`<button class="opt h" data-v="${i}" aria-pressed="${String(v)===String(i)}">${i}<small>顆</small></button>`).join('')}</div>`;
-  if(g.kind==='order'){const perm=(G.st&&G.st.perm)||IDX;if(!gSeq.length&&v)gSeq=String(v).split('');
+  if(g.kind==='order'){const perm=permOf(G.st);if(!gSeq.length&&v)gSeq=String(v).split('');
     return `<div class="small" style="text-align:center;margin-bottom:8px">先點<b>最小</b>的那張，依序點到<b>最大</b>的</div><div class="pgrid">${IDX.map(s=>{const n=gSeq.indexOf(LET[s]);return `<button class="pcard pick ${n>=0?'on':''}" data-letter="${LET[s]}"><img src="${G.photos[perm[s]].img}" alt="照片 ${LET[s]}"><b class="pl">${LET[s]}</b>${n>=0?`<span class="pnum">${n+1}</span>`:''}</button>`}).join('')}</div>
     <div class="row" style="margin-top:10px;justify-content:space-between;font-size:17px"><span>你的順序：<b>${gSeq.length?gSeq.join(' → '):'還沒點'}</b></span><button class="who" style="margin:0;padding:6px 14px;border:0;cursor:pointer" id="reseq">重排</button></div>`}
   if(g.kind==='month')return `<div class="grid g3">${Array.from({length:13},(_,i)=>`<button class="opt h" data-v="${i}" aria-pressed="${String(v)===String(i)}">${i===0?'未滿1':i}<small>個月</small></button>`).join('')}</div>`;
@@ -497,19 +502,19 @@ function hCtrl(ph,st){
     ${IDX.map(k=>`<div class="row" style="margin-top:8px;font-size:15px;gap:8px"><b style="width:3.2em">第 ${k+1} 張</b>${hp[k]?`<img src="${hp[k].img}" style="width:56px;height:56px;object-fit:cover;border-radius:10px">`:'<span style="width:56px;height:56px;border-radius:10px;background:#f3e4ea;display:inline-block"></span>'}
       <input data-plab="${k}" placeholder="說明，如 2個月" value="${esc(hp[k]&&hp[k].label||'')}" style="flex:1;min-width:0;border:2px solid var(--line);border-radius:10px;padding:8px;font-size:15px">
       <label class="fsb" style="padding:8px 10px;white-space:nowrap">${hp[k]?'換':'選照片'}<input type="file" accept="image/*" data-pf="${k}" hidden></label></div>`).join('')}
-    <p class="small" id="phm" style="margin-top:6px">${hp.filter(Boolean).length===NP&&st.pv?'✓ 五張照片都放好了':`已放 ${hp.filter(Boolean).length} / ${NP} 張`}</p></div>`}
+    <p class="small" id="phm" style="margin-top:6px">${hp.filter(Boolean).length===NP?'✓ 五張照片都放好了':`已放 ${hp.filter(Boolean).length} / ${NP} 張`}</p></div>`}
   return h+'</div>';
 }
 function hKeyField(g,key){
   if(g.kind==='kg'){const has=key!==undefined&&key!=='';return `<div class="row"><input class="inp" id="kkg" type="number" inputmode="numeric" value="${has?Math.floor(key/1000):''}" placeholder="9"><span style="font-size:18px;width:2.4em">公斤</span></div><div class="row" style="margin-top:8px"><input class="inp" id="kgr" type="number" inputmode="numeric" value="${has?Math.round(key%1000):''}" placeholder="500"><span style="font-size:18px;width:2.4em">公克</span></div>`}
-  if(g.kind==='order')return `<div class="small" style="padding:8px;background:var(--pink2);border-radius:12px">${H.st.perm&&H.st.perm.length===NP&&(H.photos||[]).filter(Boolean).length===NP?`正確順序（自動）：<b class="h" style="font-size:22px">${orderKey(H.st.perm).split('').join(' → ')}</b>`:'五張照片放好後，正確順序會自動算好'}</div>`;
+  if(g.kind==='order')return `<div class="small" style="padding:8px;background:var(--pink2);border-radius:12px">${(H.photos||[]).filter(Boolean).length===NP?`正確順序（自動）：<b class="h" style="font-size:22px">${orderKey(permOf(H.st)).split('').join(' → ')}</b>`:'五張照片放好後，正確順序會自動算好'}</div>`;
   if(g.kind==='item')return `<div class="small" style="padding:8px;background:var(--pink2);border-radius:12px">${key?`宸宸抓到：<b class="h" style="font-size:22px">${esc(key)}</b>（${esc(ITEM[key].b)}）`:'請在下方「抓周物品」點宸宸抓到的那一樣'}</div>`;
   return `<div class="row"><input class="inp" id="knum" type="number" inputmode="decimal" step="${g.kind==='sec'?'0.1':'1'}" value="${key??''}"><span style="font-size:18px">${{sec:'秒',teeth:'顆',month:'個月'}[g.kind]}</span></div>`;
 }
 function readKey(g){
   if(g.kind==='kg'){const a=parseInt($('kkg').value,10),b=parseInt($('kgr').value||'0',10);return isNaN(a)?null:a*1000+(isNaN(b)?0:b)}
   if(g.kind==='item')return H.keys[g.id]||null;
-  if(g.kind==='order')return H.st.perm&&H.st.perm.length===NP?orderKey(H.st.perm):null;
+  if(g.kind==='order')return orderKey(permOf(H.st));
   const n=parseFloat($('knum').value);return isNaN(n)?null:n;
 }
 function hBindCtrl(ph,st){
@@ -570,7 +575,7 @@ async function uploadPhoto(k,file){
   if(!img){$('phm').textContent='這張照片讀不出來，換一張試試';return}
   const hp=H.photos=H.photos||IDX.map(()=>null);const label=hp[k]&&hp[k].label||'';
   try{await API.save(C_PHOTO,PHOTO_SEAT+k,'photo',{seat:PHOTO_SEAT+k,stage:'photo',img,label,at:Date.now()});hp[k]={img,label};
-    let perm=H.st.perm;if(!perm||perm.length!==NP){do{perm=[...IDX].sort(()=>Math.random()-.5)}while(perm.some((x,i)=>x===i))}
+    const perm=permOf(H.st);
     await hPush({pv:Date.now(),perm})}
   catch(e){$('phm').textContent='上傳失敗（'+errText(e)+'）。'}
 }
