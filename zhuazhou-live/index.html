@@ -116,7 +116,10 @@ body.host{background:#f7f3f5}
 .err{background:#fde8e6;color:#8c1d14;border-radius:12px;padding:8px 12px;font-size:14px;margin-bottom:10px}
 .small{font-size:14px;color:var(--sub)}
 .qrbox{display:flex;gap:14px;align-items:center}
-.qrbox #qrc{background:#fff;padding:6px;border-radius:10px;border:1px solid var(--line)}
+.qrbox #qrc{background:#fff;padding:6px;border-radius:10px;border:1px solid var(--line);cursor:zoom-in}
+.qrbig{position:fixed;inset:0;z-index:30;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;cursor:zoom-out;text-align:center}
+.qrbig #qrl{background:#fff;padding:14px;border-radius:18px;border:3px solid var(--pink)}
+.qrbig #qrl img,.qrbig #qrl canvas{width:min(82vw,62vh)!important;height:auto!important;display:block}
 </style>
 </head>
 <body>
@@ -468,7 +471,7 @@ function hRender(){
   const stName={ready:'說明中（賓客看到「主持人說明中」）',open:'作答中',lock:'已停止作答',reveal:'已公布答案'}[st.s];
   const guestSees=ph.id==='welcome'?'歡迎畫面＋請大家先想祝福':ph.game?`${ph.short}・${stName}`:ph.id==='bless'?'祝福時間':'大合照・謝謝大家';
   app.innerHTML=`
-  <div class="top"><button id="pv" aria-label="上一關">◀</button><div class="ttl"><b class="h">${esc(ph.t)}</b><span>${i+1} / ${PH.length}</span></div><button id="nx" aria-label="下一關">▶</button><button id="mn" aria-label="選單">⋯</button></div>
+  <div class="top"><button id="pv" aria-label="上一關">◀</button><div class="ttl"><b class="h">${esc(ph.t)}</b><span>${i+1} / ${PH.length}</span></div><button id="nx" aria-label="下一關">▶</button><button id="qrb" aria-label="QR code" style="font-size:14px">QR</button><button id="mn" aria-label="選單">⋯</button></div>
   <div class="steps">${PH.map((p,j)=>`<button data-j="${j}" class="${j===i?'on':j<i?'done':''}">${j+1}. ${p.short}</button>`).join('')}</div>
   <div class="hw">
   ${H.err?`<div class="err">${esc(H.err)}</div>`:''}${!ONLINE?`<div class="err" style="background:#fff3cd;color:#6b5000">測試模式：資料只存在這個瀏覽器。用同一台電腦另開分頁（不加 #host）就能看賓客畫面。</div>`:''}
@@ -477,7 +480,7 @@ function hRender(){
   <div class="sec" id="ctlsec">${hCtrl(ph,st)}</div>
   ${ph.id==='g'?hItems():''}
   <div class="sec" id="anssec">${hAnswers(ph)}</div>
-  ${ph.id==='welcome'?`<div class="sec"><h3>賓客掃這個 QR code</h3><div class="qrbox"><div id="qrc"></div><div class="small" style="word-break:break-all">${esc(location.href.split('#')[0])}</div></div></div>`:''}
+  ${ph.id==='welcome'?`<div class="sec"><h3>賓客掃這個 QR code</h3><div class="qrbox"><div id="qrc" role="button" aria-label="放大 QR code"></div><div><b style="font-size:16px">👆 點 QR code 放大</b><div class="small">拿手機給家人掃</div><div class="small" style="word-break:break-all;margin-top:4px">${esc(location.href.split('#')[0])}</div></div></div></div>`:''}
   ${PH[i+1]?`<button class="btn teal nextbar" id="gonext" ${H.busy?'disabled':''}>下一個活動：${esc(PH[i+1].short)} ▶</button>`:`<p class="small" style="text-align:center;padding:10px">這是最後一個活動囉！🎉</p>`}
   </div><div id="mod"></div>`;
   $('pv').onclick=()=>goPh(i-1);if($('gonext'))$('gonext').onclick=()=>goPh(i+1);$('nx').onclick=()=>goPh(i+1);$('mn').onclick=hMenu;
@@ -486,7 +489,8 @@ function hRender(){
   hBindCtrl(ph,st);
   if($('thx'))thxRender();
   if(ph.id==='g')app.querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>itemModal(b.dataset.item));
-  if($('qrc')){try{new QRCode($('qrc'),{text:location.href.split('#')[0],width:130,height:130,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}
+  if($('qrc')){try{new QRCode($('qrc'),{text:location.href.split('#')[0],width:130,height:130,correctLevel:QRCode.CorrectLevel.M})}catch(e){}$('qrc').onclick=qrBig}
+  $('qrb').onclick=qrBig;
 }
 function hRefresh(){ // 輪詢時只更新作答名單，不打斷正在輸入的答案
   const a=$('anssec');if(a)a.innerHTML=hAnswers(curPh());
@@ -615,6 +619,12 @@ function hMenu(){
     await hPush({ph:'welcome',s:'ready',res:{},reset:Date.now()});await hLoad();hRender()};
 }
 
+function qrBig(){
+  const m=$('mod');if(!m)return;const url=location.href.split('#')[0];
+  m.innerHTML=`<div class="qrbig" id="qbg"><div class="h" style="font-size:30px;color:var(--rose)">${TITLE}</div><div id="qrl"></div><div style="font-size:20px">用手機相機掃描，就能一起玩！</div><div class="small">點任何地方關閉</div></div>`;
+  try{new QRCode($('qrl'),{text:url,width:600,height:600,correctLevel:QRCode.CorrectLevel.M})}catch(e){$('qrl').textContent=url}
+  $('qbg').onclick=()=>{m.innerHTML=''};
+}
 /* 致詞感謝：每家送了什麼（存在後台，換手機也看得到；賓客畫面不會顯示） */
 H.thx=LS.get(LK+'-thx',{});H.thxEdit=false;
 async function thxLoad(){try{const j=await API.mine(C_PHOTO,THX_SEAT);const r=(j.recs||[]).find(x=>x&&x.stage==='thanks');if(r&&r.thx){H.thx=r.thx;LS.set(LK+'-thx',H.thx);if($('thx')&&!H.thxEdit)thxRender()}}catch(e){}}
