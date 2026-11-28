@@ -25,7 +25,7 @@ button,input,textarea{font:inherit;color:inherit}
 .opt small{display:block;font-size:13px;color:var(--sub)}
 .opt[aria-pressed=true]{background:var(--pink);border-color:var(--rose);font-weight:700}
 .row{display:flex;align-items:center;gap:8px;font-size:20px}
-.inp{flex:1;min-width:0;border:2px solid var(--line);border-radius:16px;padding:12px;font-size:28px;background:#fff;text-align:center}
+.inp{flex:1;min-width:0;width:100%;border:2px solid var(--line);border-radius:16px;padding:12px;font-size:28px;background:#fff;text-align:center}
 .inp:focus{outline:none;border-color:var(--rose)}
 .who{display:flex;align-items:center;justify-content:space-between;background:var(--sun);border-radius:999px;padding:8px 8px 8px 18px;margin-bottom:14px;font-size:17px}
 .who button{border:0;background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:15px}
@@ -75,7 +75,9 @@ body.host{background:#f7f3f5}
 .script .cue{display:block;font-size:.72em;color:var(--teal);background:var(--mint);border-radius:10px;padding:4px 10px;margin:.2em 0 .6em;line-height:1.5}
 .script .say{color:var(--rose)}
 .fsb{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:2px 10px;font-size:14px;cursor:pointer}
-.ctrl{display:grid;gap:8px}
+.ctrl{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.hw,.sec{min-width:0}html,body{overflow-x:hidden}
+.nextbar{margin-top:6px}
 .ctrl .btn{font-size:19px;padding:14px}
 .alist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
 .alist.wide{grid-template-columns:1fr}
@@ -410,8 +412,9 @@ function hRender(){
   ${ph.id==='g'?hItems():''}
   <div class="sec" id="anssec">${hAnswers(ph)}</div>
   ${ph.id==='welcome'?`<div class="sec"><h3>賓客掃這個 QR code</h3><div class="qrbox"><div id="qrc"></div><div class="small" style="word-break:break-all">${esc(location.href.split('#')[0])}</div></div></div>`:''}
+  ${PH[i+1]?`<button class="btn teal nextbar" id="gonext" ${H.busy?'disabled':''}>下一個活動：${esc(PH[i+1].short)} ▶</button>`:`<p class="small" style="text-align:center;padding:10px">這是最後一個活動囉！🎉</p>`}
   </div><div id="mod"></div>`;
-  $('pv').onclick=()=>goPh(i-1);$('nx').onclick=()=>goPh(i+1);$('mn').onclick=hMenu;
+  $('pv').onclick=()=>goPh(i-1);if($('gonext'))$('gonext').onclick=()=>goPh(i+1);$('nx').onclick=()=>goPh(i+1);$('mn').onclick=hMenu;
   app.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(j!==i)goPh(j)});
   $('fm').onclick=()=>{H.fs=Math.max(15,H.fs-2);LS.set(LK+'-fs',H.fs);hRender()};$('fp').onclick=()=>{H.fs=Math.min(34,H.fs+2);LS.set(LK+'-fs',H.fs);hRender()};
   hBindCtrl(ph,st);
@@ -452,7 +455,7 @@ function hCtrl(ph,st){
   return h+'</div>';
 }
 function hKeyField(g,key){
-  if(g.kind==='kg'){const has=key!==undefined&&key!=='';return `<div class="row"><input class="inp" id="kkg" type="number" inputmode="numeric" value="${has?Math.floor(key/1000):''}" placeholder="公斤"><span style="font-size:16px">公斤</span><input class="inp" id="kgr" type="number" inputmode="numeric" value="${has?Math.round(key%1000):''}" placeholder="公克"><span style="font-size:16px">公克</span></div>`}
+  if(g.kind==='kg'){const has=key!==undefined&&key!=='';return `<div class="row"><input class="inp" id="kkg" type="number" inputmode="numeric" value="${has?Math.floor(key/1000):''}" placeholder="9"><span style="font-size:18px;width:2.4em">公斤</span></div><div class="row" style="margin-top:8px"><input class="inp" id="kgr" type="number" inputmode="numeric" value="${has?Math.round(key%1000):''}" placeholder="500"><span style="font-size:18px;width:2.4em">公克</span></div>`}
   if(g.kind==='item')return `<div class="small" style="padding:8px;background:var(--pink2);border-radius:12px">${key?`宸宸抓到：<b class="h" style="font-size:22px">${esc(key)}</b>（${esc(ITEM[key].b)}）`:'請在下方「抓周物品」點宸宸抓到的那一樣'}</div>`;
   return `<div class="row"><input class="inp" id="knum" type="number" inputmode="decimal" step="${g.kind==='sec'?'0.1':'1'}" value="${key??''}"><span style="font-size:18px">${{sec:'秒',teeth:'顆',month:'個月'}[g.kind]}</span></div>`;
 }
