@@ -50,6 +50,13 @@ button,input,textarea{font:inherit;color:inherit}
 .rk>span:first-child{white-space:nowrap}.rk>span:last-child{text-align:right}.rk small{display:block}
 .rk.win{background:var(--sun);font-weight:700}
 .rk.me{outline:2px solid var(--rose)}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pcard{position:relative;border:3px solid #fff;border-radius:16px;overflow:hidden;background:#f3e4ea;padding:0;aspect-ratio:1;box-shadow:0 4px 12px rgba(120,60,90,.12);display:block;width:100%}
+.pcard img{width:100%;height:100%;object-fit:cover;display:block}
+.pcard .pl{position:absolute;left:6px;top:6px;background:#3f3340;color:#fff;border-radius:10px;padding:0 9px;font-size:18px}
+.pcard .pn{position:absolute;left:0;right:0;bottom:0;background:rgba(63,51,64,.75);color:#fff;font-size:14px;padding:3px 6px;text-align:center}
+.pcard.pick{cursor:pointer}.pcard.on{border-color:var(--rose)}
+.pcard .pnum{position:absolute;inset:0;display:grid;place-items:center;background:rgba(168,56,94,.45);color:#fff;font-size:64px;font-family:"Huninn",sans-serif}
 .rn{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:50%;background:#efe4ea;font-size:14px;margin-right:6px;font-weight:700}
 .rk.win .rn{background:var(--rose);color:#fff}
 .crown{font-size:22px;margin-right:2px}
@@ -178,12 +185,14 @@ const PH=[
 <span class="cue">大家都送出 → 「停止作答」。</span>
 <p>來，宸宸，嘴巴張開～讓大家看看！</p>
 <p>答案是 ○ 顆！最接近的前兩名是……恭喜！</p>`},
-  {id:'m',game:4,t:'活動四・猜照片月份',short:'猜照片',kind:'month',q:'這張照片是宸宸幾個月大的時候？',script:`
-<span class="cue">照片要先在下方「題目照片」放好（可以前一天就放）。按「開放作答」，照片會出現在大家手機上。</span>
-<p>第四關：<b class="say">請看手機上的照片！</b></p>
-<p>這是宸宸以前的照片，請大家猜猜看，<b class="say">他當時幾個月大</b>？</p>
-<span class="cue">大家都送出 → 「停止作答」→ 輸入答案 → 「公布答案」。</span>
-<p>答案是 ○ 個月！最接近的前兩名是……恭喜！</p>`},
+  {id:'m',game:4,t:'活動四・照片排排站',short:'排照片',kind:'order',q:'這四張照片，請從最小排到最大！',script:`
+<span class="cue">四張照片要先在下方「題目照片」放好（第 1 張放最小的、第 4 張放最大的，網頁會自動打亂順序給大家看）。可以前一天就放。</span>
+<p>第四關：<b class="say">照片排排站！</b></p>
+<p>請看手機上的四張照片，這是宸宸四個不同時期的樣子。</p>
+<p>請大家<b class="say">從最小排到最大</b>——先點最小的那張，再依序點下去，點完四張按送出。</p>
+<span class="cue">大家都送出 → 「停止作答」→「公布答案」（正確順序網頁會自動算好）。</span>
+<p>正確的順序是……（看下方念出來，可以順便講每張是幾個月、在做什麼）</p>
+<p>排對最多的前兩名是……恭喜！</p>`},
   {id:'g',game:5,t:'活動五・猜抓周',short:'猜抓周',kind:'item',q:'宸宸第一個會抓起什麼？',script:`
 <span class="cue">先按「開放作答」，讓大家邊聽介紹邊選。</span>
 <p>接下來就是今天的重頭戲——<b class="say">抓周</b>！</p>
@@ -244,12 +253,16 @@ const KIND={
   sec:{fmt:v=>`${+v} 秒`,diff:d=>`${Math.round(d*10)/10} 秒`},
   teeth:{fmt:v=>`${+v} 顆`,diff:d=>`${d} 顆`},
   month:{fmt:v=>+v===0?'未滿 1 個月':`${+v} 個月`,diff:d=>`${d} 個月`},
-  item:{fmt:v=>String(v),diff:()=>''}
+  item:{fmt:v=>String(v),diff:()=>''},
+  order:{fmt:v=>String(v).split('').join(' → '),diff:d=>`錯 ${d} 組`}
 };
 function rankFor(g,key,recs){
   const list=[];
   recs.forEach(r=>{const v=r.ans&&r.ans[g.id];if(v===undefined||v===null||v==='')return;
     if(g.kind==='item')list.push({seat:r.seat,v,d:String(v)===String(key)?0:1});
+    else if(g.kind==='order'){const a=String(v),rk={};String(key).split('').forEach((L,i)=>rk[L]=i);let d=0,c=0;
+      for(let i=0;i<a.length;i++){if(a[i]===key[i])c++;for(let j=i+1;j<a.length;j++)if(rk[a[i]]>rk[a[j]])d++}
+      list.push({seat:r.seat,v:a,d,c})}
     else{const n=parseFloat(v);if(!isNaN(n))list.push({seat:r.seat,v:n,d:Math.abs(n-key)})}});
   list.sort((a,b)=>a.d-b.d||a.seat-b.seat);
   list.forEach(x=>x.rank=1+list.filter(y=>y.d<x.d-1e-9).length);
@@ -261,7 +274,7 @@ function rankFor(g,key,recs){
 function rankRows(g,R,meSeat){
   if(!R.list.length)return '<p class="small">這題沒有人作答</p>';
   return R.list.map(x=>{const w=R.win.includes(x.seat);
-    return `<div class="rk ${w?'win':''} ${String(x.seat)===String(meSeat)?'me':''}"><span><b class="rn">${g.kind==='item'?(x.d===0?'✓':'✗'):x.rank}</b>${w?'<span class="crown">👑</span>':''}${esc(nameOf(x.seat))}</span><span>${esc(KIND[g.kind].fmt(x.v))}${g.kind!=='item'?`<small class="small">差 ${esc(KIND[g.kind].diff(x.d))}</small>`:''}</span></div>`}).join('');
+    return `<div class="rk ${w?'win':''} ${String(x.seat)===String(meSeat)?'me':''}"><span><b class="rn">${g.kind==='item'?(x.d===0?'✓':'✗'):x.rank}</b>${w?'<span class="crown">👑</span>':''}${esc(nameOf(x.seat))}</span><span>${esc(KIND[g.kind].fmt(x.v))}${g.kind==='order'?`<small class="small">排對 ${x.c} 張</small>`:g.kind!=='item'?`<small class="small">差 ${esc(KIND[g.kind].diff(x.d))}</small>`:''}</span></div>`}).join('');
 }
 
 /* ==================== 賓客端 ==================== */
@@ -277,10 +290,15 @@ async function gPoll(){
     if(v!==G.ver){G.ver=v;G.st=r||null;
       if(r&&r.reset&&LS.get(LK+'-reset',0)!==r.reset){LS.set(LK+'-reset',r.reset);myAns={};mySent={};me='';LS.set(LK+'-me','');LS.set(LK+'-ans',myAns);LS.set(LK+'-sent',mySent)}
       gRender()}
-    if(G.st&&G.st.ph==='m'&&G.st.pv&&G.photoV!==G.st.pv)loadPhoto(G.st.pv);
+    if(G.st&&G.st.ph==='m'&&G.st.pv&&G.photoV!==G.st.pv&&!G.photoLoading)loadPhotos(G.st.pv);
   }catch(e){if(++G.fails>=3)$('net').style.display='block'}
 }
-async function loadPhoto(pv){try{const j=await API.mine(C_PHOTO,PHOTO_SEAT);const r=(j.recs||[]).find(x=>x&&x.stage==='photo');if(r&&r.img){G.photo=r.img;G.photoV=pv;gRender()}}catch(e){}}
+/* 四張照片：第 k 張（k=0 最小）存在編號 PHOTO_SEAT+k；畫面上的 A～D 依 perm 打亂 */
+const LET='ABCD';
+async function fetchPhotos(){const out=[];for(let k=0;k<4;k++){const j=await API.mine(C_PHOTO,PHOTO_SEAT+k);const r=(j.recs||[]).find(x=>x&&x.stage==='photo');out.push(r&&r.img?{img:r.img,label:r.label||''}:null)}return out}
+async function loadPhotos(pv){G.photoLoading=true;try{const ps=await fetchPhotos();if(ps.every(Boolean)){G.photos=ps;G.photoV=pv;gRender()}}catch(e){}G.photoLoading=false}
+function orderKey(perm){return [0,1,2,3].map(k=>LET[perm.indexOf(k)]).join('')}
+let gSeq=[];
 
 function gWho(){
   app.innerHTML=`<div class="wrap"><div class="hero"><div class="star">⭐</div><div class="k">${SUBTITLE}</div><h1 class="h">${TITLE}</h1><p>歡迎來陪宸宸過一歲生日！</p></div>
@@ -326,9 +344,12 @@ function gMyScore(){
 }
 function gGame(g,st){
   const head=`<div style="text-align:center;margin:6px 0 12px"><span class="tag">${esc(g.t.split('・')[0])}</span><div class="qt h">${esc(g.q)}</div></div>`;
-  const photo=g.id==='m'&&st.s!=='ready'?(G.photo?`<img class="photo" src="${G.photo}" alt="題目照片" style="margin-bottom:12px">`:`<div class="card wait">照片載入中<span class="dots"></span>（也可以看主持人手上的照片）</div>`):'';
+  const perm=st.perm||[0,1,2,3];
+  const photosOK=g.kind==='order'&&G.photos&&G.photoV===st.pv;
+  const photo=g.kind==='order'&&st.s!=='ready'&&st.s!=='open'&&st.s!=='reveal'?(photosOK?`<div class="pgrid" style="margin-bottom:12px">${[0,1,2,3].map(s=>`<div class="pcard"><img src="${G.photos[perm[s]].img}" alt="照片 ${LET[s]}"><b class="pl">${LET[s]}</b></div>`).join('')}</div>`:''):'';
   const mine=myAns[g.id], has=mine!==undefined&&mine!=='';
   if(st.s==='ready') return `${head}<div class="card" style="text-align:center"><div class="star" style="font-size:44px">👂</div><div class="wait" style="font-size:20px">主持人說明中<span class="dots"></span></div><p class="small">聽完說明，題目就會開放作答</p></div>`;
+  if(st.s==='open'&&g.kind==='order'&&!photosOK)return `${head}<div class="card wait">照片載入中<span class="dots"></span></div>`;
   if(st.s==='open'){
     return `${head}${photo}<div class="card">${gField(g)}</div>
     <button class="btn" id="send">${mySent[g.id]?'改好了，再送出一次':'送出答案'}</button>
@@ -340,11 +361,12 @@ function gGame(g,st){
   const R=st.res&&st.res[g.id];if(!R)return head;
   const mineR=R.list.find(x=>String(x.seat)===String(me)), iWin=R.win.map(String).includes(String(me));
   const item=g.kind==='item'?ITEM[R.key]:null;
+  const orderPics=g.kind==='order'&&photosOK?`<div class="pgrid" style="margin:10px 0 0">${[0,1,2,3].map(k=>`<div class="pcard"><img src="${G.photos[k].img}" alt=""><b class="pl">${LET[perm.indexOf(k)]}</b><span class="pn">第 ${k+1} 小${G.photos[k].label?'・'+esc(G.photos[k].label):''}</span></div>`).join('')}</div>`:'';
   return `${head}${photo}
-  <div class="ansbox"><div class="small">答案揭曉</div><div class="big h">${esc(KIND[g.kind].fmt(R.key))}</div>${item?`<div class="h" style="font-size:28px;color:var(--teal);margin-top:4px">${esc(item.b)}</div>`:''}</div>
+  <div class="ansbox"><div class="small">答案揭曉</div><div class="big h">${esc(KIND[g.kind].fmt(R.key))}</div>${item?`<div class="h" style="font-size:28px;color:var(--teal);margin-top:4px">${esc(item.b)}</div>`:''}${orderPics}</div>
   ${iWin?`<div class="prize"><div style="font-size:40px">🎉</div><b class="h" style="font-size:26px">恭喜你得獎！</b><div>請到主持人那裡領獎品</div></div>`
-    :`<div class="card" style="text-align:center">${mineR?`你猜 <b>${esc(KIND[g.kind].fmt(mineR.v))}</b>${g.kind==='item'?'，差一點點！':`，差了 <b>${esc(KIND[g.kind].diff(mineR.d))}</b>`}`:'這題你沒有作答'}</div>`}
-  <div class="card"><b class="h" style="font-size:20px">${g.kind==='item'?'猜對的人':'最接近的前兩名'}：<span style="color:var(--rose)">${R.win.length?R.win.map(s=>esc(nameOf(s))).join('、'):'沒有人'}</span></b>
+    :`<div class="card" style="text-align:center">${mineR?`你猜 <b>${esc(KIND[g.kind].fmt(mineR.v))}</b>${g.kind==='item'?'，差一點點！':g.kind==='order'?`，排對 <b>${mineR.c}</b> 張`:`，差了 <b>${esc(KIND[g.kind].diff(mineR.d))}</b>`}`:'這題你沒有作答'}</div>`}
+  <div class="card"><b class="h" style="font-size:20px">${g.kind==='item'?'猜對的人':g.kind==='order'?'排得最準的前兩名':'最接近的前兩名'}：<span style="color:var(--rose)">${R.win.length?R.win.map(s=>esc(nameOf(s))).join('、'):'沒有人'}</span></b>
   <div class="small" style="margin-top:8px">${g.kind==='item'?'大家猜的':'全部人的答案（從最接近的開始）'}</div>
   <div style="margin-top:6px">${rankRows(g,R,me)}</div></div>`;
 }
@@ -355,17 +377,23 @@ function gField(g){
     <div class="row" style="margin-top:10px"><input class="inp" id="gr" type="number" inputmode="numeric" min="0" max="999" value="${gr}" placeholder="500"><span>公克</span></div>`}
   if(g.kind==='sec')return `<div class="row"><input class="inp" id="num" type="number" inputmode="decimal" min="0" step="0.1" value="${v??''}" placeholder="30"><span>秒</span></div>`;
   if(g.kind==='teeth')return `<div class="grid g4">${Array.from({length:17},(_,i)=>`<button class="opt h" data-v="${i}" aria-pressed="${String(v)===String(i)}">${i}<small>顆</small></button>`).join('')}</div>`;
+  if(g.kind==='order'){const perm=(G.st&&G.st.perm)||[0,1,2,3];if(!gSeq.length&&v)gSeq=String(v).split('');
+    return `<div class="small" style="text-align:center;margin-bottom:8px">先點<b>最小</b>的那張，依序點到<b>最大</b>的</div><div class="pgrid">${[0,1,2,3].map(s=>{const n=gSeq.indexOf(LET[s]);return `<button class="pcard pick ${n>=0?'on':''}" data-letter="${LET[s]}"><img src="${G.photos[perm[s]].img}" alt="照片 ${LET[s]}"><b class="pl">${LET[s]}</b>${n>=0?`<span class="pnum">${n+1}</span>`:''}</button>`}).join('')}</div>
+    <div class="row" style="margin-top:10px;justify-content:space-between;font-size:17px"><span>你的順序：<b>${gSeq.length?gSeq.join(' → '):'還沒點'}</b></span><button class="who" style="margin:0;padding:6px 14px;border:0;cursor:pointer" id="reseq">重排</button></div>`}
   if(g.kind==='month')return `<div class="grid g3">${Array.from({length:13},(_,i)=>`<button class="opt h" data-v="${i}" aria-pressed="${String(v)===String(i)}">${i===0?'未滿1':i}<small>個月</small></button>`).join('')}</div>`;
   return `<div class="grid g2">${ITEMS.map(x=>`<button class="opt h" data-v="${esc(x.n)}" aria-pressed="${String(v)===x.n}">${esc(x.n)}<small>${esc(x.b)}</small></button>`).join('')}</div>`;
 }
 function gBind(g,st){
   if(!g.game||st.s!=='open')return;
   let pick=myAns[g.id];
+  app.querySelectorAll('[data-letter]').forEach(b=>b.onclick=()=>{const L=b.dataset.letter;const n=gSeq.indexOf(L);if(n>=0)gSeq=gSeq.slice(0,n);else if(gSeq.length<4)gSeq.push(L);gRender()});
+  if($('reseq'))$('reseq').onclick=()=>{gSeq=[];gRender()};
   app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{pick=b.dataset.v;app.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
   $('send').onclick=async()=>{
     let val;
     if(g.kind==='kg'){const kg=parseInt($('kg').value,10),gr=parseInt($('gr').value||'0',10);if(isNaN(kg)||kg<0||kg>30||isNaN(gr)||gr<0||gr>999){return gMsg('請輸入公斤（0～30）和公克（0～999）','bad')}val=kg*1000+gr}
     else if(g.kind==='sec'){const n=parseFloat($('num').value);if(isNaN(n)||n<0||n>3600)return gMsg('請輸入秒數','bad');val=Math.round(n*10)/10}
+    else if(g.kind==='order'){if(gSeq.length<4)return gMsg('四張都要點喔（從最小點到最大）','bad');val=gSeq.join('')}
     else{if(pick===undefined||pick==='')return gMsg('先點一個答案喔','bad');val=g.kind==='item'?pick:+pick}
     if(G.st&&(G.st.ph!==g.id||G.st.s!=='open'))return gMsg('已經停止作答了','bad');
     $('send').disabled=true;gMsg('送出中…');
@@ -395,6 +423,7 @@ async function hStart(){
   if(!H.st)H.st={seat:ST_SEAT,stage:'ctl',ph:'welcome',s:'ready',res:{},v:0};
   H.st.res=H.st.res||{};
   await hLoad();hRender();thxLoad();
+  fetchPhotos().then(ps=>{if(ps.some(Boolean)){H.photos=ps;if(curPh().id==='m')hRender()}}).catch(()=>{});
   clearInterval(H.iv);H.iv=setInterval(async()=>{if(document.hidden||!H.key)return;await hLoad();hRefresh()},2500);
   clearInterval(H.tk);H.tk=setInterval(swTick,100);
 }
@@ -418,9 +447,9 @@ function hRender(){
   <div class="steps">${PH.map((p,j)=>`<button data-j="${j}" class="${j===i?'on':j<i?'done':''}">${j+1}. ${p.short}</button>`).join('')}</div>
   <div class="hw">
   ${H.err?`<div class="err">${esc(H.err)}</div>`:''}${!ONLINE?`<div class="err" style="background:#fff3cd;color:#6b5000">測試模式：資料只存在這個瀏覽器。用同一台電腦另開分頁（不加 #host）就能看賓客畫面。</div>`:''}
+  <div class="sec"><h3><span>📝 講稿</span><span><button class="fsb" id="fm">A－</button> <button class="fsb" id="fp">A＋</button></span></h3><div class="script" style="--fs:${H.fs}px">${ph.script}</div></div>
   <div class="sec"><h3>賓客手機現在看到</h3><div class="now"><span class="lamp ${ph.game?st.s:''}"></span><b>${esc(guestSees)}</b></div></div>
   <div class="sec" id="ctlsec">${hCtrl(ph,st)}</div>
-  <div class="sec"><h3><span>📝 講稿</span><span><button class="fsb" id="fm">A－</button> <button class="fsb" id="fp">A＋</button></span></h3><div class="script" style="--fs:${H.fs}px">${ph.script}</div></div>
   ${ph.id==='g'?hItems():''}
   <div class="sec" id="anssec">${hAnswers(ph)}</div>
   ${ph.id==='welcome'?`<div class="sec"><h3>賓客掃這個 QR code</h3><div class="qrbox"><div id="qrc"></div><div class="small" style="word-break:break-all">${esc(location.href.split('#')[0])}</div></div></div>`:''}
@@ -463,18 +492,24 @@ function hCtrl(ph,st){
     <div class="small" style="margin-top:4px">👑 幫他們戴上皇冠！完整排名在下方</div></div>`;
     const nx=PH[PH.indexOf(ph)+1];if(nx)h+=`<button class="btn teal" id="go1" ${dis}>下一個：${esc(nx.short)} ▶</button>`;
   }
-  if(ph.id==='m')h+=`<div style="border-top:1px dashed var(--line);margin-top:6px;padding-top:10px"><div class="small">題目照片（開放作答時會出現在賓客手機上）</div>
-    <div class="row" style="margin-top:6px;font-size:15px">${H.photo?`<img src="${H.photo}" style="width:72px;height:72px;object-fit:cover;border-radius:10px">`:''}<label class="btn ghost" style="font-size:16px;padding:10px">${st.pv?'換一張照片':'選擇照片'}<input type="file" accept="image/*" id="phf" hidden></label></div><p class="small" id="phm">${st.pv?'✓ 照片已經放好':'還沒放照片'}</p></div>`;
+  if(ph.id==='m'){const hp=H.photos||[];
+    h+=`<div style="border-top:1px dashed var(--line);margin-top:6px;padding-top:10px"><div class="small">題目照片：第 1 張放<b>最小</b>的，第 4 張放<b>最大</b>的（賓客看到的順序會自動打亂）</div>
+    ${[0,1,2,3].map(k=>`<div class="row" style="margin-top:8px;font-size:15px;gap:8px"><b style="width:3.2em">第 ${k+1} 張</b>${hp[k]?`<img src="${hp[k].img}" style="width:56px;height:56px;object-fit:cover;border-radius:10px">`:'<span style="width:56px;height:56px;border-radius:10px;background:#f3e4ea;display:inline-block"></span>'}
+      <input data-plab="${k}" placeholder="說明，如 2個月" value="${esc(hp[k]&&hp[k].label||'')}" style="flex:1;min-width:0;border:2px solid var(--line);border-radius:10px;padding:8px;font-size:15px">
+      <label class="fsb" style="padding:8px 10px;white-space:nowrap">${hp[k]?'換':'選照片'}<input type="file" accept="image/*" data-pf="${k}" hidden></label></div>`).join('')}
+    <p class="small" id="phm" style="margin-top:6px">${hp.filter(Boolean).length===4&&st.pv?'✓ 四張照片都放好了':`已放 ${hp.filter(Boolean).length} / 4 張`}</p></div>`}
   return h+'</div>';
 }
 function hKeyField(g,key){
   if(g.kind==='kg'){const has=key!==undefined&&key!=='';return `<div class="row"><input class="inp" id="kkg" type="number" inputmode="numeric" value="${has?Math.floor(key/1000):''}" placeholder="9"><span style="font-size:18px;width:2.4em">公斤</span></div><div class="row" style="margin-top:8px"><input class="inp" id="kgr" type="number" inputmode="numeric" value="${has?Math.round(key%1000):''}" placeholder="500"><span style="font-size:18px;width:2.4em">公克</span></div>`}
+  if(g.kind==='order')return `<div class="small" style="padding:8px;background:var(--pink2);border-radius:12px">${H.st.perm&&(H.photos||[]).filter(Boolean).length===4?`正確順序（自動）：<b class="h" style="font-size:22px">${orderKey(H.st.perm).split('').join(' → ')}</b>`:'四張照片放好後，正確順序會自動算好'}</div>`;
   if(g.kind==='item')return `<div class="small" style="padding:8px;background:var(--pink2);border-radius:12px">${key?`宸宸抓到：<b class="h" style="font-size:22px">${esc(key)}</b>（${esc(ITEM[key].b)}）`:'請在下方「抓周物品」點宸宸抓到的那一樣'}</div>`;
   return `<div class="row"><input class="inp" id="knum" type="number" inputmode="decimal" step="${g.kind==='sec'?'0.1':'1'}" value="${key??''}"><span style="font-size:18px">${{sec:'秒',teeth:'顆',month:'個月'}[g.kind]}</span></div>`;
 }
 function readKey(g){
   if(g.kind==='kg'){const a=parseInt($('kkg').value,10),b=parseInt($('kgr').value||'0',10);return isNaN(a)?null:a*1000+(isNaN(b)?0:b)}
   if(g.kind==='item')return H.keys[g.id]||null;
+  if(g.kind==='order')return H.st.perm?orderKey(H.st.perm):null;
   const n=parseFloat($('knum').value);return isNaN(n)?null:n;
 }
 function hBindCtrl(ph,st){
@@ -492,7 +527,9 @@ function hBindCtrl(ph,st){
   on('sws',()=>{const s=H.sw;if(s.run){s.acc+=Date.now()-s.t0;s.run=false;swFill()}else{s.t0=Date.now();s.run=true}swBtn();swTick()});
   on('swr',()=>{H.sw={run:false,t0:0,acc:0};swBtn();swTick()});
   on('swu',()=>{const s=H.sw;if(s.run){s.acc+=Date.now()-s.t0;s.run=false;swBtn()}swFill()});
-  const f=$('phf');if(f)f.onchange=()=>uploadPhoto(f.files[0]);
+  app.querySelectorAll('[data-pf]').forEach(f=>f.onchange=()=>uploadPhoto(+f.dataset.pf,f.files[0]));
+  app.querySelectorAll('[data-plab]').forEach(inp=>inp.onchange=async()=>{const k=+inp.dataset.plab,hp=H.photos||[];if(!hp[k])return;hp[k].label=inp.value.trim();
+    try{await API.save(C_PHOTO,PHOTO_SEAT+k,'photo',{seat:PHOTO_SEAT+k,stage:'photo',img:hp[k].img,label:hp[k].label,at:Date.now()});await hPush({pv:Date.now()})}catch(e){alertMsg('說明沒存到：'+errText(e))}});
   swTick();
 }
 function swTick(){const el=$('swt');if(!el)return;const s=H.sw;el.textContent=((s.acc+(s.run?Date.now()-s.t0:0))/1000).toFixed(1)}
@@ -527,12 +564,15 @@ function itemModal(n){
   const gb=$('grab');if(gb)gb.onclick=async()=>{H.keys.g=n;LS.set(LK+'-keys',H.keys);m.innerHTML='';await hLoad();
     const res=Object.assign({},H.st.res,{g:rankFor(curPh(),n,H.recs)});hPush({s:'reveal',res})};
 }
-async function uploadPhoto(file){
+async function uploadPhoto(k,file){
   if(!file)return;$('phm').textContent='處理中…';
-  const img=await new Promise(res=>{const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,720/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};im.onerror=()=>res(null);im.src=rd.result};rd.onerror=()=>res(null);rd.readAsDataURL(file)});
+  const img=await new Promise(res=>{const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const z=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*z);c.height=Math.round(im.height*z);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};im.onerror=()=>res(null);im.src=rd.result};rd.onerror=()=>res(null);rd.readAsDataURL(file)});
   if(!img){$('phm').textContent='這張照片讀不出來，換一張試試';return}
-  try{await API.save(C_PHOTO,PHOTO_SEAT,'photo',{seat:PHOTO_SEAT,stage:'photo',img,at:Date.now()});H.photo=img;await hPush({pv:Date.now()})}
-  catch(e){$('phm').textContent='上傳失敗（'+errText(e)+'）。當天可以改成拿手機給大家看。'}
+  const hp=H.photos=H.photos||[null,null,null,null];const label=hp[k]&&hp[k].label||'';
+  try{await API.save(C_PHOTO,PHOTO_SEAT+k,'photo',{seat:PHOTO_SEAT+k,stage:'photo',img,label,at:Date.now()});hp[k]={img,label};
+    let perm=H.st.perm;if(!perm){do{perm=[0,1,2,3].sort(()=>Math.random()-.5)}while(perm.some((x,i)=>x===i))}
+    await hPush({pv:Date.now(),perm})}
+  catch(e){$('phm').textContent='上傳失敗（'+errText(e)+'）。'}
 }
 function hMenu(){
   const m=$('mod');
