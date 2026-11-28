@@ -54,6 +54,10 @@ button,input,textarea{font:inherit;color:inherit}
 .pcard{position:relative;border:3px solid #fff;border-radius:16px;overflow:hidden;background:#f3e4ea;padding:0;aspect-ratio:1;box-shadow:0 4px 12px rgba(120,60,90,.12);display:block;width:100%}
 .pcard img{width:100%;height:100%;object-fit:cover;display:block}
 .pcard .pl{position:absolute;left:6px;top:6px;background:#3f3340;color:#fff;border-radius:10px;padding:0 9px;font-size:18px}
+.olist{display:grid;gap:12px;margin-top:12px;text-align:left}
+.oitem{display:grid;grid-template-columns:42% 1fr;gap:12px;align-items:center;background:#fff;border-radius:18px;padding:8px}
+.pcap b{display:block;font-size:26px;color:var(--rose);line-height:1.2}.pcap span{display:block;font-size:16px;line-height:1.5;color:var(--ink);margin-top:2px}
+.pcard .pnum2{position:absolute;right:6px;bottom:6px;background:var(--rose);color:#fff;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-size:17px;font-weight:700}
 .pcard .pn{position:absolute;left:0;right:0;bottom:0;background:rgba(63,51,64,.75);color:#fff;font-size:14px;padding:3px 6px;text-align:center}
 .pcard.pick{cursor:pointer}.pcard.on{border-color:var(--rose)}
 .pcard .pnum{position:absolute;inset:0;display:grid;place-items:center;background:rgba(168,56,94,.45);color:#fff;font-size:64px;font-family:"Huninn",sans-serif}
@@ -186,12 +190,12 @@ const PH=[
 <p>來，宸宸，嘴巴張開～讓大家看看！</p>
 <p>答案是 ○ 顆！最接近的前兩名是……恭喜！</p>`},
   {id:'m',game:4,t:'活動四・照片排排站',short:'排照片',kind:'order',q:'這五張照片，請從最小排到最大！',script:`
-<span class="cue">五張照片已經放好了，網頁會自動打亂給大家看。由小到大：①滿月 12/25（1個月）②游泳 4/21（4個月）③海邊 7/6（7個月）④點點衣 8/19（8個月）⑤地上爬 11/4（11個月）。想換照片或改說明，在下方「題目照片」改。</span>
+<span class="cue">五張照片已經放好了，網頁會自動打亂給大家看。由小到大：①12/25 托嬰中心睡醒（1個月）②4/21 寶寶游泳課（4個月）③7/6 墾丁海灘（7個月）④8/19 點點衣（8個月）⑤11/4 托嬰中心好笑表情（11個月）。想換照片或改說明，在下方「題目照片」改（格式：幾個月｜在哪裡做什麼）。</span>
 <p>第四關：<b class="say">照片排排站！</b></p>
 <p>請看手機上的五張照片，這是宸宸五個不同時期的樣子。</p>
 <p>請大家<b class="say">從最小排到最大</b>——先點最小的那張，再依序點下去，點完五張按送出。</p>
 <span class="cue">大家都送出 → 「停止作答」→「公布答案」（正確順序網頁會自動算好）。</span>
-<p>正確的順序是……第一張是滿月，才 1 個月；第二張 4 個月，第一次去游泳；第三張 7 個月，在海邊；第四張 8 個月，笑得超開心；最後一張 11 個月，已經會到處爬了！</p>
+<p>正確的順序是……第一張，1 個月，在托嬰中心剛睡醒；第二張，4 個月，上寶寶游泳課，體驗玩水的樂趣；第三張，7 個月，我們帶宸宸去墾丁的海灘看海、感受沙子；第四張，8 個月，穿著點點衣笑得好開心；最後一張，11 個月，在托嬰中心被老師捕捉到超好笑的表情！</p>
 <p>排對最多的前兩名是……恭喜！</p>`},
   {id:'g',game:5,t:'活動五・猜抓周',short:'猜抓周',kind:'item',q:'宸宸第一個會抓起什麼？',script:`
 <span class="cue">先按「開放作答」，讓大家邊聽介紹邊選。</span>
@@ -297,7 +301,7 @@ async function gPoll(){
 const NP=5, LET='ABCDE', IDX=[0,1,2,3,4];  // 照片張數
 // 預設照片（由小到大）。主持人頁上傳新照片會蓋過去
 const DEFAULT_PHOTOS=['photos/1.jpg','photos/2.jpg','photos/3.jpg','photos/4.jpg','photos/5.jpg'];
-const DEFAULT_LABELS=['1個月・滿月','4個月・游泳','7個月・海邊','8個月・笑咪咪','11個月・會爬了'];  // 以 11/25 生日算
+const DEFAULT_LABELS=['1個月｜在托嬰中心睡醒，張開眼睛看世界','4個月｜上寶寶游泳課，體驗玩水的樂趣','7個月｜去墾丁的海灘看海、感受沙子','8個月｜穿點點衣，笑得好開心','11個月｜在托嬰中心，被老師捕捉到超好笑的表情'];  // 「幾個月｜在哪裡做什麼」  // 以 11/25 生日算
 const DEFAULT_PERM=[1,3,0,4,2];   // 賓客看到的 A～E 各是第幾張（打亂過）
 const permOf=st=>st&&st.perm&&st.perm.length===NP?st.perm:DEFAULT_PERM;
 const pvOf=st=>(st&&st.pv)||'default';
@@ -367,7 +371,8 @@ function gGame(g,st){
   const R=st.res&&st.res[g.id];if(!R)return head;
   const mineR=R.list.find(x=>String(x.seat)===String(me)), iWin=R.win.map(String).includes(String(me));
   const item=g.kind==='item'?ITEM[R.key]:null;
-  const orderPics=g.kind==='order'&&photosOK?`<div class="pgrid" style="margin:10px 0 0">${IDX.map(k=>`<div class="pcard"><img src="${G.photos[k].img}" alt=""><b class="pl">${LET[perm.indexOf(k)]}</b><span class="pn">第 ${k+1} 小${G.photos[k].label?'・'+esc(G.photos[k].label):''}</span></div>`).join('')}</div>`:'';
+  const cap=t=>{const [m,d]=String(t||'').split('｜');return `<div class="pcap"><b class="h">${esc(m||'')}</b>${d?`<span>${esc(d)}</span>`:''}</div>`};
+  const orderPics=g.kind==='order'&&photosOK?`<div class="olist">${IDX.map(k=>`<div class="oitem"><div class="pcard"><img src="${G.photos[k].img}" alt=""><b class="pl">${LET[perm.indexOf(k)]}</b><span class="pnum2">${k+1}</span></div>${cap(G.photos[k].label)}</div>`).join('')}</div>`:'';
   return `${head}${photo}
   <div class="ansbox"><div class="small">答案揭曉</div><div class="big h" style="${g.kind==='order'?'font-size:30px':''}">${esc(KIND[g.kind].fmt(R.key))}</div>${item?`<div class="h" style="font-size:28px;color:var(--teal);margin-top:4px">${esc(item.b)}</div>`:''}${orderPics}</div>
   ${iWin?`<div class="prize"><div style="font-size:40px">🎉</div><b class="h" style="font-size:26px">恭喜你得獎！</b><div>請到主持人那裡領獎品</div></div>`
@@ -501,7 +506,7 @@ function hCtrl(ph,st){
   if(ph.id==='m'){const hp=H.photos||[];
     h+=`<div style="border-top:1px dashed var(--line);margin-top:6px;padding-top:10px"><div class="small">題目照片：第 1 張放<b>最小</b>的，第 5 張放<b>最大</b>的（賓客看到的順序會自動打亂）</div>
     ${IDX.map(k=>`<div class="row" style="margin-top:8px;font-size:15px;gap:8px"><b style="width:3.2em">第 ${k+1} 張</b>${hp[k]?`<img src="${hp[k].img}" style="width:56px;height:56px;object-fit:cover;border-radius:10px">`:'<span style="width:56px;height:56px;border-radius:10px;background:#f3e4ea;display:inline-block"></span>'}
-      <input data-plab="${k}" placeholder="說明，如 2個月" value="${esc(hp[k]&&hp[k].label||'')}" style="flex:1;min-width:0;border:2px solid var(--line);border-radius:10px;padding:8px;font-size:15px">
+      <input data-plab="${k}" placeholder="如：2個月｜在家玩健力架" value="${esc(hp[k]&&hp[k].label||'')}" style="flex:1;min-width:0;border:2px solid var(--line);border-radius:10px;padding:8px;font-size:15px">
       <label class="fsb" style="padding:8px 10px;white-space:nowrap">${hp[k]?'換':'選照片'}<input type="file" accept="image/*" data-pf="${k}" hidden></label></div>`).join('')}
     <p class="small" id="phm" style="margin-top:6px">${hp.filter(Boolean).length===NP?'✓ 五張照片都放好了':`已放 ${hp.filter(Boolean).length} / ${NP} 張`}</p></div>`}
   return h+'</div>';
