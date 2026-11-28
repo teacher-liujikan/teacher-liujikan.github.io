@@ -50,6 +50,10 @@ button,input,textarea{font:inherit;color:inherit}
 .rk>span:first-child{white-space:nowrap}.rk>span:last-child{text-align:right}.rk small{display:block}
 .rk.win{background:var(--sun);font-weight:700}
 .rk.me{outline:2px solid var(--rose)}
+.rn{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:50%;background:#efe4ea;font-size:14px;margin-right:6px;font-weight:700}
+.rk.win .rn{background:var(--rose);color:#fff}
+.crown{font-size:22px;margin-right:2px}
+.sw .go{font-size:26px;padding:20px}.sw .go.run{background:#d23c5f}
 .prize{background:linear-gradient(135deg,#ffe7a3,#f9c2d2);border-radius:22px;padding:18px;text-align:center;margin:12px 0;animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
 .photo{width:100%;border-radius:18px;display:block;border:6px solid #fff;box-shadow:0 6px 18px rgba(120,60,90,.15)}
@@ -253,6 +257,13 @@ function rankFor(g,key,recs){
   return {key,list,win};
 }
 
+/* 全部人的答案，從最接近的開始排名；前兩名戴皇冠 */
+function rankRows(g,R,meSeat){
+  if(!R.list.length)return '<p class="small">這題沒有人作答</p>';
+  return R.list.map(x=>{const w=R.win.includes(x.seat);
+    return `<div class="rk ${w?'win':''} ${String(x.seat)===String(meSeat)?'me':''}"><span><b class="rn">${g.kind==='item'?(x.d===0?'✓':'✗'):x.rank}</b>${w?'<span class="crown">👑</span>':''}${esc(nameOf(x.seat))}</span><span>${esc(KIND[g.kind].fmt(x.v))}${g.kind!=='item'?`<small class="small">差 ${esc(KIND[g.kind].diff(x.d))}</small>`:''}</span></div>`}).join('');
+}
+
 /* ==================== 賓客端 ==================== */
 let me=LS.get(LK+'-me',''), myAns=LS.get(LK+'-ans',{}), mySent=LS.get(LK+'-sent',{});
 let G={st:null,ver:-1,photo:null,photoV:null,fails:0,draft:{}};
@@ -334,7 +345,8 @@ function gGame(g,st){
   ${iWin?`<div class="prize"><div style="font-size:40px">🎉</div><b class="h" style="font-size:26px">恭喜你得獎！</b><div>請到主持人那裡領獎品</div></div>`
     :`<div class="card" style="text-align:center">${mineR?`你猜 <b>${esc(KIND[g.kind].fmt(mineR.v))}</b>${g.kind==='item'?'，差一點點！':`，差了 <b>${esc(KIND[g.kind].diff(mineR.d))}</b>`}`:'這題你沒有作答'}</div>`}
   <div class="card"><b class="h" style="font-size:20px">${g.kind==='item'?'猜對的人':'最接近的前兩名'}：<span style="color:var(--rose)">${R.win.length?R.win.map(s=>esc(nameOf(s))).join('、'):'沒有人'}</span></b>
-  <div style="margin-top:10px">${R.list.map(x=>`<div class="rk ${R.win.includes(x.seat)?'win':''} ${String(x.seat)===String(me)?'me':''}"><span>${R.win.includes(x.seat)?'🏆 ':''}${esc(nameOf(x.seat))}</span><span>${esc(KIND[g.kind].fmt(x.v))}${g.kind!=='item'?`<small class="small">（差 ${esc(KIND[g.kind].diff(x.d))}）</small>`:''}</span></div>`).join('')}</div></div>`;
+  <div class="small" style="margin-top:8px">${g.kind==='item'?'大家猜的':'全部人的答案（從最接近的開始）'}</div>
+  <div style="margin-top:6px">${rankRows(g,R,me)}</div></div>`;
 }
 function gField(g){
   const v=myAns[g.id];
@@ -436,10 +448,11 @@ function hCtrl(ph,st){
   }
   const key=H.keys[ph.id];
   let h=`<h3><span>控制</span><span class="cnt" id="cntline">${answeredLine(ph)}</span></h3><div class="ctrl">`;
+  if(ph.kind==='sec')h+=`<div class="sw" style="background:var(--mint);border-radius:16px;padding:12px"><div class="small">⏱ 聰明門碼表</div><div class="t" id="swt">0.0</div><div class="small" style="margin-bottom:8px">秒（按「停」會自動填進正確答案）</div>
+    <button class="btn teal go ${H.sw.run?'run':''}" id="sws">${H.sw.run?'■ 停':'▶ 開始計時'}</button><div class="r" style="grid-template-columns:1fr 1fr"><button class="btn ghost" id="swr">歸零</button><button class="btn ghost" id="swu">填入答案</button></div></div>`;
   if(st.s==='ready')h+=`<button class="btn teal" id="open" ${dis}>▶ 開放作答</button>`;
   if(st.s==='open')h+=`<button class="btn" id="lock" ${dis}>■ 停止作答</button>`;
   if(st.s==='lock'||st.s==='reveal'){
-    if(ph.kind==='sec')h+=`<div class="sw"><div class="t" id="swt">0.0</div><div class="small">秒・聰明門碼表</div><div class="r"><button class="btn teal" id="sws">${H.sw.run?'停':'開始'}</button><button class="btn ghost" id="swr">歸零</button><button class="btn ghost" id="swu">填入答案</button></div></div>`;
     h+=`<div style="margin-top:6px"><div class="small" style="margin-bottom:6px">正確答案</div>${hKeyField(ph,key)}</div>
     <button class="btn" id="rev" ${dis}>${st.s==='reveal'?'改好答案，重新公布':'🎉 公布答案'}</button>`;
     if(st.s==='lock')h+=`<button class="btn ghost" id="reopen" ${dis}>重新開放作答</button>`;
@@ -447,7 +460,7 @@ function hCtrl(ph,st){
   if(st.s==='reveal'){
     const R=st.res[ph.id];
     if(R)h+=`<div class="prize" style="text-align:left"><div class="small">答案：${esc(KIND[ph.kind].fmt(R.key))}</div><b class="h" style="font-size:24px">${ph.kind==='item'?'猜對的人':'前兩名'}：${R.win.length?R.win.map(s=>esc(nameOf(s))).join('、'):'沒有人'}</b>
-    <div style="margin-top:6px;font-size:15px">${R.list.map(x=>`${R.win.includes(x.seat)?'🏆':'・'}${esc(nameOf(x.seat))} ${esc(KIND[ph.kind].fmt(x.v))}${ph.kind!=='item'?`（差 ${esc(KIND[ph.kind].diff(x.d))}）`:''}`).join('<br>')}</div></div>`;
+    <div class="small" style="margin-top:4px">👑 幫他們戴上皇冠！完整排名在下方</div></div>`;
     const nx=PH[PH.indexOf(ph)+1];if(nx)h+=`<button class="btn teal" id="go1" ${dis}>下一個：${esc(nx.short)} ▶</button>`;
   }
   if(ph.id==='m')h+=`<div style="border-top:1px dashed var(--line);margin-top:6px;padding-top:10px"><div class="small">題目照片（開放作答時會出現在賓客手機上）</div>
@@ -474,9 +487,11 @@ function hBindCtrl(ph,st){
     H.keys[ph.id]=k;LS.set(LK+'-keys',H.keys);await hLoad();
     const res=Object.assign({},H.st.res,{[ph.id]:rankFor(ph,k,H.recs)});hPush({s:'reveal',res})});
   ['kkg','kgr','knum'].forEach(id=>{const el=$(id);if(el)el.oninput=()=>{const k=readKey(ph);if(k!==null){H.keys[ph.id]=k;LS.set(LK+'-keys',H.keys)}}});
-  on('sws',()=>{const s=H.sw;if(s.run){s.acc+=Date.now()-s.t0;s.run=false}else{s.t0=Date.now();s.run=true}$('sws').textContent=s.run?'停':'開始'});
-  on('swr',()=>{H.sw={run:false,t0:0,acc:0};$('sws').textContent='開始';swTick()});
-  on('swu',()=>{const s=H.sw,t=(s.acc+(s.run?Date.now()-s.t0:0))/1000;if(s.run){s.acc+=Date.now()-s.t0;s.run=false;$('sws').textContent='開始'}$('knum').value=Math.round(t*10)/10;H.keys[ph.id]=Math.round(t*10)/10;LS.set(LK+'-keys',H.keys)});
+  const swBtn=()=>{const b=$('sws');if(b){b.textContent=H.sw.run?'■ 停':'▶ 開始計時';b.classList.toggle('run',H.sw.run)}};
+  const swFill=()=>{const s=H.sw,t=Math.round((s.acc+(s.run?Date.now()-s.t0:0))/100)/10;H.keys[ph.id]=t;LS.set(LK+'-keys',H.keys);if($('knum'))$('knum').value=t};
+  on('sws',()=>{const s=H.sw;if(s.run){s.acc+=Date.now()-s.t0;s.run=false;swFill()}else{s.t0=Date.now();s.run=true}swBtn();swTick()});
+  on('swr',()=>{H.sw={run:false,t0:0,acc:0};swBtn();swTick()});
+  on('swu',()=>{const s=H.sw;if(s.run){s.acc+=Date.now()-s.t0;s.run=false;swBtn()}swFill()});
   const f=$('phf');if(f)f.onchange=()=>uploadPhoto(f.files[0]);
   swTick();
 }
@@ -490,6 +505,7 @@ function hAnswers(ph){
   }
   if(!ph.game){return `<h3>今天的得獎紀錄</h3>${hWinners()}`}
   const R=H.st.s==='reveal'&&H.st.res[ph.id];
+  if(R)return `<h3><span>${ph.kind==='item'?'大家猜的':'排名（從最接近的開始）'}</span><span class="cnt">答案 ${esc(KIND[ph.kind].fmt(R.key))}</span></h3>${rankRows(ph,R,null)}`;
   return `<h3><span>作答情況（每 2.5 秒更新）</span><span class="cnt">${answeredLine(ph)}</span></h3><div class="alist ${ph.kind==='kg'?'wide':''}">${FAMILY.map(f=>{const r=H.recs.find(x=>String(x.seat)===String(f.seat));const v=r&&r.ans?r.ans[ph.id]:undefined;const has=v!==undefined&&v!=='';
     return `<div class="ai ${has?'':'none'} ${R&&R.win.includes(f.seat)?'win':''}"><span>${esc(f.name)}</span><b>${has?esc(KIND[ph.kind].fmt(v)):'—'}</b></div>`}).join('')}</div>`;
 }
