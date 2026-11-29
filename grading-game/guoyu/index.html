@@ -87,6 +87,7 @@ button.cell{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
 .actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px}
 button.big{font:900 19px/1 "Noto Sans TC",sans-serif;min-height:54px;padding:0 28px;border:0;border-radius:14px;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 4px 0 #8f1424}
 button.big.alt{background:#fffdf6;color:#2a1d12;box-shadow:0 4px 0 #b9a688}
+button.big:disabled{opacity:.45;cursor:default;box-shadow:none}
 button.big:active{transform:translateY(3px);box-shadow:0 1px 0 #8f1424}
 button.big:focus-visible,.opt:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .hint{text-align:center;color:var(--muted);font-size:14px;margin-top:10px}
@@ -125,7 +126,24 @@ h1{padding-right:0}.haveqr h1,.haveqr .sub{padding-right:124px}
 .chip2{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid #cfd9c9;background:#fff;font:700 16px/1 "Noto Sans TC",sans-serif;color:#2a1d12;cursor:pointer}
 .chip2.on{background:#355e43;border-color:#355e43;color:#fff}.chip2:disabled{opacity:.4;cursor:default}
 .chip2[data-l]:not(:disabled){border-color:var(--red);color:var(--red)}.chip2[data-l].on{background:var(--red);color:#fff}.chip2:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.note{font-size:14px;color:#666;text-align:left;margin:4px 0}
+.note{font-size:14px;color:#666;text-align:left;margin:4px 0}.note.warn{color:#8a5a00}
+.swh{margin:16px 0 8px;text-align:left;font-weight:900;font-size:17px;color:#355e43}.swh small{margin-left:10px;font-weight:400;font-size:14px;color:#666}
+.sws{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:10px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:8px 12px 8px 14px;border:2px solid #d3d3cf;border-radius:14px;background:#f3f2ee;color:#77756f;font:inherit;text-align:left;cursor:pointer}
+.sw b{display:block;font-size:17px}.sw small{display:block;font-size:13px;line-height:1.35}
+.sw i{flex:none;position:relative;width:76px;height:36px;border-radius:999px;background:#a9aba9;color:#fff;font:900 16px/36px "Noto Sans TC",sans-serif;font-style:normal;text-align:right;padding:0 12px;transition:background .2s}
+.sw i::before{content:"";position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}
+.sw.on{border-color:#2f8f5b;background:#eef8f0;color:#2a1d12}.sw.on small{color:#4d6b55}
+.sw.on i{background:#2f8f5b;text-align:left}.sw.on i::before{transform:translateX(40px)}
+.sw:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.line{position:relative}.dirt{position:absolute;inset:0;pointer-events:none;z-index:4}
+.cr{position:absolute;height:4px;border-radius:3px;transform:rotate(var(--r));transition:transform .5s ease-out,opacity .5s;box-shadow:0 1px 1px rgba(0,0,0,.25)}
+.rc{position:absolute;width:17px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#efe9d6);border:1px solid #cfc7ae;transform:rotate(var(--r));box-shadow:1px 2px 2px rgba(0,0,0,.3);transition:opacity .15s}
+.tissue{position:absolute;left:0;top:0;width:60px;height:56px;border-radius:8px 14px 10px 16px;background:linear-gradient(135deg,#fff,#eef1f4);border:1px solid #d5dae0;box-shadow:3px 6px 8px rgba(0,0,0,.25);opacity:0;transition:transform .3s ease-in-out,opacity .2s;z-index:6;pointer-events:none}
+.stamp2{position:absolute;right:clamp(14px,4vw,44px);bottom:calc(clamp(14px,3vw,26px) + 104px);padding:6px 10px;border:3px solid var(--red);border-radius:8px;color:var(--red);font:900 17px/1.25 "Iansui",serif;text-align:center;transform:rotate(7deg) scale(1.6);opacity:0;transition:.35s cubic-bezier(.2,1.6,.4,1);z-index:3}
+.stamp2.on{opacity:.9;transform:rotate(7deg) scale(1)}
+@media(max-width:600px){.stamp2{bottom:calc(clamp(14px,3vw,26px) + 80px);font-size:14px;padding:4px 8px}}
+
 .how{text-align:left;margin-top:10px}.how summary{cursor:pointer;font-weight:700;color:#355e43;padding:8px 0}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;margin:18px 0 6px;text-align:left}
 .rules div{background:#f5f9f2;border-radius:12px;padding:12px 14px;font-size:15px;color:#333}
@@ -151,7 +169,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px}
   <h1>批改作業小遊戲<span style="display:block">國語生字・成語版</span></h1>
   <p class="sub">你是今天的國語老師！拿起紅筆，把學生寫錯的字圈出來，再幫他改正確。</p>
   <div class="hud" id="hud" hidden>
-    <span class="chip">第 <b id="hn">1</b> / 10 本</span>
+    <span class="chip">第 <b id="hn">1</b> / <span id="ht">10</span> 本</span>
     <span class="chip">得分 <b id="hs">0</b></span>
     <button class="chip" id="snd" style="border:0;cursor:pointer;font:inherit;font-weight:700;min-height:36px">聲音：開</button>
     <div class="timer" aria-label="剩餘時間"><i id="tb"></i></div>
@@ -801,7 +819,7 @@ const HAND=`<svg class="hand" viewBox="0 0 160 160" aria-hidden="true"><path d="
 <path d="M60 128 C70 126 80 130 86 138" fill="none" stroke="#d99c76" stroke-width="2.5" stroke-linecap="round"/><path d="M66 116 C76 114 86 118 92 126" fill="none" stroke="#d99c76" stroke-width="2.5" stroke-linecap="round"/></svg>`;
 let Q=[],n=0,score=0,maxScore=0,circ=new Set(),phase="",timer=null,left=0,missed=[],cur=null,snd=true,ac=null,noise=null,handTok=0;
 const T=25;let Tc=T;
-let lessons=[],locked=false,blanks=[],blank=null,bmark=new Set();
+let lessons=[],locked=false,blanks=[],blank=null,bmark=new Set(),dirt=[],opt={nm:1,ms:1,id:1,sz:1};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 function audio(){
@@ -869,13 +887,21 @@ function bigCheck(){
 function start(L){
   audio();
   const pool=BANK.filter(b=>(b.V||"南一")===sel.v&&(b.B||"三上")===sel.g&&lessons.includes(b.L));
-  const err=shuf(pool.filter(b=>b.e.length)),ok=shuf(pool.filter(b=>!b.e.length));
+  const err=shuf(pool.filter(b=>b.e.length)),okAll=shuf(pool.filter(b=>!b.e.length));
   const key=e=>"①②③④⑤⑥㉗".includes(e.w)?"礻衤":"⑮⑰".includes(e.w)?"少一橫":"⑲㉑".includes(e.w)?"入人":"㉓㉕".includes(e.w)?"腦窗":[e.w,e.c].sort().join(""),used=new Set(),pick=[];
   for(const q of err){const ks=q.e.map(key);if(ks.some(k=>used.has(k)))continue;ks.forEach(k=>used.add(k));pick.push(q);if(pick.length===8)break}
-  const ig=shuf(IDI.filter(g=>(g.V||"南一")===sel.v&&(g.B||"三上")===sel.g&&lessons.includes(g.L))).slice(0,2).map(mkIdiom);
-  Q=shuf(pick.slice(0,6).concat(ig,ok.slice(0,2)));n=0;score=0;maxScore=0;missed=[];
-  blanks=Q.map(()=>null);blanks[Q.indexOf(ok[0])]="name";
-  $("hud").hidden=false;sheet();
+  const ig=[];
+  if(opt.id){
+    const gs=shuf(IDI.filter(g=>(g.V||"南一")===sel.v&&(g.B||"三上")===sel.g&&lessons.includes(g.L)));
+    if(opt.sz)gs.slice(0,2).forEach(g=>ig.push(mkIdiom(g)));
+    else{const m=shuf([...new Map(gs.flatMap(g=>g.it).map(x=>[x[0],x])).values()]);for(let i=0;i+4<=m.length&&ig.length<6;i+=4)ig.push(mkIdiom({it:m.slice(i,i+4)}));if(!ig.length&&gs.length)ig.push(mkIdiom(gs[0]))}
+  }
+  const es=opt.sz?pick.slice(0,8-ig.length):[],ok=opt.sz?okAll.slice(0,2):[];
+  Q=shuf(es.concat(ig,ok));n=0;score=0;maxScore=0;missed=[];
+  blanks=Q.map(()=>null);dirt=Q.map(()=>null);
+  if(opt.nm&&ok.length)blanks[Q.indexOf(ok[0])]="name";
+  if(opt.ms){const c=shuf([...Q.keys()].filter(i=>!Q[i].g&&!blanks[i]));if(c.length)dirt[c[0]]=Math.random()<.5?"crumb":"rice"}
+  $("ht").textContent=Q.length;$("hud").hidden=false;sheet();
 }
 function sheet(){
   if(Q[n].g)return sheetI();
@@ -893,10 +919,39 @@ function sheet(){
    <div class="stamp" id="stamp"></div><svg class="ov" aria-hidden="true"></svg>${HAND}`;
   book.querySelectorAll("button.cell").forEach(b=>b.onclick=()=>toggle(b));
   book.querySelectorAll(".blank").forEach(b=>b.onclick=()=>toggleB(b));
-  setAct();hint.textContent="點一下寫錯的字就會圈起來，再點一次取消。座號、姓名有沒有寫也要檢查喔！";
   left=T;$("tb").style.transition="none";$("tb").style.width="100%";
   requestAnimationFrame(()=>{$("tb").style.transition="";});
+  clearInterval(timer);
+  if(dirt[n]){mess(dirt[n]);return}
+  ready();
+}
+function ready(){
+  phase="mark";setAct();hint.textContent="點一下寫錯的字就會圈起來，再點一次取消。"+(opt.nm?"座號、姓名有沒有寫也要檢查喔！":"");
   clearInterval(timer);timer=setInterval(()=>{left--;$("tb").style.width=(left/T*100)+"%";if(left<=0){clearInterval(timer);submit()}},1000);
+}
+function mess(kind){
+  phase="clean";const line=book.querySelector(".line"),R=(a,b)=>a+Math.random()*(b-a);
+  const bits=kind==="crumb"?Array.from({length:22},()=>`<i class="cr" style="left:${R(3,92)}%;top:${R(22,88)}%;width:${R(7,16)}px;--r:${R(0,180)}deg;background:${["#8d8a86","#b9b4ad","#e3a9a9","#6f6c69"][Math.random()*4|0]}"></i>`)
+   :Array.from({length:4},()=>`<i class="rc" style="left:${R(8,85)}%;top:${R(30,75)}%;--r:${R(-50,50)}deg"></i>`);
+  line.insertAdjacentHTML("beforeend",`<div class="dirt">${bits.join("")}</div>`);
+  hint.textContent=kind==="crumb"?"唉呀！這本作業上都是橡皮擦屑，先撥乾淨才能改。":"咦？這本作業上黏著飯粒！先用衛生紙撿起來。";
+  act.innerHTML=`<button class="big alt" id="cl">${kind==="crumb"?"用手撥開橡皮擦屑":"拿衛生紙撿起飯粒"}</button>`;
+  $("cl").onclick=()=>clean(kind);
+}
+async function clean(kind){
+  if(phase!=="clean")return;phase="cleaning";act.innerHTML="";
+  const d=book.querySelector(".dirt"),line=book.querySelector(".line"),[lx,ly]=off(line),w=line.offsetWidth,hh=line.offsetHeight;
+  if(kind==="crumb"){
+    const hand=book.querySelector(".hand");scratch(650);
+    if(hand&&!RM){hand.classList.add("on");hand.style.transition="transform .65s ease-in-out,opacity .25s";hand.style.transform=`translate(${lx-20}px,${ly+hh*.55-136}px)`;void hand.offsetWidth;hand.style.transform=`translate(${lx+w-10}px,${ly+hh*.35-136}px)`}
+    d.querySelectorAll(".cr").forEach(c=>{c.style.transitionDelay=(parseFloat(c.style.left)*5)+"ms";c.style.transform=`translate(${120+Math.random()*160}px,${-60+Math.random()*160}px) rotate(${Math.random()*360}deg)`;c.style.opacity=0});
+    await wait(950);if(hand){hand.classList.remove("on");hand.style.transition=""}
+  }else{
+    book.insertAdjacentHTML("beforeend",`<div class="tissue"></div>`);const t=book.querySelector(".tissue");
+    for(const c of d.querySelectorAll(".rc")){t.style.transform=`translate(${lx+c.offsetLeft-22}px,${ly+c.offsetTop-22}px) rotate(${Math.random()*20-10}deg)`;t.style.opacity=1;await wait(RM?60:330);scratch(120);c.style.opacity=0}
+    t.style.transform+=" translate(0,-60px)";t.style.opacity=0;await wait(300);t.remove();
+  }
+  d.remove();score+=5;$("hs").textContent=score;ready();
 }
 function mkIdiom(g){
   const order=shuf([0,1,2,3]),code=k=>order.indexOf(k);            // code(k): bank position of idiom k
@@ -910,7 +965,7 @@ function sheetI(){
   $("hn").textContent=n+1;$("hs").textContent=score;
   const seat=1+(Math.random()*28|0),nm=NAMES[Math.random()*NAMES.length|0],it=cur.g.it;
   const pen=t=>`<span style="--r:${rnd(-6,6)}deg;--x:${rnd(-2,2)}px;--y:${rnd(-2,2)}px;--s:${rnd(.9,1.08)};--t:${rnd(.9,1.06)};--w:${rnd(.3,.9)}px;--o:${rnd(.85,1)};--f:url(#wob${Math.random()*4|0})">${t}</span>`;
-  book.innerHTML=`<div class="meta"><span>${sel.g}　第${CN2[cur.g.L]}課　第 ${n+1} 本</span><span>座號 <button class="blank" data-b="seat" aria-label="座號">${seat}</button>　姓名 <button class="blank" data-b="name" aria-label="姓名">${nm}</button></span></div>
+  book.innerHTML=`<div class="meta"><span>${sel.g}　成語填空　第 ${n+1} 本</span><span>座號 <button class="blank" data-b="seat" aria-label="座號">${seat}</button>　姓名 <button class="blank" data-b="name" aria-label="姓名">${nm}</button></span></div>
    <p class="q">成語填空：把正確的代號填進（　）裡</p>
    <div class="bank">${cur.order.map((k,p)=>`<span><b>${CIRC[p]}</b>${it[k][0]}</span>`).join("")}</div>
    <ol class="fill">${cur.qs.map((k,i)=>{const [a,b]=it[k][1].split("＿");return `<li>${a}（<button class="ans" data-i="${i}" aria-label="學生填的代號">${pen(CIRC[cur.code(cur.stu[i])])}</button>）${b}</li>`}).join("")}</ol>
@@ -997,7 +1052,7 @@ function tagAt(i,cls,t){cellAt(i).insertAdjacentHTML("beforeend",`<span class="t
 function submit(){
   if(phase!=="mark")return;if(cur.g)return submitI();
  phase="fix";clearInterval(timer);act.innerHTML="";hint.textContent="";
-  cur.res=[];cur.bonus=Math.min(5,Math.max(left,0));maxScore+=(cur.e.length?cur.e.length*10:10)+5;
+  cur.res=[];cur.bonus=Math.min(5,Math.max(left,0));maxScore+=(cur.e.length?cur.e.length*10:10)+5;if(dirt[n])maxScore+=5;
   [...circ].forEach(i=>{if(!cur.idx.includes(i)){cellAt(i).classList.add("false");tagAt(i,"x","沒寫錯 −5");score-=5;cur.res.push({t:"x",i})}});
   const todo=cur.idx.map((ix,k)=>({ix,k})).filter(o=>circ.has(o.ix));
   cur.missK=cur.idx.map((ix,k)=>k).filter(k=>!circ.has(cur.idx[k]));
@@ -1042,11 +1097,13 @@ async function finish(){
   cur.res.forEach(r=>{if(r.t==="bok")h+=`<div>眼睛真利！這本沒寫<b>${BN[blank]}</b>，打個問號提醒他補上，<b>+5</b>。</div>`;
     if(r.t==="bmiss")h+=`<div class="no">這本沒寫<b>${BN[blank]}</b>，老師幫你打了問號。沒發現不扣分，下次記得看一下喔！</div>`;
     if(r.t==="bx")h+=`<div class="x">這本有寫${BN[r.k]}，不用打問號（不扣分）。</div>`});
+  if(dirt[n]){await wait(350);book.insertAdjacentHTML("beforeend",`<div class="stamp2">請保持<br>簿本乾淨</div>`);void book.offsetWidth;book.querySelector(".stamp2").classList.add("on");thump();h+=`<div>這本作業上有${dirt[n]==="crumb"?"橡皮擦屑":"飯粒"}，你先清乾淨才改，<b>+5</b>。蓋上「請保持簿本乾淨」提醒他。</div>`}
   if(good&&cur.bonus)h+=`<div>速度加分 <b>+${cur.bonus}</b></div>`;
   fb.innerHTML=h;
   act.innerHTML=`<button class="big" id="nx">${n<Q.length-1?"改下一本 →":"看我的國字腦等級"}</button>`;
   $("nx").onclick=()=>{n++;n<Q.length?sheet():end()};$("nx").focus();
 }
+const WD={"乖":"乖巧","人":"大人","信":"寫信","借":"借書","偏":"偏心","停":"停止","光":"陽光","免":"免費","入":"進入","具":"文具","冰":"冰塊","冷":"寒冷","刀":"刀子","刺":"刺蝟","削":"削皮","割":"割草","勸":"勸告","區":"社區","卻":"卻是","厚":"厚重","叫":"叫聲","叮":"叮咬","叼":"叼著","吃":"吃飯","吉":"吉利","吐":"嘔吐","吞":"吞下","吸":"呼吸","吹":"吹風","呀":"哎呀","和":"和平","咬":"咬住","哭":"哭泣","啄":"啄木鳥","喊":"喊叫","嗎":"好嗎","圍":"圍巾","圓":"圓形","圖":"圖畫","土":"泥土","壓":"壓力","大":"大小","天":"天空","夾":"夾子","嫁":"出嫁","存":"存錢","它":"它們","家":"回家","寫":"寫字","射":"射箭","就":"成就","尺":"直尺","屁":"屁股","岸":"岸邊","島":"島嶼","布":"抹布","帥":"帥氣","幫":"幫忙","平":"平安","廟":"寺廟","彎":"彎曲","忙":"忙碌","快":"快樂","怕":"害怕","惡":"惡劣","想":"想法","慢":"緩慢","懂":"懂事","戴":"穿戴","手":"手指","扔":"扔掉","扯":"拉扯","扶":"扶手","找":"尋找","把":"把手","抓":"抓住","投":"投球","抹":"抹布","抽":"抽屜","拿":"拿手","捉":"捕捉","捏":"捏住","掉":"掉落","排":"排隊","掛":"掛念","接":"接受","揉":"揉眼睛","握":"握手","搖":"搖晃","搬":"搬家","搶":"搶先","摸":"撫摸","撈":"打撈","撞":"碰撞","撿":"撿拾","擺":"擺放","放":"放心","救":"救命","教":"教室","斷":"判斷","族":"民族","晃":"搖晃","暗":"黑暗","書":"書本","替":"代替","有":"沒有","本":"書本","杏":"杏仁","村":"村莊","柳":"柳樹","柴":"木柴","梨":"水梨","棵":"一棵樹","樓":"樓梯","橋":"橋梁","歪":"歪斜","殼":"貝殼","母":"母親","毛":"羽毛","江":"江河","河":"河流","油":"加油","沾":"沾溼","泉":"泉水","浮":"漂浮","深":"深淺","混":"混合","淺":"深淺","湊":"湊巧","湖":"湖水","湯":"熱湯","溼":"潮溼","滾":"滾動","濃":"濃厚","濺":"噴濺","灑":"灑水","火":"火車","煙":"煙火","熊":"黑熊","熱":"熱鬧","燈":"電燈","爛":"燦爛","牛":"牛奶","牠":"牠們","狗":"小狗","猜":"猜想","玩":"玩具","瑪":"瑪瑙","瓶":"花瓶","甘":"甘甜","甜":"香甜","用":"使用","甩":"甩開","田":"田地","疊":"重疊","癌":"癌症","皺":"皺紋","看":"看見","睡":"睡覺","矮":"高矮","硬":"堅硬","碗":"飯碗","祖":"祖先","祝":"祝福","福":"幸福","秒":"秒針","穩":"安穩","穿":"穿衣","窄":"狹窄","笑":"笑容","箭":"弓箭","粥":"白粥","糖":"糖果","紙":"紙張","細":"仔細","給":"送給","綁":"綑綁","網":"網子","線":"毛線","縣":"縣市","繞":"圍繞","纏":"糾纏","羊":"山羊","羞":"害羞","考":"考試","耕":"耕田","聚":"聚會","聞":"新聞","聽":"聽說","肉":"牛肉","肝":"肝臟","胖":"肥胖","能":"能力","脆":"清脆","脫":"脫下","腦":"頭腦","腮":"腮幫子","腳":"手腳","臉":"洗臉","與":"參與","舊":"新舊","舔":"舔一舔","船":"帆船","花":"花朵","苦":"辛苦","茶":"喝茶","草":"青草","莖":"根莖","菜":"青菜","薄":"厚薄","藏":"收藏","藥":"吃藥","蚌":"河蚌","蛇":"毒蛇","蛋":"雞蛋","蛹":"蟲蛹","血":"血液","街":"街道","袍":"長袍","視":"電視","誰":"誰的","豬":"小豬","貓":"小貓","貼":"貼紙","賣":"買賣","跑":"跑步","跟":"跟隨","路":"馬路","跳":"跳舞","踏":"踏步","踩":"踩踏","蹲":"蹲下","躍":"跳躍","躲":"躲藏","躺":"躺下","軟":"柔軟","輕":"輕重","輸":"輸贏","追":"追趕","送":"送禮","透":"透明","逗":"逗留","逛":"逛街","連":"連接","道":"道路","遮":"遮住","酒":"米酒","酸":"酸甜","醃":"醃漬","醋":"白醋","醒":"清醒","鈴":"鈴聲","錢":"金錢","鍋":"鍋子","鑽":"鑽石","門":"大門","閉":"關閉","陡":"陡坡","陪":"陪伴","隔":"隔壁","隻":"一隻鳥","難":"困難","雪":"下雪","霧":"濃霧","鞋":"鞋子","響":"聲響","顆":"一顆星","風":"風景","飛":"飛機","飯":"吃飯","養":"養分","餵":"餵食","馬":"馬路","騎":"騎車","騰":"沸騰","高":"高低","鬥":"戰鬥","魔":"魔術","魚":"金魚","鳴":"鳴叫","鵝":"白鵝","鹹":"鹹味","鹽":"鹽巴","鹿":"梅花鹿","鼓":"打鼓"};
 function end(){
   $("hud").hidden=true;fb.innerHTML="";hint.textContent="";
   const pct=Math.max(0,Math.round(score/maxScore*100));
@@ -1055,8 +1112,8 @@ function end(){
   const seen=[...new Map(missed.map(e=>[e.w+e.c,e])).values()];
   book.innerHTML=`<div class="end"><div class="score">${score}</div><p>滿分 ${maxScore}（${pct}%）</p><div class="rank">${rank}</div>
    <p>${score>best?"新紀錄！":"最高紀錄："+best+" 分"}</p>
-   ${seen.length?`<div class="fixs"><div class="fxh"><b>我的訂正單</b><span>把下面的字和語詞抄在簿本上，寫的時候看清楚紅色的字，下次就不會再錯了。</span></div>${seen.map(e=>{
-      const idi=e.w==="填空",wd=idi?e.c:([...e.tip.matchAll(/「([^」]+)」/g)].map(x=>x[1]).find(x=>x.length>1&&x.length<=4&&x.includes(e.c))||e.c);
+   ${seen.length?`<div class="fixs"><div class="fxh"><b>我的訂正單</b><span>把下面的語詞抄在簿本上，寫的時候看清楚紅色的字，下次就不會再錯了。</span></div>${seen.map(e=>{
+      const idi=e.w==="填空",wd=idi?e.c:([...e.tip.matchAll(/「([^」]+)」/g)].map(x=>x[1]).find(x=>x.length>1&&x.length<=4&&x.includes(e.c))||WD[e.c]||e.c);
       return `<div class="fx"><div class="tzs" aria-label="${wd}">${[...wd].map(c=>`<span class="tz${!idi&&c===e.c?" k":""}">${c}</span>`).join("")}</div><p class="fxt">${idi?`<b>成語</b>　${e.tip}`:`<b>不是「${G(e.w)}」</b>　${e.tip}`}</p></div>`}).join("")}</div>`:`<p>一個都沒錯過，太強了！</p>`}</div>`;
   act.innerHTML=`<button class="big" id="again">再改一疊作業</button>${locked?"":`<button class="big alt" id="back">換一課</button>`}`;$("again").onclick=()=>start();if(!locked)$("back").onclick=pick;
 }
@@ -1068,6 +1125,8 @@ function chime(){
 const VERS=["南一","康軒","翰林"],GRS=["三上","四上","五上","六上"],READY={"南一|三上":[7,8,9,10,11,12],"南一|四上":[1,2,3,4,5,6,7,8,9,10,11,12],"南一|五上":[1,2,3,4,5,6,7,8,9,10,11,12],"南一|六上":[1,2,3,4,5,6,7,8,9,10,11,12]};if(window.NY_BANK)READY["南一|三上"]=[1,2,3,4,5,6,7,8,9,10,11,12];if(window.HL_BANK)["三上","四上","五上","六上"].forEach(g=>READY["翰林|"+g]=[1,2,3,4,5,6,7,8,9,10,11,12]);if(window.KX_BANK)["三上","四上","五上","六上"].forEach(g=>READY["康軒|"+g]=[1,2,3,4,5,6,7,8,9,10,11,12]);const GN=()=>sel.g[0]+"年甲班";
 const CN2=["","一","二","三","四","五","六","七","八","九","十","十一","十二"];
 let sel={v:"南一",g:"三上"};try{sel=Object.assign(sel,JSON.parse(localStorage.getItem("gzSel")||"{}"))}catch(e){}
+const flags=()=>(opt.nm?1:0)|(opt.ms?2:0)|(opt.id?4:0)|(opt.sz?8:0),setFlags=f=>{f=+f;if(!(f&12))f|=12;opt={nm:f&1,ms:f&2,id:f&4,sz:f&8}};
+if(sel.o!=null)setFlags(sel.o);
 function intro(){
   $("hud").hidden=true;fb.innerHTML="";hint.textContent="";
   book.innerHTML=`<div class="end"><svg class="scene" viewBox="0 0 600 230" aria-hidden="true">
@@ -1081,19 +1140,19 @@ function intro(){
 <text x="300" y="82" text-anchor="middle" font-family="Noto Sans TC,sans-serif" font-weight="900" font-size="0"> </text>
 <g transform="translate(430 196) rotate(-18)"><rect x="0" y="-6" width="120" height="12" rx="4" fill="#d7263d"/><path d="M0 -6 L-18 0 L0 6Z" fill="#efe6d0"/><path d="M-18 0 L-10 -3 L-10 3Z" fill="#8f1424"/></g>
 </svg><div class="rank">噹──噹──噹──噹──</div>
-   <p class="story">上課鐘響了，小朋友都去上科任課了。<br>今天，你是<b>${GN()}</b>的老師。<br>桌上有 <b>10 本國語作業</b>，要趕在下一節課前改完！</p></div>`;
+   <p class="story">上課鐘響了，小朋友都去上科任課了。<br>今天，你是<b>${GN()}</b>的老師。<br>桌上有<b>一疊國語作業</b>，要趕在下一節課前改完！</p></div>`;
   corner();if(lessons.length)book.querySelector(".story").insertAdjacentHTML("beforeend",`<br>今天要改的是 <b>${sel.g} ${label()}</b>。`);
   act.innerHTML=`<button class="big" id="st">坐下來，拿起紅筆</button><button class="big alt" id="tch">${locked?"我是老師，要改範圍":"重新選範圍"}</button>`;$("st").onclick=()=>{chime();start()};$("tch").onclick=pick;
 }
 function label(){const a=lessons.slice().sort((x,y)=>x-y);return a.length===1?"第"+CN2[a[0]]+"課":a.every((x,k)=>!k||x===a[k-1]+1)?"第"+CN2[a[0]]+"～"+CN2[a[a.length-1]]+"課":"第"+a.map(x=>CN2[x]).join("、")+"課"}
 const VC={"南一":"n","康軒":"k","翰林":"h"},GC={"三上":"3","四上":"4","五上":"5","六上":"6"};
 const BASE=/teacher-liujikan\.github\.io$/.test(location.hostname)?location.origin+location.pathname:"https://teacher-liujikan.github.io/grading-game/guoyu/";
-const linkOf=()=>BASE+"#p-"+VC[sel.v]+"-"+GC[sel.g]+"-"+lessons.slice().sort((x,y)=>x-y).join("-");
+const linkOf=()=>BASE+"#p-"+VC[sel.v]+"-"+GC[sel.g]+"-"+lessons.slice().sort((x,y)=>x-y).join("-")+"-x"+flags();
 function fromHash(){
-  const m=/^#p-([nkh])-([3-6])-(\d+(?:-\d+)*)$/.exec(location.hash||"");if(!m)return false;
+  const m=/^#p-([nkh])-([3-6])-(\d+(?:-\d+)*?)(?:-x(\d{1,2}))?$/.exec(location.hash||"");if(!m)return false;
   const v=Object.keys(VC).find(k=>VC[k]===m[1]),g=Object.keys(GC).find(k=>GC[k]===m[2]),rd=READY[v+"|"+g];if(!rd)return false;
   const ls=[...new Set(m[3].split("-").map(Number))].filter(x=>rd.includes(x));if(!ls.length)return false;
-  sel.v=v;sel.g=g;lessons=ls;locked=true;return true;
+  sel.v=v;sel.g=g;lessons=ls;setFlags(m[4]!=null?m[4]:13);locked=true;return true;
 }
 function qr(el,size){el.innerHTML="";if(window.QRCode){try{new QRCode(el,{text:linkOf(),width:size,height:size,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}if(!el.firstChild)el.textContent="QR code 載入不了，請用下面的連結"}
 function corner(){
@@ -1107,24 +1166,33 @@ function pick(){
   $("hud").hidden=true;fb.innerHTML="";hint.textContent="";locked=false;corner();try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
   const ready=READY[sel.v+"|"+sel.g],chip=(t,on,attr,dis)=>`<button class="chip2${on?" on":""}" ${attr}${dis?" disabled":""}>${t}</button>`;
   if(ready)lessons=lessons.filter(x=>ready.includes(x));else lessons=[];
+  const tg=(k,t,d)=>`<button class="sw${opt[k]?" on":""}" data-o="${k}" role="switch" aria-checked="${opt[k]?"true":"false"}"><span><b>${t}</b><small>${d}</small></span><i>${opt[k]?"開":"關"}</i></button>`;
   book.innerHTML=`<div class="end"><div class="rank">今天要改哪幾課的作業？</div>
    <div class="pk"><span>版本</span><div>${VERS.map(v=>chip(v,v===sel.v,`data-v="${v}"`)).join("")}</div></div>
    <div class="pk"><span>年級</span><div>${GRS.map(x=>chip(x,x===sel.g,`data-g="${x}"`)).join("")}</div></div>
    <div class="pk"><span>課次</span><div>${ready?CN2.slice(1).map((c,k)=>chip("第"+c+"課",lessons.includes(k+1),`data-l="${k+1}"`,!ready.includes(k+1))).join("")+chip(lessons.length===ready.length?"全部取消":"全選",false,`data-all="1"`):`<em>${sel.v}${sel.g}還在製作中，先選南一或翰林吧！</em>`}</div></div>
    ${ready?`<p class="note">可以選一課，也可以選好幾課當作範圍。${ready.length<12?"灰色的課次還在製作中。":""}</p>`:""}
+   <p class="swh">要考什麼<small>點一下可以開或關，可以只考生字或只考成語</small></p>
+   <div class="sws">${tg("sz","生字","圈出錯字，再改正確")}${tg("id","成語填空","判斷學生填的代號對不對")}</div>
+   <p class="swh">加料關卡<small>點一下可以開或關</small></p>
+   <div class="sws">${tg("nm","沒寫姓名、座號","有的作業忘了寫，要打問號")}${tg("ms","橡皮擦屑、飯粒","簿本髒髒的，要先清乾淨")}</div>
    <details class="how"><summary>老師怎麼改作業？</summary><div class="rules"><div><b>① 圈錯字</b>點一下寫錯的字，紅筆就會圈起來。座號或姓名沒寫，點空格打個問號。</div>
    <div><b>② 改正確</b>按「改好了」，再選出正確的字。</div>
    <div><b>③ 小心陷阱</b>有些作業完全沒錯，亂圈會扣分！</div>
-   <div><b>④ 成語填空</b>有兩本是成語填空：學生填錯的代號打叉，再選出正確的代號。</div>
-   <div><b>⑤ 算分方式</b>圈對 +5、改對 +5、圈錯 −5，全對又快還有加分（生字 20 秒、成語 40 秒內完成就拿滿）。</div></div></details></div>`;
+   <div><b>④ 成語填空</b>學生填錯的代號打叉，再選出正確的代號。</div>
+   <div><b>⑤ 加料關卡</b>簿本上有橡皮擦屑或飯粒，要先清乾淨才能改。</div>
+   <div><b>⑥ 算分方式</b>圈對 +5、改對 +5、圈錯 −5，全對又快還有加分（生字 20 秒、成語 40 秒內完成就拿滿）。</div></div></details></div>`;
   book.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{sel.v=b.dataset.v;save();pick()});
   book.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{sel.g=b.dataset.g;save();pick()});
   book.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{const L=+b.dataset.l;lessons=lessons.includes(L)?lessons.filter(x=>x!==L):lessons.concat(L);pick()});
   book.querySelectorAll("[data-all]").forEach(b=>b.onclick=()=>{lessons=lessons.length===ready.length?[]:ready.slice();pick()});
-  act.innerHTML=lessons.length?`<button class="big" id="st">開始改作業（${label()}）</button><button class="big alt" id="mk">產生學生練習網頁和 QR code</button>`:"";
-  if(lessons.length){$("st").onclick=()=>intro();$("mk").onclick=()=>{locked=true;try{history.replaceState(null,"","#"+linkOf().split("#")[1])}catch(e){}corner();share();intro()}}
+  book.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const k=b.dataset.o;opt[k]=opt[k]?0:1;save();pick()});
+  const can=lessons.length&&(opt.sz||opt.id);
+  act.innerHTML=lessons.length?`<button class="big" id="st"${can?"":" disabled"}>開始改作業（${label()}）</button><button class="big alt" id="mk"${can?"":" disabled"}>產生學生練習網頁和 QR code</button>`:"";
+  hint.textContent=!lessons.length?"先選課次，就可以開始改作業。":can?"":"「生字」和「成語填空」至少要開一個。";
+  if(can){$("st").onclick=()=>{hint.textContent="";intro()};$("mk").onclick=()=>{hint.textContent="";locked=true;try{history.replaceState(null,"","#"+linkOf().split("#")[1])}catch(e){}corner();share();intro()}}
 }
-function save(){try{localStorage.setItem("gzSel",JSON.stringify(sel))}catch(e){}}
+function save(){sel.o=flags();try{localStorage.setItem("gzSel",JSON.stringify(sel))}catch(e){}}
 $("snd").onclick=()=>{snd=!snd;$("snd").textContent="聲音："+(snd?"開":"關");if(snd)audio()};
 $("qrc").onclick=share;$("ovx").onclick=()=>$("ov").classList.remove("on");$("ov").onclick=e=>{if(e.target===$("ov"))$("ov").classList.remove("on")};
 $("ovc").onclick=async()=>{try{await navigator.clipboard.writeText(linkOf());$("ovc").textContent="已複製"}catch(e){$("ovc").textContent="請長按上面的連結複製"}setTimeout(()=>$("ovc").textContent="複製連結",1800)};
