@@ -424,7 +424,7 @@ function cellAt(i){return book.querySelector(`button.cell[data-i="${i}"]`)}
 function tagAt(i,cls,t){cellAt(i).insertAdjacentHTML("beforeend",`<span class="tag ${cls}">${t}</span>`)}
 function submit(){
   if(phase!=="mark")return;phase="fix";clearInterval(timer);act.innerHTML="";hint.textContent="";
-  cur.res=[];cur.bonus=Math.min(5,Math.ceil(Math.max(left,0)/2));maxScore+=(cur.e.length?cur.e.length*10:10)+5;if(dirt[n])maxScore+=5;
+  cur.res=[];cur.bonus=Math.min(5,Math.ceil(Math.max(left,0)/3));maxScore+=(cur.e.length?cur.e.length*10:10)+5;if(dirt[n])maxScore+=5;
   [...circ].forEach(i=>{if(!cur.idx.includes(i)){cellAt(i).classList.add("false");tagAt(i,"x","沒寫錯 −5");score-=5;cur.res.push({t:"x",i})}});
   const todo=cur.idx.map((ix,k)=>({ix,k})).filter(o=>circ.has(o.ix));
   cur.missK=cur.idx.map((ix,k)=>k).filter(k=>!circ.has(cur.idx[k]));
@@ -513,7 +513,7 @@ function rules(){
    <div><b>② 改正確</b>按「改好了」，再選出正確的字。</div>
    <div><b>③ 小心陷阱</b>有些作業完全沒錯，亂圈會扣分！忘了寫句號，就圈句子後面的空格。</div>
    <div><b>④ 簿本髒髒的</b>有時作業上有橡皮擦屑或飯粒，要先清乾淨才能改，改完會多蓋一個「請保持簿本乾淨」的章。</div>
-   <div><b>⑤ 算分方式</b>圈對 +5、改對 +5、圈錯 −5，全對又快還有加分（15 秒內完成就拿滿）。</div></div></div>`;
+   <div><b>⑤ 算分方式</b>圈對 +5、改對 +5、圈錯 −5，全對又快還有加分（10 秒內完成就拿滿）。</div></div></div>`;
   act.innerHTML=`<button class="big" id="st">開始改第一本</button>`;$("st").onclick=()=>start();
 }
 const TALLY_ON=/(^|\.)github\.io$/.test(location.hostname),TALLY="https://abacus.jasoncameron.dev",TKEY="teacher-liujikan/grading-game-rounds";
