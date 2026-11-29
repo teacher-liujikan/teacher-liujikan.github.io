@@ -791,7 +791,7 @@ const BANK=[
  {B:"五上",L:12,s:"桂花開了，小鳥在樹上鳴叫。",e:[]},
 ];
 const NAMES=["小安","阿哲","小芸","大寶","小晴","阿凱","米米","小宇","豆豆","阿翔","小涵","阿傑"];
-const COMP={"①":["祖","被",44],"②":["祖","褲",46],"③":["祖","初",48],"④":{k:"視",d:"M40.5 40.5 Q36 47 29.5 53",w:6.4},"⑤":{k:"福",d:"M40.5 40.5 Q36 47 29.5 53",w:6.4},"⑥":["祖","補",48],
+const COMP={"啄":{k:"啄",d:"M51 58.5 L58.5 72.5",w:4.8},"①":["祖","被",44],"②":["祖","褲",46],"③":["祖","初",48],"④":{k:"視",d:"M40.5 40.5 Q36 47 29.5 53",w:6.4},"⑤":{k:"福",d:"M40.5 40.5 Q36 47 29.5 53",w:6.4},"⑥":["祖","補",48],
  "⑦":["祖","被",44],"⑧":["祖","褲",46],"⑨":["祖","初",48],"⑩":{k:"視",d:"M40.5 40.5 Q36 47 29.5 53",w:6.4},"⑪":{k:"福",d:"M40.5 40.5 Q36 47 29.5 53",w:6.4},"⑫":["祖","補",48],"⑬":{k:"乖",d:"M85 76.5 Q93.5 77.5 93.5 56",w:5.6},"⑭":{k:"乖",d:"M85 76.5 Q93.5 77.5 93.5 56",w:5.6},"⑲":{k:"全",mir:[{p:[[-20,-20],[120,-20],[120,62],[73.5,62],[73.5,42],[26.5,42],[26.5,62],[-20,62]],cx:50}]},"⑳":{k:"全",mir:[{p:[[-20,-20],[120,-20],[120,62],[73.5,62],[73.5,42],[26.5,42],[26.5,62],[-20,62]],cx:50}]},"㉑":{k:"兩",mir:[{p:[[21,44],[46.5,44],[46.5,79],[21,79]],cx:33.75},{p:[[53.5,44],[79.8,44],[79.8,79],[53.5,79]],cx:66.65}]},"㉒":{k:"兩",mir:[{p:[[21,44],[46.5,44],[46.5,79],[21,79]],cx:33.75},{p:[[53.5,44],[79.8,44],[79.8,79],[53.5,79]],cx:66.65}]},"㉓":{k:"腦",d:"M68.5 57.5 L53.5 73.5",w:5},"㉔":{k:"腦",d:"M68.5 57.5 L53.5 73.5",w:5},"㉕":{k:"窗",hp:[[28,51.5],[76.5,50.5],[76.5,85.6],[28,87]],ls:["M34.5 59 L66 81.5","M66.5 57 L33 84.5"],w:5.4},"㉖":{k:"窗",hp:[[28,51.5],[76.5,50.5],[76.5,85.6],[28,87]],ls:["M34.5 59 L66 81.5","M66.5 57 L33 84.5"],w:5.4},"㉗":{k:"祖",d:"M40.5 40.5 Q36 47 29.5 53",w:6.4},"㉘":{k:"祖",d:"M40.5 40.5 Q36 47 29.5 53",w:6.4},"⑮":{k:"具",hole:[34,21,67,61.5],ls:["M33 35.5 L68 33.5","M33.5 52.5 L68 50.5"],w:5},"⑯":{k:"具",hole:[34,21,67,61.5],ls:["M33 35.5 L68 33.5","M33.5 52.5 L68 50.5"],w:5},"⑰":{k:"真",hole:[33.5,36,67.5,65.8],ls:["M33 46.5 L68 44.5","M33.5 59 L68 57"],w:4.6},"⑱":{k:"真",hole:[33.5,36,67.5,65.8],ls:["M33 46.5 L68 44.5","M33.5 59 L68 57"],w:4.6}};
 const LC={"祖":"polygon(-20% -20%,41% -20%,41% 80%,33% 80%,33% 120%,-20% 120%)","被":"polygon(-20% -20%,41% -20%,41% 78%,32% 78%,32% 120%,-20% 120%)"};
 const G=c=>{if(c==="□")return"空格";const x=COMP[c];if(!x)return c;
@@ -915,7 +915,7 @@ function sheet(){
    <div class="line">${[...cur.s,...(cur.s.includes("□")?"　":"　　")].map((c,i)=>{const r=rnd(-8,8),x=rnd(-4,4),y=rnd(-4,4);
     const st=`--r:${r}deg;--x:${x}px;--y:${y}px;--s:${rnd(.84,1.1)};--t:${rnd(.86,1.08)};--w:${rnd(.2,.55)}px;--o:${rnd(.82,1)};--f:url(#wob${Math.random()*4|0})`;
     return PUNC.test(c)?`<div class="cell p"><span style="${st}">${G(c)}</span></div>`
-    :`<button class="cell" data-i="${i}" aria-label="${COMP[c]?"字":c==="□"||c==="　"?"空格":c}"><span style="${st}">${c==="□"||c==="　"?"":G(c)}</span></button>`}).join("")}</div>
+    :`<button class="cell" data-i="${i}" aria-label="${COMP[c]&&COMP[c].k!==c?"字":c==="□"||c==="　"?"空格":c}"><span style="${st}">${c==="□"||c==="　"?"":G(c)}</span></button>`}).join("")}</div>
    <div class="stamp" id="stamp"></div><svg class="ov" aria-hidden="true"></svg>${HAND}`;
   book.querySelectorAll("button.cell").forEach(b=>b.onclick=()=>toggle(b));
   book.querySelectorAll(".blank").forEach(b=>b.onclick=()=>toggleB(b));
@@ -1077,7 +1077,7 @@ function submit(){
 async function finish(){
   phase="grade";
   for(const k of cur.missK){const ix=cur.idx[k],c=cellAt(ix);await wait(200);await circle(c,480);scratch(260);
-    c.insertAdjacentHTML("beforeend",`<span class="fix${cur.e[k].w==="□"?" in":""}">${cur.e[k].c}</span>`);tagAt(ix,"no","漏掉了")}
+    c.insertAdjacentHTML("beforeend",`<span class="fix${cur.e[k].w==="□"?" in":""}">${G(cur.e[k].c)}</span>`);tagAt(ix,"no","漏掉了")}
   if(blank&&!bmark.has(blank)){await wait(200);await qmark(book.querySelector(`.blank[data-b="${blank}"]`),"qm-"+blank);bTag(blank,"no","沒寫"+(blank==="name"?"姓名":"座號"))}
   const cr=cur.res.filter(r=>["ok","bad","miss","x"].includes(r.t));
   const allOk=!cur.e.length&&!circ.size,perfect=cur.e.length&&cr.length===cur.e.length&&cr.every(r=>r.t==="ok");
@@ -1090,9 +1090,9 @@ async function finish(){
   let h="";
   if(!cur.e.length)h+=allOk?`<div>句子完全沒錯，你沒有亂圈，<b>+10</b>！</div>`:`<div class="x">這個句子其實全對，沒有錯字喔！</div>`;
   cur.res.forEach(r=>{const e=cur.e[r.k];
-    if(r.t==="ok")h+=`<div><b>${G(e.w)}→${e.c}</b>　${e.tip}</div>`;
-    if(r.t==="bad")h+=`<div class="no">你改成「${G(r.p)}」，正確是 <b>${G(e.w)}→${e.c}</b>　${e.tip}</div>`;
-    if(r.t==="miss")h+=`<div class="no">漏掉了 <b>${G(e.w)}→${e.c}</b>　${e.tip}</div>`;});
+    if(r.t==="ok")h+=`<div><b>${G(e.w)}→${G(e.c)}</b>　${e.tip}</div>`;
+    if(r.t==="bad")h+=`<div class="no">你改成「${G(r.p)}」，正確是 <b>${G(e.w)}→${G(e.c)}</b>　${e.tip}</div>`;
+    if(r.t==="miss")h+=`<div class="no">漏掉了 <b>${G(e.w)}→${G(e.c)}</b>　${e.tip}</div>`;});
   const BN={name:"姓名",seat:"座號"};
   cur.res.forEach(r=>{if(r.t==="bok")h+=`<div>眼睛真利！這本沒寫<b>${BN[blank]}</b>，打個問號提醒他補上，<b>+5</b>。</div>`;
     if(r.t==="bmiss")h+=`<div class="no">這本沒寫<b>${BN[blank]}</b>，老師幫你打了問號。沒發現不扣分，下次記得看一下喔！</div>`;
@@ -1114,7 +1114,7 @@ function end(){
    <p>${score>best?"新紀錄！":"最高紀錄："+best+" 分"}</p>
    ${seen.length?`<div class="fixs"><div class="fxh"><b>我的訂正單</b><span>把下面的語詞抄在簿本上，寫的時候看清楚紅色的字，下次就不會再錯了。</span></div>${seen.map(e=>{
       const idi=e.w==="填空",wd=idi?e.c:([...e.tip.matchAll(/「([^」]+)」/g)].map(x=>x[1]).find(x=>x.length>1&&x.length<=4&&x.includes(e.c))||WD[e.c]||e.c);
-      return `<div class="fx"><div class="tzs" aria-label="${wd}">${[...wd].map(c=>`<span class="tz${!idi&&c===e.c?" k":""}">${c}</span>`).join("")}</div><p class="fxt">${idi?`<b>成語</b>　${e.tip}`:`<b>不是「${G(e.w)}」</b>　${e.tip}`}</p></div>`}).join("")}</div>`:`<p>一個都沒錯過，太強了！</p>`}</div>`;
+      return `<div class="fx"><div class="tzs" aria-label="${wd}">${[...wd].map(c=>`<span class="tz${!idi&&c===e.c?" k":""}">${G(c)}</span>`).join("")}</div><p class="fxt">${idi?`<b>成語</b>　${e.tip}`:`<b>不是「${G(e.w)}」</b>　${e.tip}`}</p></div>`}).join("")}</div>`:`<p>一個都沒錯過，太強了！</p>`}</div>`;
   act.innerHTML=`<button class="big" id="again">再改一疊作業</button>${locked?"":`<button class="big alt" id="back">換一課</button>`}`;$("again").onclick=()=>start();if(!locked)$("back").onclick=pick;
 }
 function chime(){
