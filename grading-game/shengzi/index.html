@@ -150,6 +150,13 @@ h1{padding-right:0}.haveqr h1,.haveqr .sub{padding-right:124px}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;margin:18px 0 6px;text-align:left}
 .rules div{background:#f5f9f2;border-radius:12px;padding:12px 14px;font-size:15px;color:#333}
 .rules b{display:block;color:var(--red);font-size:17px;margin-bottom:2px}
+.fixs{margin-top:18px;text-align:left;border:2px solid var(--grid);border-radius:12px;background:#fbfdf9;padding:14px 16px 6px}
+.fxh b{font-size:20px;color:#355e43}.fxh span{display:block;font-size:14px;color:#555;margin:2px 0 10px}
+.fx{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 0;border-top:1px dashed #b9d8c1}
+.tzs{display:flex;flex:none;padding-right:1.5px}
+.tz{width:54px;aspect-ratio:1;display:grid;place-items:center;border:1.5px solid var(--grid);margin-right:-1.5px;font:400 36px/1 "Iansui",serif;color:var(--pencil);background:linear-gradient(var(--gridl),var(--gridl)) center/100% 1px no-repeat,linear-gradient(var(--gridl),var(--gridl)) center/1px 100% no-repeat,#fff}
+.tz.k{color:var(--red)}
+.fxt{flex:1 1 220px;margin:0;font-size:15px;line-height:1.6;color:#333}.fxt b{color:#8f1424;font-size:15px}
 .review{text-align:left;margin-top:16px;display:grid;gap:6px;font-size:15px;color:#333}
 .review b{font-family:"Iansui",serif;color:var(--red);font-size:18px}
 .more{text-align:center;margin:28px 0 0}.more a{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;background:#fffdf6;color:#2a1d12;font-weight:900;font-size:17px;text-decoration:none;box-shadow:0 3px 0 #b9a688}.more a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
@@ -512,7 +519,9 @@ function end(){
   const seen=[...new Map(missed.map(e=>[e.w+e.c,e])).values()];
   book.innerHTML=`<div class="end"><div class="score">${score}</div><p>滿分 ${maxScore}（${pct}%）</p><div class="rank">${rank}</div>
    <p>${score>best?"新紀錄！":"最高紀錄："+best+" 分"}</p>
-   ${seen.length?`<div class="review"><strong>這些字要再記一下：</strong>${seen.map(e=>`<div><b>${G(e.w)}→${e.c}</b>　${e.tip}</div>`).join("")}</div>`:`<p>一個都沒錯過，太強了！</p>`}</div>`;
+   ${seen.length?`<div class="fixs"><div class="fxh"><b>我的訂正單</b><span>把下面的字和語詞抄在簿本上，寫的時候看清楚紅色的字，下次就不會再錯了。</span></div>${seen.map(e=>{
+      const idi=e.w==="填空",wd=idi?e.c:([...e.tip.matchAll(/「([^」]+)」/g)].map(x=>x[1]).find(x=>x.length>1&&x.length<=4&&x.includes(e.c))||e.c);
+      return `<div class="fx"><div class="tzs" aria-label="${wd}">${[...wd].map(c=>`<span class="tz${!idi&&c===e.c?" k":""}">${c}</span>`).join("")}</div><p class="fxt">${idi?`<b>成語</b>　${e.tip}`:`<b>不是「${G(e.w)}」</b>　${e.tip}`}</p></div>`}).join("")}</div>`:`<p>一個都沒錯過，太強了！</p>`}</div>`;
   act.innerHTML=`<button class="big" id="again">再改一疊作業</button>${locked?"":`<button class="big alt" id="back">換一組生字</button>`}`;$("again").onclick=()=>start();if(!locked)$("back").onclick=pick;
 }
 function chime(){
