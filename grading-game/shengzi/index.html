@@ -79,7 +79,7 @@ button.cell{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
 .cell.miss{outline:3px dashed #e08a00;outline-offset:2px;z-index:1}
 .cell.false svg ellipse{stroke:#9aa0a6}
 .tag{position:absolute;bottom:-26px;left:50%;transform:translateX(-50%);font:700 13px/1 "Noto Sans TC";white-space:nowrap;padding:3px 6px;border-radius:6px;color:#fff}
-.tag.ok{background:#2f8f5b}.tag.no{background:#e08a00}.tag.x{background:#7b8087}
+.tag.ok{background:#2f8f5b}.tag.no{background:#e08a00;z-index:3}.tag.x{background:#7b8087}
 .stamp{position:absolute;right:clamp(14px,4vw,44px);bottom:clamp(14px,3vw,26px);width:92px;height:92px;border:4px solid var(--red);border-radius:50%;color:var(--red);display:grid;place-items:center;
  font:900 30px/1 "Iansui",serif;transform:rotate(-14deg) scale(1.6);opacity:0;transition:.35s cubic-bezier(.2,1.6,.4,1)}
 .stamp.sm{font-size:21px;letter-spacing:-1px}.stamp.two{font-size:24px;line-height:1.05;text-align:center}
@@ -414,8 +414,8 @@ async function submitI(){
         $("po").innerHTML=cur.order.map((kk,p)=>`<button class="opt optw" data-v="${p}">${CIRC[p]} ${it[kk][0]}</button>`).join("");
         panel.classList.add("on");$("po").querySelectorAll(".opt").forEach(b=>b.onclick=()=>res(+b.dataset.v));$("po").querySelector(".opt").focus();
       });
-      panel.classList.remove("on");scratch(260);fix(i,pick);
-      if(pick===right){score+=5;tag(i,"ok","改對 +5");cur.res.push({t:"ok",i})}else{tag(i,"no",`應是 ${CIRC[right]}`);perfect=false;missed.push({w:"填空",c:name,tip:it[k][2]});cur.res.push({t:"bad",i,p:pick})}
+      panel.classList.remove("on");scratch(260);fix(i,right);
+      if(pick===right){score+=5;tag(i,"ok","改對 +5");cur.res.push({t:"ok",i})}else{tag(i,"no",`不是 ${CIRC[pick]}，是 ${CIRC[right]}`);perfect=false;missed.push({w:"填空",c:name,tip:it[k][2]});cur.res.push({t:"bad",i,p:pick})}
       $("hs").textContent=score;
     }
     else if(bad[i]){await wait(150);await mark(ansAt(i),"x","xk"+i);scratch(220);fix(i,right);tag(i,"no","漏掉了");perfect=false;missed.push({w:"填空",c:name,tip:it[k][2]});cur.res.push({t:"miss",i})}
@@ -474,8 +474,8 @@ function submit(){
     $("po").innerHTML=shuf([e.c,...e.d]).map(o=>`<button class="opt" data-v="${o}">${G(o)}</button>`).join("");
     panel.classList.add("on");
     $("po").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
-      const v=b.dataset.v,ok=v===e.c;scratch(320);cellAt(ix).insertAdjacentHTML("beforeend",`<span class="fix${e.w==="□"?" in":""}">${G(v)}</span>`);
-      if(ok){score+=5;tagAt(ix,"ok","改對 +5");cur.res.push({t:"ok",k})}else{tagAt(ix,"no",`應是「${e.c}」`);missed.push(e);cur.res.push({t:"bad",k,p:v})}
+      const v=b.dataset.v,ok=v===e.c;scratch(320);cellAt(ix).insertAdjacentHTML("beforeend",`<span class="fix${e.w==="□"?" in":""}">${G(e.c)}</span>`);
+      if(ok){score+=5;tagAt(ix,"ok","改對 +5");cur.res.push({t:"ok",k})}else{tagAt(ix,"no",`不是「${v}」，是「${e.c}」`);missed.push(e);cur.res.push({t:"bad",k,p:v})}
       $("hs").textContent=score;next();
     });
     $("po").querySelector(".opt").focus();
