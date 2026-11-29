@@ -928,7 +928,7 @@ function toggleX(b){
 function ansAt(i){return book.querySelector(`.ans[data-i="${i}"]`)}
 async function submitI(){
   phase="fix";clearInterval(timer);act.innerHTML="";hint.textContent="";
-  const it=cur.g.it,bad=cur.qs.map((k,i)=>cur.stu[i]!==k);cur.res=[];cur.bonus=Math.ceil(Math.max(left,0)/8);
+  const it=cur.g.it,bad=cur.qs.map((k,i)=>cur.stu[i]!==k);cur.res=[];cur.bonus=Math.min(5,Math.ceil(Math.max(left,0)/2));
   maxScore+=bad.filter(Boolean).length*10+5;
   bmark.forEach(k=>{book.querySelectorAll(".qm-"+k).forEach(e=>e.classList.add("qx"))});
   const tag=(i,c,t)=>ansAt(i).insertAdjacentHTML("beforeend",`<span class="tag ${c}">${t}</span>`);
@@ -990,7 +990,7 @@ function tagAt(i,cls,t){cellAt(i).insertAdjacentHTML("beforeend",`<span class="t
 function submit(){
   if(phase!=="mark")return;if(cur.g)return submitI();
  phase="fix";clearInterval(timer);act.innerHTML="";hint.textContent="";
-  cur.res=[];cur.bonus=Math.ceil(Math.max(left,0)/5);maxScore+=(cur.e.length?cur.e.length*10:10)+5;
+  cur.res=[];cur.bonus=Math.min(5,Math.max(left,0));maxScore+=(cur.e.length?cur.e.length*10:10)+5;
   [...circ].forEach(i=>{if(!cur.idx.includes(i)){cellAt(i).classList.add("false");tagAt(i,"x","沒寫錯 −5");score-=5;cur.res.push({t:"x",i})}});
   const todo=cur.idx.map((ix,k)=>({ix,k})).filter(o=>circ.has(o.ix));
   cur.missK=cur.idx.map((ix,k)=>k).filter(k=>!circ.has(cur.idx[k]));
@@ -1107,7 +1107,7 @@ function pick(){
    <div><b>② 改正確</b>按「改好了」，再選出正確的字。</div>
    <div><b>③ 小心陷阱</b>有些作業完全沒錯，亂圈會扣分！</div>
    <div><b>④ 成語填空</b>有兩本是成語填空：學生填錯的代號打叉，再選出正確的代號。</div>
-   <div><b>⑤ 算分方式</b>圈對 +5、改對 +5、圈錯 −5，全對又快還有加分。</div></div></details></div>`;
+   <div><b>⑤ 算分方式</b>圈對 +5、改對 +5、圈錯 −5，全對又快還有加分（生字 20 秒、成語 40 秒內完成就拿滿）。</div></div></details></div>`;
   book.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{sel.v=b.dataset.v;save();pick()});
   book.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{sel.g=b.dataset.g;save();pick()});
   book.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{const L=+b.dataset.l;lessons=lessons.includes(L)?lessons.filter(x=>x!==L):lessons.concat(L);pick()});
