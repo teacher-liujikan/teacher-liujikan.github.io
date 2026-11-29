@@ -87,6 +87,7 @@ button.cell{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
 .actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px}
 button.big{font:900 19px/1 "Noto Sans TC",sans-serif;min-height:54px;padding:0 28px;border:0;border-radius:14px;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 4px 0 #8f1424}
 button.big.alt{background:#fffdf6;color:#2a1d12;box-shadow:0 4px 0 #b9a688}
+button.big:disabled{opacity:.45;cursor:default;box-shadow:none}
 button.big:active{transform:translateY(3px);box-shadow:0 1px 0 #8f1424}
 button.big:focus-visible,.opt:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .hint{text-align:center;color:var(--muted);font-size:14px;margin-top:10px}
@@ -566,8 +567,11 @@ function pick(){
     $("pv").innerHTML=!typed.length?"":`<p>${has.length?`<b>${has.length}</b> 個字有題目，可以出 <b>${ne}</b> 題錯字。`:"這些字目前都還沒有題目，換幾個字試試看。"}</p>`
       +(has.length&&no.length?`<p class="warn">還沒有題目的字：<b>${no.join(" ")}</b></p>`:"")
       +(has.length&&ne<4?`<p class="warn">題目比較少，這一疊作業會比較薄；多加幾個字會更好玩。</p>`:"");
-    act.innerHTML=has.length?`<button class="big" id="st">開始改作業</button><button class="big alt" id="mk">產生學生練習網頁和 QR code</button>`:"";
-    if(has.length){$("st").onclick=()=>intro();$("mk").onclick=()=>{locked=true;try{history.replaceState(null,"","#"+linkOf().split("#")[1])}catch(e){}corner();share();intro()}}
+    const off=has.length?"":" disabled";
+    act.innerHTML=`<button class="big" id="st"${off}>開始改作業</button><button class="big alt" id="mk"${off}>產生學生練習網頁和 QR code</button>`+(typed.length?"":`<button class="big alt" id="ex">先用範例生字試玩</button>`);
+    hint.textContent=has.length?"":"先在上面的格子輸入生字，就可以開始改作業。";
+    if(has.length){$("st").onclick=()=>{hint.textContent="";intro()};$("mk").onclick=()=>{hint.textContent="";locked=true;try{history.replaceState(null,"","#"+linkOf().split("#")[1])}catch(e){}corner();share();intro()}}
+    if($("ex"))$("ex").onclick=()=>{ta.value="再在候烏睛己顆隻哪座輕短鐘鬧";ta.oninput()};
   };
   ta.oninput=()=>{typed=parse(ta.value);save(typed.join(""));upd()};
   book.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const k=b.dataset.o;opt[k]=opt[k]?0:1;b.classList.toggle("on",!!opt[k]);b.setAttribute("aria-pressed",opt[k]?"true":"false");save(typed.join(""));upd()});
