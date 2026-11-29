@@ -129,6 +129,15 @@ h1{padding-right:0}.haveqr h1,.haveqr .sub{padding-right:124px}
 .note{font-size:14px;color:#666;text-align:left;margin:4px 0}.note.warn,.pv p.warn{color:#8a5a00}
 .ta{display:block;width:100%;margin:8px 0;padding:12px 14px;border:2px solid #cfd9c9;border-radius:12px;background:#fff;color:#2a1d12;font:400 26px/1.5 "Iansui","Noto Sans TC",serif;resize:vertical}
 .ta:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.swh{margin:16px 0 8px;text-align:left;font-weight:900;font-size:17px;color:#355e43}.swh small{margin-left:10px;font-weight:400;font-size:14px;color:#666}
+.sws{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:10px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:8px 12px 8px 14px;border:2px solid #d3d3cf;border-radius:14px;background:#f3f2ee;color:#77756f;font:inherit;text-align:left;cursor:pointer}
+.sw b{display:block;font-size:17px}.sw small{display:block;font-size:13px;line-height:1.35}
+.sw i{flex:none;position:relative;width:76px;height:36px;border-radius:999px;background:#a9aba9;color:#fff;font:900 16px/36px "Noto Sans TC",sans-serif;font-style:normal;text-align:right;padding:0 12px;transition:background .2s}
+.sw i::before{content:"";position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}
+.sw.on{border-color:#2f8f5b;background:#eef8f0;color:#2a1d12}.sw.on small{color:#4d6b55}
+.sw.on i{background:#2f8f5b;text-align:left}.sw.on i::before{transform:translateX(40px)}
+.sw:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .pv{min-height:1.6em;text-align:left}.pv p{margin:4px 0;font-size:15px;color:#333}.pv b{color:var(--red)}
 .line{position:relative}.dirt{position:absolute;inset:0;pointer-events:none;z-index:4}
 .cr{position:absolute;height:4px;border-radius:3px;transform:rotate(var(--r));transition:transform .5s ease-out,opacity .5s;box-shadow:0 1px 1px rgba(0,0,0,.25)}
@@ -549,14 +558,14 @@ function save(t){try{localStorage.setItem("gzW",JSON.stringify({t,f:flags()}))}c
 function pick(){
   $("hud").hidden=true;fb.innerHTML="";hint.textContent="";locked=false;corner();try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
   let typed=chars.slice();
-  const tg=(k,t)=>`<button class="chip2${opt[k]?" on":""}" data-o="${k}" aria-pressed="${opt[k]?"true":"false"}">${t}</button>`;
+  const tg=(k,t,d)=>`<button class="sw${opt[k]?" on":""}" data-o="${k}" role="switch" aria-checked="${opt[k]?"true":"false"}"><span><b>${t}</b><small>${d}</small></span><i>${opt[k]?"開":"關"}</i></button>`;
   book.innerHTML=`<div class="end"><div class="rank">今天要改哪些生字的作業？</div>
    ${OLD?`<p class="note warn">這是舊版的連結。請老師在下面輸入生字，重新產生練習網頁和 QR code。</p>`:""}
    <p class="note">把這次要練習的生字打在下面，可以直接貼上一整串，不用分隔。</p>
    <textarea id="ta" class="ta" rows="3" placeholder="例如：待蝸牛牠吞寸碌奔彈簧" aria-label="輸入要練習的生字">${typed.join("")}</textarea>
    <div id="pv" class="pv" aria-live="polite"></div>
-   <div class="pk"><span>加料</span><div>${tg("nm","沒寫姓名、座號")}${tg("ms","橡皮擦屑、飯粒")}${tg("id","成語填空")}</div></div>
-   <p class="note">加料可以開或關：有的作業沒寫姓名或座號、有的簿本髒髒的要先清乾淨、還有成語填空要判斷代號。</p>
+   <p class="swh">加料關卡<small>點一下可以開或關</small></p>
+   <div class="sws">${tg("nm","沒寫姓名、座號","有的作業忘了寫，要打問號")}${tg("ms","橡皮擦屑、飯粒","簿本髒髒的，要先清乾淨")}${tg("id","成語填空","判斷學生填的代號對不對")}</div>
    <details class="how"><summary>老師怎麼改作業？</summary><div class="rules"><div><b>① 圈錯字</b>點一下寫錯的字，紅筆就會圈起來。</div>
    <div><b>② 改正確</b>按「改好了」，再選出正確的字。</div>
    <div><b>③ 小心陷阱</b>有些作業完全沒錯，亂圈會扣分！</div>
@@ -574,7 +583,7 @@ function pick(){
     if($("ex"))$("ex").onclick=()=>{ta.value="再在候烏睛己顆隻哪座輕短鐘鬧";ta.oninput()};
   };
   ta.oninput=()=>{typed=parse(ta.value);save(typed.join(""));upd()};
-  book.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const k=b.dataset.o;opt[k]=opt[k]?0:1;b.classList.toggle("on",!!opt[k]);b.setAttribute("aria-pressed",opt[k]?"true":"false");save(typed.join(""));upd()});
+  book.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const k=b.dataset.o;opt[k]=opt[k]?0:1;b.classList.toggle("on",!!opt[k]);b.setAttribute("aria-checked",opt[k]?"true":"false");b.querySelector("i").textContent=opt[k]?"開":"關";save(typed.join(""));upd()});
   upd();
 }
 $("snd").onclick=()=>{snd=!snd;$("snd").textContent="聲音："+(snd?"開":"關");if(snd)audio()};
