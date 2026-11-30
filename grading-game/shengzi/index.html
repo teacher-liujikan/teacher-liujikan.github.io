@@ -548,7 +548,7 @@ function intro(){
 <g transform="translate(430 196) rotate(-18)"><rect x="0" y="-6" width="120" height="12" rx="4" fill="#d7263d"/><path d="M0 -6 L-18 0 L0 6Z" fill="#efe6d0"/><path d="M-18 0 L-10 -3 L-10 3Z" fill="#8f1424"/></g>
 </svg><div class="rank">噹──噹──噹──噹──</div>
    <p class="story">上課鐘響了，小朋友都去上科任課了。<br>今天，你是<b>代課的國語老師</b>。<br>桌上有<b>一疊國語作業</b>，要趕在下一節課前改完！</p></div>`;
-  corner();if(chars.length)book.querySelector(".story").insertAdjacentHTML("beforeend",`<br>今天要改的生字：<b>${label()}</b>`);
+  corner();
   act.innerHTML=`<button class="big" id="st">坐下來，拿起紅筆</button><button class="big alt" id="tch">${locked?"我是老師，要換生字":"重新輸入生字"}</button>`;$("st").onclick=()=>{chime();start()};$("tch").onclick=pick;
 }
 function label(){return chars.slice(0,10).join("")+(chars.length>10?"…等 "+chars.length+" 個字":"")}
@@ -569,7 +569,7 @@ function corner(){
   document.querySelector(".wrap").classList.add("haveqr");c.hidden=false;qr($("qrs"),160);$("qrl").textContent="生字 "+chars.length+" 個";
 }
 function share(){
-  $("ovt").textContent="學生練習網頁："+label();qr($("ovq"),260);$("ovl").textContent=linkOf();$("ov").classList.add("on");
+  $("ovt").textContent="學生練習網頁（共 "+chars.length+" 個生字）";qr($("ovq"),260);$("ovl").textContent=linkOf();$("ov").classList.add("on");
 }
 function save(t){try{localStorage.setItem("gzW",JSON.stringify({t,f:flags()}))}catch(e){}}
 function pick(){
