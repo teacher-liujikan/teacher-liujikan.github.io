@@ -28,9 +28,12 @@ h1{margin:0;font-size:clamp(24px,4vw,34px);font-weight:900;text-wrap:balance}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 .now .lbl{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.08em}
 .now .ttl{font-size:clamp(18px,2.6vw,24px);font-weight:900;min-width:0}
-.now .bar{grid-column:1/-1;height:10px;background:var(--line);border-radius:99px;overflow:hidden}
-.now .bar i{display:block;height:100%;width:0;background:var(--go);transition:width .25s linear}
-.now .t{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px}
+.now .seekrow{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.now input[type=range]{flex:1 1 260px;min-width:0;height:32px;accent-color:var(--go);cursor:pointer}
+.now input[type=range]:disabled{cursor:default;opacity:.5}
+.now .jump{font:inherit;font-weight:700;font-size:15px;border:2px solid var(--line);background:var(--bg);color:var(--fg);border-radius:10px;padding:6px 12px;cursor:pointer}
+.now .jump:disabled{opacity:.5;cursor:default}
+.now .t{font-variant-numeric:tabular-nums;color:var(--muted);font-size:15px;min-width:92px;text-align:right}
 .now .stop{font:inherit;font-weight:900;font-size:18px;border:none;border-radius:12px;padding:10px 18px;background:var(--accent);color:#fff;cursor:pointer}
 .now .stop:disabled{background:var(--line);color:var(--muted);cursor:default}
 
@@ -89,14 +92,18 @@ summary{font-weight:900;cursor:pointer;font-size:18px}
       <h1>小紅帽森林冒險・音樂台</h1>
       <p class="sub">照演出順序排好，綠框是下一個要播的。看到「時機」那句台詞說完，就按播放。叢林歌由全班自己唱，不用播；黃色虛線框是老師要說的話。</p>
     </div>
-    <div class="keys"><kbd>空白鍵</kbd> 播放／停止下一個　<kbd>↑</kbd><kbd>↓</kbd> 換一個</div>
+    <div class="keys"><kbd>空白鍵</kbd> 播放／停止下一個　<kbd>↑</kbd><kbd>↓</kbd> 換一個　<kbd>←</kbd><kbd>→</kbd> 倒退／前進 5 秒</div>
   </header>
 
   <div class="now" aria-live="polite">
     <div><div class="lbl">正在播放</div><div class="ttl" id="nowTitle">（還沒播放）</div></div>
     <button class="stop" id="stopBtn" disabled>■ 停止</button>
-    <div class="bar"><i id="nowBar"></i></div>
-    <div class="t" id="nowTime">0:00 / 0:00</div>
+    <div class="seekrow">
+      <button class="jump" id="back5" disabled aria-label="倒退 5 秒">« 5 秒</button>
+      <input type="range" id="seek" min="0" max="1000" step="1" value="0" disabled aria-label="播放進度">
+      <button class="jump" id="fwd5" disabled aria-label="前進 5 秒">5 秒 »</button>
+      <div class="t" id="nowTime">0:00 / 0:00</div>
+    </div>
   </div>
 
   <div class="cues" id="cues"></div>
@@ -180,7 +187,7 @@ function play(i){
   const p=m.play();if(p&&p.catch)p.catch(()=>{});
   e.card.dataset.played="1";
   document.getElementById("nowTitle").textContent=`${i+1}．${c.act}・${c.name}`;
-  document.getElementById("stopBtn").disabled=false;
+  document.getElementById("stopBtn").disabled=false;seekEnabled(true);
   mark();
   e.card.scrollIntoView({block:"nearest",behavior:"smooth"});
 }
@@ -191,7 +198,7 @@ function stop(instant){
   clearInterval(fadeTimer);
   current=null;
   document.getElementById("nowTitle").textContent="（已停止）";
-  document.getElementById("stopBtn").disabled=true;mark();
+  document.getElementById("stopBtn").disabled=true;seekEnabled(false);mark();
   const end=()=>{clearInterval(fadeTimer);try{m.pause()}catch(e){}try{m.volume=1}catch(e){}};
   if(instant){end();return}
   /* 快速淡出；平板（iPad）不能調音量，所以最多 0.5 秒一定停 */
@@ -209,11 +216,20 @@ function mark(){
   });
 }
 
+const seek=document.getElementById("seek");let dragging=false;
+function seekEnabled(on){["seek","back5","fwd5"].forEach(id=>document.getElementById(id).disabled=!on)}
+seek.addEventListener("input",()=>{if(!current)return;dragging=true;const m=media();
+  document.getElementById("nowTime").textContent=fmt(seek.value/1000*(m.duration||0))+" / "+fmt(m.duration)});
+seek.addEventListener("change",()=>{if(!current){dragging=false;return}const m=media();
+  if(m.duration)m.currentTime=seek.value/1000*m.duration;dragging=false});
+function jump(d){if(!current)return;const m=media();if(!m.duration)return;m.currentTime=Math.min(Math.max(0,m.currentTime+d),m.duration-0.05)}
+document.getElementById("back5").addEventListener("click",()=>jump(-5));
+document.getElementById("fwd5").addEventListener("click",()=>jump(5));
 function tick(){
   if(current){const m=media();
-    document.getElementById("nowBar").style.width=(m.duration?m.currentTime/m.duration*100:0)+"%";
-    document.getElementById("nowTime").textContent=fmt(m.currentTime)+" / "+fmt(m.duration);
-    if(m.ended){current=null;document.getElementById("nowTitle").textContent="（播完了）";document.getElementById("stopBtn").disabled=true;mark()}
+    if(!dragging){seek.value=m.duration?Math.round(m.currentTime/m.duration*1000):0;
+      document.getElementById("nowTime").textContent=fmt(m.currentTime)+" / "+fmt(m.duration);}
+    if(m.ended){current=null;document.getElementById("nowTitle").textContent="（播完了）";document.getElementById("stopBtn").disabled=true;seekEnabled(false);mark()}
   }
   requestAnimationFrame(tick);
 }
@@ -221,8 +237,10 @@ requestAnimationFrame(tick);
 
 document.getElementById("stopBtn").addEventListener("click",()=>stop());
 document.addEventListener("keydown",e=>{
-  if(e.target.closest("select"))return;
+  if(e.target.closest("select,input"))return;
   if(e.key===" "){e.preventDefault();if(current)stop();else play(nextIdx)}
+  else if(e.key==="ArrowLeft"&&current){e.preventDefault();jump(-5)}
+  else if(e.key==="ArrowRight"&&current){e.preventDefault();jump(5)}
   else if(e.key==="ArrowDown"){e.preventDefault();nextIdx=Math.min(CUES.length-1,nextIdx+1);mark();els[CUES[nextIdx].id].card.scrollIntoView({block:"nearest",behavior:"smooth"})}
   else if(e.key==="ArrowUp"){e.preventDefault();nextIdx=Math.max(0,nextIdx-1);mark();els[CUES[nextIdx].id].card.scrollIntoView({block:"nearest",behavior:"smooth"})}
 });
