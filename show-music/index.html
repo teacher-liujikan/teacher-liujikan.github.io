@@ -105,13 +105,14 @@ const SRC={
   A:{label:"地震舞：Jisoo《Earthquake》",src:"media/track-a.mp3"},
   B:{label:"刷牙歌",src:"media/track-b.mp3"},
   C:{label:"國家級地震警報",src:"media/track-c.mp3"},
+  D:{label:"Good Night Ojosama 表演版（獨白＋やれやれ＋晚安＋0.75 倍副歌）",src:"media/ojosama-show.mp3"},
   V:{label:"影片：晚安大小姐 0.75 倍速練習版（46 秒）",src:"media/ojosama.mp4",video:true},
 };
 const CUES=[
  {id:"alarm",act:"第三幕",name:"國家級地震警報",def:"C",when:["大野狼：",["（累倒在地）這房子……也太硬了吧……"]," 說完"],after:"大家緊張抱頭，三隻小豬下場，左側台的女生準備上場。"},
  {id:"quake",act:"第三幕",name:"地震舞 Jisoo《Earthquake》",def:"A",when:["全體：",["趴下！掩護！穩住！"]," 說完"],after:"女生上場跳地震舞。"},
  {id:"tooth",act:"第五幕",name:"刷牙歌",def:"B",when:["男生們：",["我們教你！"],"（超級英雄式落地）之後"],after:"男生們跳刷牙歌。"},
- {id:"ojosama",act:"第六幕",name:"Good Night Ojosama",def:"V",when:["小紅帽：",["你最需要！刷完牙就去睡覺！"],"　小動物們上場、安靜站好後"],after:"音樂先放著，小紅帽輕聲哄奶奶睡覺；說完「晚安，我親愛的奶奶」、全班做睡覺動作停兩秒後，接副歌全班一起跳。"},
+ {id:"ojosama",act:"第六幕",name:"Good Night Ojosama 表演版",def:"D",when:["小紅帽：",["你最需要！刷完牙就去睡覺！"],"　小動物們上場、安靜站好後"],after:"0:00–0:17 是錄好的獨白，小紅帽跟著對嘴、做動作；「やれやれ」後是「晚安，我親愛的奶奶」，接著 0.75 倍速副歌，全班一起跳。"},
 ];
 const KEY="ojosama-cue-map-v1";
 let map={};try{map=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
