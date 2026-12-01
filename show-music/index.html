@@ -62,6 +62,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .speed button.on{border-color:var(--go);background:var(--go-soft)}
 button:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
 
+.say{background:var(--warn-soft);border:2px dashed var(--warn);border-radius:16px;padding:14px 18px;display:grid;gap:4px}
+.say-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.say-tag{font-weight:900;color:var(--warn);font-size:16px;letter-spacing:.06em}
+.say-line{font-size:clamp(22px,3.6vw,32px);font-weight:900;line-height:1.25;font-family:"Baloo 2","Arial Rounded MT Bold",var(--zh)}
+.say .when,.say .after{grid-column:auto}
 details{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px 16px}
 summary{font-weight:900;cursor:pointer;font-size:18px}
 .set{display:grid;gap:10px;margin-top:12px}
@@ -82,7 +87,7 @@ summary{font-weight:900;cursor:pointer;font-size:18px}
   <header>
     <div>
       <h1>小紅帽森林冒險・音樂台</h1>
-      <p class="sub">照演出順序排好，綠框是下一個要播的。看到「時機」那句台詞說完，就按播放。叢林歌由全班自己唱，不用播。</p>
+      <p class="sub">照演出順序排好，綠框是下一個要播的。看到「時機」那句台詞說完，就按播放。叢林歌由全班自己唱，不用播；黃色虛線框是老師要說的話。</p>
     </div>
     <div class="keys"><kbd>空白鍵</kbd> 播放／停止下一個　<kbd>↑</kbd><kbd>↓</kbd> 換一個</div>
   </header>
@@ -114,6 +119,10 @@ const CUES=[
  {id:"tooth",act:"第五幕",name:"刷牙歌",def:"B",when:["男生們：",["我們教你！"],"（超級英雄式落地）之後"],after:"男生們跳刷牙歌。"},
  {id:"ojosama",act:"第六幕",name:"Good Night Ojosama 表演版",def:"D",when:["小紅帽：",["你最需要！刷完牙就去睡覺！"],"　小動物們上場、安靜站好後"],after:"0:00–0:17 是錄好的獨白，小紅帽跟著對嘴、做動作；「やれやれ」後是「晚安，我親愛的奶奶」，接著 0.75 倍速副歌，全班一起跳。"},
 ];
+const SAYS=[
+ {before:"alarm",act:"第二幕",when:["全體小動物：",["（站起來）出發！"]," 之後"],after:"老師說完，全班自己唱跳《Walking in the Jungle》（不用播音樂）。"},
+ {before:"tooth",act:"第四幕",when:["三隻小豬下場、全班從左邊上場","之後"],after:"老師說完，全班自己唱跳《Walking in the Jungle》（不用播音樂）。"},
+];
 const KEY="ojosama-cue-map-v1";
 let map={};try{map=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
 const srcOf=c=>c.def;
@@ -127,6 +136,12 @@ function fmt(s){if(!isFinite(s))return"0:00";s=Math.max(0,Math.round(s));return 
 function render(){
   const box=document.getElementById("cues");box.innerHTML="";
   CUES.forEach((c,i)=>{
+    SAYS.filter(x=>x.before===c.id).forEach(x=>{
+      const w=x.when.map(p=>Array.isArray(p)?`<q>${p[0]}</q>`:p).join("");
+      const sd=document.createElement("div");sd.className="say";
+      sd.innerHTML=`<div class="say-head"><span class="act">${x.act}</span><span class="say-tag">老師要說</span></div><div class="say-line" lang="en">Let's take a walk in the jungle.</div><div class="when"><b>時機：</b>${w}</div><div class="after">${x.after}</div>`;
+      box.appendChild(sd);
+    });
     const k=srcOf(c),s=SRC[k];
     const d=document.createElement("div");d.className="cue";d.id="cue-"+c.id;
     const when=c.when.map(p=>Array.isArray(p)?`<q>${p[0]}</q>`:p).join("");
