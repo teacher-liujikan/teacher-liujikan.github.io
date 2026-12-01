@@ -82,7 +82,7 @@ summary{font-weight:900;cursor:pointer;font-size:18px}
   <header>
     <div>
       <h1>小紅帽森林冒險・音樂台</h1>
-      <p class="sub">照演出順序排好，綠框是下一個要播的。看到「時機」那句台詞說完，就按播放。</p>
+      <p class="sub">照演出順序排好，綠框是下一個要播的。看到「時機」那句台詞說完，就按播放。叢林歌由全班自己唱，不用播。</p>
     </div>
     <div class="keys"><kbd>空白鍵</kbd> 播放／停止下一個　<kbd>↑</kbd><kbd>↓</kbd> 換一個</div>
   </header>
@@ -96,37 +96,26 @@ summary{font-weight:900;cursor:pointer;font-size:18px}
 
   <div class="cues" id="cues"></div>
 
-  <details id="settings">
-    <summary>音檔設定（每一個時機用哪個檔案）</summary>
-    <div class="set">
-      <p class="note">傳上來的檔名沒有顯示出來，下面是我依長度和聲音判斷的。如果哪一首配錯了，在這裡換掉就好，這台電腦會記住。</p>
-      <div id="map"></div>
-      <div class="files" id="files"></div>
-    </div>
-  </details>
 </div>
 
 <audio id="audio" preload="auto"></audio>
 
 <script>
 const SRC={
-  A:{label:"音檔 A（17 秒，有人聲的歌）",src:"media/track-a.mp3"},
-  B:{label:"音檔 B（51 秒，舞曲）",src:"media/track-b.mp3"},
-  C:{label:"音檔 C（5 秒，三聲嗶嗶）",src:"media/track-c.mp3"},
+  A:{label:"地震舞：Jisoo《Earthquake》",src:"media/track-a.mp3"},
+  B:{label:"刷牙歌",src:"media/track-b.mp3"},
+  C:{label:"國家級地震警報",src:"media/track-c.mp3"},
   V:{label:"影片：晚安大小姐 0.75 倍速練習版（46 秒）",src:"media/ojosama.mp4",video:true},
 };
 const CUES=[
- {id:"jungle1",act:"第二幕",name:"叢林歌（遇到小豬）",def:"A",when:["小紅帽：",["大家一起出發吧！"],"　全體：",["出發！"]," 說完"],after:"全班排隊唱跳，唱到「What's that?」定格，側台發出豬叫聲。"},
- {id:"alarm",act:"第三幕",name:"國家級地震警報",def:"C",when:["大野狼：",["（累倒在地）這房子……也太硬了吧……"]," 說完"],after:"台上的人愣住、左右張望；左側台 9～16 號準備上場。"},
- {id:"quake",act:"第三幕",name:"地震舞",def:"B",when:["全體：",["趴下！掩護！穩住！"]," 說完"],after:"9～16 號從左側台上場跳舞，三隻小豬在原位趴下、掩護、穩住。"},
- {id:"jungle2",act:"第四幕",name:"叢林歌（遇到巫婆）",def:"A",when:["三隻小豬：",["我們也要去！"],"　五個人從左邊下場後"],after:"全班從左邊排隊上場，唱到「What's that?」定格，右側台傳來巫婆笑聲。"},
- {id:"tooth",act:"第五幕",name:"刷牙歌",def:"",when:["大野狼：",["那……刷牙要怎麼刷？"],"　全體：",["我們教你！"]," 說完"],after:"1～8 號跳刷牙歌，大野狼在最前面慢半拍學。"},
- {id:"jungle3",act:"第六幕",name:"叢林歌（遇到奶奶）",def:"A",when:["小紅帽：",["糟糕，奶奶還在等我們！大家出發！"]," 說完"],after:"全班（奶奶除外）排隊唱，唱到「What's that?」定格，右側台傳來奶奶的叫聲。"},
- {id:"ojosama",act:"第六幕",name:"Good Night Ojosama 副歌",def:"V",when:["小紅帽：",["晚安，我親愛的奶奶。"],"　全班做睡覺動作、停兩秒後"],after:"左側台的小朋友上場，全班排三排一起跳。"},
+ {id:"alarm",act:"第三幕",name:"國家級地震警報",def:"C",when:["大野狼：",["（累倒在地）這房子……也太硬了吧……"]," 說完"],after:"大家緊張抱頭，三隻小豬下場，左側台的女生準備上場。"},
+ {id:"quake",act:"第三幕",name:"地震舞 Jisoo《Earthquake》",def:"A",when:["全體：",["趴下！掩護！穩住！"]," 說完"],after:"女生上場跳地震舞。"},
+ {id:"tooth",act:"第五幕",name:"刷牙歌",def:"B",when:["男生們：",["我們教你！"],"（超級英雄式落地）之後"],after:"男生們跳刷牙歌。"},
+ {id:"ojosama",act:"第六幕",name:"Good Night Ojosama",def:"V",when:["小紅帽：",["你最需要！刷完牙就去睡覺！"],"　小動物們上場、安靜站好後"],after:"音樂先放著，小紅帽輕聲哄奶奶睡覺；說完「晚安，我親愛的奶奶」、全班做睡覺動作停兩秒後，接副歌全班一起跳。"},
 ];
 const KEY="ojosama-cue-map-v1";
 let map={};try{map=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
-const srcOf=c=>(c.id in map?map[c.id]:c.def);
+const srcOf=c=>c.def;
 
 const audio=document.getElementById("audio");
 let current=null, nextIdx=0, fadeTimer=null, rate=1;
@@ -145,7 +134,7 @@ function render(){
       <button class="play" ${s?"":"disabled"}>▶ 播放</button>
       <div class="when"><b>時機：</b>${when}</div>
       <div class="after">播放時：${c.after}</div>
-      ${s?"":`<div class="missing">還沒有這首的音檔，請在下方「音檔設定」選一個，或再傳給我</div>`}
+      ${s?"":`<div class="missing">還沒有這首的音檔</div>`}
       ${s&&s.video?`<div class="vid"><video playsinline preload="metadata" src="${s.src}"></video><div class="speed"><button data-rate="1" class="on">練習速度（影片原本的 0.75 倍）</button><button data-rate="1.3333">正常速度</button></div></div>`:""}`;
     box.appendChild(d);
     const btn=d.querySelector(".play");
@@ -244,7 +233,7 @@ function renderSettings(){
     audio.onended=()=>{b.textContent="▶ 試聽"};
   }));
 }
-render();renderSettings();
+render();
 </script>
 
 </body>
