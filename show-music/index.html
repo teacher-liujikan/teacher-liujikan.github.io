@@ -70,6 +70,7 @@ button:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
 .say-row{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap}
 .speak{font:inherit;font-weight:900;font-size:18px;border:none;border-radius:12px;padding:10px 18px;background:var(--warn);color:#fff;cursor:pointer;flex:none}
 .speak.on{opacity:.75}
+.speak.alt{background:transparent;color:var(--warn);border:2px solid var(--warn);font-size:15px;padding:8px 14px}
 .say-tag{font-weight:900;color:var(--warn);font-size:16px;letter-spacing:.06em}
 .say-line{font-size:clamp(22px,3.6vw,32px);font-weight:900;line-height:1.25;font-family:"Baloo 2","Arial Rounded MT Bold",var(--zh)}
 .say .when,.say .after{grid-column:auto}
@@ -151,6 +152,16 @@ function pickVoice(){
   for(const n of PREFER){const v=en.find(v=>v.name.includes(n));if(v)return v}
   return en.find(v=>/en[-_]US/i.test(v.lang))||en[0]||null;
 }
+/* 老師自己錄的「Let's take a walk in the jungle.」 */
+const teacherAudio=new Audio("media/teacher-jungle.mp3");teacherAudio.preload="auto";
+function playTeacher(btn){
+  stop(true);try{speechSynthesis.cancel()}catch(e){}
+  document.querySelectorAll(".speak:not(.alt)").forEach(b=>{b.classList.remove("on");b.textContent="▶ 播放老師錄音"});
+  try{teacherAudio.pause();teacherAudio.currentTime=0}catch(e){}
+  btn.classList.add("on");btn.textContent="■ 播放中…";
+  teacherAudio.onended=teacherAudio.onerror=()=>{btn.classList.remove("on");btn.textContent="▶ 播放老師錄音"};
+  const p=teacherAudio.play();if(p&&p.catch)p.catch(()=>{btn.classList.remove("on");btn.textContent="▶ 播放老師錄音"});
+}
 function speakLine(btn){
   if(!("speechSynthesis" in window)){btn.textContent="這台裝置不支援語音";return}
   try{
@@ -159,9 +170,9 @@ function speakLine(btn){
     u.lang="en-US";u.rate=0.88;u.pitch=1.4;u.volume=1;
     const v=pickVoice();if(v)u.voice=v;
     btn.classList.add("on");btn.textContent="■ 念中…";
-    u.onend=u.onerror=()=>{btn.classList.remove("on");btn.textContent="▶ 念出來"};
+    u.onend=u.onerror=()=>{btn.classList.remove("on");btn.textContent="內建語音"};
     speechSynthesis.speak(u);
-  }catch(e){btn.textContent="▶ 念出來"}
+  }catch(e){btn.textContent="內建語音"}
 }
 function fmt(s){if(!isFinite(s))return"0:00";s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
 
@@ -171,9 +182,10 @@ function render(){
     SAYS.filter(x=>x.before===c.id).forEach(x=>{
       const w=x.when.map(p=>Array.isArray(p)?`<q>${p[0]}</q>`:p).join("");
       const sd=document.createElement("div");sd.className="say";
-      sd.innerHTML=`<div class="say-head"><span class="act">${x.act}</span><span class="say-tag">老師要說</span></div><div class="say-row"><div class="say-line" lang="en">Let's take a walk in the jungle.</div><button class="speak" type="button">▶ 念出來</button></div><div class="when"><b>時機：</b>${w}</div><div class="after">${x.after}</div>`;
+      sd.innerHTML=`<div class="say-head"><span class="act">${x.act}</span><span class="say-tag">老師要說</span></div><div class="say-row"><div class="say-line" lang="en">Let's take a walk in the jungle.</div><button class="speak" type="button">▶ 播放老師錄音</button><button class="speak alt" type="button">內建語音</button></div><div class="when"><b>時機：</b>${w}</div><div class="after">${x.after}</div>`;
       box.appendChild(sd);
-      sd.querySelector(".speak").addEventListener("click",ev=>speakLine(ev.currentTarget));
+      sd.querySelector(".speak:not(.alt)").addEventListener("click",ev=>playTeacher(ev.currentTarget));
+      sd.querySelector(".speak.alt").addEventListener("click",ev=>speakLine(ev.currentTarget));
     });
     const k=srcOf(c),s=SRC[k];
     const d=document.createElement("div");d.className="cue";d.id="cue-"+c.id;
