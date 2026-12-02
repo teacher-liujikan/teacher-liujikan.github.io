@@ -89,6 +89,28 @@ input.t:focus,textarea:focus{outline:none;border-color:var(--green)}
 .gp button{border:3px solid transparent;background:#fff;border-radius:.9rem;padding:.5rem .2rem;box-shadow:var(--shadow);font-weight:900;font-size:1.6rem;color:var(--green-d);line-height:1.1}
 .gp button span{display:block;font-size:.75rem;font-weight:600;color:var(--muted)}
 .gp button.on{border-color:var(--green);background:var(--green-l)}
+/* pdf slide */
+.pdfgrid{grid-template-columns:1.55fr 1fr}
+.pvwrap{background:#dfe5da;border-radius:1rem;padding:.8rem;overflow:auto;min-height:0}
+.pdfside{gap:.6rem;overflow:auto}
+.pstep{display:flex;gap:.6rem;align-items:flex-start}
+.psn{flex:0 0 auto;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;font-weight:900}
+.chkline{font-size:.88rem;font-weight:700}
+.chkline .ok{color:var(--green)}.chkline .ng{color:var(--red)}
+.linkbtn{border:0;background:none;color:var(--blue);text-decoration:underline;padding:0;font-size:inherit}
+@media(max-width:900px),(max-height:520px){.pdfgrid{grid-template-columns:1fr}.pdfside{order:-1;overflow:visible}.pvwrap{max-height:62vh}}
+/* A4 document (preview + PDF) */
+.a4{background:#fff;color:#111;width:100%;max-width:794px;margin:0 auto .8rem;padding:36px 42px;box-shadow:0 2px 10px rgba(0,0,0,.15);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:13px;line-height:1.55}
+.a4 h1{font-size:19px;text-align:center;margin:0 0 4px}
+.a4 .meta{text-align:center;font-size:12.5px;margin-bottom:8px}
+.a4 table{width:100%;border-collapse:collapse;margin:4px 0 8px}
+.a4 td,.a4 th{border:1px solid #444;padding:4px 7px;vertical-align:top;text-align:left;font-size:12.5px}
+.a4 th{background:#eef3ea;width:26%;font-weight:700}
+.a4 .secth{background:#3f7d3a;color:#fff;font-weight:800;font-size:13.5px}
+.a4 .mem td{text-align:center}
+.a4 .v{white-space:pre-wrap}
+.a4 .empty{color:#c0392b;cursor:pointer}
+.a4 .foot{text-align:right;font-size:10.5px;color:#777;margin-top:6px}
 /* sheets */
 .sheets{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:.6rem}
 .sh{background:#fff;border-radius:.9rem;box-shadow:var(--shadow);border-left:.45rem solid;padding:.6rem .8rem;display:flex;gap:.6rem;align-items:center}
@@ -229,7 +251,8 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
   .clock{font-size:2.2rem}
   .lvl q{font-size:.92rem}
   .tri{grid-template-rows:none}
-  .paper{min-height:12rem}
+  .pvwrap{padding:.4rem}
+  .a4{padding:16px 14px;font-size:12px}
   .dots button:not(.mk){display:none}
   .dots{gap:.35rem;flex-wrap:nowrap;overflow-x:auto;justify-content:center}
   .dots button.mk{font-size:.72rem;padding:.15rem .5rem}
@@ -332,9 +355,9 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
         <div><b>植物醫師：數位診斷處方箋</b><br><span class="muted">人工觀察 → AI 分析 → 資料庫核實 → IPM 處方（第 12～15 頁）</span></div>
         <button class="btn" data-goto="11">📋 去寫</button>
       </div>
-      <div class="sh pad">
+      <div class="sh pad gopdf" style="cursor:pointer">
         <div class="shn" style="background:var(--purple)">📌</div>
-        <div><b>兩張都完成後，貼到 Padlet！</b><br><span class="muted">標題寫「第○組 WSQ」「第○組 診斷處方箋」，一組貼一次。按頁面上的「📌 整理…貼到 Padlet」就會幫你整理好。</span></div>
+        <div><b>兩張都完成後，下載 PDF 貼到 Padlet！</b><br><span class="muted">到「📄 PDF」那一頁預覽，按「⬇️ 下載 PDF」，再把 PDF 上傳到 Padlet（一組一份）。</span></div>
       </div>
     </div>
     <div class="muted">⏱ 老師用：點上面的階段切換計時，右上角的小計時器翻頁時也看得到。</div>
@@ -428,17 +451,19 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
   </section>
 
   <!-- 8 WSQ-Q -->
-  <section class="slide" data-st="1">
+  <section class="slide" data-st="1" data-mark="📌 貼WSQ">
     <h2><span class="L" style="background:var(--orange)">Q</span>WSQ｜Question：提問 <span class="tag t1">① 自學・小組</span></h2>
     <div class="card fcol" style="flex:1">
       <label class="f" for="q1">學完這兩個數位工具後，寫下一個你的發現或疑問：</label>
       <textarea class="sv" id="q1" placeholder="例如：如果 AI 的答案跟資料庫查到的不一樣，我要聽誰的？／為什麼有些病害在資料庫查不到照片？"></textarea>
     </div>
     <div class="row noprint">
-      <button class="btn" id="wsqcopy">📌 整理 WSQ 貼到 Padlet</button>
-      <span class="muted">貼文標題：「<b class="wsqtitle">第○組</b> WSQ」</span>
+      <button class="btn o" id="wsqpdf">⬇️ 下載 WSQ PDF</button>
+      <a class="btn p padletgo" href="#" target="_blank" rel="noopener">📌 開啟 Padlet 張貼</a>
+      <button class="btn g" data-goto="11">✅ 貼好了 → 接著寫處方箋</button>
       <span class="saved wsqsaved"></span>
     </div>
+    <div class="hint noprint">📌 Padlet 按 <b>＋</b> → <b>📎 上傳</b> → 選剛下載的 PDF（iPad 在「檔案」App 的「下載項目」）→ 標題寫「<b class="wsqtitle">第○組</b> WSQ」→ 發布。<span id="wsqmsg"></span></div>
   </section>
 
   <!-- 9 病例 -->
@@ -537,14 +562,26 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
   </section>
 
   <!-- 14 發布 -->
-  <section class="slide" data-st="3" id="sl-paper" data-mark="📌 發布">
-    <h2>📌 發布我們的診斷處方箋 <span class="tag t3">③ 組間互學</span></h2>
-    <div class="hint noprint">👀 這頁是<b>預覽</b>，會自動帶入第 12～15 頁填的內容。要填寫或修改，點各段的 <b>✏️ 填寫</b> 或紅字（未填）就會跳過去。</div>
-    <div class="paper" id="paper" style="flex:1"></div>
-    <div class="row noprint">
-      <button class="btn o" id="cprx">📌 整理處方箋貼到 Padlet</button>
-      <a class="btn p padletgo" id="padletbtn" href="#" target="_blank" rel="noopener">📌 前往 Padlet 發布</a>
-      <span class="muted">附上一張遠景＋一張特寫照片；紅字是還沒填的欄位。</span>
+  <section class="slide" data-st="3" id="sl-paper" data-mark="📄 PDF">
+    <h2>📄 預覽兩份學習單，下載 PDF 貼到 Padlet <span class="tag t3">③ 組間互學</span></h2>
+    <div class="body pdfgrid">
+      <div class="pvwrap" id="pvwrap"><div id="paper"></div></div>
+      <div class="fcol pdfside noprint">
+        <div class="card fcol">
+          <div class="pstep"><span class="psn">1</span><div><b>檢查預覽</b><br><span class="muted">紅字（未填）是還沒寫的，點一下就跳回去補。</span></div></div>
+          <div class="chkline" id="chkline"></div>
+        </div>
+        <div class="card fcol">
+          <div class="pstep"><span class="psn">2</span><div><b>下載 PDF</b><br><span class="muted">WSQ＋處方箋合成一個檔案</span></div></div>
+          <button class="btn o big" id="pdfbtn">⬇️ 下載 PDF</button>
+          <div id="pdfmsg" class="muted"></div>
+        </div>
+        <div class="card fcol">
+          <div class="pstep"><span class="psn">3</span><div><b>上傳到 Padlet</b><br><span class="muted">按 <b>＋</b> 新增貼文 → 點 <b>📎 上傳／附件</b> → 選剛下載的 PDF（iPad 在「檔案」App 的「下載項目」）→ 標題寫「<b class="wsqtitle">第○組</b> 數位植醫學習單」→ 發布</span></div></div>
+          <a class="btn p padletgo" id="padletbtn" href="#" target="_blank" rel="noopener">📌 開啟 Padlet</a>
+        </div>
+        <div class="muted">PDF 打不開時的備用：<button class="linkbtn" id="wsqcopy">複製 WSQ 文字</button>｜<button class="linkbtn" id="cprx">複製處方箋文字</button></div>
+      </div>
     </div>
   </section>
 
@@ -583,9 +620,9 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
     <div class="body c12">
       <div class="imgcell"><img class="fit zoom" src="img/S5-1.jpg" alt="作物病害三角" data-cap="作物病害三角：病原菌＋植物（寄主）＋環境條件"></div>
       <div class="tri">
-        <div class="c" style="border-color:var(--green)"><h4>🌱 寄主（植物）</h4><p>品種抗病性、生育時期、營養狀態。<b>AI 盲點</b>：不知道品種與管理歷史，可能把老葉自然老化當成病斑。</p></div>
-        <div class="c" style="border-color:var(--blue)"><h4>🌦 環境</h4><p>溫濕度、光照、土壤與排水。<b>AI 盲點</b>：沒有環境數據，容易把缺鎂、寒害等<b>非寄生性</b>障礙誤診為傳染病。</p></div>
-        <div class="c" style="border-color:var(--purple)"><h4>🦠 病原</h4><p>粉末孢子、菌泥、嵌紋、簇葉。<b>AI 盲點</b>：只比對外觀，缺顯微證據，也看不出擴散動態。</p></div>
+        <div class="c" style="border-color:var(--green)"><h4>🌱 寄主（植物）</h4><p>品種抗病性、生育時期、營養狀態。<br><b>🤖 AI 盲點</b>：不知道品種與管理歷史，可能把老葉自然老化當成病斑。</p></div>
+        <div class="c" style="border-color:var(--blue)"><h4>🌦 環境</h4><p>溫濕度、光照、土壤與排水。<br><b>🤖 AI 盲點</b>：沒有環境數據，容易把缺鎂、寒害等<b>非寄生性</b>障礙誤診為傳染病。</p></div>
+        <div class="c" style="border-color:var(--purple)"><h4>🦠 病原</h4><p>粉末孢子、菌泥、嵌紋、簇葉。<br><b>🤖 AI 盲點</b>：只比對外觀，缺顯微證據，也看不出擴散動態。</p></div>
       </div>
     </div>
     <div class="hint big">🎯 <b>核心總結</b>：數位工具是<b>輔助</b>，最終診斷要回到「寄主＋環境＋病原」的科學邏輯，再用資料庫核實。</div>
@@ -655,7 +692,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
 /* ====== 老師設定區 ====== */
 const CONFIG = {
   video: "https://youtu.be/5by769JiXMw",  // 微影片：YouTube 網址或 .mp4；留空顯示「老師播放」
-  padlet: "",   // Padlet 看板網址；留空時按鈕提示「請等老師公布」
+  padlet: "https://padlet.com/tntcsh/115-1-s0260671bigd7j8jw4d3",   // Padlet 看板網址；留空時按鈕提示「請等老師公布」
   pageURL: "https://teacher-liujikan.github.io/agri-aidoc/"
 };
 /* ======================= */
@@ -873,9 +910,84 @@ function rxText(){ const g=grp(), r=rxOf(), c=g?CASES[g]:null;
 }
 const RXS = slides.findIndex(x=>x.querySelector("#rx-part"));
 const isSec=(k,v)=>v===""&&/^[一二三四]、/.test(k);
-function renderPaper(){ const rows=rxText(); let h=`<h3>📋 ${esc(rows[0][1])}</h3><div class="hd muted" style="white-space:pre-line">${esc(rows[1][1])}</div>`;
-  let sec=-1; rows.slice(2).forEach(([k,v])=>{ if(isSec(k,v)){ sec++; h+=`<div class="sec">${esc(k)}<button class="ed noprint" data-goto="${RXS+sec}">✏️ 填寫</button></div>`; } else h+=`<div>・${esc(k)}：${v?`<span>${esc(v)}</span>`:`<span class="empty" data-goto="${RXS+sec}">（未填）</span>`}</div>`; });
-  $("paper").innerHTML=h; $("padletbtn").href=CONFIG.padlet||"#"; }
+const WSQS = slides.findIndex(x=>x.dataset.mark && x.dataset.mark.includes("WSQ"));
+const ev=(v,go)=>v&&String(v).trim()?`<span class="v">${esc(v)}</span>`:`<span class="empty" data-goto="${go}">（未填）</span>`;
+function docHTML(which){ const g=grp(), c=g?CASES[g]:null, w=st.wsq, r=rxOf(), T=st.team;
+  const head=`<div class="meta">班級：${esc(T.class||"＿＿")}　組別：${esc(T.team||"＿＿")}　病例：${g||"＿"}（${c?esc(c.crop):"＿"}）　日期：${new Date().toLocaleDateString("zh-TW")}</div>`;
+  const m=st.team.m.filter(x=>x.seat||x.name);
+  const mem=`<table class="mem"><tr><td class="secth" colspan="4">組員名單</td></tr><tr><th style="width:auto;text-align:center">座號</th><th style="width:auto;text-align:center">姓名</th><th style="width:auto;text-align:center">座號</th><th style="width:auto;text-align:center">姓名</th></tr>${
+    (m.length?m:[{}]).reduce((a,x,i,arr)=>{ if(i%2) return a; const y=arr[i+1]||{}; return a+`<tr><td>${esc(x.seat||"")}</td><td>${esc(x.name||"")}${x.role?`（${esc(x.role)}）`:""}</td><td>${esc(y.seat||"")}</td><td>${esc(y.name||"")}${y.role?`（${esc(y.role)}）`:""}</td></tr>`; },"")}</table>`;
+  const ord=(w.ord||[]).length?(w.ord||[]).map(i=>ORD_ITEMS[i].slice(0,1)).join(" → "):"";
+  const R=RXS;
+  const p1=`<div class="a4"><h1>【WSQ 自學紀錄單】數位植醫：AI 與農業病蟲害智能管理決策系統的診斷實戰</h1>${head}${mem}
+  <table><tr><td class="secth" colspan="2">W（Watch）觀察及記錄</td></tr>
+  <tr><th>1. 病蟲害諮詢點選順序</th><td>${ev(ord,WSQS)}</td></tr>
+  <tr><th>2. 提供病蟲害諮詢的作物</th><td>${ev(w.w2,WSQS)}</td></tr>
+  <tr><th>3. 提問應補充的資訊</th><td>${ev((w.w3||[]).join("、"),WSQS)}</td></tr>
+  <tr><td class="secth" colspan="2">S（Summarize）重點歸納</td></tr>
+  <tr><th>1. 我們的關鍵字</th><td>${ev(w.s1,WSQS+1)}</td></tr>
+  <tr><th>2. 我們的 AI 提問</th><td>${ev(w.s2,WSQS+1)}</td></tr>
+  <tr><td class="secth" colspan="2">Q（Question）提問</td></tr>
+  <tr><th>我們想問</th><td>${ev(w.q1,WSQS+2)}</td></tr></table>
+  <div class="foot">農業概論｜植物保護｜第三節 四大病原病徵觀察-2</div></div>`;
+  const p2=`<div class="a4"><h1>植物醫師：數位診斷處方箋</h1>${head}
+  <div class="meta">組員：${esc(memberText()||"（未登記）")}</div>
+  <table><tr><td class="secth" colspan="2">一、臨床觀察（人工觀察證據）</td></tr>
+  <tr><th>受害部位</th><td>${ev((r.part||[]).join("、"),R)}</td></tr>
+  <tr><th>顏色變化</th><td>${ev(r["rx-color"],R)}</td></tr>
+  <tr><th>組織變化</th><td>${ev(r["rx-tissue"],R)}</td></tr>
+  <tr><th>特殊分泌物</th><td>${ev(r["rx-ooze"],R)}</td></tr>
+  <tr><th>初步判斷（病原）</th><td>${ev(r.guess,R)}</td></tr>
+  <tr><th>判斷理由</th><td>${ev(r["rx-why"],R)}</td></tr>
+  <tr><td class="secth" colspan="2">二、AI 科技輔助（AI 分析對照）</td></tr>
+  <tr><th>AI 辨識初步結果</th><td>${ev(r["rx-ai"],R+1)}</td></tr>
+  <tr><th>AI 提到的關鍵特徵</th><td>${ev(r["rx-aikey"],R+1)}</td></tr>
+  <tr><th>與人工觀察一致嗎</th><td>${ev(r.agree,R+1)}</td></tr>
+  <tr><th>對 AI 的質疑或確認</th><td>${ev(r["rx-doubt"]||(r.agree==="是"?"一致":""),R+1)}</td></tr>
+  <tr><td class="secth" colspan="2">三、資料庫核實（正式診斷結果）</td></tr>
+  <tr><th>資料庫核實病名</th><td>${ev(r["rx-db"],R+2)}</td></tr>
+  <tr><th>學名／分類</th><td>${ev(r["rx-sci"],R+2)}</td></tr>
+  <tr><th>環境誘發因子</th><td>${ev(r["rx-env"],R+2)}</td></tr>
+  <tr><td class="secth" colspan="2">四、處方方案（IPM 防治建議）</td></tr>
+  <tr><th>耕作／物理防治</th><td>${ev(r["rx-c1"],R+3)}</td></tr>
+  <tr><th>生物／環境防治</th><td>${ev(r["rx-c2"],R+3)}</td></tr>
+  <tr><th>化學防治</th><td>${ev(r["rx-c3"],R+3)}</td></tr></table>
+  <div class="foot">資料來源：人工觀察＋AI（Gemini／Google Lens）＋農業病蟲害智能管理決策系統</div></div>`;
+  return which==="wsq"?p1:which==="rx"?p2:p1+p2;
+}
+function renderPaper(){ $("paper").innerHTML=docHTML();
+  const n=$("paper").querySelectorAll(".empty").length;
+  $("chkline").innerHTML = n ? `<span class="ng">還有 ${n} 個欄位未填</span>` : `<span class="ok">✔ 全部填好了！</span>`;
+  if(!st.team.team || !grp()) $("chkline").innerHTML += `<br><span class="ng">⚠️ 封面還沒選組別或病例</span>`; }
+$$(".gopdf").forEach(b=>b.addEventListener("click",()=>show(slides.findIndex(x=>x.id==="sl-paper"))));
+function loadJS(src){ return new Promise((ok,no)=>{ if(document.querySelector(`script[src="${src}"]`)){ ok(); return; } const sc=document.createElement("script"); sc.src=src; sc.onload=ok; sc.onerror=()=>no(new Error(src)); document.head.appendChild(sc); }); }
+let pdfBusy=false;
+async function makePDF(which,btn,msg,fname,label){ if(pdfBusy) return; pdfBusy=true; btn.textContent="⏳ 製作 PDF 中…"; msg.textContent="";
+  let host=null;
+  try{
+    await loadJS("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
+    await loadJS("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+    const tmp=document.createElement("div"); tmp.innerHTML=docHTML(which); const pages=[...tmp.querySelectorAll(".a4")];
+    const { jsPDF } = window.jspdf; const pdf=new jsPDF({orientation:"p",unit:"mm",format:"a4"}); let first=true;
+    for(const src of pages){
+      if(host) host.remove();
+      host=document.createElement("div"); host.style.cssText="position:absolute;left:0;top:0;width:794px;background:#fff;z-index:-1;opacity:1;pointer-events:none";
+      const pg=src.cloneNode(true); pg.style.cssText="box-shadow:none;margin:0;width:794px;max-width:794px;padding:36px 42px;font-size:13px";
+      pg.querySelectorAll(".empty").forEach(e=>{ e.textContent=""; });
+      host.appendChild(pg); document.body.appendChild(host);
+      const cv=await html2canvas(pg,{scale:2,backgroundColor:"#ffffff",useCORS:true,windowWidth:1200,scrollX:0,scrollY:0});
+      const pageH=Math.floor(cv.width*297/210);
+      for(let y=0;y<cv.height;y+=pageH){ const h=Math.min(pageH,cv.height-y); const sc=document.createElement("canvas"); sc.width=cv.width; sc.height=h; const cx=sc.getContext("2d"); cx.fillStyle="#fff"; cx.fillRect(0,0,sc.width,h); cx.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);
+        if(!first) pdf.addPage(); first=false; pdf.addImage(sc.toDataURL("image/jpeg",0.9),"JPEG",0,0,210,h*210/cv.width); }
+    }
+    pdf.save(fname);
+    const burl=pdf.output("bloburl");
+    msg.innerHTML=`✔ 已產生「${esc(fname)}」。沒有自動下載的話，<a href="${burl}" target="_blank" rel="noopener">點這裡開啟 PDF</a>，再用「分享 → 儲存到檔案」。`;
+  }catch(e){ msg.innerHTML=`<span style="color:var(--red)">PDF 製作失敗（${esc(e.message||e)}），請確認網路後再按一次；或用下方「複製文字」備用。</span>`; }
+  finally{ if(host) host.remove(); btn.textContent=label; pdfBusy=false; }
+}
+$("pdfbtn").onclick=()=>makePDF("all",$("pdfbtn"),$("pdfmsg"),`${st.team.team||"第○組"}_數位植醫學習單.pdf`,"⬇️ 下載 PDF");
+$("wsqpdf").onclick=()=>makePDF("wsq",$("wsqpdf"),$("wsqmsg"),`${st.team.team||"第○組"}_WSQ自學紀錄單.pdf`,"⬇️ 下載 WSQ PDF");
 $$(".padletgo").forEach(a=>{ a.href=CONFIG.padlet||"#"; a.onclick=e=>{ if(!CONFIG.padlet){ e.preventDefault(); toast("請等老師公布 Padlet 連結"); } }; });
 $("cprx").onclick=()=>{ const rows=rxText().slice(1); openPd("📋 數位診斷處方箋 → Padlet", `${st.team.team||"第○組"} 診斷處方箋（病例 ${grp()||"＿"}）`, rows.map(([k,v])=>!k?v:(isSec(k,v)?`\n【${k}】`:`・${k}：${v||""}`)).join("\n").trim()); };
 
