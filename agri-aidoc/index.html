@@ -484,7 +484,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
       <button class="btn g" data-goto="11">✅ 全組貼好了 → 寫處方箋</button>
       <span class="saved wsqsaved"></span>
     </div>
-    <div class="hint noprint">📌 Padlet 按 <b>＋</b> → <b>📎 上傳</b> → 選剛下載的 PDF（iPad 在「檔案」App 的「下載項目」）→ 標題寫「<b class="metitle">座號姓名</b> WSQ」→ 發布。<b>每位同學都要上傳自己的一份。</b><span id="wsqmsg"></span></div>
+    <div class="hint noprint">📌 Padlet 按 <b>＋</b> → <b>📎 上傳</b> → 選剛下載的 PDF（iPad 在「檔案」App 的「下載項目」）→ 標題寫「<b class="metitle">座號姓名</b> WSQ」→ 發布。<b>每位同學都要上傳自己的一份。</b><span id="wsqmsg"></span><br><span class="muted">PDF 打不開時的備用：<button class="linkbtn" id="wsqcopy">複製 WSQ 文字</button></span></div>
   </section>
 
   <!-- 9 病例 -->
@@ -601,7 +601,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
           <div class="pstep"><span class="psn">3</span><div><b>上傳到 Padlet</b><br><span class="muted">按 <b>＋</b> 新增貼文 → 點 <b>📎 上傳／附件</b> → 選剛下載的 PDF（iPad 在「檔案」App 的「下載項目」）→ 標題寫「<b class="wsqtitle">第○組</b> 診斷處方箋」→ 發布</span></div></div>
           <a class="btn p padletgo" id="padletbtn" href="#" target="_blank" rel="noopener">📌 開啟 Padlet</a>
         </div>
-        <div class="muted">PDF 打不開時的備用：<button class="linkbtn" id="cprx">複製處方箋文字</button><button class="linkbtn" id="wsqcopy" hidden></button></div>
+        <div class="muted">PDF 打不開時的備用：<button class="linkbtn" id="cprx">複製處方箋文字</button></div>
       </div>
     </div>
   </section>
@@ -874,7 +874,7 @@ $("ordclr").onclick=()=>{ st.wsq.ord=[]; save(); renderOrd(); }; renderOrd();
 st.wsq.w3 ||= [];
 $("w3").querySelectorAll("input").forEach(cb=>{ cb.checked=st.wsq.w3.includes(cb.value); cb.onchange=()=>{ st.wsq.w3=[...$("w3").querySelectorAll("input:checked")].map(x=>x.value); save("wsqsaved"); }; });
 $("wsqcopy").onclick=()=>{ const w=st.wsq;
-  openPd("📝 WSQ 自學紀錄單 → Padlet", `${st.team.team||"第○組"} WSQ`, `班級：${st.team.class||""}　姓名：${(st.wsqMe||{}).name||""}　座號：${(st.wsqMe||{}).seat||""}
+  openPd("📝 WSQ 自學紀錄單 → Padlet", `${(st.wsqMe||{}).seat||""}${(st.wsqMe||{}).name||"座號姓名"} WSQ`, `班級：${st.team.class||""}　姓名：${(st.wsqMe||{}).name||""}　座號：${(st.wsqMe||{}).seat||""}
 【W 觀察及記錄】
 1. 病蟲害諮詢點選順序：${(w.ord||[]).map(i=>ORD_ITEMS[i].slice(0,1)).join("→")}
 2. 提供病蟲害諮詢的作物：${w.w2||""}
