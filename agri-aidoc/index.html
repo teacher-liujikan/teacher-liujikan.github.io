@@ -483,12 +483,13 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
     </div>
     <div class="row noprint">
       <button class="btn o" id="wsqpdf">⬇️ 下載我的 WSQ PDF</button>
+      <button class="btn b" id="wsqjpg">🖼️ 下載 JPEG</button>
       <a class="btn p padletgo" href="#" target="_blank" rel="noopener">📌 開啟 Padlet 張貼</a>
       <button class="btn g" id="wsqnext">🔄 換下一位同學寫</button>
       <button class="btn g" data-goto="11">✅ 全組貼好了 → 寫處方箋</button>
       <span class="saved wsqsaved"></span>
     </div>
-    <div class="hint noprint">📌 Padlet 按 <b>＋</b> → <b>📎 上傳</b> → 選剛下載的 PDF（iPad 在「檔案」App 的「下載項目」）→ 標題寫「<b class="metitle">座號姓名</b> WSQ」→ 發布。<b>每位同學都要上傳自己的一份。</b><span id="wsqmsg"></span><br><span class="muted">PDF 打不開時的備用：<button class="linkbtn" id="wsqcopy">複製 WSQ 文字</button></span></div>
+    <div class="hint noprint">📌 Padlet 按 <b>＋</b> → <b>📎 上傳</b> → 選剛下載的 PDF 或 JPEG（PDF 在「檔案」App 的「下載項目」，圖片在「照片」）→ 標題寫「<b class="metitle">座號姓名</b> WSQ」→ 發布。<b>每位同學都要上傳自己的一份。</b><span id="wsqmsg"></span><br><span class="muted">PDF 打不開時的備用：<button class="linkbtn" id="wsqcopy">複製 WSQ 文字</button></span></div>
   </section>
 
   <!-- 9 病例 -->
@@ -588,7 +589,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
 
   <!-- 14 發布 -->
   <section class="slide" data-st="3" id="sl-paper" data-mark="📄 PDF">
-    <h2>📄 預覽處方箋，下載 PDF 貼到 Padlet <span class="tag t3">③ 組間互學・小組</span></h2>
+    <h2>📄 預覽處方箋，下載 PDF／圖片貼到 Padlet <span class="tag t3">③ 組間互學・小組</span></h2>
     <div class="body pdfgrid">
       <div class="pvwrap" id="pvwrap"><div id="paper"></div></div>
       <div class="fcol pdfside noprint">
@@ -597,12 +598,12 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
           <div class="chkline" id="chkline"></div>
         </div>
         <div class="card fcol">
-          <div class="pstep"><span class="psn">2</span><div><b>下載 PDF</b><br><span class="muted">小組的數位診斷處方箋（一組一份）</span></div></div>
-          <button class="btn o big" id="pdfbtn">⬇️ 下載 PDF</button>
+          <div class="pstep"><span class="psn">2</span><div><b>下載 PDF 或圖片</b><br><span class="muted">小組的數位診斷處方箋（一組一份），PDF 或 JPEG 擇一</span></div></div>
+          <div class="row"><button class="btn o" id="pdfbtn">⬇️ 下載 PDF</button><button class="btn b" id="pdfjpg">🖼️ 下載 JPEG 圖片</button></div>
           <div id="pdfmsg" class="muted"></div>
         </div>
         <div class="card fcol">
-          <div class="pstep"><span class="psn">3</span><div><b>上傳到 Padlet</b><br><span class="muted">按 <b>＋</b> 新增貼文 → 點 <b>📎 上傳／附件</b> → 選剛下載的 PDF（iPad 在「檔案」App 的「下載項目」）→ 標題寫「<b class="wsqtitle">第○組</b> 診斷處方箋」→ 發布</span></div></div>
+          <div class="pstep"><span class="psn">3</span><div><b>上傳到 Padlet</b><br><span class="muted">按 <b>＋</b> 新增貼文 → 點 <b>📎 上傳／附件</b> → 選剛下載的 PDF 或 JPEG（PDF 在「檔案」App 的「下載項目」，圖片在「照片」）→ 標題寫「<b class="wsqtitle">第○組</b> 診斷處方箋」→ 發布</span></div></div>
           <a class="btn p padletgo" id="padletbtn" href="#" target="_blank" rel="noopener">📌 開啟 Padlet</a>
         </div>
         <div class="muted">PDF 打不開時的備用：<button class="linkbtn" id="cprx">複製處方箋文字</button></div>
@@ -1012,13 +1013,13 @@ function renderPaper(){ $("paper").innerHTML=docHTML("rx");
 $$(".gopdf").forEach(b=>b.addEventListener("click",()=>show(slides.findIndex(x=>x.id==="sl-paper"))));
 function loadJS(src){ return new Promise((ok,no)=>{ if(document.querySelector(`script[src="${src}"]`)){ ok(); return; } const sc=document.createElement("script"); sc.src=src; sc.onload=ok; sc.onerror=()=>no(new Error(src)); document.head.appendChild(sc); }); }
 let pdfBusy=false;
-async function makePDF(which,btn,msg,fname,label){ if(pdfBusy) return; pdfBusy=true; btn.textContent="⏳ 製作 PDF 中…"; msg.textContent="";
+async function makePDF(which,btn,msg,fname,label,fmt="pdf"){ if(pdfBusy) return; pdfBusy=true; const K=fmt==="jpg"?"圖片":"PDF"; btn.textContent=`⏳ 製作${K}中…`; msg.textContent="";
   let host=null;
   try{
     await loadJS("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
-    await loadJS("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+    if(fmt!=="jpg") await loadJS("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
     const tmp=document.createElement("div"); tmp.innerHTML=docHTML(which); const pages=[...tmp.querySelectorAll(".a4")];
-    const { jsPDF } = window.jspdf; const pdf=new jsPDF({orientation:"p",unit:"mm",format:"a4"}); let first=true;
+    const pdf=fmt==="jpg"?null:new window.jspdf.jsPDF({orientation:"p",unit:"mm",format:"a4"}); let first=true; const cvs=[];
     for(const src of pages){
       if(host) host.remove();
       host=document.createElement("div"); host.style.cssText="position:absolute;left:0;top:0;width:794px;background:#fff;z-index:-1;opacity:1;pointer-events:none";
@@ -1026,19 +1027,32 @@ async function makePDF(which,btn,msg,fname,label){ if(pdfBusy) return; pdfBusy=t
       pg.querySelectorAll(".empty").forEach(e=>{ e.textContent=""; });
       host.appendChild(pg); document.body.appendChild(host);
       const cv=await html2canvas(pg,{scale:2,backgroundColor:"#ffffff",useCORS:true,windowWidth:1200,scrollX:0,scrollY:0});
+      if(fmt==="jpg"){ cvs.push(cv); continue; }
       const pageH=Math.floor(cv.width*297/210);
       for(let y=0;y<cv.height;y+=pageH){ const h=Math.min(pageH,cv.height-y); const sc=document.createElement("canvas"); sc.width=cv.width; sc.height=h; const cx=sc.getContext("2d"); cx.fillStyle="#fff"; cx.fillRect(0,0,sc.width,h); cx.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);
         if(!first) pdf.addPage(); first=false; pdf.addImage(sc.toDataURL("image/jpeg",0.9),"JPEG",0,0,210,h*210/cv.width); }
     }
-    pdf.save(fname);
-    const burl=pdf.output("bloburl");
-    msg.innerHTML=`✔ 已產生「${esc(fname)}」。沒有自動下載的話，<a href="${burl}" target="_blank" rel="noopener">點這裡開啟 PDF</a>，再用「分享 → 儲存到檔案」。`;
-  }catch(e){ msg.innerHTML=`<span style="color:var(--red)">PDF 製作失敗（${esc(e.message||e)}），請確認網路後再按一次；或用下方「複製文字」備用。</span>`; }
+    if(fmt==="jpg"){
+      const W=Math.max(...cvs.map(c=>c.width)), H=cvs.reduce((a,c)=>a+c.height,0);
+      const out=document.createElement("canvas"); out.width=W; out.height=H; const ox=out.getContext("2d"); ox.fillStyle="#fff"; ox.fillRect(0,0,W,H);
+      let y=0; cvs.forEach(c=>{ ox.drawImage(c,0,y); y+=c.height; });
+      const blob=await new Promise(r=>out.toBlob(r,"image/jpeg",0.92)); const burl=URL.createObjectURL(blob);
+      const a=document.createElement("a"); a.href=burl; a.download=fname; document.body.appendChild(a); a.click(); a.remove();
+      msg.innerHTML=`✔ 已產生「${esc(fname)}」。沒有自動下載的話，<a href="${burl}" target="_blank" rel="noopener">點這裡開啟圖片</a>，長按圖片→「加入照片」或「儲存影像」。`;
+    } else {
+      pdf.save(fname);
+      const burl=pdf.output("bloburl");
+      msg.innerHTML=`✔ 已產生「${esc(fname)}」。沒有自動下載的話，<a href="${burl}" target="_blank" rel="noopener">點這裡開啟 PDF</a>，再用「分享 → 儲存到檔案」。`;
+    }
+  }catch(e){ msg.innerHTML=`<span style="color:var(--red)">${K}製作失敗（${esc(e.message||e)}），請確認網路後再按一次；或用下方「複製文字」備用。</span>`; }
   finally{ if(host) host.remove(); btn.textContent=label; pdfBusy=false; }
 }
 $("pdfbtn").onclick=()=>makePDF("rx",$("pdfbtn"),$("pdfmsg"),`${st.team.team||"第○組"}_數位診斷處方箋.pdf`,"⬇️ 下載 PDF");
 $("wsqpdf").onclick=()=>{ const me=st.wsqMe||{}; if(!me.name){ toast("請先在 WSQ 第一頁填你的座號、姓名"); show(WSQS); return; }
   makePDF("wsq",$("wsqpdf"),$("wsqmsg"),`${me.seat||""}${me.name}_WSQ自學紀錄單.pdf`,"⬇️ 下載我的 WSQ PDF"); };
+$("pdfjpg").onclick=()=>makePDF("rx",$("pdfjpg"),$("pdfmsg"),`${st.team.team||"第○組"}_數位診斷處方箋.jpg`,"🖼️ 下載 JPEG 圖片","jpg");
+$("wsqjpg").onclick=()=>{ const me=st.wsqMe||{}; if(!me.name){ toast("請先在 WSQ 第一頁填你的座號、姓名"); show(WSQS); return; }
+  makePDF("wsq",$("wsqjpg"),$("wsqmsg"),`${me.seat||""}${me.name}_WSQ自學紀錄單.jpg`,"🖼️ 下載 JPEG","jpg"); };
 $("wsqnext").onclick=()=>{ if(!$("wsqnext").dataset.arm){ $("wsqnext").dataset.arm=1; $("wsqnext").textContent="⚠️ 確定清空？再按一次"; setTimeout(()=>{ delete $("wsqnext").dataset.arm; $("wsqnext").textContent="🔄 換下一位同學寫"; },3000); return; }
   st.wsq={ord:[],w3:[],self:st.wsq.self}; st.wsqMe={}; save(); loadWSQ(); delete $("wsqnext").dataset.arm; $("wsqnext").textContent="🔄 換下一位同學寫"; toast("已清空，換下一位同學"); show(WSQS); };
 $$(".padletgo").forEach(a=>{ a.href=CONFIG.padlet||"#"; a.onclick=e=>{ if(!CONFIG.padlet){ e.preventDefault(); toast("請等老師公布 Padlet 連結"); } }; });
