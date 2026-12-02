@@ -20,6 +20,14 @@ button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit
 button{cursor:pointer}
 a{color:var(--blue)}
 .app{height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
+.inapp{display:none;position:fixed;left:0;right:0;bottom:3.6rem;z-index:60;box-shadow:0 -2px 10px rgba(0,0,0,.2);background:#d9534f;color:#fff;padding:.45rem .9rem;font-weight:700;font-size:.9rem;align-items:center;gap:.6rem;flex-wrap:wrap}
+.inapp.on{display:flex}
+.qsteps{text-align:left;margin:.5rem auto;max-width:17rem;padding-left:1.3rem;font-size:.85rem;line-height:1.5}
+.btn.phoneonly{display:none}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.7rem;margin:.6rem 0}
+.how .hc{background:#f6faf3;border-radius:.8rem;padding:.6rem .8rem;border-top:.3rem solid var(--green)}
+.how .hc h4{margin:0 0 .3rem}
+.how .hc ol{margin:0;padding-left:1.2rem;font-size:.88rem}
 /* top bar */
 .top{background:linear-gradient(135deg,#2c5b29,#3f7d3a 60%,#6aa84f);color:#fff;display:flex;align-items:center;gap:.8rem;padding:.4rem .9rem}
 .top .ti{font-weight:800;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -65,7 +73,7 @@ img.fit{width:100%;height:100%;object-fit:contain;border-radius:.8rem;cursor:zoo
 .chain span{background:#fff;border-radius:.6rem;padding:.3rem .7rem;box-shadow:var(--shadow)}
 .qrbig{background:#fff;border-radius:1.2rem;box-shadow:var(--shadow);padding:1rem;text-align:center;justify-self:center}
 .qrbig #qr img,.qrbig #qr canvas{width:min(34vh,30vw)!important;height:min(34vh,30vw)!important;margin:auto}
-.qrbig b{display:block;margin-top:.4rem;font-size:1.2rem;color:var(--green-d)}
+.qrbig>b{display:block;margin-top:.4rem;font-size:1.2rem;color:var(--green-d)}
 .me{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;margin-bottom:.7rem}
 input.t,textarea,select.t{width:100%;border:2px solid #dfe7d8;border-radius:.7rem;padding:.45rem .7rem;background:#fbfdf9;resize:none}
 textarea{flex:1;min-height:3.2rem}
@@ -198,6 +206,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
   .cover h1{font-size:1.65rem}
   .chain{margin:.3rem 0 .6rem;font-size:.85rem}
   .qrbig{display:none}
+  .btn.phoneonly{display:inline-flex}
   .vid{flex:none;aspect-ratio:16/9}
   #vidbox{flex:none!important}
   .flow{gap:.5rem}.step{padding:.6rem}.step b{font-size:1.05rem}.step p{font-size:.82rem}
@@ -239,6 +248,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
 </head>
 <body>
 <div class="app">
+  <div class="inapp" id="inapp">⚠️ 你現在是在 App 的內建視窗裡，填的資料可能會不見、複製貼上也可能出錯。<button class="btn g howbtn" style="min-height:2rem;padding:.2rem .7rem">看怎麼改用瀏覽器開啟</button></div>
   <div class="top">
     <div class="ti">🩺 數位植醫：AI 與資料庫的診斷實戰<small>農業概論｜第三節：四大病原病徵觀察-2</small></div>
     <div class="stages noprint" id="stages"></div>
@@ -259,10 +269,13 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
           <input class="t" id="m-class" placeholder="班級">
           <select class="t" id="m-team" style="grid-column:span 2"><option value="">選組別…</option><option value="第1組">第1組</option><option value="第2組">第2組</option><option value="第3組">第3組</option><option value="第4組">第4組</option><option value="第5組">第5組</option><option value="第6組">第6組</option><option value="第7組">第7組</option><option value="第8組">第8組</option></select>
         </div>
+        <button class="btn g howbtn phoneonly" style="margin-bottom:.5rem">📖 掃描後要用瀏覽器開啟（教學）</button>
         <div class="muted" style="margin-bottom:.35rem">選你們這組的病例（老師分配）：</div>
         <div class="gp" id="gp"></div>
       </div>
-      <div class="qrbig"><div id="qr"></div><b>📱 掃我開始上課</b><span class="muted">以小組為單位繳交｜下一頁登記組員</span></div>
+      <div class="qrbig"><div id="qr"></div><b>📱 掃我開始上課</b>
+        <ol class="qsteps"><li>用<b>相機</b>或<b>條碼掃描器</b>掃 QR code</li><li>點連結時選<b>「用瀏覽器開啟」</b>（Safari／Chrome）</li><li>不要在 LINE、掃描器 App 裡直接作答</li></ol>
+        <button class="btn g howbtn">📖 掃描教學</button></div>
     </div>
   </section>
 
@@ -586,6 +599,22 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
     <div class="muted">複製不成功時：直接在上面的框裡長按→全選→拷貝。</div>
   </div>
 </div>
+<div class="lb" id="how" style="background:rgba(20,30,18,.75)">
+  <div class="pdbox">
+    <button class="x" id="howx" style="color:#333;top:.3rem;right:.6rem">✕</button>
+    <h3 style="margin:0 0 .3rem;color:var(--green-d)">📱 掃描 QR code 後，請用瀏覽器開啟</h3>
+    <div class="warn">為什麼？在 LINE 或掃描器 App 的內建視窗裡作答，<b>填好的資料可能會不見</b>，<b>複製貼上到 Padlet 也可能出錯</b>（例如文字貼出兩次）。請改用 <b>Safari</b> 或 <b>Chrome</b> 開啟。</div>
+    <div class="how">
+      <div class="hc"><h4>🍎 iPad／iPhone（相機）</h4><ol><li>打開「相機」對準 QR code</li><li>點畫面上出現的<b>黃色連結</b></li><li>會用 <b>Safari</b> 開啟，直接開始</li></ol></div>
+      <div class="hc"><h4>💻 Chromebook</h4><ol><li>打開「相機」App，切到 <b>QR 掃描</b>（或掃描條碼模式）</li><li>掃到後點<b>「開啟網址」</b></li><li>會用 <b>Chrome</b> 開啟；也可以直接在網址列輸入網址</li></ol></div>
+      <div class="hc"><h4>🤖 Android 手機</h4><ol><li>用相機或 Google 智慧鏡頭掃描</li><li>點出現的連結</li><li>若在小視窗打開，點右上 <b>⋮ →「在 Chrome 中開啟」</b></li></ol></div>
+      <div class="hc"><h4>💬 用 LINE 掃描</h4><ol><li>LINE 會用內建視窗打開</li><li>點右上 <b>⋯</b>（或右下 ⋯）</li><li>選<b>「以預設瀏覽器開啟」</b>／「用其他應用程式開啟」</li></ol></div>
+      <div class="hc"><h4>📷 其他條碼掃描器 App</h4><ol><li>掃到後不要在 App 裡直接看</li><li>點<b>「開啟網址」「在瀏覽器開啟」</b>或 🌐 圖示</li><li>確認上方網址列是 Safari／Chrome</li></ol></div>
+    </div>
+    <div class="row"><span class="muted">網址：</span><input class="t" id="howurl" readonly style="flex:1"><button class="btn g" id="howcp">📋 複製網址</button></div>
+    <div class="muted" style="margin-top:.3rem">真的沒辦法掃描時：複製網址，貼到 Safari／Chrome 的網址列。</div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -673,10 +702,18 @@ $("deck").addEventListener("touchend",e=>{ if(!sx) return; const dx=e.changedTou
 $("fs").onclick=()=>{ try{ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); }catch(e){} };
 
 /* ===== QR ===== */
-const url = location.protocol.startsWith("http") ? location.href.split("#")[0] : CONFIG.pageURL;
+const url = location.protocol.startsWith("http") ? location.href.split("#")[0].split("?")[0] : CONFIG.pageURL;
 function mkQR(el,size){ try{ new QRCode(el,{text:url,width:size,height:size,correctLevel:QRCode.CorrectLevel.M}); }catch(e){ el.textContent="QR"; } }
 mkQR($("qr"),360); mkQR($("qrs"),80);
 $("qrmini").onclick=()=>show(0);
+$("howurl").value=url;
+$$(".howbtn").forEach(b=>b.onclick=()=>$("how").classList.add("on"));
+$("howx").onclick=()=>$("how").classList.remove("on");
+$("how").onclick=e=>{ if(e.target.id==="how") $("how").classList.remove("on"); };
+$("howcp").onclick=()=>copy(url);
+{ const ua=navigator.userAgent||"";
+  if(/\bLine\//i.test(ua) && !/openExternalBrowser=1/.test(location.search)){ const u=new URL(location.href); u.searchParams.set("openExternalBrowser","1"); location.replace(u.toString()); }
+  if(/\bLine\/|FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|; wv\)/i.test(ua)) $("inapp").classList.add("on"); }
 
 /* ===== me & group ===== */
 const groups = Object.keys(CASES);
