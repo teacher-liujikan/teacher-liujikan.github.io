@@ -89,6 +89,14 @@ input.t:focus,textarea:focus{outline:none;border-color:var(--green)}
 .gp button{border:3px solid transparent;background:#fff;border-radius:.9rem;padding:.5rem .2rem;box-shadow:var(--shadow);font-weight:900;font-size:1.6rem;color:var(--green-d);line-height:1.1}
 .gp button span{display:block;font-size:.75rem;font-weight:600;color:var(--muted)}
 .gp button.on{border-color:var(--green);background:var(--green-l)}
+/* sheets */
+.sheets{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:.6rem}
+.sh{background:#fff;border-radius:.9rem;box-shadow:var(--shadow);border-left:.45rem solid;padding:.6rem .8rem;display:flex;gap:.6rem;align-items:center}
+.sh>div:nth-child(2){flex:1}
+.sh .btn{min-height:2.2rem;padding:.3rem .8rem;flex:0 0 auto}
+.shn{flex:0 0 auto;width:2rem;height:2rem;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:900}
+.sh.pad{border-color:var(--purple);background:#f6f1fd;outline:2px dashed var(--purple);outline-offset:-4px}
+@media(max-width:900px){.sheets{grid-template-columns:1fr}}
 /* roster */
 .roster{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:.7rem 1.4rem;align-content:start}
 .roster .rh{display:grid;grid-template-columns:2rem 4.5rem 1fr 9rem;gap:.5rem;font-weight:700;color:var(--muted);font-size:.85rem;padding:0 .2rem}
@@ -299,7 +307,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
   <!-- 2 流程 -->
   <section class="slide" data-st="0">
     <h2>🧭 今天的任務 <span class="tag t0">50 分鐘</span></h2>
-    <p class="big" style="margin:0">上一堂只靠肉眼把病徵配對到四大病原。今天換你們當<b>「數位植物醫師」</b>：先自己看、再問 AI、最後用<b>農業部資料庫</b>核實，開出一張有證據的<b>診斷處方箋</b>。</p>
+    <p style="margin:0">上一堂只靠肉眼把病徵配對到四大病原。今天換你們當<b>「數位植物醫師」</b>：先自己看、再問 AI、最後用<b>農業部資料庫</b>核實，開出一張有證據的<b>診斷處方箋</b>。</p>
     <div class="flow" id="flow">
       <div class="step s1" data-i="0"><span class="min">10 分</span><b>① 學生自學</b><p>看微影片、學 AI 提問，完成 WSQ 自學紀錄單（小組）</p></div>
       <div class="step s2" data-i="1"><span class="min">15 分</span><b>② 組內共學</b><p>人工預判 → Gemini 分析 → 資料庫核實</p></div>
@@ -312,7 +320,24 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
       <button class="btn" id="tgo">▶ 開始</button>
       <button class="btn g" id="treset">↺ 重設</button>
     </div>
-    <div class="hint">⏱ 老師用：點上面的階段切換計時，右上角的小計時器翻頁時也看得到。💾 學生填的內容會自動存在這台平板上，紙本學習單請照常寫。</div>
+    <h3 style="margin:.2rem 0 0;font-size:1.15rem;color:var(--green-d)">📦 今天各組要完成兩張學習單，寫完貼到 Padlet</h3>
+    <div class="sheets">
+      <div class="sh" style="border-color:var(--blue)">
+        <div class="shn" style="background:var(--blue)">1</div>
+        <div><b>【WSQ 自學紀錄單】</b><br><span class="muted">看完影片後寫 W 觀察記錄、S 重點歸納、Q 提問（第 7～10 頁）</span></div>
+        <button class="btn b" data-goto="6">📝 去寫</button>
+      </div>
+      <div class="sh" style="border-color:var(--green)">
+        <div class="shn" style="background:var(--green)">2</div>
+        <div><b>植物醫師：數位診斷處方箋</b><br><span class="muted">人工觀察 → AI 分析 → 資料庫核實 → IPM 處方（第 12～15 頁）</span></div>
+        <button class="btn" data-goto="11">📋 去寫</button>
+      </div>
+      <div class="sh pad">
+        <div class="shn" style="background:var(--purple)">📌</div>
+        <div><b>兩張都完成後，貼到 Padlet！</b><br><span class="muted">標題寫「第○組 WSQ」「第○組 診斷處方箋」，一組貼一次。按頁面上的「📌 整理…貼到 Padlet」就會幫你整理好。</span></div>
+      </div>
+    </div>
+    <div class="muted">⏱ 老師用：點上面的階段切換計時，右上角的小計時器翻頁時也看得到。</div>
   </section>
 
   <!-- 2 影片 -->
