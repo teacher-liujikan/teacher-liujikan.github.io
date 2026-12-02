@@ -558,7 +558,13 @@ let st = {}; try{ st = JSON.parse(localStorage.getItem(KEY)||"{}"); }catch(e){ s
 st.me ||= {}; st.wsq ||= {}; st.rx ||= {}; st.peer ||= {};
 function save(cls){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} if(cls){ $$("."+cls).forEach(el=>{ el.textContent="✔ 已自動儲存"; clearTimeout(el._t); el._t=setTimeout(()=>el.textContent="",1500); }); } }
 function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("on"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("on"),1600); }
-async function copy(txt){ try{ await navigator.clipboard.writeText(txt); }catch(e){ const ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");}catch(_){} ta.remove(); } toast("已複製 ✔"); }
+let copyBusy=false;
+function copyFallback(txt){ const ta=document.createElement("textarea"); ta.value=txt; ta.setAttribute("readonly",""); ta.style.cssText="position:fixed;top:0;left:-9999px;opacity:0"; document.body.appendChild(ta); ta.focus(); ta.setSelectionRange(0,txt.length); let ok=false; try{ ok=document.execCommand("copy"); }catch(_){} ta.remove(); return ok; }
+async function copy(txt){ if(copyBusy) return; copyBusy=true; setTimeout(()=>copyBusy=false,800);
+  let ok=false;
+  if(navigator.clipboard && window.isSecureContext){ try{ await navigator.clipboard.writeText(txt); ok=true; }catch(e){} }
+  if(!ok) ok=copyFallback(txt);
+  toast(ok?"已複製 ✔ 到 Padlet 長按「貼上」":"複製失敗，請再按一次"); }
 const grp = () => st.me.group || "";
 const rxOf = () => (st.rx[grp()||"_"] ||= {});
 
