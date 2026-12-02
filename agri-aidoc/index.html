@@ -181,6 +181,52 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
 .pdbox{background:#fff;border-radius:1rem;padding:1rem 1.2rem;width:min(860px,96vw);max-height:94vh;overflow:auto;position:relative;display:flex;flex-direction:column}
 .toast{position:fixed;left:50%;bottom:5rem;transform:translateX(-50%);background:#22311f;color:#fff;padding:.5rem 1.2rem;border-radius:99px;opacity:0;transition:.3s;z-index:120;pointer-events:none}
 .toast.on{opacity:1}
+
+/* ===== 小螢幕（手機直式）與矮螢幕（手機橫式） ===== */
+.slide>h2 .btn{font-size:.95rem;min-height:2.2rem;padding:.3rem .8rem}
+.scrollhint{display:none}
+@media (max-width:760px), (max-height:520px){
+  .slide{padding:.6rem .8rem 1.2rem;gap:.55rem}
+  .slide>h2{font-size:1.2rem;gap:.4rem}
+  .slide>h2 .tag{font-size:.68rem}
+  .slide>h2 .btn{font-size:.82rem;min-height:1.9rem;padding:.2rem .6rem}
+  .body{flex:none}
+  .card{padding:.7rem .8rem}
+  .fcol textarea,textarea{flex:none;min-height:4.6rem}
+  .imgcell img.fit{height:auto;max-height:46vh}
+  .cover{gap:.6rem;align-items:start}
+  .cover h1{font-size:1.65rem}
+  .chain{margin:.3rem 0 .6rem;font-size:.85rem}
+  .qrbig{display:none}
+  .vid{flex:none;aspect-ratio:16/9}
+  #vidbox{flex:none!important}
+  .flow{gap:.5rem}.step{padding:.6rem}.step b{font-size:1.05rem}.step p{font-size:.82rem}
+  .clock{font-size:2.2rem}
+  .lvl q{font-size:.92rem}
+  .tri{grid-template-rows:none}
+  .paper{min-height:12rem}
+  .dots button:not(.mk){display:none}
+  .dots{gap:.35rem;flex-wrap:nowrap;overflow-x:auto;justify-content:center}
+  .dots button.mk{font-size:.72rem;padding:.15rem .5rem}
+  .navb{gap:.4rem;padding:.35rem .5rem}
+  .navb .arrow{padding:.4rem .9rem;min-height:2.5rem}
+  .navb .arrow .w,.fs{display:none}
+  .roster .rr,.roster .rh{grid-template-columns:1.3rem 3.4rem 1fr 6.4rem;gap:.35rem}
+  .roster .rr{padding:.4rem .45rem}
+  .roster .rh:nth-of-type(2){display:none}
+  .roster{grid-template-columns:1fr}
+  .cs .ph img{height:6.5rem}
+  .scrollhint{display:block;text-align:center;font-size:.75rem;color:var(--muted)}
+  .pdbox textarea{height:34vh!important}
+}
+@media (max-height:520px){
+  .top{padding:.2rem .7rem}
+  .top .ti small{display:none}
+  .stages button{padding:.15rem .5rem}
+  .cover{grid-template-columns:1fr}
+  .c2,.c21,.c12{grid-template-columns:1fr 1fr}
+  .vid{height:64vh;width:auto;max-width:100%;align-self:center}
+}
 @media print{
   .top,.navb,.noprint{display:none!important}
   html,body{overflow:visible;height:auto}
@@ -520,11 +566,11 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
   </div>
 
   <div class="navb noprint">
-    <button class="arrow" id="prev">◀ 上一頁</button>
+    <button class="arrow" id="prev">◀<span class="w"> 上一頁</span></button>
     <div class="dots" id="dots"></div>
     <span class="pno" id="pno"></span>
     <button class="fs" id="fs" title="全螢幕">⛶</button>
-    <button class="arrow" id="next">下一頁 ▶</button>
+    <button class="arrow" id="next"><span class="w">下一頁 </span>▶</button>
   </div>
 </div>
 
