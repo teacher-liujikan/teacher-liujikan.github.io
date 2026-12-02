@@ -336,7 +336,9 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
       <textarea class="sv" id="q1" placeholder="例如：如果 AI 的答案跟資料庫查到的不一樣，我要聽誰的？／為什麼有些病害在資料庫查不到照片？"></textarea>
     </div>
     <div class="row noprint">
-      <button class="btn" id="wsqcopy">📋 複製我們這組的 WSQ（貼到 Classroom）</button>
+      <button class="btn" id="wsqcopy">📋 複製我們這組的 WSQ</button>
+      <a class="btn p padletgo" href="#" target="_blank" rel="noopener">📌 貼到 Padlet</a>
+      <span class="muted">貼文標題寫「第○組 WSQ」</span>
       <span class="saved wsqsaved"></span>
     </div>
   </section>
@@ -443,7 +445,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
     <div class="paper" id="paper" style="flex:1"></div>
     <div class="row noprint">
       <button class="btn o" id="cprx">📋 複製處方箋文字</button>
-      <a class="btn p" id="padletbtn" href="#" target="_blank" rel="noopener">📌 前往 Padlet 發布</a>
+      <a class="btn p padletgo" id="padletbtn" href="#" target="_blank" rel="noopener">📌 前往 Padlet 發布</a>
       <span class="muted">附上一張遠景＋一張特寫照片；紅字是還沒填的欄位。</span>
     </div>
   </section>
@@ -731,7 +733,7 @@ const isSec=(k,v)=>v===""&&/^[一二三四]、/.test(k);
 function renderPaper(){ const rows=rxText(); let h=`<h3>📋 ${esc(rows[0][1])}</h3><div class="hd muted" style="white-space:pre-line">${esc(rows[1][1])}</div>`;
   let sec=-1; rows.slice(2).forEach(([k,v])=>{ if(isSec(k,v)){ sec++; h+=`<div class="sec">${esc(k)}<button class="ed noprint" data-goto="${RXS+sec}">✏️ 填寫</button></div>`; } else h+=`<div>・${esc(k)}：${v?`<span>${esc(v)}</span>`:`<span class="empty" data-goto="${RXS+sec}">（未填）</span>`}</div>`; });
   $("paper").innerHTML=h; $("padletbtn").href=CONFIG.padlet||"#"; }
-$("padletbtn").onclick=e=>{ if(!CONFIG.padlet){ e.preventDefault(); toast("請等老師公布 Padlet 連結"); } };
+$$(".padletgo").forEach(a=>{ a.href=CONFIG.padlet||"#"; a.onclick=e=>{ if(!CONFIG.padlet){ e.preventDefault(); toast("請等老師公布 Padlet 連結"); } }; });
 $("cprx").onclick=()=>copy(rxText().map(([k,v])=>!k?v:(isSec(k,v)?`\n【${k}】`:`・${k}：${v||""}`)).join("\n"));
 
 /* ===== peer ===== */
