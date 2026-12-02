@@ -163,6 +163,11 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
 .dots button.on{width:1.8rem;border-radius:99px}
 .dots button.st1{background:#b6d0ea}.dots button.st2{background:#b9d6b3}.dots button.st3{background:#f2cfa8}.dots button.st4{background:#d3c4ec}
 .dots button.on.st0{background:#6b7d63}.dots button.on.st1{background:var(--blue)}.dots button.on.st2{background:var(--green)}.dots button.on.st3{background:var(--orange)}.dots button.on.st4{background:var(--purple)}
+.dots button.mk{width:auto;height:auto;border-radius:99px;padding:.15rem .6rem;font-size:.78rem;font-weight:800;color:#fff;white-space:nowrap;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--yellow);animation:mkp 2.4s ease-in-out infinite}
+.dots button.mk.st1{background:var(--blue)}.dots button.mk.st2{background:var(--green)}.dots button.mk.st3{background:var(--orange)}
+.dots button.mk.on{width:auto;box-shadow:0 0 0 2px #fff,0 0 0 5px #f5b301;transform:scale(1.08)}
+@keyframes mkp{50%{box-shadow:0 0 0 2px #fff,0 0 0 6px rgba(255,226,122,.5)}}
+@media(prefers-reduced-motion:reduce){.dots button.mk{animation:none}}
 .pno{font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;font-size:.9rem;white-space:nowrap}
 .fs{border:0;background:#eef2ea;border-radius:.7rem;min-height:2.7rem;padding:0 .8rem}
 /* overlays */
@@ -173,6 +178,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
 .lb .x{position:absolute;top:.6rem;right:1rem;font-size:2rem;color:#fff;background:none;border:0}
 .lb .nv{position:absolute;top:50%;font-size:2.4rem;color:#fff;background:rgba(255,255,255,.15);border:0;border-radius:50%;width:3.4rem;height:3.4rem}
 .lb .pv{left:.8rem}.lb .nx{right:.8rem}
+.pdbox{background:#fff;border-radius:1rem;padding:1rem 1.2rem;width:min(860px,96vw);max-height:94vh;overflow:auto;position:relative;display:flex;flex-direction:column}
 .toast{position:fixed;left:50%;bottom:5rem;transform:translateX(-50%);background:#22311f;color:#fff;padding:.5rem 1.2rem;border-radius:99px;opacity:0;transition:.3s;z-index:120;pointer-events:none}
 .toast.on{opacity:1}
 @media print{
@@ -294,7 +300,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
   </section>
 
   <!-- 6 WSQ-W -->
-  <section class="slide" data-st="1">
+  <section class="slide" data-st="1" data-mark="📝 WSQ">
     <h2><span class="L" style="background:var(--blue)">W</span>WSQ｜Watch：觀察及記錄 <span class="tag t1">① 自學・小組</span></h2>
     <div class="card fcol">
       <label class="f">1. 用「農業病蟲害智能管理決策系統」做「病蟲害諮詢」時，正確的點選順序是？（以番茄為例）</label>
@@ -336,9 +342,8 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
       <textarea class="sv" id="q1" placeholder="例如：如果 AI 的答案跟資料庫查到的不一樣，我要聽誰的？／為什麼有些病害在資料庫查不到照片？"></textarea>
     </div>
     <div class="row noprint">
-      <button class="btn" id="wsqcopy">📋 複製我們這組的 WSQ</button>
-      <a class="btn p padletgo" href="#" target="_blank" rel="noopener">📌 貼到 Padlet</a>
-      <span class="muted">貼文標題寫「<b class="wsqtitle">第○組</b> WSQ」</span>
+      <button class="btn" id="wsqcopy">📌 整理 WSQ 貼到 Padlet</button>
+      <span class="muted">貼文標題：「<b class="wsqtitle">第○組</b> WSQ」</span>
       <span class="saved wsqsaved"></span>
     </div>
   </section>
@@ -352,7 +357,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
   </section>
 
   <!-- 10 處方一 -->
-  <section class="slide" data-st="2">
+  <section class="slide" data-st="2" data-mark="📋 處方箋">
     <h2>📋 植物醫師：數位診斷處方箋｜🔎 一、臨床觀察 <span class="tag t2">② 組內共學</span> <button class="btn g seecase noprint">📷 看病例</button></h2>
     <div class="warn">⛔ 先<b>不要</b>使用任何工具！只憑肉眼看照片與病例描述記錄。</div>
     <div class="teamline"><span id="teamline">👥 還沒登記組員</span><button class="btn g" data-goto="1" style="min-height:2rem;padding:.2rem .7rem">修改組員</button></div>
@@ -439,12 +444,12 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
   </section>
 
   <!-- 14 發布 -->
-  <section class="slide" data-st="3" id="sl-paper">
+  <section class="slide" data-st="3" id="sl-paper" data-mark="📌 發布">
     <h2>📌 發布我們的診斷處方箋 <span class="tag t3">③ 組間互學</span></h2>
     <div class="hint noprint">👀 這頁是<b>預覽</b>，會自動帶入第 12～15 頁填的內容。要填寫或修改，點各段的 <b>✏️ 填寫</b> 或紅字（未填）就會跳過去。</div>
     <div class="paper" id="paper" style="flex:1"></div>
     <div class="row noprint">
-      <button class="btn o" id="cprx">📋 複製處方箋文字</button>
+      <button class="btn o" id="cprx">📌 整理處方箋貼到 Padlet</button>
       <a class="btn p padletgo" id="padletbtn" href="#" target="_blank" rel="noopener">📌 前往 Padlet 發布</a>
       <span class="muted">附上一張遠景＋一張特寫照片；紅字是還沒填的欄位。</span>
     </div>
@@ -524,6 +529,17 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
 </div>
 
 <div class="lb" id="lb"><button class="x" id="lbx">✕</button><button class="nv pv" id="lbp">‹</button><img id="lbi" alt=""><div class="cap" id="lbc"></div><button class="nv nx" id="lbn">›</button></div>
+<div class="lb" id="pd" style="background:rgba(20,30,18,.75)">
+  <div class="pdbox">
+    <button class="x" id="pdx" style="color:#333;top:.3rem;right:.6rem">✕</button>
+    <h3 style="margin:0 0 .3rem;color:var(--green-d)" id="pdh">📌 貼到 Padlet</h3>
+    <div class="hint" style="margin-bottom:.5rem">在 Padlet 按 <b>＋</b> 新增貼文：<b>① 標題</b>貼到「主旨／標題」欄，<b>② 內容</b>貼到下方內文欄。<b>每一欄只貼一次。</b></div>
+    <div class="row"><b>① 標題</b><input class="t" id="pdt" readonly style="flex:1"><button class="btn g" id="pdct">📋 複製標題</button></div>
+    <div class="row" style="margin-top:.5rem"><b>② 內容</b><button class="btn" id="pdcb">📋 複製內容</button><a class="btn p padletgo" href="#" target="_blank" rel="noopener">📌 開啟 Padlet</a></div>
+    <textarea id="pdb" readonly style="margin-top:.4rem;height:42vh;flex:none"></textarea>
+    <div class="muted">複製不成功時：直接在上面的框裡長按→全選→拷貝。</div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -564,7 +580,9 @@ async function copy(txt){ if(copyBusy) return; copyBusy=true; setTimeout(()=>cop
   let ok=false;
   if(navigator.clipboard && window.isSecureContext){ try{ await navigator.clipboard.writeText(txt); ok=true; }catch(e){} }
   if(!ok) ok=copyFallback(txt);
-  toast(ok?"已複製 ✔ 到 Padlet 長按「貼上」":"複製失敗，請再按一次"); }
+  toast(ok?"已複製 ✔":"複製失敗，請在框內長按全選→拷貝"); }
+let pdT="", pdB="";
+function openPd(head,title,body){ pdT=title; pdB=body; $("pdh").textContent=head; $("pdt").value=title; $("pdb").value=body; $("pd").classList.add("on"); }
 const grp = () => st.me.group || "";
 const rxOf = () => (st.rx[grp()||"_"] ||= {});
 
@@ -573,7 +591,7 @@ const slides = $$(".slide");
 const N = slides.length;
 let cur = 0;
 $("stages").innerHTML = STAGES.map((s,i)=>`<button data-stage="${i}">${s[0]} ${s[1]}</button>`).join("");
-$("dots").innerHTML = slides.map((s,i)=>`<button data-goto="${i}" class="st${s.dataset.st}" aria-label="第 ${i+1} 頁"></button>`).join("");
+$("dots").innerHTML = slides.map((s,i)=>s.dataset.mark?`<button data-goto="${i}" class="mk st${s.dataset.st}" title="第 ${i+1} 頁">${s.dataset.mark}</button>`:`<button data-goto="${i}" class="st${s.dataset.st}" aria-label="第 ${i+1} 頁"></button>`).join("");
 function show(i){
   i = Math.max(0, Math.min(N-1, +i||0));
   const back = i < cur;
@@ -675,8 +693,7 @@ $("ordclr").onclick=()=>{ st.wsq.ord=[]; save(); renderOrd(); }; renderOrd();
 st.wsq.w3 ||= [];
 $("w3").querySelectorAll("input").forEach(cb=>{ cb.checked=st.wsq.w3.includes(cb.value); cb.onchange=()=>{ st.wsq.w3=[...$("w3").querySelectorAll("input:checked")].map(x=>x.value); save("wsqsaved"); }; });
 $("wsqcopy").onclick=()=>{ const w=st.wsq;
-  copy(`【WSQ 自學紀錄單】數位植醫：AI與農業病蟲害智能管理決策系統的診斷實戰
-班級：${st.team.class||""}　小組：${st.team.team||""}（病例 ${grp()}）
+  openPd("📝 WSQ 自學紀錄單 → Padlet", `${st.team.team||"第○組"} WSQ`, `班級：${st.team.class||""}　小組：${st.team.team||""}（病例 ${grp()}）
 組員：${memberText()}
 【W 觀察及記錄】
 1. 病蟲害諮詢點選順序：${(w.ord||[]).map(i=>ORD_ITEMS[i].slice(0,1)).join("→")}
@@ -687,6 +704,9 @@ $("wsqcopy").onclick=()=>{ const w=st.wsq;
 2. 我的提問：${w.s2||""}
 【Q 提問】
 我想問：${w.q1||""}`); };
+$("pdx").onclick=()=>$("pd").classList.remove("on");
+$("pd").onclick=e=>{ if(e.target.id==="pd") $("pd").classList.remove("on"); };
+$("pdct").onclick=()=>copy(pdT); $("pdcb").onclick=()=>copy(pdB);
 
 /* ===== RX ===== */
 const RXT = ["rx-color","rx-tissue","rx-ooze","rx-why","rx-ai","rx-aikey","rx-doubt","rx-db","rx-sci","rx-env","rx-c1","rx-c2","rx-c3"];
@@ -740,7 +760,7 @@ function renderPaper(){ const rows=rxText(); let h=`<h3>📋 ${esc(rows[0][1])}<
   let sec=-1; rows.slice(2).forEach(([k,v])=>{ if(isSec(k,v)){ sec++; h+=`<div class="sec">${esc(k)}<button class="ed noprint" data-goto="${RXS+sec}">✏️ 填寫</button></div>`; } else h+=`<div>・${esc(k)}：${v?`<span>${esc(v)}</span>`:`<span class="empty" data-goto="${RXS+sec}">（未填）</span>`}</div>`; });
   $("paper").innerHTML=h; $("padletbtn").href=CONFIG.padlet||"#"; }
 $$(".padletgo").forEach(a=>{ a.href=CONFIG.padlet||"#"; a.onclick=e=>{ if(!CONFIG.padlet){ e.preventDefault(); toast("請等老師公布 Padlet 連結"); } }; });
-$("cprx").onclick=()=>copy(rxText().map(([k,v])=>!k?v:(isSec(k,v)?`\n【${k}】`:`・${k}：${v||""}`)).join("\n"));
+$("cprx").onclick=()=>{ const rows=rxText().slice(1); openPd("📋 數位診斷處方箋 → Padlet", `${st.team.team||"第○組"} 診斷處方箋（病例 ${grp()||"＿"}）`, rows.map(([k,v])=>!k?v:(isSec(k,v)?`\n【${k}】`:`・${k}：${v||""}`)).join("\n").trim()); };
 
 /* ===== peer ===== */
 function fillPeer(){ const g=grp(), opts=groups.filter(x=>x!==g), sel=$("pe-target"), old=sel.value; sel.innerHTML=opts.map(x=>`<option value="${x}">病例 ${x} 組</option>`).join(""); if(opts.includes(old)) sel.value=old; renderRub(); }
