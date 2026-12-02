@@ -205,7 +205,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
         <div class="chain"><span>👀 人工觀察</span>➜<span>🤖 AI 分析</span>➜<span>🗂 資料庫核實</span>➜<span>💊 IPM 處方箋</span></div>
         <div class="me">
           <input class="t" id="m-class" placeholder="班級">
-          <input class="t" id="m-team" placeholder="小組名稱" style="grid-column:span 2">
+          <select class="t" id="m-team" style="grid-column:span 2"><option value="">選組別…</option><option value="第1組">第1組</option><option value="第2組">第2組</option><option value="第3組">第3組</option><option value="第4組">第4組</option><option value="第5組">第5組</option><option value="第6組">第6組</option><option value="第7組">第7組</option><option value="第8組">第8組</option></select>
         </div>
         <div class="muted" style="margin-bottom:.35rem">選你們這組的病例（老師分配）：</div>
         <div class="gp" id="gp"></div>
@@ -338,7 +338,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
     <div class="row noprint">
       <button class="btn" id="wsqcopy">📋 複製我們這組的 WSQ</button>
       <a class="btn p padletgo" href="#" target="_blank" rel="noopener">📌 貼到 Padlet</a>
-      <span class="muted">貼文標題寫「第○組 WSQ」</span>
+      <span class="muted">貼文標題寫「<b class="wsqtitle">第○組</b> WSQ」</span>
       <span class="saved wsqsaved"></span>
     </div>
   </section>
@@ -612,14 +612,14 @@ $("qrmini").onclick=()=>show(0);
 const groups = Object.keys(CASES);
 const ROLES=["","組長","人工觀察記錄","AI 提問操作","資料庫查詢","處方撰寫","Padlet 發布","上台發表"];
 st.team ||= {}; st.team.m ||= Array.from({length:8},()=>({seat:"",name:"",role:""}));
-["class","team"].forEach(k=>{ const el=$("m-"+k); el.value=st.team[k]||""; el.oninput=()=>{ st.team[k]=el.value; save(); teamUI(); }; });
+["class","team"].forEach(k=>{ const el=$("m-"+k); el.value=st.team[k]||""; el[el.tagName==="SELECT"?"onchange":"oninput"]=()=>{ st.team[k]=el.value; save(); teamUI(); }; });
 $("roster").innerHTML = `<div class="rh"><span>#</span><span>座號</span><span>姓名</span><span>分工</span></div><div class="rh"><span>#</span><span>座號</span><span>姓名</span><span>分工</span></div>` +
   [0,4,1,5,2,6,3,7].map(i=>`<div class="rr"><b>${i+1}</b><input class="t" data-i="${i}" data-k="seat" inputmode="numeric" placeholder="座號"><input class="t" data-i="${i}" data-k="name" placeholder="${i===7?"姓名（可空白）":"姓名"}"><select class="t" data-i="${i}" data-k="role">${ROLES.map(r=>`<option value="${r}">${r||"分工…"}</option>`).join("")}</select></div>`).join("");
 $("roster").querySelectorAll("[data-k]").forEach(el=>{ el.value=st.team.m[el.dataset.i][el.dataset.k]||""; el[el.tagName==="SELECT"?"onchange":"oninput"]=()=>{ st.team.m[el.dataset.i][el.dataset.k]=el.value; save("teamsaved"); teamUI(); }; });
 const members=()=>st.team.m.filter(x=>x.seat||x.name);
 const memberText=()=>members().map(x=>`${x.seat}${x.name}${x.role?`（${x.role}）`:""}`).join("、");
-function teamUI(){ const g=grp(); const head=`${st.team.class?st.team.class+"｜":""}${st.team.team||"（小組名稱）"}｜病例 ${g||"—"}`;
-  $("teamsum").textContent=head; const m=members();
+function teamUI(){ const g=grp(); const head=`${st.team.class?st.team.class+"｜":""}${st.team.team||"（組別）"}｜病例 ${g||"—"}`;
+  $("teamsum").textContent=head; $$(".wsqtitle").forEach(e=>e.textContent=st.team.team||"第○組"); const m=members();
   $("teamline").textContent = m.length ? `👥 ${head}｜${m.length} 人：${m.map(x=>x.seat+x.name).join("、")}` : "👥 還沒登記組員（回到第 2 頁登記）"; }
 $("gp").innerHTML = groups.map(g=>`<button data-g="${g}">${g}<span>${esc(CASES[g].crop.replace(/（.*/,""))}</span></button>`).join("");
 $("gp").onclick=e=>{ const b=e.target.closest("button"); if(b){ setGroup(b.dataset.g); toast(`已選病例 ${b.dataset.g}`);} };
