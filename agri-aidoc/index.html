@@ -66,7 +66,7 @@ img.fit{width:100%;height:100%;object-fit:contain;border-radius:.8rem;cursor:zoo
 .qrbig{background:#fff;border-radius:1.2rem;box-shadow:var(--shadow);padding:1rem;text-align:center;justify-self:center}
 .qrbig #qr img,.qrbig #qr canvas{width:min(34vh,30vw)!important;height:min(34vh,30vw)!important;margin:auto}
 .qrbig b{display:block;margin-top:.4rem;font-size:1.2rem;color:var(--green-d)}
-.me{display:grid;grid-template-columns:1fr 1fr .7fr;gap:.5rem;margin-bottom:.7rem}
+.me{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;margin-bottom:.7rem}
 input.t,textarea,select.t{width:100%;border:2px solid #dfe7d8;border-radius:.7rem;padding:.45rem .7rem;background:#fbfdf9;resize:none}
 textarea{flex:1;min-height:3.2rem}
 input.t:focus,textarea:focus{outline:none;border-color:var(--green)}
@@ -74,6 +74,14 @@ input.t:focus,textarea:focus{outline:none;border-color:var(--green)}
 .gp button{border:3px solid transparent;background:#fff;border-radius:.9rem;padding:.5rem .2rem;box-shadow:var(--shadow);font-weight:900;font-size:1.6rem;color:var(--green-d);line-height:1.1}
 .gp button span{display:block;font-size:.75rem;font-weight:600;color:var(--muted)}
 .gp button.on{border-color:var(--green);background:var(--green-l)}
+/* roster */
+.roster{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:.7rem 1.4rem;align-content:start}
+.roster .rh{display:grid;grid-template-columns:2rem 4.5rem 1fr 9rem;gap:.5rem;font-weight:700;color:var(--muted);font-size:.85rem;padding:0 .2rem}
+.roster .rr{display:grid;grid-template-columns:2rem 4.5rem 1fr 9rem;gap:.5rem;align-items:center;background:#fff;border-radius:.8rem;box-shadow:var(--shadow);padding:.9rem .7rem}
+.roster .rr b{color:var(--green-d);text-align:center}
+.roster select{padding:.4rem .4rem}
+@media(max-width:760px){.roster{grid-template-columns:1fr;grid-template-rows:none}.roster .rh:nth-of-type(2){display:none}}
+.teamline{background:#fff;border-radius:.8rem;box-shadow:var(--shadow);padding:.45rem .8rem;font-size:.9rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
 /* flow */
 .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem}
 @media(max-width:760px){.flow{grid-template-columns:1fr 1fr}}
@@ -197,22 +205,29 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
         <div class="chain"><span>👀 人工觀察</span>➜<span>🤖 AI 分析</span>➜<span>🗂 資料庫核實</span>➜<span>💊 IPM 處方箋</span></div>
         <div class="me">
           <input class="t" id="m-class" placeholder="班級">
-          <input class="t" id="m-name" placeholder="姓名">
-          <input class="t" id="m-seat" placeholder="座號">
+          <input class="t" id="m-team" placeholder="小組名稱" style="grid-column:span 2">
         </div>
         <div class="muted" style="margin-bottom:.35rem">選你們這組的病例（老師分配）：</div>
         <div class="gp" id="gp"></div>
       </div>
-      <div class="qrbig"><div id="qr"></div><b>📱 掃我開始上課</b><span class="muted">翻頁：點下方 ◀ ▶、左右滑，或用鍵盤方向鍵</span></div>
+      <div class="qrbig"><div id="qr"></div><b>📱 掃我開始上課</b><span class="muted">以小組為單位繳交｜下一頁登記組員</span></div>
     </div>
   </section>
 
-  <!-- 1 流程 -->
+  <!-- 1 組員 -->
+  <section class="slide" data-st="0">
+    <h2>👥 小組成員登記 <span class="tag t0">每組 7～8 人</span></h2>
+    <div class="row"><span class="pill" id="teamsum">病例 —</span><span class="muted">一組用一台平板填就好；處方箋和 WSQ 都以小組為單位繳交。</span></div>
+    <div class="roster" id="roster"></div>
+    <div class="row"><span class="saved teamsaved"></span><span class="muted">分工可自行調整，同一個工作可以兩個人一起做。</span></div>
+  </section>
+
+  <!-- 2 流程 -->
   <section class="slide" data-st="0">
     <h2>🧭 今天的任務 <span class="tag t0">50 分鐘</span></h2>
     <p class="big" style="margin:0">上一堂只靠肉眼把病徵配對到四大病原。今天換你們當<b>「數位植物醫師」</b>：先自己看、再問 AI、最後用<b>農業部資料庫</b>核實，開出一張有證據的<b>診斷處方箋</b>。</p>
     <div class="flow" id="flow">
-      <div class="step s1" data-i="0"><span class="min">10 分</span><b>① 學生自學</b><p>看微影片、學 AI 提問，完成 WSQ 自學紀錄單（個人）</p></div>
+      <div class="step s1" data-i="0"><span class="min">10 分</span><b>① 學生自學</b><p>看微影片、學 AI 提問，完成 WSQ 自學紀錄單（小組）</p></div>
       <div class="step s2" data-i="1"><span class="min">15 分</span><b>② 組內共學</b><p>人工預判 → Gemini 分析 → 資料庫核實</p></div>
       <div class="step s3" data-i="2"><span class="min">20 分</span><b>③ 組間互學</b><p>Padlet 發布處方箋，互評完整度與邏輯</p></div>
       <div class="step s4" data-i="3"><span class="min">5 分</span><b>④ 教師導學</b><p>AI 的限制與「病害三角」</p></div>
@@ -280,7 +295,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
 
   <!-- 6 WSQ-W -->
   <section class="slide" data-st="1">
-    <h2><span class="L" style="background:var(--blue)">W</span>WSQ｜Watch：觀察及記錄 <span class="tag t1">① 自學・個人</span></h2>
+    <h2><span class="L" style="background:var(--blue)">W</span>WSQ｜Watch：觀察及記錄 <span class="tag t1">① 自學・小組</span></h2>
     <div class="card fcol">
       <label class="f">1. 用「農業病蟲害智能管理決策系統」做「病蟲害諮詢」時，正確的點選順序是？（以番茄為例）</label>
       <div class="muted">依序點下面的按鈕排出順序，點錯可按「重排」。</div>
@@ -300,7 +315,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
 
   <!-- 7 WSQ-S -->
   <section class="slide" data-st="1">
-    <h2><span class="L" style="background:var(--green)">S</span>WSQ｜Summarize：重點歸納 <span class="tag t1">① 自學・個人</span></h2>
+    <h2><span class="L" style="background:var(--green)">S</span>WSQ｜Summarize：重點歸納 <span class="tag t1">① 自學・小組</span></h2>
     <div class="card fcol">
       <label class="f" for="s1">1. 關鍵字設計：田間看到「番茄」的「葉片」上有「褐色輪紋」，你會在搜尋引擎或資料庫輸入什麼？</label>
       <input class="t sv" id="s1" placeholder="我的關鍵字：">
@@ -315,13 +330,13 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
 
   <!-- 8 WSQ-Q -->
   <section class="slide" data-st="1">
-    <h2><span class="L" style="background:var(--orange)">Q</span>WSQ｜Question：提問 <span class="tag t1">① 自學・個人</span></h2>
+    <h2><span class="L" style="background:var(--orange)">Q</span>WSQ｜Question：提問 <span class="tag t1">① 自學・小組</span></h2>
     <div class="card fcol" style="flex:1">
       <label class="f" for="q1">學完這兩個數位工具後，寫下一個你的發現或疑問：</label>
       <textarea class="sv" id="q1" placeholder="例如：如果 AI 的答案跟資料庫查到的不一樣，我要聽誰的？／為什麼有些病害在資料庫查不到照片？"></textarea>
     </div>
     <div class="row noprint">
-      <button class="btn" id="wsqcopy">📋 複製我的 WSQ（貼到 Classroom）</button>
+      <button class="btn" id="wsqcopy">📋 複製我們這組的 WSQ（貼到 Classroom）</button>
       <span class="saved wsqsaved"></span>
     </div>
   </section>
@@ -329,7 +344,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
   <!-- 9 病例 -->
   <section class="slide" data-st="2">
     <h2 id="casehd">🔬 我們的病例 <span class="tag t2">② 組內共學</span></h2>
-    <div id="casenone" class="warn">還沒選病例！請回到第 1 頁選你們這組的病例 A～E。<button class="btn g" data-goto="0">回封面</button></div>
+    <div id="casenone" class="warn">還沒選病例！請回到封面選你們這組的病例 A～E。<button class="btn g" data-goto="0">回封面</button></div>
     <div class="cases" id="caseslides"></div>
     <div class="muted">點照片放大。可以長按照片→儲存影像，再上傳給 Gemini。</div>
   </section>
@@ -338,10 +353,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
   <section class="slide" data-st="2">
     <h2>📋 植物醫師：數位診斷處方箋｜🔎 一、臨床觀察 <span class="tag t2">② 組內共學</span> <button class="btn g seecase noprint">📷 看病例</button></h2>
     <div class="warn">⛔ 先<b>不要</b>使用任何工具！只憑肉眼看照片與病例描述記錄。</div>
-    <div class="row">
-      <label>小組名稱 <input class="t gsv" id="rx-team" style="width:10rem"></label>
-      <label style="flex:1">成員 <input class="t gsv" id="rx-members"></label>
-    </div>
+    <div class="teamline"><span id="teamline">👥 還沒登記組員</span><button class="btn g" data-goto="1" style="min-height:2rem;padding:.2rem .7rem">修改組員</button></div>
     <div class="body c2">
       <div class="card fcol">
         <label class="f">1. 受害部位</label>
@@ -427,7 +439,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
   <!-- 14 發布 -->
   <section class="slide" data-st="3" id="sl-paper">
     <h2>📌 發布我們的診斷處方箋 <span class="tag t3">③ 組間互學</span></h2>
-    <div class="hint noprint">👀 這頁是<b>預覽</b>，會自動帶入第 11～14 頁填的內容。要填寫或修改，點各段的 <b>✏️ 填寫</b> 或紅字（未填）就會跳過去。</div>
+    <div class="hint noprint">👀 這頁是<b>預覽</b>，會自動帶入第 12～15 頁填的內容。要填寫或修改，點各段的 <b>✏️ 填寫</b> 或紅字（未填）就會跳過去。</div>
     <div class="paper" id="paper" style="flex:1"></div>
     <div class="row noprint">
       <button class="btn o" id="cprx">📋 複製處方箋文字</button>
@@ -596,10 +608,20 @@ $("qrmini").onclick=()=>show(0);
 
 /* ===== me & group ===== */
 const groups = Object.keys(CASES);
-["class","name","seat"].forEach(k=>{ const el=$("m-"+k); el.value=st.me[k]||""; el.oninput=()=>{ st.me[k]=el.value; save(); }; });
+const ROLES=["","組長","人工觀察記錄","AI 提問操作","資料庫查詢","處方撰寫","Padlet 發布","上台發表"];
+st.team ||= {}; st.team.m ||= Array.from({length:8},()=>({seat:"",name:"",role:""}));
+["class","team"].forEach(k=>{ const el=$("m-"+k); el.value=st.team[k]||""; el.oninput=()=>{ st.team[k]=el.value; save(); teamUI(); }; });
+$("roster").innerHTML = `<div class="rh"><span>#</span><span>座號</span><span>姓名</span><span>分工</span></div><div class="rh"><span>#</span><span>座號</span><span>姓名</span><span>分工</span></div>` +
+  [0,4,1,5,2,6,3,7].map(i=>`<div class="rr"><b>${i+1}</b><input class="t" data-i="${i}" data-k="seat" inputmode="numeric" placeholder="座號"><input class="t" data-i="${i}" data-k="name" placeholder="${i===7?"姓名（可空白）":"姓名"}"><select class="t" data-i="${i}" data-k="role">${ROLES.map(r=>`<option value="${r}">${r||"分工…"}</option>`).join("")}</select></div>`).join("");
+$("roster").querySelectorAll("[data-k]").forEach(el=>{ el.value=st.team.m[el.dataset.i][el.dataset.k]||""; el[el.tagName==="SELECT"?"onchange":"oninput"]=()=>{ st.team.m[el.dataset.i][el.dataset.k]=el.value; save("teamsaved"); teamUI(); }; });
+const members=()=>st.team.m.filter(x=>x.seat||x.name);
+const memberText=()=>members().map(x=>`${x.seat}${x.name}${x.role?`（${x.role}）`:""}`).join("、");
+function teamUI(){ const g=grp(); const head=`${st.team.class?st.team.class+"｜":""}${st.team.team||"（小組名稱）"}｜病例 ${g||"—"}`;
+  $("teamsum").textContent=head; const m=members();
+  $("teamline").textContent = m.length ? `👥 ${head}｜${m.length} 人：${m.map(x=>x.seat+x.name).join("、")}` : "👥 還沒登記組員（回到第 2 頁登記）"; }
 $("gp").innerHTML = groups.map(g=>`<button data-g="${g}">${g}<span>${esc(CASES[g].crop.replace(/（.*/,""))}</span></button>`).join("");
 $("gp").onclick=e=>{ const b=e.target.closest("button"); if(b){ setGroup(b.dataset.g); toast(`已選病例 ${b.dataset.g}`);} };
-function setGroup(g){ st.me.group=g; save(); $$("#gp button").forEach(b=>b.classList.toggle("on",b.dataset.g===g)); loadRx(); renderCase(); fillPeer(); }
+function setGroup(g){ st.me.group=g; save(); $$("#gp button").forEach(b=>b.classList.toggle("on",b.dataset.g===g)); loadRx(); renderCase(); fillPeer(); teamUI(); }
 
 /* ===== timer ===== */
 const MINS=[10,15,20,5]; let tIdx=0, tLeft=600, tRun=null;
@@ -644,9 +666,10 @@ $("ord").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; const i
 $("ordclr").onclick=()=>{ st.wsq.ord=[]; save(); renderOrd(); }; renderOrd();
 st.wsq.w3 ||= [];
 $("w3").querySelectorAll("input").forEach(cb=>{ cb.checked=st.wsq.w3.includes(cb.value); cb.onchange=()=>{ st.wsq.w3=[...$("w3").querySelectorAll("input:checked")].map(x=>x.value); save("wsqsaved"); }; });
-$("wsqcopy").onclick=()=>{ const w=st.wsq, m=st.me;
+$("wsqcopy").onclick=()=>{ const w=st.wsq;
   copy(`【WSQ 自學紀錄單】數位植醫：AI與農業病蟲害智能管理決策系統的診斷實戰
-班級：${m.class||""}　姓名：${m.name||""}　座號：${m.seat||""}
+班級：${st.team.class||""}　小組：${st.team.team||""}（病例 ${grp()}）
+組員：${memberText()}
 【W 觀察及記錄】
 1. 病蟲害諮詢點選順序：${(w.ord||[]).map(i=>ORD_ITEMS[i].slice(0,1)).join("→")}
 2. 提供病蟲害諮詢的作物：${w.w2||""}
@@ -658,7 +681,7 @@ $("wsqcopy").onclick=()=>{ const w=st.wsq, m=st.me;
 我想問：${w.q1||""}`); };
 
 /* ===== RX ===== */
-const RXT = ["rx-team","rx-members","rx-color","rx-tissue","rx-ooze","rx-why","rx-ai","rx-aikey","rx-doubt","rx-db","rx-sci","rx-env","rx-c1","rx-c2","rx-c3"];
+const RXT = ["rx-color","rx-tissue","rx-ooze","rx-why","rx-ai","rx-aikey","rx-doubt","rx-db","rx-sci","rx-env","rx-c1","rx-c2","rx-c3"];
 let lastPrompt="";
 function resetPrompt(){ lastPrompt=""; $("promptbox").className="prompt empty"; $("promptbox").innerHTML="先完成「一、臨床觀察」，<br>再按上面的按鈕，用「角色＋資訊＋格式」組出提問"; }
 function loadRx(){ const r=rxOf();
@@ -691,7 +714,7 @@ $("cpprompt").onclick=()=>{ if(!lastPrompt){ toast("先按「產生我們的 AI 
 function rxText(){ const g=grp(), r=rxOf(), c=g?CASES[g]:null;
   return [
     ["", "植物醫師：數位診斷處方箋"],
-    ["", `病例 ${g||"＿"}（${c?c.crop:"＿"}）｜小組：${r["rx-team"]||""}｜成員：${r["rx-members"]||""}`],
+    ["", `${st.team.class?"班級 "+st.team.class+"｜":""}小組：${st.team.team||"＿"}｜病例 ${g||"＿"}（${c?c.crop:"＿"}）\n組員：${memberText()||"（未登記）"}`],
     ["一、臨床觀察（人工觀察證據）", ""],
     ["受害部位", (r.part||[]).join("、")],["顏色變化", r["rx-color"]],["組織變化", r["rx-tissue"]],["特殊分泌物", r["rx-ooze"]],
     ["初步判斷", r.guess],["判斷理由", r["rx-why"]],
@@ -703,9 +726,9 @@ function rxText(){ const g=grp(), r=rxOf(), c=g?CASES[g]:null;
     ["耕作／物理防治", r["rx-c1"]],["生物／環境防治", r["rx-c2"]],["化學防治", r["rx-c3"]]
   ];
 }
-const RXS = slides.findIndex(x=>x.querySelector("#rx-team"));
+const RXS = slides.findIndex(x=>x.querySelector("#rx-part"));
 const isSec=(k,v)=>v===""&&/^[一二三四]、/.test(k);
-function renderPaper(){ const rows=rxText(); let h=`<h3>📋 ${esc(rows[0][1])}</h3><div class="hd muted">${esc(rows[1][1])}</div>`;
+function renderPaper(){ const rows=rxText(); let h=`<h3>📋 ${esc(rows[0][1])}</h3><div class="hd muted" style="white-space:pre-line">${esc(rows[1][1])}</div>`;
   let sec=-1; rows.slice(2).forEach(([k,v])=>{ if(isSec(k,v)){ sec++; h+=`<div class="sec">${esc(k)}<button class="ed noprint" data-goto="${RXS+sec}">✏️ 填寫</button></div>`; } else h+=`<div>・${esc(k)}：${v?`<span>${esc(v)}</span>`:`<span class="empty" data-goto="${RXS+sec}">（未填）</span>`}</div>`; });
   $("paper").innerHTML=h; $("padletbtn").href=CONFIG.padlet||"#"; }
 $("padletbtn").onclick=e=>{ if(!CONFIG.padlet){ e.preventDefault(); toast("請等老師公布 Padlet 連結"); } };
