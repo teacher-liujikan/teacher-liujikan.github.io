@@ -22,12 +22,13 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}
 .start{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;min-height:0}
 .start h1{font-size:2.1rem;margin:0}
 .start p{margin:0;font-size:1.25rem}
-.seats{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+.seats{display:grid;grid-template-columns:repeat(9,1fr);gap:10px}
+.seatb.t{font-size:1rem;line-height:1.05;border-style:dashed}
 .seatb{width:60px;height:46px;border-radius:14px;background:#fff;border:2px solid var(--line);font-size:1.5rem;font-weight:800}
 .seatb[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
 .levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(100%,980px)}
 .lv{background:#fff;border:3px solid var(--line);border-radius:20px;padding:10px 8px;display:flex;flex-direction:column;gap:2px;align-items:center}
-.lv b{font-size:1.3rem}.lv span{font-size:1rem}.lv i{font-style:normal;font-size:.85rem;opacity:.6}.lv em{font-style:normal;font-weight:800;color:var(--ok);min-height:1.3em}
+.lv b{font-size:1.3rem}.lv span{font-size:1rem}.lv i{font-style:normal;font-size:.85rem;font-weight:800;color:#fff;background:var(--blue);border-radius:999px;padding:1px 10px;margin-bottom:2px}.lv em{font-style:normal;font-weight:800;color:var(--ok);min-height:1.3em}
 .lv[disabled]{opacity:.5}
 .foot{font-size:.85rem;opacity:.65}
 /* level 1 */
@@ -102,7 +103,7 @@ input.pw{font:inherit;font-size:1.4rem;padding:10px 14px;border-radius:12px;bord
 <script>
 /* ===== 後台：和國語學習站、英文小考同一個 Cloudflare 後台，用班級代碼＋這個網頁的代號分開存 ===== */
 const API_URL='https://guoyu-class.tina12345920.workers.dev/api';
-const TAG='-MLCUP',CLS='三甲',NSEAT=16,LK='mlcup';
+const TAG='-MLCUP',CLS='三甲',NSEAT=16,TSEAT=17,LK='mlcup';
 const ONLINE=/(^|\.)github\.io$/.test(location.hostname);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const Remote={
@@ -166,11 +167,13 @@ function setWater(svg,cap,vol){const c=CUPS[cap],y=yOf(c,vol);const w=svg.queryS
 let seat=LS.get(LK+'-seat','');
 let rec=LS.get(LK+'-rec-'+seat,null)||{};
 let saveState='';
+let PREVIEW=false,cur='';
 function loadRec(){rec=LS.get(LK+'-rec-'+seat,null)||{};rec.seat=seat;
   API.mine(seat).then(j=>{const r=normRecs(j)[String(seat)];if(!r)return;LV.map(l=>l.k).forEach(k=>{if(r[k]&&(!rec[k]||(r[k].n||0)>(rec[k].n||0)))rec[k]=r[k]});LS.set(LK+'-rec-'+seat,rec);if($('.levels'))home()}).catch(()=>{})}
 function finishLevel(k,score,total,sec,wrong){
-  const o=rec[k]||{best:0,n:0};
-  rec[k]={best:Math.max(o.best||0,score),last:score,total,n:(o.n||0)+1,sec,wrong:wrong.slice(0,12)};
+  const o=PREVIEW?{}:rec[k]||{best:0,n:0};
+  if(!PREVIEW)rec[k]={best:Math.max(o.best||0,score),last:score,total,n:(o.n||0)+1,sec,wrong:wrong.slice(0,12)};
+  if(PREVIEW){saveState='（老師預覽模式：不記成績）';result(k,score,total,sec);return}
   rec.seat=seat;rec.stage='cup';rec.t=Date.now();LS.set(LK+'-rec-'+seat,rec);
   saveState='傳送成績中…';
   const p=API.save(seat,rec).then(()=>{saveState=ONLINE?'✅ 成績已經傳給老師':'（測試模式：成績只存在這台裝置）'}).catch(()=>{saveState='⚠️ 成績沒有傳出去，請告訴老師'});
@@ -179,26 +182,32 @@ function finishLevel(k,score,total,sec,wrong){
 
 /* ===== 首頁 ===== */
 const LV=[
- {k:'l1',n:'第一關　看刻度',p:'毫升',d:'量杯裡有多少毫升？<br>把卡片放到對的量杯',go:()=>startL1()},
- {k:'l2',n:'第二關　倒倒看',p:'毫升',d:'自己倒水，<br>倒到指定的刻度',go:()=>startL2()},
- {k:'l3',n:'第三關　倒滿 1 公升',p:'8-2 ❶❷',d:'1 公升＝1000 毫升<br>倒滿量杯算算看',go:()=>startL3()},
- {k:'l4',n:'第四關　2 公升大量杯',p:'8-2 ❸',d:'幾公升幾毫升？<br>看一看、倒一倒',go:()=>startL4()},
- {k:'l5',n:'第五關　換算配對',p:'8-2 ❹',d:'幾公升幾毫升＝幾毫升？<br>找出同一組',go:()=>startL5()},
- {k:'l6',n:'第六關　比比看',p:'8-2 ❺',d:'哪一瓶比較多？<br>選 ＞、＜ 或 ＝',go:()=>startL6()}];
+ {k:'l1',n:'第一關　看刻度',p:'認識毫升',d:'量杯裡有多少毫升？<br>把卡片放到對的量杯',go:()=>startL1()},
+ {k:'l2',n:'第二關　倒倒看',p:'認識毫升',d:'自己倒水，<br>倒到指定的刻度',go:()=>startL2()},
+ {k:'l3',n:'第三關　倒滿 1 公升',p:'8-2 例題 1、2',d:'1 公升＝1000 毫升<br>倒滿量杯算算看',go:()=>startL3()},
+ {k:'l4',n:'第四關　2 公升大量杯',p:'8-2 例題 3',d:'幾公升幾毫升？<br>看一看、倒一倒',go:()=>startL4()},
+ {k:'l5',n:'第五關　換算配對',p:'8-2 例題 4',d:'幾公升幾毫升＝幾毫升？<br>找出同一組',go:()=>startL5()},
+ {k:'l6',n:'第六關　比比看',p:'8-2 例題 5',d:'哪一瓶比較多？<br>選 ＞、＜ 或 ＝',go:()=>startL6()}];
 function home(){
   stopPour();
   app.innerHTML=`<div class="start">
     <h1>🥛 容量大挑戰：毫升和公升</h1>
-    <p>先點你的座號，再選一關開始！</p>
-    <div class="seats">${Array.from({length:NSEAT},(_,i)=>i+1).map(n=>`<button class="seatb" data-s="${n}" aria-pressed="${String(n)===String(seat)}">${n}</button>`).join('')}</div>
-    <div class="levels">${LV.map((l,i)=>`<button class="lv" data-l="${i}" ${seat?'':'disabled'}><b>${l.n}</b><span>${l.d}</span><em>${rec[l.k]?`最高 ${rec[l.k].best} / ${rec[l.k].total} 分`:''}</em></button>`).join('')}</div>
+    ${PREVIEW?`<p><b>老師預覽模式</b>：不用選座號、不記成績。進到關卡後，右上角按「下一題 ▶」可以快速看每一題。</p><button class="home" id="xp">離開預覽，回學生頁</button>`
+     :`<p>先點你的座號，再選一關開始！</p>
+    <div class="seats">${Array.from({length:TSEAT},(_,i)=>i+1).map(n=>`<button class="seatb ${n===TSEAT?'t':''}" data-s="${n}" aria-pressed="${String(n)===String(seat)}">${n}${n===TSEAT?'<br>老師':''}</button>`).join('')}</div>`}
+    <div class="levels">${LV.map((l,i)=>`<button class="lv" data-l="${i}" ${seat||PREVIEW?'':'disabled'}><b>${l.n}</b><i>配合課本 ${l.p}</i><span>${l.d}</span><em>${!PREVIEW&&rec[l.k]?`最高 ${rec[l.k].best} / ${rec[l.k].total} 分`:''}</em></button>`).join('')}</div>
     <div class="foot">© 老師媽咪／范范老師</div>
   </div>`;
   app.querySelectorAll('.seatb').forEach(b=>b.onclick=()=>{seat=b.dataset.s;LS.set(LK+'-seat',seat);loadRec();home()});
-  app.querySelectorAll('.lv').forEach(b=>b.onclick=()=>{if(seat)LV[+b.dataset.l].go()});
+  app.querySelectorAll('.lv').forEach(b=>b.onclick=()=>{if(seat||PREVIEW)LV[+b.dataset.l].go()});
+  if(PREVIEW)$('#xp').onclick=()=>{location.hash=''};
 }
-function head(title,right){return `<div class="top"><button class="home" id="hm">🏠 回首頁</button><h1>${title}</h1><span class="pill">${seat} 號</span><span class="pill" id="pg">${right}</span></div>`}
-function bindHome(){$('#hm').onclick=()=>{if(confirmLeave())home()}}
+function head(title,right){return `<div class="top"><button class="home" id="hm">🏠 回首頁</button><h1>${title}</h1>${PREVIEW?`<button class="home" id="sk">下一題 ▶</button><span class="pill">預覽</span>`:`<span class="pill">${seat} 號</span>`}<span class="pill" id="pg">${right}</span></div>`}
+function bindHome(){$('#hm').onclick=()=>{if(PREVIEW||confirmLeave())home()};const k=$('#sk');if(k)k.onclick=skip}
+function skip(){stopPour();const sec=o=>Math.round((Date.now()-o.t0)/1000);
+  if(cur==='S'){S.i++;if(S.i>=S.qs.length)finishLevel(S.k,S.score,S.qs.length,sec(S),S.wrong);else show()}
+  else if(cur==='L1'){L1.round++;if(L1.round>=L1.rounds)finishLevel('l1',L1.score,L1.rounds*5,sec(L1),L1.wrong);else{L1.r=genRound();L1.sel=null;drawL1()}}
+  else if(cur==='M'){M.round++;if(M.round>=M.rounds)finishLevel('l5',M.score,M.rounds*5,sec(M),M.wrong);else{M.g=genMatch(M.round);M.sel=null;drawL5()}}}
 let leaveArm=0;
 function confirmLeave(){const n=Date.now();if(n-leaveArm<3000)return true;leaveArm=n;const m=$('.msg');if(m)m.textContent='還沒玩完喔！真的要離開，再點一次「回首頁」';return false}
 
@@ -214,7 +223,7 @@ function genRound(){
   const cards=shuffle(items.map(i=>i.v).concat(used.has(d)||d<=0?[]:[d])).map((v,i)=>({id:i,v,cls:'c'+(i%4)}));
   return {items,cards,place:items.map(()=>null),lock:items.map(()=>false),first:true};
 }
-function startL1(){L1={round:0,rounds:2,score:0,wrong:[],t0:Date.now(),sel:null,r:genRound()};leaveArm=0;drawL1()}
+function startL1(){cur='L1';L1={round:0,rounds:2,score:0,wrong:[],t0:Date.now(),sel:null,r:genRound()};leaveArm=0;drawL1()}
 function drawL1(msg){
   const r=L1.r,placed=new Set(r.place.filter(x=>x!==null));
   const cardHTML=c=>`<div class="cardv ${c.cls} ${L1.sel===c.id?'picked':''}" data-c="${c.id}">${c.v} mL</div>`;
@@ -260,7 +269,7 @@ function submitL1(){
 
 /* ===== 一題一題的關卡共用：第一次就答對才有分 ===== */
 let S,pourRAF=0,pourDir=0;
-function begin(k,title,qs){S={k,title,qs,i:0,score:0,wrong:[],t0:Date.now(),tries:0};leaveArm=0;show()}
+function begin(k,title,qs){cur='S';S={k,title,qs,i:0,score:0,wrong:[],t0:Date.now(),tries:0};leaveArm=0;show()}
 function show(){S.tries=0;const q=S.qs[S.i];({pour:drawPour,fill:drawFill,build:drawBuild,cmp:drawCmp})[q.type](q)}
 function hd(){return head(S.title,`第 ${S.i+1} / ${S.qs.length} 題`)}
 function right(){if(S.tries===0)S.score++;const g=$('#go');if(g)g.disabled=true;
@@ -364,7 +373,7 @@ function genMatch(round){
   R.push({key:-1,txt:round===0?(tr.A*1000+tr.B*10)+tr.u:tr.f(tr.A,tr.B*10)});
   return {L:shuffle(L),R:shuffle(R),done:new Set(),missed:new Set()};
 }
-function startL5(){M={round:0,rounds:2,score:0,wrong:[],t0:Date.now(),sel:null,g:genMatch(0)};leaveArm=0;drawL5()}
+function startL5(){cur='M';M={round:0,rounds:2,score:0,wrong:[],t0:Date.now(),sel:null,g:genMatch(0)};leaveArm=0;drawL5()}
 function drawL5(msg,shakeKey){
   const g=M.g;
   app.innerHTML=head('第五關　換算配對：找出一樣多的',`第 ${M.round+1} / ${M.rounds} 回`)+
@@ -411,7 +420,7 @@ function startL6(){begin('l6','第六關　比比看：哪一瓶比較多？',ge
 function result(k,score,total,sec){
   const star=score===total?'🌟🌟🌟':score>=total*.8?'🌟🌟':score>=total*.6?'🌟':'💪';
   const li=LV.findIndex(l=>l.k===k),nx=LV[(li+1)%LV.length];
-  app.innerHTML=`<div class="res"><p>${seat} 號　${LV[li].n}</p>
+  app.innerHTML=`<div class="res"><p>${PREVIEW?'預覽':seat+' 號'}　${LV[li].n}（配合課本 ${LV[li].p}）</p>
     <div class="big">${score} / ${total} 分</div><p>${star}　用了 ${Math.floor(sec/60)} 分 ${sec%60} 秒</p>
     <p>第一次就答對才有分數，再玩一次可以挑戰更高分！</p><p id="sv">${saveState}</p>
     <div class="bar"><button class="btn" id="ag">再玩一次</button><button class="btn sub" id="ot">去${nx.n.split('　')[0]}</button><button class="btn sub" id="hm2">回首頁</button></div></div>`;
@@ -432,16 +441,16 @@ function teacherLogin(err){
   $('#in').onclick=go;if(ONLINE)$('#pw').onkeydown=e=>{if(e.key==='Enter')go()};
 }
 async function teacher(){
-  app.innerHTML=`<div class="top"><h1>容量大挑戰　${CLS}成績</h1><button class="home" id="rf">🔄 重新整理</button><button class="home" id="bk">回學生頁</button></div><div class="teach"><p>讀取中…</p></div>`;
-  $('#bk').onclick=()=>{location.hash='';home()};$('#rf').onclick=teacher;
+  app.innerHTML=`<div class="top"><h1>容量大挑戰　${CLS}成績</h1><button class="home" id="pv">👀 預覽關卡</button><button class="home" id="rf">🔄 重新整理</button><button class="home" id="bk">回學生頁</button></div><div class="teach"><p>讀取中…</p></div>`;
+  $('#bk').onclick=()=>{location.hash='';home()};$('#rf').onclick=teacher;$('#pv').onclick=()=>{location.hash='preview'};
   let recs={};try{recs=normRecs(await API.all(tkey))}catch(e){$('.teach').innerHTML=`<p>讀不到資料（${e.message}）</p>`;return}
   const cell=l=>l?`<td><b>${l.best}</b> / ${l.total}<small>最近 ${l.last} 分・玩 ${l.n} 次・${Math.floor((l.sec||0)/60)}:${String((l.sec||0)%60).padStart(2,'0')}</small>${(l.wrong||[]).length?`<span class="w">${l.wrong.join('、')}</span>`:''}</td>`:'<td class="no">—</td>';
-  const done=Object.keys(recs).length;
-  $('.teach').innerHTML=`<p>已有 ${done} / ${NSEAT} 人交成績。每格是「最高分 / 滿分」，紅字是最近一次「第一次就答錯」的題目（正確題目→學生的答案）。</p>
-  <table><tr><th>座號</th>${LV.map(l=>`<th>${l.n}<small>（${l.p}）</small></th>`).join('')}</tr>
-  ${Array.from({length:NSEAT},(_,i)=>i+1).map(n=>{const r=recs[String(n)]||{};return `<tr><td><b>${n}</b></td>${LV.map(l=>cell(r[l.k])).join('')}</tr>`}).join('')}</table>`;
+  const done=Object.keys(recs).filter(k=>+k>=1&&+k<=NSEAT).length;
+  $('.teach').innerHTML=`<p>已有 ${done} / ${NSEAT} 人交成績。每格是「最高分 / 滿分」，紅字是最近一次「第一次就答錯」的題目（正確題目→學生的答案）。17 號是老師測試用，不算在人數裡。</p>
+  <table><tr><th>座號</th>${LV.map(l=>`<th>${l.n}<small>配合課本 ${l.p}</small></th>`).join('')}</tr>
+  ${Array.from({length:TSEAT},(_,i)=>i+1).map(n=>{const r=recs[String(n)]||{};return `<tr><td><b>${n}</b>${n===TSEAT?'<small>老師測試</small>':''}</td>${LV.map(l=>cell(r[l.k])).join('')}</tr>`}).join('')}</table>`;
 }
-function route(){if(location.hash==='#teacher'){tkey?teacher():teacherLogin()}else{if(seat)loadRec();home()}}
+function route(){PREVIEW=location.hash==='#preview';stopPour();if(location.hash==='#teacher'){tkey?teacher():teacherLogin()}else{if(seat)loadRec();home()}}
 window.addEventListener('hashchange',route);route();
 </script>
 <script data-goatcounter="https://teacher-liujikan.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
