@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>容量大挑戰：毫升和公升</title>
+<style>
+:root{--ink:#2b3a4a;--bg:#fff7e6;--card:#fff;--line:#e3d6b8;--blue:#1583c7;--ok:#2e9e5b;--bad:#e0483d;--accent:#ff8a3d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"jf open 粉圓","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;user-select:none;-webkit-user-select:none}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:10px 14px;gap:8px}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+.btn{background:var(--accent);color:#fff;font-weight:800;font-size:1.35rem;padding:12px 26px;border-radius:16px;box-shadow:0 4px 0 #c9631f}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #c9631f}
+.btn[disabled]{background:#cfc7b5;box-shadow:0 4px 0 #b3ab99;cursor:default}
+.btn.sub{background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.top{display:flex;align-items:center;gap:12px;flex:none}
+.top h1{font-size:1.5rem;margin:0;flex:1;text-align:center}
+.pill{background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:800;font-size:1.1rem;white-space:nowrap}
+.home{background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 12px;font-size:1.1rem;font-weight:700}
+/* start */
+.start{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;min-height:0}
+.start h1{font-size:2.1rem;margin:0}
+.start p{margin:0;font-size:1.25rem}
+.seats{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+.seatb{width:60px;height:46px;border-radius:14px;background:#fff;border:2px solid var(--line);font-size:1.5rem;font-weight:800}
+.seatb[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(100%,980px)}
+.lv{background:#fff;border:3px solid var(--line);border-radius:20px;padding:10px 8px;display:flex;flex-direction:column;gap:2px;align-items:center}
+.lv b{font-size:1.3rem}.lv span{font-size:1rem}.lv i{font-style:normal;font-size:.85rem;opacity:.6}.lv em{font-style:normal;font-weight:800;color:var(--ok);min-height:1.3em}
+.lv[disabled]{opacity:.5}
+.foot{font-size:.85rem;opacity:.65}
+/* level 1 */
+.row{flex:1;display:flex;gap:10px;min-height:0}
+.slot{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border:3px solid var(--line);border-radius:18px;padding:8px 4px}
+.slot.sel{border-color:var(--blue);border-style:dashed}
+.slot.good{border-color:var(--ok);background:#ecf9f0}
+.slot.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.slot svg{flex:1;min-height:0;width:100%}
+.drop{height:54px;width:92%;border:2px dashed #c9bfa5;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#b5aa8e;font-size:1rem;flex:none}
+.tray{flex:none;display:flex;gap:10px;justify-content:center;align-items:center;min-height:62px;flex-wrap:wrap}
+.cardv{touch-action:none;background:#ffe27a;border:2px solid #d9b63a;border-radius:12px;font-size:1.5rem;font-weight:800;padding:8px 16px;min-width:120px;text-align:center;box-shadow:0 3px 0 #d9b63a;font-variant-numeric:tabular-nums}
+.cardv.c1{background:#bfe7ff;border-color:#6cb6e6;box-shadow:0 3px 0 #6cb6e6}
+.cardv.c2{background:#ffc7dc;border-color:#e68aae;box-shadow:0 3px 0 #e68aae}
+.cardv.c3{background:#c9f0c9;border-color:#7cc47c;box-shadow:0 3px 0 #7cc47c}
+.cardv.picked{outline:4px solid var(--blue);transform:translateY(-4px)}
+.cardv.drag{position:fixed;z-index:50;pointer-events:none;margin:0;transform:scale(1.08)}
+.slot .cardv{min-width:0;width:92%;height:54px;padding:6px 4px;flex:none}
+.slot.good .cardv{background:#bfeccd;border-color:var(--ok);box-shadow:none}
+.bar{flex:none;display:flex;gap:12px;justify-content:center;align-items:center}
+.msg{font-size:1.2rem;font-weight:800;min-height:1.5em;text-align:center}
+/* level 2 */
+.pour{flex:1;display:flex;gap:18px;min-height:0;align-items:stretch;justify-content:center}
+.cupbox{flex:0 1 46%;display:flex;flex-direction:column;align-items:center;min-height:0;background:#fff;border:3px solid var(--line);border-radius:20px;padding:6px}
+.cupbox svg{flex:1;min-height:0;width:100%}
+.side{flex:0 1 40%;display:flex;flex-direction:column;gap:12px;justify-content:center}
+.task{background:#fff;border:3px solid var(--line);border-radius:20px;padding:14px;text-align:center;font-size:1.4rem;font-weight:700}
+.task b{display:block;font-size:3rem;color:var(--blue);font-variant-numeric:tabular-nums}
+.pbtn{font-size:1.4rem;font-weight:800;border-radius:16px;padding:14px;background:#bfe7ff;border:2px solid #6cb6e6;box-shadow:0 4px 0 #6cb6e6;touch-action:none}
+.pbtn:active,.pbtn.on{transform:translateY(3px);box-shadow:0 1px 0 #6cb6e6;background:#9fd8fb}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pbtn.s{font-size:1.15rem;background:#fff;border-color:var(--line);box-shadow:0 4px 0 var(--line)}
+/* fill / build / match / compare */
+.expr{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font-size:1.7rem;font-weight:800;font-variant-numeric:tabular-nums}
+.blank{display:inline-block;min-width:76px;height:54px;line-height:48px;text-align:center;background:#fff;border:3px solid var(--line);border-radius:12px;padding:0 8px;color:var(--blue)}
+.blank.act{border-color:var(--blue);background:#eaf6ff}.blank.bad{border-color:var(--bad);color:var(--bad)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.keys button{font-size:1.5rem;font-weight:800;height:48px;border-radius:12px;background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.keys button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.cups{flex:1;display:flex;flex-wrap:wrap;gap:8px;align-content:center;justify-content:center;width:100%;min-height:0}
+.cups svg{width:17%;max-height:46%;flex:none}
+.cupbox .cap{font-size:1.15rem;font-weight:800;padding:4px}
+.match{flex:1;display:flex;gap:40px;min-height:0;justify-content:center}
+.col{flex:0 1 400px;display:flex;flex-direction:column;gap:8px;justify-content:center}
+.mc{flex:0 1 76px;min-height:52px;font-size:1.5rem;font-weight:800;border-radius:14px;background:#fff;border:3px solid var(--line);box-shadow:0 3px 0 var(--line);font-variant-numeric:tabular-nums}
+.col.r .mc{background:#ffe9a8;border-color:#d9b63a;box-shadow:0 3px 0 #d9b63a}
+.mc.sel{border-color:var(--blue);background:#eaf6ff;transform:translateX(10px)}
+.mc.done{background:#dff5e6!important;border-color:var(--ok)!important;box-shadow:none!important;opacity:.75}
+.mc.shake{animation:shake .4s;border-color:var(--bad)!important}
+.cmp{flex:1;display:flex;gap:14px;align-items:center;justify-content:center;min-height:0}
+.bot{flex:0 1 340px;height:100%;max-height:380px;background:#fff;border:3px solid var(--line);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px}
+.bot svg{flex:1;min-height:0}.bot b{font-size:1.6rem;font-variant-numeric:tabular-nums}.bot i{font-style:normal;font-size:1.15rem;color:var(--blue);font-weight:800;min-height:1.4em}
+.sym{width:110px;height:110px;border-radius:50%;border:4px dashed #c9bfa5;display:flex;align-items:center;justify-content:center;font-size:3.4rem;font-weight:900;color:var(--blue);flex:none}
+.sbtn{font-size:2.6rem;font-weight:900;width:130px;height:74px;border-radius:18px;background:#bfe7ff;border:2px solid #6cb6e6;box-shadow:0 4px 0 #6cb6e6}
+.sbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #6cb6e6}
+/* result & teacher */
+.res{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.res .big{font-size:4rem;font-weight:900;color:var(--blue)}
+.res p{margin:0;font-size:1.3rem}
+.teach{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;user-select:text;-webkit-user-select:text}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:1rem}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:center;vertical-align:top}
+th{background:#ffeec2;position:sticky;top:0}
+td small{display:block;font-size:.8rem;opacity:.75}td .w{display:block;text-align:left;font-size:.78rem;color:#a33;margin-top:2px}
+.no{color:#b5aa8e}
+input.pw{font:inherit;font-size:1.4rem;padding:10px 14px;border-radius:12px;border:2px solid var(--line);text-align:center}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ===== 後台：和國語學習站、英文小考同一個 Cloudflare 後台，用班級代碼＋這個網頁的代號分開存 ===== */
+const API_URL='https://guoyu-class.tina12345920.workers.dev/api';
+const TAG='-MLCUP',CLS='三甲',NSEAT=16,LK='mlcup';
+const ONLINE=/(^|\.)github\.io$/.test(location.hostname);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const Remote={
+  async get(p){const r=await fetch(API_URL+'?'+new URLSearchParams(p).toString());const j=await r.json();if(!j.ok)throw new Error(j.err||'error');return j},
+  async post(b){const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)});const j=await r.json();if(!j.ok)throw new Error(j.err||'error');return j},
+  mine:s=>Remote.get({a:'mine',c:CLS+TAG,s}),
+  all:k=>Remote.get({a:'all',c:CLS+TAG,k}),
+  save:(s,rec)=>Remote.post({a:'save',c:CLS+TAG,s,stage:'cup',rec}),
+  check:k=>Remote.get({a:'check',c:CLS+TAG,k})
+};
+/* 不是在 GitHub 網址上打開時（例如自己電腦測試），紀錄只存在這台裝置 */
+const Local={
+  db(){return LS.get(LK+'-demo',{})},
+  async mine(s){const d=Local.db();return {ok:1,recs:d[s]?[d[s]]:[]}},
+  async all(){return {ok:1,recs:Object.values(Local.db())}},
+  async save(s,rec){const d=Local.db();d[s]=rec;LS.set(LK+'-demo',d);return {ok:1}},
+  async check(){return {ok:1}}
+};
+const API=ONLINE?Remote:Local;
+/* 後台回傳的紀錄可能包一層，這裡統一整理成 {seat,l1,l2,t} */
+function normRecs(j){const out={};(j&&j.recs||[]).forEach(x=>{if(x&&x.stage&&x.stage!=='cup')return;let r=x&&x.rec!==undefined?x.rec:x;if(typeof r==='string'){try{r=JSON.parse(r)}catch(e){r=null}}if(!r)return;const s=String(r.seat||x.s||x.seat||'');if(!s)return;if(!out[s]||(r.t||0)>=(out[s].t||0))out[s]=r});return out}
+
+/* ===== 小工具 ===== */
+const app=document.getElementById('app');
+const $=s=>app.querySelector(s);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+
+/* ===== 量杯：刻度畫清楚 =====
+   200 mL 杯：每小格 10 mL，每 50 mL 標數字
+   500 mL 杯：每小格 10 mL，每 50 mL 中刻度，每 100 mL 標數字
+   1000 mL 杯：每小格 50 mL，每 100 mL 標數字 */
+const CUPS={200:{cap:200,minor:10,mid:0,major:50},500:{cap:500,minor:10,mid:50,major:100},1000:{cap:1000,minor:50,mid:0,major:100},2000:{cap:2000,minor:100,mid:0,major:500,big:1}};
+const Y0=326,YT=52,XL=44,XR=176;
+const yOf=(c,v)=>Y0-(v/c.cap)*(Y0-YT);
+function cupSVG(cap,vol,id){
+  const c=CUPS[cap];let t='';
+  for(let v=c.minor;v<=c.cap;v+=c.minor){
+    const y=yOf(c,v).toFixed(1);
+    if(v%c.major===0){t+=`<line x1="${XL}" x2="${XL+46}" y1="${y}" y2="${y}" stroke="#1d2b3a" stroke-width="2.6"/><text x="${XL+52}" y="${+y+5.5}" font-size="16" font-weight="800" fill="#1d2b3a">${v}</text>`}
+    else if(c.mid&&v%c.mid===0){t+=`<line x1="${XL}" x2="${XL+32}" y1="${y}" y2="${y}" stroke="#1d2b3a" stroke-width="2"/>`}
+    else{t+=`<line x1="${XL}" x2="${XL+(c.big?30:18)}" y1="${y}" y2="${y}" stroke="#1d2b3a" stroke-width="${c.big?2:1.3}"/>`;if(c.big&&v===100)t+=`<text x="${XL+36}" y="${+y+5}" font-size="14" font-weight="800" fill="#1d2b3a">100</text>`}
+    if(c.big&&v%1000===0)t+=`<text x="${XL-6}" y="${+y+6}" font-size="17" font-weight="900" fill="#c0392b" text-anchor="end">${v/1000}L</text>`;
+  }
+  const wy=yOf(c,vol);
+  return `<svg viewBox="-6 0 226 344" preserveAspectRatio="xMidYMid meet" ${id?`id="${id}"`:''} role="img" aria-label="${cap} 毫升量杯">
+  <path d="M${XL-10} 14 L${XL} 22 V${Y0} Q${XL} ${Y0+8} ${XL+8} ${Y0+8} H${XR-8} Q${XR} ${Y0+8} ${XR} ${Y0} V22" fill="#fbfdff" stroke="none"/>
+  <rect class="w" x="${XL}" y="${wy}" width="${XR-XL}" height="${vol>0?Y0+6-wy:0}" fill="#6ccbf5" opacity=".8"/>
+  <line class="ws" x1="${XL}" x2="${XR}" y1="${wy}" y2="${wy}" stroke="#0f6fb0" stroke-width="3" ${vol<=0?'opacity="0"':''}/>
+  <line class="tg" x1="${XL}" x2="${XR}" y1="0" y2="0" stroke="#e0483d" stroke-width="3" stroke-dasharray="8 6" opacity="0"/>
+  ${t}
+  <text x="${XR-6}" y="42" font-size="17" font-weight="800" fill="#1d2b3a" text-anchor="end">mL</text>
+  <path d="M${XL-10} 14 L${XL} 22 V${Y0} Q${XL} ${Y0+8} ${XL+8} ${Y0+8} H${XR-8} Q${XR} ${Y0+8} ${XR} ${Y0} V22" fill="none" stroke="#4a5a6b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path class="st" d="M110 0 V${Y0}" stroke="#6ccbf5" stroke-width="9" stroke-linecap="round" opacity="0"/>
+  </svg>`;
+}
+function setWater(svg,cap,vol){const c=CUPS[cap],y=yOf(c,vol);const w=svg.querySelector('.w'),s=svg.querySelector('.ws');w.setAttribute('y',y);w.setAttribute('height',vol>0?Y0+6-y:0);s.setAttribute('y1',y);s.setAttribute('y2',y);s.setAttribute('opacity',vol>0?1:0)}
+
+/* ===== 狀態 ===== */
+let seat=LS.get(LK+'-seat','');
+let rec=LS.get(LK+'-rec-'+seat,null)||{};
+let saveState='';
+function loadRec(){rec=LS.get(LK+'-rec-'+seat,null)||{};rec.seat=seat;
+  API.mine(seat).then(j=>{const r=normRecs(j)[String(seat)];if(!r)return;LV.map(l=>l.k).forEach(k=>{if(r[k]&&(!rec[k]||(r[k].n||0)>(rec[k].n||0)))rec[k]=r[k]});LS.set(LK+'-rec-'+seat,rec);if($('.levels'))home()}).catch(()=>{})}
+function finishLevel(k,score,total,sec,wrong){
+  const o=rec[k]||{best:0,n:0};
+  rec[k]={best:Math.max(o.best||0,score),last:score,total,n:(o.n||0)+1,sec,wrong:wrong.slice(0,12)};
+  rec.seat=seat;rec.stage='cup';rec.t=Date.now();LS.set(LK+'-rec-'+seat,rec);
+  saveState='傳送成績中…';
+  const p=API.save(seat,rec).then(()=>{saveState=ONLINE?'✅ 成績已經傳給老師':'（測試模式：成績只存在這台裝置）'}).catch(()=>{saveState='⚠️ 成績沒有傳出去，請告訴老師'});
+  result(k,score,total,sec);p.then(()=>{const e=$('#sv');if(e)e.textContent=saveState});
+}
+
+/* ===== 首頁 ===== */
+const LV=[
+ {k:'l1',n:'第一關　看刻度',p:'毫升',d:'量杯裡有多少毫升？<br>把卡片放到對的量杯',go:()=>startL1()},
+ {k:'l2',n:'第二關　倒倒看',p:'毫升',d:'自己倒水，<br>倒到指定的刻度',go:()=>startL2()},
+ {k:'l3',n:'第三關　倒滿 1 公升',p:'8-2 ❶❷',d:'1 公升＝1000 毫升<br>倒滿量杯算算看',go:()=>startL3()},
+ {k:'l4',n:'第四關　2 公升大量杯',p:'8-2 ❸',d:'幾公升幾毫升？<br>看一看、倒一倒',go:()=>startL4()},
+ {k:'l5',n:'第五關　換算配對',p:'8-2 ❹',d:'幾公升幾毫升＝幾毫升？<br>找出同一組',go:()=>startL5()},
+ {k:'l6',n:'第六關　比比看',p:'8-2 ❺',d:'哪一瓶比較多？<br>選 ＞、＜ 或 ＝',go:()=>startL6()}];
+function home(){
+  stopPour();
+  app.innerHTML=`<div class="start">
+    <h1>🥛 容量大挑戰：毫升和公升</h1>
+    <p>先點你的座號，再選一關開始！</p>
+    <div class="seats">${Array.from({length:NSEAT},(_,i)=>i+1).map(n=>`<button class="seatb" data-s="${n}" aria-pressed="${String(n)===String(seat)}">${n}</button>`).join('')}</div>
+    <div class="levels">${LV.map((l,i)=>`<button class="lv" data-l="${i}" ${seat?'':'disabled'}><b>${l.n}</b><span>${l.d}</span><em>${rec[l.k]?`最高 ${rec[l.k].best} / ${rec[l.k].total} 分`:''}</em></button>`).join('')}</div>
+    <div class="foot">© 老師媽咪／范范老師</div>
+  </div>`;
+  app.querySelectorAll('.seatb').forEach(b=>b.onclick=()=>{seat=b.dataset.s;LS.set(LK+'-seat',seat);loadRec();home()});
+  app.querySelectorAll('.lv').forEach(b=>b.onclick=()=>{if(seat)LV[+b.dataset.l].go()});
+}
+function head(title,right){return `<div class="top"><button class="home" id="hm">🏠 回首頁</button><h1>${title}</h1><span class="pill">${seat} 號</span><span class="pill" id="pg">${right}</span></div>`}
+function bindHome(){$('#hm').onclick=()=>{if(confirmLeave())home()}}
+let leaveArm=0;
+function confirmLeave(){const n=Date.now();if(n-leaveArm<3000)return true;leaveArm=n;const m=$('.msg');if(m)m.textContent='還沒玩完喔！真的要離開，再點一次「回首頁」';return false}
+
+/* ===== 第一關：看刻度 ===== */
+let L1;
+function genRound(){
+  const caps=shuffle([200,500,500,1000,pick([200,500,1000])]);const used=new Set(),items=[];
+  caps.forEach(cap=>{const c=CUPS[cap];let v;do{
+      if(cap===1000)v=rnd(2,20)*50;else if(cap===500)v=rnd(3,50)*10;else v=rnd(2,20)*10;
+    }while(used.has(v));used.add(v);items.push({cap,v})});
+  /* 多一張陷阱卡：把某一杯的小格看錯 */
+  let d,tries=0;do{const it=pick(items),c=CUPS[it.cap];d=it.v+pick([-2,-1,1,2])*c.minor*(it.cap===1000?1:pick([1,5]));tries++}while((used.has(d)||d<=0||d>1000)&&tries<50);
+  const cards=shuffle(items.map(i=>i.v).concat(used.has(d)||d<=0?[]:[d])).map((v,i)=>({id:i,v,cls:'c'+(i%4)}));
+  return {items,cards,place:items.map(()=>null),lock:items.map(()=>false),first:true};
+}
+function startL1(){L1={round:0,rounds:2,score:0,wrong:[],t0:Date.now(),sel:null,r:genRound()};leaveArm=0;drawL1()}
+function drawL1(msg){
+  const r=L1.r,placed=new Set(r.place.filter(x=>x!==null));
+  const cardHTML=c=>`<div class="cardv ${c.cls} ${L1.sel===c.id?'picked':''}" data-c="${c.id}">${c.v} mL</div>`;
+  app.innerHTML=head('第一關　看刻度：把卡片放到對的量杯',`第 ${L1.round+1} / ${L1.rounds} 回`)+
+  `<div class="row">${r.items.map((it,i)=>{const c=r.place[i]!==null?r.cards[r.place[i]]:null;
+    return `<div class="slot ${r.lock[i]?'good':''} ${L1.sel!==null&&!r.lock[i]?'sel':''}" data-i="${i}">${cupSVG(it.cap,it.v)}${c?cardHTML(c):'<div class="drop">放這裡</div>'}</div>`}).join('')}</div>
+  <div class="tray">${r.cards.filter(c=>!placed.has(c.id)).map(cardHTML).join('')}</div>
+  <div class="bar"><span class="msg">${msg||'拖卡片，或先點卡片、再點量杯。有一張卡片是多的喔！'}</span><button class="btn" id="go" ${r.place.every(x=>x!==null)?'':'disabled'}>提交答案</button></div>`;
+  bindHome();
+  app.querySelectorAll('.slot').forEach(s=>s.onclick=e=>{const i=+s.dataset.i;if(r.lock[i])return;
+    if(L1.sel!==null){putCard(L1.sel,i)}else if(r.place[i]!==null){r.place[i]=null;drawL1()}});
+  app.querySelectorAll('.cardv').forEach(el=>dragify(el));
+  $('#go').onclick=submitL1;
+}
+function putCard(cid,i){const r=L1.r;if(r.lock[i])return;const from=r.place.indexOf(cid);if(from>=0){if(r.lock[from])return;r.place[from]=null}r.place[i]=cid;L1.sel=null;drawL1()}
+function dragify(el){
+  const cid=+el.dataset.c;let sx,sy,drag=false,ox,oy;
+  const inSlot=el.closest('.slot');if(inSlot&&L1.r.lock[+inSlot.dataset.i])return;
+  el.onclick=e=>e.stopPropagation();
+  el.onpointerdown=e=>{sx=e.clientX;sy=e.clientY;drag=false;try{el.setPointerCapture(e.pointerId)}catch(_){}
+    el.onpointermove=m=>{if(!drag&&Math.hypot(m.clientX-sx,m.clientY-sy)>8){drag=true;const b=el.getBoundingClientRect();ox=sx-b.left;oy=sy-b.top;el.style.width=b.width+'px';el.style.height=b.height+'px';el.classList.add('drag')}
+      if(drag){el.style.left=(m.clientX-ox)+'px';el.style.top=(m.clientY-oy)+'px'}};
+    el.onpointerup=u=>{el.onpointermove=el.onpointerup=el.onpointercancel=null;
+      if(drag){const t=document.elementFromPoint(u.clientX,u.clientY);const s=t&&t.closest&&t.closest('.slot');
+        if(s&&!L1.r.lock[+s.dataset.i])putCard(cid,+s.dataset.i);
+        else{const f=L1.r.place.indexOf(cid);if(f>=0&&!(t&&t.closest&&t.closest('.slot')))L1.r.place[f]=null;L1.sel=null;drawL1()}}
+      else{/* 點一下 */
+        const f=L1.r.place.indexOf(cid);
+        if(L1.sel!==null&&L1.sel!==cid&&f>=0){putCard(L1.sel,f)}
+        else{L1.sel=L1.sel===cid?null:cid;drawL1()}}};
+    el.onpointercancel=()=>{el.onpointermove=el.onpointerup=el.onpointercancel=null;drawL1()};
+  };
+}
+function submitL1(){
+  const r=L1.r;if(!r.place.every(x=>x!==null))return;let bad=[];
+  r.items.forEach((it,i)=>{if(r.lock[i])return;const v=r.cards[r.place[i]].v;
+    if(v===it.v){r.lock[i]=true;if(r.first)L1.score++}
+    else{bad.push(i);if(r.first)L1.wrong.push(`${it.cap}杯 ${it.v}→${v}`);r.place[i]=null}});
+  r.first=false;L1.sel=null;
+  if(!bad.length){drawL1('🎉 全部放對了！');setTimeout(()=>{L1.round++;if(L1.round>=L1.rounds)finishLevel('l1',L1.score,L1.rounds*5,Math.round((Date.now()-L1.t0)/1000),L1.wrong);else{L1.r=genRound();drawL1()}},1100)}
+  else{drawL1(`有 ${bad.length} 個放錯了，卡片退回去了。先看每一小格是多少，再試一次！`);bad.forEach(i=>{const s=app.querySelector(`.slot[data-i="${i}"]`);if(s)s.classList.add('shake')})}
+}
+
+/* ===== 一題一題的關卡共用：第一次就答對才有分 ===== */
+let S,pourRAF=0,pourDir=0;
+function begin(k,title,qs){S={k,title,qs,i:0,score:0,wrong:[],t0:Date.now(),tries:0};leaveArm=0;show()}
+function show(){S.tries=0;const q=S.qs[S.i];({pour:drawPour,fill:drawFill,build:drawBuild,cmp:drawCmp})[q.type](q)}
+function hd(){return head(S.title,`第 ${S.i+1} / ${S.qs.length} 題`)}
+function right(){if(S.tries===0)S.score++;const g=$('#go');if(g)g.disabled=true;
+  setTimeout(()=>{S.i++;if(S.i>=S.qs.length)finishLevel(S.k,S.score,S.qs.length,Math.round((Date.now()-S.t0)/1000),S.wrong);else show()},1100)}
+function miss(str){if(S.tries===0)S.wrong.push(str);S.tries++}
+function stopPour(){pourDir=0;cancelAnimationFrame(pourRAF)}
+const zh=(A,B)=>`${A} 公升 ${B} 毫升`,en=(A,B)=>`${A} L ${B} mL`;
+
+/* --- 倒水題 --- */
+function drawPour(q){
+  let vol=0;
+  app.innerHTML=hd()+`<div class="pour"><div class="cupbox">${cupSVG(q.cap,0,'cup')}</div>
+   <div class="side"><div class="task">請倒<b style="font-size:${q.label.length>8?2.1:3}rem">${q.label}</b>的水</div>
+     <button class="pbtn" id="pr">🚰 按住倒水</button>
+     <div class="two"><button class="pbtn s" id="p1">💧 加一點點</button><button class="pbtn s" id="m1">倒掉一點點</button></div>
+     <div class="two"><button class="pbtn s" id="mr">按住慢慢倒掉</button><button class="pbtn s" id="m0">全部倒掉</button></div>
+     <div class="msg">先看清楚每一小格是多少毫升</div>
+     <button class="btn" id="go">倒好了！</button></div></div>`;
+  bindHome();
+  const c=CUPS[q.cap],svg=$('#cup');
+  const step=d=>{vol=Math.max(0,Math.min(c.cap,Math.round(vol/c.minor)*c.minor+d*c.minor));setWater(svg,q.cap,vol)};
+  const hold=(el,dir)=>{const stop=()=>{if(!pourDir)return;stopPour();el.classList.remove('on');svg.querySelector('.st').setAttribute('opacity',0);step(0)};
+    el.onpointerdown=e=>{e.preventDefault();stopPour();pourDir=dir;el.classList.add('on');let last=performance.now();
+      if(dir>0)svg.querySelector('.st').setAttribute('opacity',.85);
+      const f=now=>{if(!pourDir)return;const dt=Math.min(.1,(now-last)/1000);last=now;vol=Math.max(0,Math.min(c.cap,vol+pourDir*dt*c.cap/5));setWater(svg,q.cap,vol);
+        if(dir>0)svg.querySelector('.st').setAttribute('d',`M110 0 V${yOf(c,vol)}`);pourRAF=requestAnimationFrame(f)};
+      pourRAF=requestAnimationFrame(f)};
+    el.onpointerup=el.onpointerleave=el.onpointercancel=stop;el.oncontextmenu=e=>e.preventDefault()};
+  hold($('#pr'),1);hold($('#mr'),-1);
+  $('#p1').onclick=()=>step(1);$('#m1').onclick=()=>step(-1);$('#m0').onclick=()=>{vol=0;setWater(svg,q.cap,0)};
+  $('#go').onclick=()=>{
+    step(0);const m=$('.msg');
+    if(vol===q.t){m.textContent='🎉 倒得剛剛好！';right()}
+    else{miss(`${q.cap}杯 ${q.label}→${vol}`);
+      m.textContent=vol>q.t?'太多了！倒掉一些再看看刻度':'還不夠！再倒一些';
+      if(S.tries>=3){const g=svg.querySelector('.tg'),y=yOf(c,q.t);g.setAttribute('y1',y);g.setAttribute('y2',y);g.setAttribute('opacity',1);m.textContent+='（紅色虛線是答案的位置）'}}
+  };
+}
+/* --- 填數字題（數字鍵盤） --- */
+function drawFill(q){
+  const ans=q.parts.filter(p=>typeof p==='object').map(p=>p.a),vals=ans.map(()=>''),bad=ans.map(()=>false);let act=0;
+  app.innerHTML=hd()+`<div class="pour"><div class="cupbox">${q.pic}</div>
+   <div class="side"><div class="task" style="font-size:1.25rem;padding:8px">${q.ask}</div><div class="expr"></div>
+     <div class="keys">${[1,2,3,4,5,6,7,8,9,'⌫',0,'→'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div>
+     <div class="msg"></div><button class="btn" id="go">確定</button></div></div>`;
+  bindHome();
+  const upd=()=>{let b=-1;$('.expr').innerHTML=q.parts.map(p=>typeof p==='string'?`<span>${p}</span>`:(b++,`<span class="blank ${b===act?'act':''} ${bad[b]?'bad':''}" data-b="${b}">${vals[b]===''?'&nbsp;':vals[b]}</span>`)).join('');
+    app.querySelectorAll('.blank').forEach(e=>e.onclick=()=>{act=+e.dataset.b;upd()})};
+  upd();
+  app.querySelectorAll('.keys button').forEach(e=>e.onclick=()=>{const k=e.dataset.k;bad[act]=false;
+    if(k==='⌫')vals[act]=vals[act].slice(0,-1);else if(k==='→')act=(act+1)%ans.length;else if(vals[act].length<5)vals[act]=(vals[act]==='0'?'':vals[act])+k;upd()});
+  $('#go').onclick=()=>{const m=$('.msg');if(vals.some(v=>v==='')){m.textContent='每一格都要填喔！';return}
+    let ok=true;ans.forEach((a,i)=>{bad[i]=Number(vals[i])!==a;if(bad[i])ok=false});upd();
+    if(ok){m.textContent='🎉 答對了！';right()}else{miss(`${q.txt}→${vals.join('/')}`);m.textContent=S.tries>=2?'提示：'+q.hint:'紅色的格子再想想看'}};
+}
+/* --- 第三關：倒滿 1 公升量杯 --- */
+function mini(){return `<svg viewBox="0 0 76 96"><rect x="12" y="14" width="46" height="70" fill="#6ccbf5" opacity=".85"/><path d="M6 8 L12 12 V80 Q12 86 18 86 H52 Q58 86 58 80 V10" fill="none" stroke="#4a5a6b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M58 24 H68 Q72 24 72 30 V54 Q72 60 66 60 H58" fill="none" stroke="#4a5a6b" stroke-width="3"/><line x1="12" x2="58" y1="14" y2="14" stroke="#0f6fb0" stroke-width="3"/><text x="35" y="48" font-size="15" font-weight="900" text-anchor="middle" fill="#12466b">1</text><text x="35" y="66" font-size="13" font-weight="800" text-anchor="middle" fill="#12466b">公升</text></svg>`}
+const minis=n=>`<div class="cups">${Array.from({length:n},mini).join('')}</div>`;
+function drawBuild(q){
+  let c=0;
+  app.innerHTML=hd()+`<div class="pour"><div class="cupbox"><div class="cap">1 公升的量杯，一杯一杯倒滿</div><div class="cups"></div></div>
+   <div class="side"><div class="task">請倒出<b style="font-size:2.6rem">${q.label}</b>的水</div>
+     <button class="pbtn" id="p1">🚰 倒滿一杯</button><button class="pbtn s" id="m1">倒回去一杯</button>
+     <div class="msg">1 公升＝1000 毫升</div><button class="btn" id="go">倒好了！</button></div></div>`;
+  bindHome();
+  const upd=()=>{$('.cups').innerHTML=Array.from({length:c},mini).join('')};
+  $('#p1').onclick=()=>{if(c<10){c++;upd()}};$('#m1').onclick=()=>{if(c>0){c--;upd()}};
+  $('#go').onclick=()=>{const m=$('.msg');if(c===q.n){m.textContent=`🎉 對了！${q.n} 杯是 ${q.n} 公升，也是 ${q.n*1000} 毫升`;right()}
+    else{miss(`倒出${q.label}→${c}杯`);m.textContent=(c>q.n?'太多杯了！':'還不夠！')+(S.tries>=2?'提示：一杯是 1 公升，也就是 1000 毫升':'想想一杯是多少')}};
+}
+function startL3(){
+  const ns=shuffle([2,3,4,5,6,7,8,9]);const hint='1 公升＝1000 毫升，幾公升就是幾個 1000 毫升';
+  const fill=(n,kind)=>{const P=kind===0?[`${n} 公升 ＝ `,{a:n*1000},' 毫升']:kind===1?[`${n*1000} 毫升 ＝ `,{a:n},' 公升']:[`${n} 公升可以倒滿 `,{a:n},' 個 1 公升的量杯'];
+    return {type:'fill',pic:minis(n),ask:kind===2?'數數看，再想一想':'這些量杯都倒滿了，填填看',parts:P,hint,txt:P.map(p=>typeof p==='string'?p:'( )').join('')}};
+  begin('l3','第三關　倒滿 1 公升：公升和毫升',[
+    {type:'build',n:ns[0],label:ns[0]+' 公升'},fill(ns[0],0),{type:'build',n:ns[1],label:ns[1]*1000+' 毫升'},fill(ns[2],1),
+    fill(ns[3],2),{type:'build',n:ns[4],label:ns[4]*1000+' 毫升'},fill(ns[5],0),fill(ns[6],1)]);
+}
+/* --- 第二關、第四關 --- */
+function genL2(){
+  const m=(cap,arr)=>({cap,t:pick(arr)});
+  const r10=(a,b,not)=>{let v;do{v=rnd(a,b)*10}while(v%not===0);return v};
+  return [m(500,[100,200,300,400]),m(500,[150,250,350,450]),{cap:500,t:r10(6,48,50)},{cap:200,t:pick([50,100,150])},{cap:200,t:r10(3,19,50)},
+          m(1000,[300,400,600,700,800]),m(1000,[250,350,450,550,650,750,850,950]),{cap:500,t:r10(11,49,50)},{cap:200,t:r10(6,19,50)},m(1000,[150,550,650,950,1000])];
+}
+function startL2(){begin('l2','第二關　倒倒看：倒到指定的刻度',genL2().map(q=>({type:'pour',cap:q.cap,t:q.t,label:q.t+' mL'})))}
+function startL4(){
+  const vs=shuffle([1100,1200,1300,1400,1600,1700,1800,1900]);
+  const read=v=>({type:'fill',pic:cupSVG(2000,v),ask:'量杯裡有多少水？',parts:[{a:1},' 公升 ',{a:v-1000},' 毫升',' ＝ ',{a:v},' 毫升'],hint:'紅色的 1L 是 1 公升（1000 毫升），再往上每一小格是 100 毫升',txt:`2公升杯讀${v}`});
+  const pour=(v,st)=>({type:'pour',cap:2000,t:v,label:st===0?zh(1,v-1000):st===1?v+' 毫升':en(1,v-1000)});
+  begin('l4','第四關　2 公升大量杯',[read(vs[0]),pour(vs[1],0),read(vs[2]),pour(vs[3],1),read(vs[4]),pour(vs[5],2),pour(pick([500,800,900]),1),pour(2000,1)]);
+}
+/* --- 第五關：換算配對 --- */
+let M;
+function genMatch(round){
+  const As=shuffle([1,2,3,4,5,6,7,8,9]).slice(0,5),Bs=shuffle([rnd(1,9),rnd(1,9)*10,rnd(1,9)*100,rnd(11,99)*10,rnd(101,999)]);
+  const items=As.map((A,i)=>{const B=Bs[i],f=i%2?en:zh,u=i%2?' mL':' 毫升';return {key:i,A,B,multi:f(A,B),single:(A*1000+B)+u,f,u}});
+  const tr=items.find(x=>x.B<10);
+  const L=items.map(x=>({key:x.key,txt:round===0?x.multi:x.single}));
+  const R=items.map(x=>({key:x.key,txt:round===0?x.single:x.multi}));
+  R.push({key:-1,txt:round===0?(tr.A*1000+tr.B*10)+tr.u:tr.f(tr.A,tr.B*10)});
+  return {L:shuffle(L),R:shuffle(R),done:new Set(),missed:new Set()};
+}
+function startL5(){M={round:0,rounds:2,score:0,wrong:[],t0:Date.now(),sel:null,g:genMatch(0)};leaveArm=0;drawL5()}
+function drawL5(msg,shakeKey){
+  const g=M.g;
+  app.innerHTML=head('第五關　換算配對：找出一樣多的',`第 ${M.round+1} / ${M.rounds} 回`)+
+  `<div class="match"><div class="col">${g.L.map(x=>`<button class="mc ${g.done.has(x.key)?'done':''} ${M.sel===x.key?'sel':''}" data-k="${x.key}">${x.txt}</button>`).join('')}</div>
+   <div class="col r">${g.R.map((x,i)=>`<button class="mc ${g.done.has(x.key)?'done':''} ${shakeKey===i?'shake':''}" data-i="${i}">${x.txt}</button>`).join('')}</div></div>
+  <div class="bar"><span class="msg">${msg||'先點左邊一張，再點右邊和它一樣多的卡片。右邊有一張是陷阱！'}</span></div>`;
+  bindHome();
+  app.querySelectorAll('.col:not(.r) .mc').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(g.done.has(k))return;M.sel=k;drawL5()});
+  app.querySelectorAll('.col.r .mc').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,x=g.R[i];if(g.done.has(x.key))return;
+    if(M.sel===null){drawL5('要先點左邊的卡片喔！');return}
+    const l=g.L.find(y=>y.key===M.sel);
+    if(x.key===M.sel){g.done.add(M.sel);if(!g.missed.has(M.sel))M.score++;M.sel=null;
+      if(g.done.size===5){drawL5('🎉 全部配對成功！');setTimeout(()=>{M.round++;if(M.round>=M.rounds)finishLevel('l5',M.score,M.rounds*5,Math.round((Date.now()-M.t0)/1000),M.wrong);else{M.g=genMatch(M.round);drawL5()}},1200)}
+      else drawL5('✅ 配對成功！')}
+    else{if(!g.missed.has(M.sel)){g.missed.add(M.sel);M.wrong.push(`${l.txt}→${x.txt}`)}drawL5('不一樣多喔！1 公升是 1000 毫升，注意 0 的位置',i)}});
+}
+/* --- 第六關：比比看 --- */
+function bottle(col){return `<svg viewBox="0 0 80 150"><rect x="28" y="4" width="24" height="14" rx="3" fill="${col}"/><path d="M30 18 V34 Q10 44 10 64 V136 Q10 146 20 146 H60 Q70 146 70 136 V64 Q70 44 50 34 V18 Z" fill="#fdf3c4" stroke="#4a5a6b" stroke-width="3" stroke-linejoin="round"/><rect x="12" y="78" width="56" height="34" fill="${col}" opacity=".85"/></svg>`}
+function genCmp(){
+  const out=[];
+  for(let i=0;i<10;i++){const st=i%3===2,A=rnd(1,9),B=pick([rnd(1,9)*10,rnd(1,9)*100,rnd(1,9)*100+rnd(1,9)*10,rnd(1,9)]),ml=A*1000+B;
+    const mode=(i===3||i===7)?'eq':pick(['zero','near','unit']);let o=ml;
+    if(mode==='zero')o=B<100?A*1000+B*10:A*1000+Math.round(B/10);
+    if(mode==='near')o=ml+pick([-1,1])*pick([10,50,80,100]);
+    if(mode==='unit')o=(A===1?2:A+pick([-1,1]))*1000+rnd(1,9)*100;
+    const a={txt:st?en(A,B):zh(A,B),ml},b={txt:o+(st?' mL':' 毫升'),ml:o};
+    const sw=Math.random()<.5;out.push({type:'cmp',l:sw?b:a,r:sw?a:b})}
+  return out;
+}
+function drawCmp(q){
+  app.innerHTML=hd()+`<div class="cmp"><div class="bot">${bottle('#ff9f43')}<b>${q.l.txt}</b><i id="cl"></i></div><div class="sym" id="sy">？</div><div class="bot">${bottle('#54c08a')}<b>${q.r.txt}</b><i id="cr"></i></div></div>
+   <div class="bar"><button class="sbtn" data-s="＞">＞</button><button class="sbtn" data-s="＝">＝</button><button class="sbtn" data-s="＜">＜</button></div>
+   <div class="bar"><span class="msg">左邊比較多選 ＞，右邊比較多選 ＜，一樣多選 ＝</span></div>`;
+  bindHome();
+  const ans=q.l.ml>q.r.ml?'＞':q.l.ml<q.r.ml?'＜':'＝';let lock=false;
+  const reveal=()=>{$('#cl').textContent='＝ '+q.l.ml+' 毫升';$('#cr').textContent='＝ '+q.r.ml+' 毫升'};
+  app.querySelectorAll('.sbtn').forEach(b=>b.onclick=()=>{if(lock)return;const s=b.dataset.s,m=$('.msg');$('#sy').textContent=s;
+    if(s===ans){lock=true;reveal();$('#sy').style.color='var(--ok)';m.textContent=`🎉 答對了！${q.l.ml} 毫升 ${ans} ${q.r.ml} 毫升`;right()}
+    else{miss(`${q.l.txt} ○ ${q.r.txt}→${s}`);$('#sy').style.color='var(--bad)';m.textContent='再想想！先把兩邊都換成毫升';if(S.tries>=2)reveal()}});
+}
+function startL6(){begin('l6','第六關　比比看：哪一瓶比較多？',genCmp())}
+
+/* ===== 成績畫面 ===== */
+function result(k,score,total,sec){
+  const star=score===total?'🌟🌟🌟':score>=total*.8?'🌟🌟':score>=total*.6?'🌟':'💪';
+  const li=LV.findIndex(l=>l.k===k),nx=LV[(li+1)%LV.length];
+  app.innerHTML=`<div class="res"><p>${seat} 號　${LV[li].n}</p>
+    <div class="big">${score} / ${total} 分</div><p>${star}　用了 ${Math.floor(sec/60)} 分 ${sec%60} 秒</p>
+    <p>第一次就答對才有分數，再玩一次可以挑戰更高分！</p><p id="sv">${saveState}</p>
+    <div class="bar"><button class="btn" id="ag">再玩一次</button><button class="btn sub" id="ot">去${nx.n.split('　')[0]}</button><button class="btn sub" id="hm2">回首頁</button></div></div>`;
+  $('#ag').onclick=LV[li].go;
+  $('#ot').onclick=nx.go;
+  $('#hm2').onclick=home;
+}
+
+/* ===== 老師後台：網址後面加 #teacher ===== */
+let tkey='';
+function teacherLogin(err){
+  app.innerHTML=`<div class="res"><h1 style="margin:0">容量大挑戰　老師後台</h1>
+    ${ONLINE?`<p>請輸入老師密碼（和國語學習站後台同一組）</p><input class="pw" id="pw" type="password" autocomplete="off"><p style="color:var(--bad)">${err||''}</p>`:'<p>測試模式：只會看到這台裝置上的紀錄</p>'}
+    <div class="bar"><button class="btn" id="in">進入</button><button class="btn sub" id="bk">回學生頁</button></div></div>`;
+  $('#bk').onclick=()=>{location.hash='';home()};
+  const go=async()=>{const k=ONLINE?$('#pw').value.trim():'';
+    try{await API.check(k);tkey=k;teacher()}catch(e){teacherLogin(/key|pin|pass|密碼|auth|denied|forbid|wrong|unauthor/i.test(e.message)?'密碼不對，請再試一次':'連不上後台，請檢查網路後再試（'+e.message+'）')}};
+  $('#in').onclick=go;if(ONLINE)$('#pw').onkeydown=e=>{if(e.key==='Enter')go()};
+}
+async function teacher(){
+  app.innerHTML=`<div class="top"><h1>容量大挑戰　${CLS}成績</h1><button class="home" id="rf">🔄 重新整理</button><button class="home" id="bk">回學生頁</button></div><div class="teach"><p>讀取中…</p></div>`;
+  $('#bk').onclick=()=>{location.hash='';home()};$('#rf').onclick=teacher;
+  let recs={};try{recs=normRecs(await API.all(tkey))}catch(e){$('.teach').innerHTML=`<p>讀不到資料（${e.message}）</p>`;return}
+  const cell=l=>l?`<td><b>${l.best}</b> / ${l.total}<small>最近 ${l.last} 分・玩 ${l.n} 次・${Math.floor((l.sec||0)/60)}:${String((l.sec||0)%60).padStart(2,'0')}</small>${(l.wrong||[]).length?`<span class="w">${l.wrong.join('、')}</span>`:''}</td>`:'<td class="no">—</td>';
+  const done=Object.keys(recs).length;
+  $('.teach').innerHTML=`<p>已有 ${done} / ${NSEAT} 人交成績。每格是「最高分 / 滿分」，紅字是最近一次「第一次就答錯」的題目（正確題目→學生的答案）。</p>
+  <table><tr><th>座號</th>${LV.map(l=>`<th>${l.n}<small>（${l.p}）</small></th>`).join('')}</tr>
+  ${Array.from({length:NSEAT},(_,i)=>i+1).map(n=>{const r=recs[String(n)]||{};return `<tr><td><b>${n}</b></td>${LV.map(l=>cell(r[l.k])).join('')}</tr>`}).join('')}</table>`;
+}
+function route(){if(location.hash==='#teacher'){tkey?teacher():teacherLogin()}else{if(seat)loadRec();home()}}
+window.addEventListener('hashchange',route);route();
+</script>
+<script data-goatcounter="https://teacher-liujikan.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
