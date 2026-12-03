@@ -93,6 +93,22 @@ input.t:focus,textarea:focus{outline:none;border-color:var(--green)}
 .gp button span{display:block;font-size:.75rem;font-weight:600;color:var(--muted)}
 .gp button.on{border-color:var(--green);background:var(--green-l)}
 .meline{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;background:#eaf3fc;border-radius:.8rem;padding:.4rem .7rem}
+/* stage intro */
+.isteps{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;align-content:center}
+.isteps.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.is{background:#fff;border-radius:1rem;box-shadow:var(--shadow);border-top:.45rem solid var(--c);padding:.9rem;display:flex;flex-direction:column;gap:.35rem;position:relative}
+.is b{font-size:1.45rem;color:var(--ink)}
+.is p{margin:0;font-size:1.05rem;line-height:1.55;color:#3d4c38;flex:1}
+.is{min-height:min(46vh,24rem);padding:1.2rem 1.1rem}
+.is .isn{width:2.8rem;height:2.8rem;font-size:1.4rem}
+.isteps .is:not(:last-child)::after{content:"➜";position:absolute;right:-.85rem;top:50%;transform:translateY(-50%);font-size:1.2rem;color:var(--muted);z-index:2}
+.idone{font-size:1.1rem}
+.is .btn{align-self:flex-start;min-height:2.2rem;padding:.3rem .8rem}
+.isn{width:2.3rem;height:2.3rem;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:900;font-size:1.2rem}
+.idone{background:#eef8ea;border:2px solid var(--green);border-radius:.9rem;padding:.6rem .9rem;font-size:1rem}
+@media(max-width:900px),(max-height:620px){.isteps,.isteps.five{grid-template-columns:1fr 1fr}.is{min-height:0}.isteps .is::after{display:none}}
+@media(min-width:901px) and (max-height:620px){.isteps,.isteps.five{grid-template-columns:repeat(5,minmax(0,1fr))}.isteps:not(.five){grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:520px){.isteps,.isteps.five{grid-template-columns:1fr}.is{flex-direction:row;flex-wrap:wrap;align-items:center}.is p{flex-basis:100%}}
 /* pdf slide */
 .pdfgrid{grid-template-columns:1.55fr 1fr}
 .pvwrap{background:#dfe5da;border-radius:1rem;padding:.8rem;overflow:auto;min-height:0}
@@ -349,7 +365,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
   </section>
 
   <!-- 1 組員 -->
-  <section class="slide" data-st="0">
+  <section class="slide" data-st="0" id="sl-roster">
     <h2>👥 小組成員登記 <span class="tag t0">每組 7～8 人</span></h2>
     <div class="row"><span class="pill" id="teamsum">病例 —</span><span class="muted">一組用一台平板填就好；處方箋和 WSQ 都以小組為單位繳交。</span></div>
     <div class="roster" id="roster"></div>
@@ -376,13 +392,13 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
     <div class="sheets">
       <div class="sh" style="border-color:var(--blue)">
         <div class="shn" style="background:var(--blue)">1</div>
-        <div><b>【WSQ 自學紀錄單】<span class="pill" style="background:#dcebf9;color:#1f5d96">個人</span></b><br><span class="muted">每人寫自己的 W／S／Q，下載 PDF 個人上傳（第 7～10 頁）</span></div>
-        <button class="btn b" data-goto="6">📝 去寫</button>
+        <div><b>【WSQ 自學紀錄單】<span class="pill" style="background:#dcebf9;color:#1f5d96">個人</span></b><br><span class="muted">每人寫自己的 W／S／Q，下載 PDF 個人上傳</span></div>
+        <button class="btn b" data-goto="#sl-wsq">📝 去寫</button>
       </div>
       <div class="sh" style="border-color:var(--green)">
         <div class="shn" style="background:var(--green)">2</div>
-        <div><b>植物醫師：數位診斷處方箋 <span class="pill">小組</span></b><br><span class="muted">人工觀察 → AI 分析 → 資料庫核實 → IPM 處方（第 12～15 頁）</span></div>
-        <button class="btn" data-goto="11">📋 去寫</button>
+        <div><b>植物醫師：數位診斷處方箋 <span class="pill">小組</span></b><br><span class="muted">人工觀察 → AI 分析 → 資料庫核實 → IPM 處方</span></div>
+        <button class="btn" data-goto="#sl-rx1">📋 去寫</button>
       </div>
       <div class="sh pad gopdf" style="cursor:pointer">
         <div class="shn" style="background:var(--purple)">📌</div>
@@ -392,8 +408,21 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
     <div class="muted">⏱ 老師用：點上面的階段切換計時，右上角的小計時器翻頁時也看得到。</div>
   </section>
 
+  <!-- 自學說明 -->
+  <section class="slide" data-st="1" id="sl-intro1">
+    <h2>📺 ① 學生自學：這一段要完成什麼？ <span class="tag t1">10 分鐘・個人</span></h2>
+    <p style="margin:0" class="big">先自己學會兩個數位工具：<b>官方資料庫</b>怎麼查、<b>AI</b> 怎麼問，再把重點寫進 WSQ。</p>
+    <div class="isteps">
+      <div class="is" style="--c:var(--blue)"><span class="isn">1</span><b>看影片</b><p>官方資料庫「農業病蟲害智能管理決策系統」怎麼用</p><button class="btn g" data-goto="#sl-video">前往 ▶</button></div>
+      <div class="is" style="--c:var(--blue)"><span class="isn">2</span><b>學 AI 科技輔助</b><p>拍照 1＋1 原則、提問三大技巧、三個層次的問法</p><button class="btn g" data-goto="#sl-ai">前往 ▶</button></div>
+      <div class="is" style="--c:var(--blue)"><span class="isn">3</span><b>寫 WSQ</b><p>W 觀察記錄、S 重點歸納、Q 提問（先選「我是誰」）</p><button class="btn g" data-goto="#sl-wsq">前往 ▶</button></div>
+      <div class="is" style="--c:var(--purple)"><span class="isn">4</span><b>上傳 Padlet</b><p>下載自己的 WSQ（PDF 或 JPEG），上傳到 Padlet</p><button class="btn g" data-goto="#sl-wsqpost">前往 ▶</button></div>
+    </div>
+    <div class="idone">✅ <b>完成標準</b>：每位同學在 Padlet 上傳<b>自己的一份</b> WSQ，標題「座號姓名 WSQ」。</div>
+  </section>
+
   <!-- 2 影片 -->
-  <section class="slide" data-st="1">
+  <section class="slide" data-st="1" id="sl-video">
     <h2>📺 官方資料庫：農業病蟲害智能管理決策系統 <span class="tag t1">① 自學</span></h2>
     <div id="vidbox" style="flex:1;min-height:0;display:flex;flex-direction:column"></div>
     <div class="row">
@@ -403,7 +432,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
   </section>
 
   <!-- 3 拍照 -->
-  <section class="slide" data-st="1">
+  <section class="slide" data-st="1" id="sl-ai">
     <h2>🤖 AI 科技輔助｜📸 AI 偵探拍照技巧：1＋1 原則 <span class="tag t1">① 自學</span></h2>
     <div class="body c21">
       <div class="imgcell"><img class="fit zoom" src="img/H2-1.jpg" alt="AI 偵探拍照技巧：1+1 原則" data-cap="AI 偵探拍照技巧：1+1 原則（遠景照＋近景特寫）"></div>
@@ -429,7 +458,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
   </section>
 
   <!-- 5 三層次 -->
-  <section class="slide" data-st="1">
+  <section class="slide" data-st="1" id="sl-lv">
     <h2>🤖 AI 科技輔助｜🪜 三個層次的問法 <span class="tag t1">① 自學</span></h2>
     <div class="body c3">
       <div class="lvl"><b>層次一：初步鑑定</b><span class="muted">基礎型｜鎖定嫌疑犯</span>
@@ -445,7 +474,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
   </section>
 
   <!-- 6 WSQ-W -->
-  <section class="slide" data-st="1" data-mark="📝 WSQ">
+  <section class="slide" data-st="1" data-mark="📝 WSQ" id="sl-wsq">
     <h2><span class="L" style="background:var(--blue)">W</span>WSQ｜Watch：觀察及記錄 <span class="tag t1">① 自學・個人</span></h2>
     <div class="meline"><b>👤 我是：</b><select class="t" id="me-pick" style="width:auto"></select><input class="t" id="me-seat" placeholder="座號" inputmode="numeric" style="width:5rem"><input class="t" id="me-name" placeholder="姓名" style="width:9rem"><span class="muted">（從組員選，或自己填）</span></div>
     <div class="card fcol">
@@ -481,7 +510,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
   </section>
 
   <!-- 8 WSQ-Q -->
-  <section class="slide" data-st="1" data-mark="📌 貼WSQ">
+  <section class="slide" data-st="1" data-mark="📌 貼WSQ" id="sl-wsqpost">
     <h2><span class="L" style="background:var(--orange)">Q</span>WSQ｜Question：提問 <span class="tag t1">① 自學・個人</span></h2>
     <div class="card fcol" style="flex:1">
       <label class="f" for="q1">學完這兩個數位工具後，寫下一個你的發現或疑問：</label>
@@ -492,14 +521,28 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
       <button class="btn b" id="wsqjpg">🖼️ 下載 JPEG</button>
       <a class="btn p padletgo" href="#" target="_blank" rel="noopener">📌 開啟 Padlet 張貼</a>
       <button class="btn g" id="wsqnext">🔄 換下一位同學寫</button>
-      <button class="btn g" data-goto="11">✅ 全組貼好了 → 寫處方箋</button>
+      <button class="btn g" data-goto="#sl-case">✅ 全組貼好了 → 進入共學</button>
       <span class="saved wsqsaved"></span>
     </div>
     <div class="hint noprint">📌 Padlet 按 <b>＋</b> → <b>📎 上傳</b> → 選剛下載的 PDF 或 JPEG（PDF 在「檔案」App 的「下載項目」，圖片在「照片」）→ 標題寫「<b class="metitle">座號姓名</b> WSQ」→ 發布。<b>每位同學都要上傳自己的一份。</b><span id="wsqmsg"></span><br><span class="muted">PDF 打不開時的備用：<button class="linkbtn" id="wsqcopy">複製 WSQ 文字</button></span></div>
   </section>
 
+  <!-- 共學說明 -->
+  <section class="slide" data-st="2" id="sl-intro2">
+    <h2>🔬 ② 組內共學：這一段要完成什麼？ <span class="tag t2">15 分鐘・小組</span></h2>
+    <p style="margin:0" class="big">全組一起當植物醫師：用<b>三種證據</b>診斷你們的病例，寫成一張<b>數位診斷處方箋</b>。</p>
+    <div class="isteps five">
+      <div class="is" style="--c:var(--green)"><span class="isn">1</span><b>看病例</b><p>觀察照片與病例描述</p><button class="btn g" data-goto="#sl-case">前往 ▶</button></div>
+      <div class="is" style="--c:var(--green)"><span class="isn">2</span><b>臨床觀察</b><p>先不用工具，肉眼記錄、初步判斷病原</p><button class="btn g" data-goto="#sl-rx1">前往 ▶</button></div>
+      <div class="is" style="--c:var(--blue)"><span class="isn">3</span><b>AI 科技輔助</b><p>產生提問 → Gemini／Google Lens，比對人工判斷</p><button class="btn g" data-goto="#sl-rx2">前往 ▶</button></div>
+      <div class="is" style="--c:var(--orange)"><span class="isn">4</span><b>資料庫核實</b><p>官方資料庫查病名、學名、環境因子</p><button class="btn g" data-goto="#sl-rx3">前往 ▶</button></div>
+      <div class="is" style="--c:var(--purple)"><span class="isn">5</span><b>IPM 處方</b><p>優先非化學防治，再下載處方箋上傳 Padlet</p><button class="btn g" data-goto="#sl-rx4">前往 ▶</button></div>
+    </div>
+    <div class="idone">✅ <b>完成標準</b>：每組在 Padlet 上傳<b>一份</b>處方箋（PDF 或 JPEG），標題「第○組 診斷處方箋」。💡 依組員登記的分工進行：觀察記錄、AI 提問、資料庫查詢、處方撰寫…</div>
+  </section>
+
   <!-- 9 病例 -->
-  <section class="slide" data-st="2">
+  <section class="slide" data-st="2" id="sl-case">
     <h2 id="casehd">🔬 我們的病例 <span class="tag t2">② 組內共學</span></h2>
     <div id="casenone" class="warn">還沒選病例！請回到封面選你們這組的病例 A～E。<button class="btn g" data-goto="0">回封面</button></div>
     <div class="cases" id="caseslides"></div>
@@ -507,10 +550,10 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
   </section>
 
   <!-- 10 處方一 -->
-  <section class="slide" data-st="2" data-mark="📋 處方箋">
+  <section class="slide" data-st="2" data-mark="📋 處方箋" id="sl-rx1">
     <h2>📋 植物醫師：數位診斷處方箋｜🔎 一、臨床觀察 <span class="tag t2">② 組內共學</span> <button class="btn g seecase noprint">📷 看病例</button></h2>
     <div class="warn">⛔ 先<b>不要</b>使用任何工具！只憑肉眼看照片與病例描述記錄。</div>
-    <div class="teamline"><span id="teamline">👥 還沒登記組員</span><button class="btn g" data-goto="1" style="min-height:2rem;padding:.2rem .7rem">修改組員</button></div>
+    <div class="teamline"><span id="teamline">👥 還沒登記組員</span><button class="btn g" data-goto="#sl-roster" style="min-height:2rem;padding:.2rem .7rem">修改組員</button></div>
     <div class="body c2">
       <div class="card fcol">
         <label class="f">1. 受害部位</label>
@@ -539,7 +582,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
   </section>
 
   <!-- 11 處方二 -->
-  <section class="slide" data-st="2">
+  <section class="slide" data-st="2" id="sl-rx2">
     <h2>📋 數位診斷處方箋｜🤖 二、AI 科技輔助 <span class="tag t2">② 組內共學</span> <button class="btn g seecase noprint">📷 看病例</button></h2>
     <div class="body c2">
       <div class="card fcol">
@@ -567,7 +610,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
   </section>
 
   <!-- 12 處方三 -->
-  <section class="slide" data-st="2">
+  <section class="slide" data-st="2" id="sl-rx3">
     <h2>📋 數位診斷處方箋｜🗂 三、資料庫核實 <span class="tag t2">② 組內共學</span> <button class="btn g seecase noprint">📷 看病例</button></h2>
     <div class="row"><a class="btn o" href="https://azai.tari.gov.tw/" target="_blank" rel="noopener">🌐 農業病蟲害智能管理決策系統</a><span class="muted">用「作物名＋部位＋病徵」查詢，比對照片後填寫</span></div>
     <div class="card fcol" style="flex:1">
@@ -582,7 +625,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
   </section>
 
   <!-- 13 處方四 -->
-  <section class="slide" data-st="2">
+  <section class="slide" data-st="2" id="sl-rx4">
     <h2>📋 數位診斷處方箋｜💊 四、IPM 防治建議 <span class="tag t2">② 組內共學</span></h2>
     <div class="hint">🌱 給農民專業建議，<b>優先考慮非化學藥劑</b>。可以用 AI 層次三的問法索取 IPM 建議，再自己判斷合不合理。</div>
     <div class="body c3">
@@ -787,7 +830,7 @@ function show(i){
 $("prev").onclick=()=>show(cur-1);
 $("next").onclick=()=>show(cur+1);
 document.addEventListener("click",e=>{
-  const g=e.target.closest("[data-goto]"); if(g){ show(g.dataset.goto); return; }
+  const g=e.target.closest("[data-goto]"); if(g){ const v=g.dataset.goto; show(v[0]==="#"?slides.findIndex(x=>x.id===v.slice(1)):v); return; }
   const s=e.target.closest("[data-stage]"); if(s){ const st=s.dataset.stage; show(st==="3" ? slides.findIndex(x=>x.querySelector("#rub")) : slides.findIndex(x=>x.dataset.st===st)); return; }
   const c=e.target.closest(".copy"); if(c) copy($(c.dataset.from).textContent);
   if(e.target.closest(".seecase")) openCase(0);
@@ -841,7 +884,7 @@ const members=()=>st.team.m.filter(x=>x.seat||x.name);
 const memberText=()=>members().map(x=>`${x.seat}${x.name}${x.role?`（${x.role}）`:""}`).join("、");
 function teamUI(){ if($("me-pick")&&typeof meUI==="function"&&st.wsqMe) meUI(); const g=grp(); const head=`${st.team.class?st.team.class+"｜":""}${st.team.team||"（組別）"}｜病例 ${g||"—"}`;
   $("teamsum").textContent=head; $$(".wsqtitle").forEach(e=>e.textContent=st.team.team||"第○組"); const m=members();
-  $("teamline").textContent = m.length ? `👥 ${head}｜${m.length} 人：${m.map(x=>x.seat+x.name).join("、")}` : "👥 還沒登記組員（回到第 2 頁登記）"; }
+  $("teamline").textContent = m.length ? `👥 ${head}｜${m.length} 人：${m.map(x=>x.seat+x.name).join("、")}` : "👥 還沒登記組員（回到組員登記頁登記）"; }
 $("gp").innerHTML = groups.map(g=>`<button data-g="${g}">${g}<span>${esc(CASES[g].crop.replace(/（.*/,""))}</span></button>`).join("");
 $("gp").onclick=e=>{ const b=e.target.closest("button"); if(b){ setGroup(b.dataset.g); toast(`已選病例 ${b.dataset.g}`);} };
 function setGroup(g){ st.me.group=g; save(); $$("#gp button").forEach(b=>b.classList.toggle("on",b.dataset.g===g)); loadRx(); renderCase(); fillPeer(); teamUI(); }
