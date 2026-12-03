@@ -93,6 +93,11 @@ input.t:focus,textarea:focus{outline:none;border-color:var(--green)}
 .gp button span{display:block;font-size:.75rem;font-weight:600;color:var(--muted)}
 .gp button.on{border-color:var(--green);background:var(--green-l)}
 .meline{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;background:#eaf3fc;border-radius:.8rem;padding:.4rem .7rem}
+.rolebar{display:flex;gap:.5rem;flex-wrap:wrap}
+.rolebar span{border-radius:99px;padding:.2rem .8rem;font-weight:700;font-size:.9rem;border:2px solid}
+.rolebar .ok{background:#eef8ea;border-color:var(--green);color:var(--green-d)}
+.rolebar .zero{background:#fdecea;border-color:var(--red);color:#8a1f1c}
+.rolebar .many{background:#fff4e6;border-color:var(--orange);color:#8a4a0b}
 /* peer assign */
 .assign{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;background:#fff4e6;border:2px solid var(--orange);border-radius:.9rem;padding:.5rem .9rem}
 .amine{font-weight:800;font-size:1.15rem;color:#8a4a0b}
@@ -375,9 +380,10 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
   <!-- 1 組員 -->
   <section class="slide" data-st="0" id="sl-roster">
     <h2>👥 小組成員登記 <span class="tag t0">每組 7～8 人</span></h2>
-    <div class="row"><span class="pill" id="teamsum">病例 —</span><span class="muted">一組用一台平板填就好；處方箋和 WSQ 都以小組為單位繳交。</span></div>
+    <div class="row"><span class="pill" id="teamsum">病例 —</span><span class="muted">一組用一台平板填就好；處方箋每組交一份，WSQ 每人各交一份。</span></div>
     <div class="roster" id="roster"></div>
-    <div class="row"><span class="saved teamsaved"></span><span class="muted">分工可自行調整，同一個工作可以兩個人一起做。</span></div>
+    <div class="rolebar" id="rolebar"></div>
+    <div class="row"><span class="saved teamsaved"></span><span class="muted">4 種工作對應處方箋的四大項，<b>每種 2 人</b>（7 人的組，其中一種 1 人）。每種工作都要有人負責。</span></div>
   </section>
 
   <!-- 2 流程 -->
@@ -548,7 +554,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
       <div class="is" style="--c:var(--orange)"><span class="isn">4</span><b>資料庫核實</b><p>官方資料庫查病名、學名、環境因子</p><button class="btn g" data-goto="#sl-rx3">前往 ▶</button></div>
       <div class="is" style="--c:var(--purple)"><span class="isn">5</span><b>IPM 處方</b><p>優先非化學防治，再下載處方箋上傳 Padlet</p><button class="btn g" data-goto="#sl-rx4">前往 ▶</button></div>
     </div>
-    <div class="idone">✅ <b>完成標準</b>：每組在 Padlet 上傳<b>一份</b>處方箋（PDF 或 JPEG），標題「第○組 診斷處方箋」。💡 依組員登記的分工進行：觀察記錄、AI 提問、資料庫查詢、處方撰寫…</div>
+    <div class="idone">✅ <b>完成標準</b>：每組在 Padlet 上傳<b>一份</b>處方箋（PDF 或 JPEG），標題「第○組 診斷處方箋」。💡 依組員登記的 4 種分工同時進行：人工觀察、AI 提問、資料庫查詢、IPM 處方。</div>
   </section>
 
   <!-- 9 病例 -->
@@ -885,7 +891,7 @@ $("howcp").onclick=()=>copy(url);
 
 /* ===== me & group ===== */
 const groups = Object.keys(CASES);
-const ROLES=["","組長","人工觀察記錄","AI 提問操作","資料庫查詢","處方撰寫","Padlet 發布","上台發表"];
+const ROLES=["","🔎 人工觀察","🤖 AI 提問","🗂 資料庫查詢","💊 IPM 處方"];
 st.team ||= {}; st.team.m ||= Array.from({length:8},()=>({seat:"",name:"",role:""}));
 ["class","team"].forEach(k=>{ const el=$("m-"+k); el.value=st.team[k]||""; el[el.tagName==="SELECT"?"onchange":"oninput"]=()=>{ st.team[k]=el.value; save(); teamUI(); }; });
 $("roster").innerHTML = `<div class="rh"><span>#</span><span>座號</span><span>姓名</span><span>分工</span></div><div class="rh"><span>#</span><span>座號</span><span>姓名</span><span>分工</span></div>` +
@@ -893,7 +899,10 @@ $("roster").innerHTML = `<div class="rh"><span>#</span><span>座號</span><span>
 $("roster").querySelectorAll("[data-k]").forEach(el=>{ el.value=st.team.m[el.dataset.i][el.dataset.k]||""; el[el.tagName==="SELECT"?"onchange":"oninput"]=()=>{ st.team.m[el.dataset.i][el.dataset.k]=el.value; save("teamsaved"); teamUI(); }; });
 const members=()=>st.team.m.filter(x=>x.seat||x.name);
 const memberText=()=>members().map(x=>`${x.seat}${x.name}${x.role?`（${x.role}）`:""}`).join("、");
-function teamUI(){ if($("me-pick")&&typeof meUI==="function"&&st.wsqMe) meUI(); const g=grp(); const head=`${st.team.class?st.team.class+"｜":""}${st.team.team||"（組別）"}｜病例 ${g||"—"}`;
+function roleUI(){ const box=$("rolebar"); if(!box) return; const m=st.team.m.filter(x=>x.seat||x.name);
+  box.innerHTML=ROLES.slice(1).map(r=>{ const n=st.team.m.filter(x=>x.role===r).length; return `<span class="${n===0?"zero":n>2?"many":"ok"}">${r}：${n} 人${n===0?"（還沒人）":""}</span>`; }).join("")+
+    (m.some(x=>!x.role)?`<span class="zero">還有 ${m.filter(x=>!x.role).length} 人沒選分工</span>`:""); }
+function teamUI(){ roleUI(); if($("me-pick")&&typeof meUI==="function"&&st.wsqMe) meUI(); const g=grp(); const head=`${st.team.class?st.team.class+"｜":""}${st.team.team||"（組別）"}｜病例 ${g||"—"}`;
   $("teamsum").textContent=head; $$(".wsqtitle").forEach(e=>e.textContent=st.team.team||"第○組"); const m=members();
   $("teamline").textContent = m.length ? `👥 ${head}｜${m.length} 人：${m.map(x=>x.seat+x.name).join("、")}` : "👥 還沒登記組員（回到組員登記頁登記）"; }
 $("gp").innerHTML = groups.map(g=>`<button data-g="${g}">${g}<span>${esc(CASES[g].crop.replace(/（.*/,""))}</span></button>`).join("");
