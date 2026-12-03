@@ -788,7 +788,7 @@ $("prev").onclick=()=>show(cur-1);
 $("next").onclick=()=>show(cur+1);
 document.addEventListener("click",e=>{
   const g=e.target.closest("[data-goto]"); if(g){ show(g.dataset.goto); return; }
-  const s=e.target.closest("[data-stage]"); if(s){ show(slides.findIndex(x=>x.dataset.st===s.dataset.stage)); return; }
+  const s=e.target.closest("[data-stage]"); if(s){ const st=s.dataset.stage; show(st==="3" ? slides.findIndex(x=>x.querySelector("#rub")) : slides.findIndex(x=>x.dataset.st===st)); return; }
   const c=e.target.closest(".copy"); if(c) copy($(c.dataset.from).textContent);
   if(e.target.closest(".seecase")) openCase(0);
 });
