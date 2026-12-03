@@ -93,6 +93,14 @@ input.t:focus,textarea:focus{outline:none;border-color:var(--green)}
 .gp button span{display:block;font-size:.75rem;font-weight:600;color:var(--muted)}
 .gp button.on{border-color:var(--green);background:var(--green-l)}
 .meline{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;background:#eaf3fc;border-radius:.8rem;padding:.4rem .7rem}
+/* peer assign */
+.assign{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;background:#fff4e6;border:2px solid var(--orange);border-radius:.9rem;padding:.5rem .9rem}
+.amine{font-weight:800;font-size:1.15rem;color:#8a4a0b}
+.amine b{background:var(--orange);color:#fff;border-radius:.5rem;padding:0 .5rem}
+.achain{display:flex;gap:.35rem;flex-wrap:wrap;margin-left:auto;font-size:.85rem}
+.achain{align-items:center}
+.achain span{flex:none;display:inline-block;line-height:1.5;background:#fff;border-radius:99px;padding:.05rem .6rem;border:1px solid #f0c08e;white-space:nowrap}
+.achain span.me{background:var(--orange);color:#fff;border-color:var(--orange);font-weight:800}
 /* stage intro */
 .isteps{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;align-content:center}
 .isteps.five{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -170,13 +178,13 @@ input.t:focus,textarea:focus{outline:none;border-color:var(--green)}
 @media(max-width:760px){.roster{grid-template-columns:1fr;grid-template-rows:none}.roster .rh:nth-of-type(2){display:none}}
 .teamline{background:#fff;border-radius:.8rem;box-shadow:var(--shadow);padding:.45rem .8rem;font-size:.9rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
 /* flow */
-.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.7rem}
 @media(max-width:760px){.flow{grid-template-columns:1fr 1fr}}
 .step{border-radius:1rem;padding:1rem;color:#fff;position:relative;cursor:pointer;transition:.2s}
 .step b{display:block;font-size:1.3rem}
 .step .min{position:absolute;right:.7rem;top:.6rem;background:rgba(255,255,255,.25);border-radius:99px;padding:0 .6rem;font-size:.85rem}
 .step p{margin:.4rem 0 0;font-size:.92rem}
-.s1{background:var(--blue)}.s2{background:var(--green)}.s3{background:var(--orange)}.s4{background:var(--purple)}
+.s0{background:#6b7d63}.s1{background:var(--blue)}.s2{background:var(--green)}.s3{background:var(--orange)}.s4{background:var(--purple)}
 .step.now{outline:.3rem solid var(--yellow);transform:translateY(-3px)}
 .clock{font-size:3.2rem;font-weight:900;font-variant-numeric:tabular-nums}
 .bar{height:.7rem;background:#e6ece1;border-radius:99px;overflow:hidden;flex:1;min-width:8rem}
@@ -336,7 +344,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
     <div class="ti">🩺 數位植醫：AI 與資料庫的診斷實戰<small>農業概論｜第三節：四大病原病徵觀察-2</small></div>
     <div class="stages noprint" id="stages"></div>
     <button class="fsbtn noprint" id="fstop" title="全螢幕（F 鍵）"><span class="fsi">⛶</span><span class="fst"> 全螢幕</span></button>
-    <div class="mini noprint" id="mini" title="計時器（點一下開始／暫停）">⏱ <span id="miniclock">10:00</span></div>
+    <div class="mini noprint" id="mini" title="計時器（點一下開始／暫停）">⏱ <span id="miniclock">05:00</span></div>
     <div class="qrmini noprint" id="qrmini" title="跳到 QR code 封面"><div id="qrs"></div></div>
   </div>
 
@@ -377,13 +385,14 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
     <h2>🧭 今天的任務 <span class="tag t0">50 分鐘</span></h2>
     <p style="margin:0">上一堂只靠肉眼把病徵配對到四大病原。今天換你們當<b>「數位植物醫師」</b>：先自己看、再問 AI、最後用<b>農業部資料庫</b>核實，開出一張有證據的<b>診斷處方箋</b>。</p>
     <div class="flow" id="flow">
-      <div class="step s1" data-i="0"><span class="min">10 分</span><b>① 學生自學</b><p>看微影片、學 AI 提問，完成 WSQ 自學紀錄單（個人）</p></div>
-      <div class="step s2" data-i="1"><span class="min">15 分</span><b>② 組內共學</b><p>人工預判 → Gemini 分析 → 資料庫核實</p></div>
-      <div class="step s3" data-i="2"><span class="min">20 分</span><b>③ 組間互學</b><p>Padlet 發布處方箋，互評完整度與邏輯</p></div>
-      <div class="step s4" data-i="3"><span class="min">5 分</span><b>④ 教師導學</b><p>AI 的限制與「病害三角」</p></div>
+      <div class="step s0" data-i="0"><span class="min">5 分</span><b>開場</b><p>掃 QR、選組別和病例（組員請組長課前先登記）</p></div>
+      <div class="step s1" data-i="1"><span class="min">10 分</span><b>① 學生自學</b><p>影片 2＋AI 技巧 3＋寫 WSQ 5（個人）</p></div>
+      <div class="step s2" data-i="2"><span class="min">20 分</span><b>② 組內共學</b><p>上傳 WSQ → 觀察 → AI → 資料庫 → IPM → 上傳處方箋</p></div>
+      <div class="step s3" data-i="3"><span class="min">10 分</span><b>③ 組間互學</b><p>Padlet 互評＋2 組上台分享＋老師回饋</p></div>
+      <div class="step s4" data-i="4"><span class="min">5 分</span><b>④ 教師導學</b><p>AI 限制、病害三角、公布答案、反思</p></div>
     </div>
     <div class="row noprint">
-      <span class="clock" id="clock">10:00</span>
+      <span class="clock" id="clock">05:00</span>
       <div class="bar"><i id="barfill"></i></div>
       <button class="btn" id="tgo">▶ 開始</button>
       <button class="btn g" id="treset">↺ 重設</button>
@@ -416,9 +425,9 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
       <div class="is" style="--c:var(--blue)"><span class="isn">1</span><b>看影片</b><p>官方資料庫「農業病蟲害智能管理決策系統」怎麼用</p><button class="btn g" data-goto="#sl-video">前往 ▶</button></div>
       <div class="is" style="--c:var(--blue)"><span class="isn">2</span><b>學 AI 科技輔助</b><p>拍照 1＋1 原則、提問三大技巧、三個層次的問法</p><button class="btn g" data-goto="#sl-ai">前往 ▶</button></div>
       <div class="is" style="--c:var(--blue)"><span class="isn">3</span><b>寫 WSQ</b><p>W 觀察記錄、S 重點歸納、Q 提問（先選「我是誰」）</p><button class="btn g" data-goto="#sl-wsq">前往 ▶</button></div>
-      <div class="is" style="--c:var(--purple)"><span class="isn">4</span><b>上傳 Padlet</b><p>下載自己的 WSQ（PDF 或 JPEG），上傳到 Padlet</p><button class="btn g" data-goto="#sl-wsqpost">前往 ▶</button></div>
+      <div class="is" style="--c:var(--purple)"><span class="isn">4</span><b>下載 WSQ</b><p>下載自己的 WSQ（PDF 或 JPEG）。<b>共學開始的第 1 分鐘</b>再上傳 Padlet</p><button class="btn g" data-goto="#sl-wsqpost">前往 ▶</button></div>
     </div>
-    <div class="idone">✅ <b>完成標準</b>：每位同學在 Padlet 上傳<b>自己的一份</b> WSQ，標題「座號姓名 WSQ」。</div>
+    <div class="idone">✅ <b>完成標準</b>：每位同學寫完並下載<b>自己的一份</b> WSQ；共學開始第 1 分鐘上傳 Padlet，標題「座號姓名 WSQ」。</div>
   </section>
 
   <!-- 2 影片 -->
@@ -529,8 +538,9 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
 
   <!-- 共學說明 -->
   <section class="slide" data-st="2" id="sl-intro2">
-    <h2>🔬 ② 組內共學：這一段要完成什麼？ <span class="tag t2">15 分鐘・小組</span></h2>
+    <h2>🔬 ② 組內共學：這一段要完成什麼？ <span class="tag t2">20 分鐘・小組</span></h2>
     <p style="margin:0" class="big">全組一起當植物醫師：用<b>三種證據</b>診斷你們的病例，寫成一張<b>數位診斷處方箋</b>。</p>
+    <div class="hint">📌 <b>第 1 分鐘</b>：每個人先把自己的 WSQ 上傳到 Padlet。<button class="btn g" data-goto="#sl-wsqpost" style="min-height:2rem;padding:.2rem .7rem">去上傳 WSQ</button>　時間分配：觀察 3＋AI 5＋資料庫 4＋IPM 4＋下載上傳 2 分，<b>靠分工同時進行</b>。</div>
     <div class="isteps five">
       <div class="is" style="--c:var(--green)"><span class="isn">1</span><b>看病例</b><p>觀察照片與病例描述</p><button class="btn g" data-goto="#sl-case">前往 ▶</button></div>
       <div class="is" style="--c:var(--green)"><span class="isn">2</span><b>臨床觀察</b><p>先不用工具，肉眼記錄、初步判斷病原</p><button class="btn g" data-goto="#sl-rx1">前往 ▶</button></div>
@@ -662,10 +672,11 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
 
   <!-- 15 互評 -->
   <section class="slide" data-st="3">
-    <h2>⭐ 互評別組的處方箋 <span class="tag t3">③ 組間互學</span></h2>
+    <h2>⭐ 互評別組的處方箋 <span class="tag t3">③ 組間互學・10 分鐘</span></h2>
+    <div class="assign"><div class="amine" id="amine">先到封面選病例，就會顯示你們要評哪一組</div><div class="achain" id="achain"></div></div>
     <div class="body c2">
       <div class="card fcol">
-        <div class="row">評的是：<select id="pe-target" class="t" style="width:auto"></select></div>
+        <div class="row">評的是：<select id="pe-target" class="t" style="width:auto"></select><span class="muted">（已自動選好指定對象）</span></div>
         <div class="rub" id="rub"></div>
       </div>
       <div class="card fcol">
@@ -890,11 +901,11 @@ $("gp").onclick=e=>{ const b=e.target.closest("button"); if(b){ setGroup(b.datas
 function setGroup(g){ st.me.group=g; save(); $$("#gp button").forEach(b=>b.classList.toggle("on",b.dataset.g===g)); loadRx(); renderCase(); fillPeer(); teamUI(); }
 
 /* ===== timer ===== */
-const MINS=[10,15,20,5]; let tIdx=0, tLeft=600, tRun=null;
+const MINS=[5,10,20,10,5]; let tIdx=0, tLeft=300, tRun=null;
 const fmt=s=>`${String(s/60|0).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
 function tShow(){ $("clock").textContent=$("miniclock").textContent=fmt(tLeft); $("barfill").style.width=(100-tLeft/(MINS[tIdx]*60)*100)+"%"; $$(".step").forEach((s,k)=>s.classList.toggle("now",k===tIdx)); const low=tLeft<=60; $("clock").style.color=low?"var(--red)":""; $("mini").classList.toggle("low",low); }
 function tSet(i){ tIdx=i; tLeft=MINS[i]*60; clearInterval(tRun); tRun=null; $("tgo").textContent="▶ 開始"; tShow(); }
-function tToggle(){ if(tRun){ clearInterval(tRun); tRun=null; $("tgo").textContent="▶ 繼續"; return; } $("tgo").textContent="⏸ 暫停"; tRun=setInterval(()=>{ if(tLeft>0){tLeft--; tShow();} else { clearInterval(tRun); tRun=null; toast("⏰ 時間到！"); if(tIdx<3) tSet(tIdx+1); } },1000); }
+function tToggle(){ if(tRun){ clearInterval(tRun); tRun=null; $("tgo").textContent="▶ 繼續"; return; } $("tgo").textContent="⏸ 暫停"; tRun=setInterval(()=>{ if(tLeft>0){tLeft--; tShow();} else { clearInterval(tRun); tRun=null; toast("⏰ 時間到！"); if(tIdx<MINS.length-1) tSet(tIdx+1); } },1000); }
 $$(".step").forEach(s=>s.onclick=()=>tSet(+s.dataset.i));
 $("tgo").onclick=tToggle; $("mini").onclick=tToggle; $("treset").onclick=()=>tSet(tIdx); tShow();
 
@@ -1108,7 +1119,12 @@ $$(".padletgo").forEach(a=>{ a.href=CONFIG.padlet||"#"; a.onclick=e=>{ if(!CONFI
 $("cprx").onclick=()=>{ const rows=rxText().slice(1); openPd("📋 數位診斷處方箋 → Padlet", `${st.team.team||"第○組"} 診斷處方箋（病例 ${grp()||"＿"}）`, rows.map(([k,v])=>!k?v:(isSec(k,v)?`\n【${k}】`:`・${k}：${v||""}`)).join("\n").trim()); };
 
 /* ===== peer ===== */
-function fillPeer(){ const g=grp(), opts=groups.filter(x=>x!==g), sel=$("pe-target"), old=sel.value; sel.innerHTML=opts.map(x=>`<option value="${x}">病例 ${x} 組</option>`).join(""); if(opts.includes(old)) sel.value=old; renderRub(); }
+const nextOf=g=>groups[(groups.indexOf(g)+1)%groups.length];
+function fillPeer(){ const g=grp(), opts=groups.filter(x=>x!==g), sel=$("pe-target"); sel.innerHTML=opts.map(x=>`<option value="${x}">病例 ${x} 組${g&&x===nextOf(g)?"（指定）":""}</option>`).join("");
+  if(g) sel.value=nextOf(g);
+  $("amine").innerHTML = g ? `你們是 <b>病例 ${g}</b>，請評 <b>病例 ${nextOf(g)}</b> 組的處方箋` : "先到封面選病例，就會顯示你們要評哪一組";
+  $("achain").innerHTML = groups.map(x=>`<span class="${x===g?"me":""}">${x} → ${nextOf(x)}</span>`).join("");
+  renderRub(); }
 function renderRub(){ const t=$("pe-target").value; const s=(st.peer[t] ||= {});
   $("rub").innerHTML=PEER.map((p,i)=>`<div><b>${p[0]}</b><br><span class="muted">${p[1]}</span></div><div class="stars" data-i="${i}">${[1,2,3].map(n=>`<button data-n="${n}" class="${(s[i]||0)>=n?"on":""}">★</button>`).join("")}</div>`).join(""); }
 $("pe-target").onchange=renderRub;
