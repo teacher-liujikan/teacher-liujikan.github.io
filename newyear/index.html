@@ -279,10 +279,10 @@ body{
 .angle{border-top-width:10px}
 .rules{border-radius:var(--wobble);border:3px solid #f2b93b}
 .think{border-radius:var(--wobble);border:3px solid #f2b93b}
-.wall{background:#7fcdf0;border-color:#4fa9d4;overflow:hidden}
+.wall{background:#56c1f0;border-color:#2f9fd6;overflow:hidden;gap:0;padding:22px 9% 16px}
 .wall button{border-width:3px}
 .wall button:hover,.wall button[aria-pressed="true"]{background:rgba(255,255,255,.35);border-color:#fff}
-.guess .who{background:#7fcdf0;border-color:#4fa9d4}
+.guess .who{background:#56c1f0;border-color:#2f9fd6}
 .guess .who .result{color:#12384d}
 .strip button{border-width:3px;border-radius:12px 10px 13px 9px}
 .strip button.cur{box-shadow:0 0 0 4px var(--pink)}
@@ -294,7 +294,7 @@ body{
 .nav{border-top:4px solid var(--line)}
 input.txt,select.txt,input.one{border-width:3px;border-radius:14px 11px 15px 10px}
 .seats button{border-width:3px;border-radius:14px 11px 15px 10px;box-shadow:0 3px 0 rgba(74,58,51,.12)}
-.stu .me{background:#7fcdf0;border-color:#4fa9d4}
+.stu .me{background:#56c1f0;border-color:#2f9fd6}
 .stu .me .msg{background:var(--card);border-radius:10px;padding:0 8px}
 #guide .warn{border-radius:0 18px 18px 0}
 .deco{position:absolute;pointer-events:none}
@@ -311,6 +311,11 @@ input.txt,select.txt,input.one{border-width:3px;border-radius:14px 11px 15px 10p
 @media (max-width:760px){.story div::after{display:none}}
 .clues button{min-height:46px;padding:7px 18px}
 .tian{width:min(190px,60vw);font-size:clamp(90px,12vw,140px)}
+.wall button{border-color:transparent;padding:0}
+.wall button:hover,.wall button[aria-pressed="true"]{background:none;border-color:transparent;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 2px #fff)}
+.wall .pp{max-height:162px}
+.wall[data-rows="3"] .pp{max-height:112px}
+.wall[data-rows="3"]{padding:16px 6% 10px}
 </style>
 </head>
 <body>
@@ -762,7 +767,7 @@ function checkEntry(raw) {
 
 /* ---------- 舉牌小人 ---------- */
 /* 舉牌小人：粗黑線、亮色塊、黃色牌子。花色和髮型照座號輪流，沒有其他意思。 */
-const SHIRTS = ["#e8483a", "#2f7fd0", "#27a57a", "#f29a1f", "#8a63c9", "#e2568f"];
+const SHIRTS = ["#f0412f", "#1f7fe0", "#12a876", "#ff9800", "#8f5fe0", "#f0508f", "#00a7c4"];
 const PANTS = ["#3b5aa8", "#6b4a36", "#c94a38", "#2f7f69"];
 const HAIRS = ["#3b2f2a", "#6b4a36", "#2b2420", "#7a5540"];
 function person(seat, state, ch, flip) {
@@ -780,14 +785,14 @@ function person(seat, state, ch, flip) {
     : style === 3 ? '<circle cx="60" cy="72" r="8" fill="' + hair + '"' + o + "/>" : "";
   const arm = d => '<path d="' + d + '" stroke="' + K + '" stroke-width="14" fill="none"/><path d="' + d + '" stroke="' + col + '" stroke-width="8.5" fill="none"/>';
   const hand = (x, y) => '<circle cx="' + x + '" cy="' + y + '" r="5.5" fill="' + skin + '"' + o + "/>";
-  const arms = up ? arm("M46 128 Q29 110 30 78") + arm("M74 128 Q91 108 90 67") + hand(30, 74) + hand(90, 63)
+  const arms = up ? arm("M46 128 Q27 108 27 76") + arm("M74 128 Q93 108 93 76") + hand(27, 72) + hand(93, 72)
                   : arm("M45 128 Q34 138 34 149") + arm("M75 128 Q86 138 86 149") + hand(34, 153) + hand(86, 153);
   const face = '<circle cx="53" cy="101" r="2.4" fill="' + K + '"/><circle cx="67" cy="101" r="2.4" fill="' + K + '"/>' +
     (up ? '<circle cx="47" cy="107" r="4" fill="#f58f84" opacity=".7"/><circle cx="73" cy="107" r="4" fill="#f58f84" opacity=".7"/><path d="M55 107 Q60 112 65 107" stroke="' + K + '" stroke-width="2.6" fill="none"/>'
         : '<path d="M56 109 H64" stroke="' + K + '" stroke-width="2.6"/>');
-  const skew = 'transform="translate(60 37) skewY(-9) translate(-60 -37)"';
-  const sign = up ? '<g class="sign"><g ' + skew + '><rect x="8" y="8" width="104" height="58" rx="3" fill="' + (shown ? "#ffe24a" : "#fff3a8") + '" stroke="' + K + '" stroke-width="3.5"/>' +
-    '<text class="kai" x="60" y="' + (shown ? 54 : 52) + '" text-anchor="middle" font-size="' + (shown ? 47 : 40) + '" font-weight="700" fill="' + K + '"' + (shown ? "" : ' opacity=".3"') + ">" + (shown ? esc(ch) : "？") + "</text></g></g>" : "";
+  const skew = 'transform="rotate(' + (seat % 2 ? -4 : 4) + ' 60 37)"';
+  const sign = up ? '<g class="sign"><g ' + skew + '><rect x="3" y="2" width="114" height="69" rx="5" fill="' + (shown ? "#ffe100" : "#fff3a8") + '" stroke="' + K + '" stroke-width="3.5"/>' +
+    '<text class="kai" x="60" y="' + (shown ? 57 : 54) + '" text-anchor="middle" font-size="' + (shown ? 56 : 46) + '" font-weight="700" fill="' + K + '"' + (shown ? "" : ' opacity=".3"') + ">" + (shown ? esc(ch) : "？") + "</text></g></g>" : "";
   const label = seat + " 號" + (shown ? "，舉著「" + ch + "」" : up ? "，已交，牌子蓋著" : "，還沒交");
   return '<svg class="pp' + (flip ? " flip" : "") + '" viewBox="0 0 120 180" role="img" aria-label="' + esc(label) + '">' +
     '<ellipse cx="60" cy="174" rx="27" ry="4.5" fill="#1c2230" opacity=".16"/>' +
@@ -960,15 +965,15 @@ function drawWall() {
   if (sig !== lastWall) {
     lastWall = sig;
     const wall = $("#wall"); wall.innerHTML = "";
-    const n0 = S.size, cols = n0 <= 10 ? n0 : Math.ceil(n0 / Math.ceil(n0 / 10)), rows = Math.ceil(n0 / cols);
+    const n0 = S.size, rows = n0 <= 8 ? 1 : n0 <= 20 ? 2 : 3, cols = Math.ceil(n0 / rows);
+    wall.dataset.rows = rows;
     wall.style.gridTemplateColumns = "repeat(" + cols + ", minmax(0, 1fr))";
-    wall.style.padding = (cols * 4 + 10) + "px " + (14 + rows * 12) + "px 10px";
     seats().forEach((s, i) => {
       const b = document.createElement("button");
       const row = Math.floor(i / cols), col = i % cols;
-      b.style.transform = "translate(" + ((row - (rows - 1) / 2) * 24) + "px, " + (-col * 4) + "px)";
+      b.style.transform = "translate(" + (rows > 1 ? (row % 2 ? 22 : -22) : 0) + "%, " + (col % 2 ? 7 : 0) + "px) scale(1.16)";
       b.style.zIndex = row + 1; b.style.position = "relative";
-      if (row) b.style.marginTop = "-12px";
+      if (row) b.style.marginTop = rows === 3 ? "-4px" : "-10px";
       const st = stateOf(s);
       b.innerHTML = person(s, st, st === "shown" ? S.entries[s].c : "");
       b.setAttribute("aria-pressed", s === sel);
