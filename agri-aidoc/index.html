@@ -795,6 +795,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
     <h2>🪞 自主學習反思 <span class="tag t4">④ 教師導學</span></h2>
     <div class="body c2">
       <div class="card fcol">
+        <div class="meline"><b>👤 我是：</b><input class="t" id="ref-seat" placeholder="座號" inputmode="numeric" style="width:5rem"><input class="t" id="ref-name" placeholder="姓名" style="width:9rem"><span class="muted">（和 WSQ 的資料同步）</span></div>
         <label class="f" for="r1">1. AI 的判斷和人工觀察有什麼不同？誰比較接近資料庫的答案？</label>
         <textarea class="sv" id="r1"></textarea>
         <label class="f" for="r2">2. 下次用 AI 診斷植物，我會多做哪一件事？</label>
@@ -1022,10 +1023,11 @@ function renderCase(){ const g=grp(); $("casenone").style.display=g?"none":"";
 /* ===== WSQ ===== */
 $$(".sv").forEach(el=>{ el.oninput=()=>{ st.wsq[el.id]=el.value; save("wsqsaved"); }; });
 st.wsqMe ||= {};
-function meUI(){ const me=st.wsqMe; $("me-seat").value=me.seat||""; $("me-name").value=me.name||""; $$(".metitle").forEach(e=>e.textContent=me.name?`${me.seat||""}${me.name}`:"座號姓名");
+function meUI(){ const me=st.wsqMe; $("me-seat").value=me.seat||""; $("me-name").value=me.name||""; $("ref-seat").value=me.seat||""; $("ref-name").value=me.name||""; $$(".metitle").forEach(e=>e.textContent=me.name?`${me.seat||""}${me.name}`:"座號姓名");
   const m=st.team.m.filter(x=>x.seat||x.name); $("me-pick").innerHTML=`<option value="">從組員選…</option>`+m.map((x,i)=>`<option value="${i}">${esc(x.seat)} ${esc(x.name)}</option>`).join(""); }
 $("me-pick").onchange=e=>{ const m=st.team.m.filter(x=>x.seat||x.name)[e.target.value]; if(m){ st.wsqMe={seat:m.seat,name:m.name}; save("wsqsaved"); meUI(); } };
-["seat","name"].forEach(k=>$("me-"+k).oninput=()=>{ st.wsqMe[k]=$("me-"+k).value; save("wsqsaved"); $$(".metitle").forEach(e=>e.textContent=st.wsqMe.name?`${st.wsqMe.seat||""}${st.wsqMe.name}`:"座號姓名"); });
+["seat","name"].forEach(k=>$("ref-"+k).oninput=()=>{ st.wsqMe[k]=$("ref-"+k).value; save(); $("me-"+k).value=st.wsqMe[k]; $$(".metitle").forEach(e=>e.textContent=st.wsqMe.name?`${st.wsqMe.seat||""}${st.wsqMe.name}`:"座號姓名"); });
+["seat","name"].forEach(k=>$("me-"+k).oninput=()=>{ $("ref-"+k).value=$("me-"+k).value; st.wsqMe[k]=$("me-"+k).value; save("wsqsaved"); $$(".metitle").forEach(e=>e.textContent=st.wsqMe.name?`${st.wsqMe.seat||""}${st.wsqMe.name}`:"座號姓名"); });
 function loadWSQ(){ st.wsq.ord ||= []; st.wsq.w3 ||= []; $$(".sv").forEach(el=>el.value=st.wsq[el.id]||""); if(typeof renderOrd==="function") renderOrd(); $("w3").querySelectorAll("input").forEach(cb=>cb.checked=st.wsq.w3.includes(cb.value)); meUI(); }
 st.wsq.ord ||= [];
 function renderOrd(){ $("ord").innerHTML=ORD_ITEMS.map((t,i)=>`<button data-i="${i}" class="${st.wsq.ord.includes(i)?"used":""}">${t}</button>`).join(""); $("ordres").textContent=st.wsq.ord.length?st.wsq.ord.map(i=>ORD_ITEMS[i].slice(0,1)).join(" → "):"（還沒排）"; }
