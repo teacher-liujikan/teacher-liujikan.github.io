@@ -1201,10 +1201,10 @@ function renderRub(){ const t=$("pe-target").value; const s=(st.peer[t] ||= {});
   $("rub").innerHTML=PEER.map((p,i)=>`<div><b>${p[0]}</b><br><span class="muted">${p[1]}</span></div><div class="stars" data-i="${i}">${[1,2,3].map(n=>`<button data-n="${n}" class="${(s[i]||0)>=n?"on":""}">★</button>`).join("")}</div>`).join(""); }
 $("pe-target").onchange=renderRub;
 $("rub").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; const t=$("pe-target").value; st.peer[t][b.parentNode.dataset.i]=+b.dataset.n; save(); renderRub(); };
-$("cmts").innerHTML=`<button data-c="rate" style="background:#fff4e6;font-weight:700">⭐ 只複製評分星星</button>`+CMTS.map((c,i)=>`<button data-c="${i}">${esc(c)}</button>`).join("");
+$("cmts").innerHTML=CMTS.map((c,i)=>`<button data-c="${i}">${esc(c)}</button>`).join("");
 function peerText(){ const t=$("pe-target").value, sc=st.peer[t]||{}; const me=grp();
   return `【${st.team.team||(me?"病例 "+me+" 組":"我們")} 互評 病例 ${t} 組】\n`+PEER.map((p,i)=>`${p[0]} ${"★".repeat(sc[i]||0)}${"☆".repeat(3-(sc[i]||0))}｜${p[1]}`).join("\n"); }
-$("cmts").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.c==="rate") copy(peerText()); else copy(peerText()+"\n\n"+CMTS[b.dataset.c]); };
+$("cmts").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; copy(peerText()+"\n\n"+CMTS[b.dataset.c]); };
 
 /* ===== self & teacher ===== */
 function renderSelf(){ $("selfstar").innerHTML=[1,2,3,4,5].map(n=>`<button data-n="${n}" class="${(st.wsq.self||0)>=n?"on":""}">★</button>`).join(""); }
