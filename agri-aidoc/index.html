@@ -101,6 +101,13 @@ input.t:focus,textarea:focus{outline:none;border-color:var(--green)}
 .tbtn{background:#2c5b29;color:#fff;font-variant-numeric:tabular-nums}
 .slide>h2 .tbtn{font-size:.85rem;min-height:2.1rem;padding:.25rem .8rem;margin-left:auto}
 .tbtn.run{background:var(--red)}
+.tipgrid{grid-template-columns:minmax(0,.75fr) minmax(0,1.6fr)}
+.tip3.ex{gap:.5rem}
+.tip3.ex .card{padding:.6rem .9rem}
+.exs{margin:.3rem 0 0;padding-left:1.1rem;font-size:.9rem;line-height:1.45}
+.exs li{margin:.15rem 0}
+.exs li::marker{color:var(--green)}
+@media(max-width:760px),(max-height:520px){.tipgrid{grid-template-columns:1fr}}
 /* present lottery */
 .prgrid{grid-template-columns:1fr 1.15fr}
 .lot{align-items:center;justify-content:center;gap:.6rem;text-align:center}
@@ -487,12 +494,15 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
   <!-- 4 三大技巧 -->
   <section class="slide" data-st="1">
     <h2>🤖 AI 科技輔助｜💬 詢問 AI 的三大技巧 <span class="tag t1">① 自學</span></h2>
-    <div class="body c21">
+    <div class="body tipgrid">
       <div class="imgcell"><img class="fit zoom" src="img/H3-1.jpg" alt="詢問 AI 的三大技巧" data-cap="詢問 AI 的三大技巧：角色設定＋關鍵資訊＋結構化輸出"></div>
-      <div class="tip3">
-        <div class="card"><div class="n">1</div><div><b>給角色</b><br><span class="muted">「你是一位資深的植物醫生…」</span></div></div>
-        <div class="card"><div class="n">2</div><div><b>給已知資訊</b><br><span class="muted">作物名稱、受害部位、栽培環境、最近天氣</span></div></div>
-        <div class="card"><div class="n">3</div><div><b>指定輸出格式</b><br><span class="muted">「請條列可能病原、判斷理由、建議的預防方向」</span></div></div>
+      <div class="tip3 ex">
+        <div class="card"><div class="n">1</div><div><b>給角色</b> <span class="muted">告訴 AI 它是誰</span>
+          <ul class="exs"><li>「你是一位資深的植物病理醫生，專門診斷台灣的蔬菜病害。」</li><li>「請你扮演農業改良場的植物保護專家。」</li><li>「假設你是有 20 年經驗的番茄栽培顧問。」</li></ul></div></div>
+        <div class="card"><div class="n">2</div><div><b>給已知資訊</b> <span class="muted">作物、受害部位、栽培環境、最近天氣</span>
+          <ul class="exs"><li>「作物是小黃瓜，種在 40 坪網室，下位葉先出現白色粉狀物。」</li><li>「最近一週連續下雨、氣溫約 25°C，番茄葉片出現褐色輪紋斑。」</li><li>「青江菜靠近地面的莖腐爛、有臭味，田區排水不良。」</li></ul></div></div>
+        <div class="card"><div class="n">3</div><div><b>指定輸出格式</b> <span class="muted">告訴 AI 要怎麼回答</span>
+          <ul class="exs"><li>「請條列 3 種最可能的病原，每種寫一句判斷理由。」</li><li>「請用表格整理：病名、病原類型、關鍵病徵、預防方法。」</li><li>「請先給結論，再列出還要到田間確認的 3 個證據。」</li></ul></div></div>
       </div>
     </div>
   </section>
