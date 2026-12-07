@@ -98,6 +98,31 @@ input.t:focus,textarea:focus{outline:none;border-color:var(--green)}
 .rolebar .ok{background:#eef8ea;border-color:var(--green);color:var(--green-d)}
 .rolebar .zero{background:#fdecea;border-color:var(--red);color:#8a1f1c}
 .rolebar .many{background:#fff4e6;border-color:var(--orange);color:#8a4a0b}
+.tbtn{background:#2c5b29;color:#fff;font-variant-numeric:tabular-nums}
+.slide>h2 .tbtn{font-size:.85rem;min-height:2.1rem;padding:.25rem .8rem;margin-left:auto}
+.tbtn.run{background:var(--red)}
+/* present lottery */
+.prgrid{grid-template-columns:1fr 1.15fr}
+.lot{align-items:center;justify-content:center;gap:.6rem;text-align:center}
+.lotset{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;align-items:center;font-weight:700}
+.lotchk{display:inline-flex;align-items:center;gap:.35rem;cursor:pointer}
+.lotchk input{width:1.1rem;height:1.1rem;accent-color:var(--orange)}
+.lotbox{width:min(15rem,60%);aspect-ratio:1;border-radius:1.4rem;background:linear-gradient(145deg,#ffb347,#e08a2e);color:#fff;display:grid;place-items:center;box-shadow:0 8px 22px rgba(224,138,46,.35),inset 0 -6px 0 rgba(0,0,0,.12);font-weight:900}
+.lotbox span{font-size:clamp(3rem,9vh,6rem);line-height:1}
+.lotbox span small{display:block;font-size:.3em;font-weight:800;margin-top:.2em;opacity:.95}
+.lotbox.spin{animation:lotsh .12s linear infinite}
+.lotbox.done{animation:lotpop .45s ease}
+@keyframes lotsh{0%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}100%{transform:rotate(-3deg)}}
+@keyframes lotpop{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.lotbox.spin,.lotbox.done{animation:none}}
+.lotcap{font-weight:800;font-size:1.15rem;color:#8a4a0b;min-height:1.6em}
+.lothist{font-size:.95rem}
+.lothist span.g{display:inline-block;background:#fff4e6;border:1px solid #f0c08e;border-radius:99px;padding:0 .6rem;margin:0 .15rem;font-weight:700}
+.ptime{font-size:2rem;font-weight:900;font-variant-numeric:tabular-nums;min-width:4.5rem}
+.ptime.low{color:var(--red)}
+.plist{margin:0;padding-left:1.4rem;display:flex;flex-direction:column;gap:.55rem;font-size:1.05rem;flex:1}
+.plist li::marker{font-weight:900;color:var(--orange)}
+@media(max-width:760px),(max-height:520px){.prgrid{grid-template-columns:1fr}.lotbox{width:min(11rem,50%)}}
 /* peer assign */
 .assign{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;background:#fff4e6;border:2px solid var(--orange);border-radius:.9rem;padding:.5rem .9rem}
 .amine{font-weight:800;font-size:1.15rem;color:#8a4a0b}
@@ -368,7 +393,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
         </div>
         <ol class="qsteps phoneonly-ol"><li class="hot">⚠️ 點連結時選<b>「用瀏覽器開啟」</b>（Safari／Chrome）</li><li class="hot no">🚫 <b>不要</b>在 LINE、掃描器 App 裡直接作答</li></ol>
         <button class="btn g howbtn phoneonly" style="margin-bottom:.5rem">📖 掃描後要用瀏覽器開啟（教學）</button>
-        <div class="muted" style="margin-bottom:.35rem">選你們這組的病例（老師分配）：</div>
+        <div class="row" style="margin-bottom:.35rem;justify-content:space-between"><span class="muted">選你們這組的病例（老師分配）：</span><button class="btn tbtn noprint" data-timer="0"></button></div>
         <div class="gp" id="gp"></div>
       </div>
       <div class="qrbig"><div id="qr"></div><b>📱 掃我開始上課</b>
@@ -425,7 +450,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
 
   <!-- 自學說明 -->
   <section class="slide" data-st="1" id="sl-intro1">
-    <h2>📺 ① 學生自學：這一段要完成什麼？ <span class="tag t1">10 分鐘・個人</span></h2>
+    <h2>📺 ① 學生自學：這一段要完成什麼？ <span class="tag t1">10 分鐘・個人</span> <button class="btn tbtn noprint" data-timer="1"></button></h2>
     <p style="margin:0" class="big">先自己學會兩個數位工具：<b>官方資料庫</b>怎麼查、<b>AI</b> 怎麼問，再把重點寫進 WSQ。</p>
     <div class="isteps">
       <div class="is" style="--c:var(--blue)"><span class="isn">1</span><b>看影片</b><p>官方資料庫「農業病蟲害智能管理決策系統」怎麼用</p><button class="btn g" data-goto="#sl-video">前往 ▶</button></div>
@@ -544,7 +569,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
 
   <!-- 共學說明 -->
   <section class="slide" data-st="2" id="sl-intro2">
-    <h2>🔬 ② 組內共學：這一段要完成什麼？ <span class="tag t2">20 分鐘・小組</span></h2>
+    <h2>🔬 ② 組內共學：這一段要完成什麼？ <span class="tag t2">20 分鐘・小組</span> <button class="btn tbtn noprint" data-timer="2"></button></h2>
     <p style="margin:0" class="big">全組一起當植物醫師：用<b>三種證據</b>診斷你們的病例，寫成一張<b>數位診斷處方箋</b>。</p>
     <div class="isteps five">
       <div class="is" style="--c:var(--green)"><span class="isn">1</span><b>看病例</b><p>觀察照片與病例描述</p><button class="btn g" data-goto="#sl-case">前往 ▶</button></div>
@@ -652,8 +677,8 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
   </section>
 
   <!-- 14 發布 -->
-  <section class="slide" data-st="3" id="sl-paper" data-mark="📄 處方箋PDF">
-    <h2>📄 預覽處方箋，下載 PDF／圖片貼到 Padlet <span class="tag t3">③ 組間互學・小組</span></h2>
+  <section class="slide" data-st="2" id="sl-paper" data-mark="📄 處方箋PDF">
+    <h2>📄 預覽處方箋，下載 PDF／圖片貼到 Padlet <span class="tag t2">② 組內共學・小組</span></h2>
     <div class="body pdfgrid">
       <div class="pvwrap" id="pvwrap"><div id="paper"></div></div>
       <div class="fcol pdfside noprint">
@@ -675,6 +700,42 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
     </div>
   </section>
 
+  <!-- 互學：上台報告 -->
+  <section class="slide" data-st="3" id="sl-present" data-mark="🎤 上台報告">
+    <h2>🎤 小組上台報告：抽籤決定上台組別 <span class="tag t3">③ 組間互學・10 分鐘</span> <button class="btn tbtn noprint" data-timer="3"></button></h2>
+    <div class="body prgrid">
+      <div class="card fcol lot">
+        <div class="lotset noprint">
+          <label>全班 <select class="t" id="lotN" style="width:auto"></select> 組</label>
+          <label class="lotchk"><input type="checkbox" id="lotNoRep" checked> 抽過的不再抽</label>
+        </div>
+        <div class="lotbox" id="lotBox"><span class="lotq">?</span></div>
+        <div class="lotcap" id="lotCap">按下按鈕抽出上台的組別</div>
+        <div class="row noprint" style="justify-content:center">
+          <button class="btn o big" id="lotGo">🎲 抽籤</button>
+          <button class="btn g" id="lotReset">↺ 重新開始</button>
+        </div>
+        <div class="lothist"><b>已上台：</b><span id="lotHist">（還沒有）</span></div>
+        <div class="row noprint" style="justify-content:center">
+          <span class="ptime" id="pTime">2:00</span>
+          <button class="btn g" id="pGo">▶ 報告計時</button>
+          <button class="btn g" id="pReset">↺</button>
+        </div>
+      </div>
+      <div class="card fcol">
+        <h3>📋 上台報告這 5 件事（約 2 分鐘）</h3>
+        <ol class="plist">
+          <li><b>我們的病例</b>：作物是什麼？指出照片中最關鍵的病徵（遠景＋特寫）。</li>
+          <li><b>人工觀察</b>：看到哪些病徵？一開始判斷是哪一類病原？理由是什麼？</li>
+          <li><b>AI 怎麼說</b>：Gemini／Google Lens 的答案和我們一不一致？有沒有質疑 AI 的地方？</li>
+          <li><b>資料庫核實</b>：最後確認的病名是什麼？什麼環境容易發生？</li>
+          <li><b>IPM 處方</b>：給農民的建議，先講非化學防治。</li>
+        </ol>
+        <div class="hint">🙋 台下同學：聽完後到「⭐ 互評」頁幫指定的組打星星、到 Padlet 留言或提出證據質疑。</div>
+      </div>
+    </div>
+  </section>
+
   <!-- 15 互評 -->
   <section class="slide" data-st="3">
     <h2>⭐ 互評別組的處方箋 <span class="tag t3">③ 組間互學・10 分鐘</span></h2>
@@ -685,7 +746,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
         <div class="rub" id="rub"></div>
       </div>
       <div class="card fcol">
-        <h3>💬 Padlet 留言範本（點一下就複製）</h3>
+        <h3>💬 Padlet 留言範本（點一下就複製：左邊的評分星星＋留言）</h3>
         <div class="cmts" id="cmts"></div>
         <div class="hint">🙋 覺得別組判斷錯了，請「提出證據質疑」：指出照片中哪個特徵比較像另一種病原。</div>
       </div>
@@ -694,7 +755,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
 
   <!-- 16 AI 限制 -->
   <section class="slide" data-st="4">
-    <h2>🤔 AI 判斷的一定對嗎？ <span class="tag t4">④ 教師導學</span></h2>
+    <h2>🤔 AI 判斷的一定對嗎？ <span class="tag t4">④ 教師導學・5 分鐘</span> <button class="btn tbtn noprint" data-timer="4"></button></h2>
     <div class="body c21">
       <div class="imgcell"><img class="fit zoom" src="img/S3-1.jpg" alt="AI 診斷限制" data-cap="AI 診斷限制：AI 可能會把生理障礙（營養不良）誤判為病毒病"></div>
       <div class="lim">
@@ -801,7 +862,7 @@ const ANS_B64 = "W1siQSIsICLnlarojIQiLCAi6Z2S5p6v55eFIiwgIue0sOiPjCIsICLlhajmoKr
 const TPW = "aidoc";
 const ORD_ITEMS = ["①疑似蟲/病","②危害描述","③危害部位","④損害狀況"];
 const PEER = [["完整度","三種證據（人工觀察、AI 對照、資料庫病名）都有寫"],["邏輯性","從「看到什麼證據」推到「是什麼病原」說得通"],["AI 思辨","有比較 AI 和人工判斷的差異，不是照抄 AI"],["IPM 處方","優先提出非化學防治，化學防治有註明安全採收期"]];
-const CMTS = ["👍 我們認同你們的診斷，因為照片中＿＿＿的特徵和資料庫描述一致。","🤔 我們想提出證據質疑：照片中有＿＿＿，比較像＿＿＿（病原），你們怎麼排除？","💡 建議：處方中可以再加上＿＿＿（非化學防治方法），因為＿＿＿。","❓ 想請問：你們的 AI 和資料庫答案不一樣時，最後怎麼決定的？"];
+const CMTS = ["👍 我們認同你們的診斷，因為照片中＿＿＿的特徵和資料庫描述一致。","🤔 我們想提出證據質疑：照片中有＿＿＿，比較像＿＿＿（病原），你們怎麼排除？","💡 建議：處方中可以再加上＿＿＿（非化學防治方法），因為＿＿＿。"];
 const STAGES = [["🧭","任務"],["📺","① 自學"],["🔬","② 共學"],["📌","③ 互學"],["🧑‍🏫","④ 導學"]];
 
 const $ = id => document.getElementById(id);
@@ -847,7 +908,7 @@ $("prev").onclick=()=>show(cur-1);
 $("next").onclick=()=>show(cur+1);
 document.addEventListener("click",e=>{
   const g=e.target.closest("[data-goto]"); if(g){ const v=g.dataset.goto; show(v[0]==="#"?slides.findIndex(x=>x.id===v.slice(1)):v); return; }
-  const s=e.target.closest("[data-stage]"); if(s){ const st=s.dataset.stage; show(st==="3" ? slides.findIndex(x=>x.querySelector("#rub")) : slides.findIndex(x=>x.dataset.st===st)); return; }
+  const s=e.target.closest("[data-stage]"); if(s){ const st=s.dataset.stage; show(slides.findIndex(x=>x.dataset.st===st)); return; }
   const c=e.target.closest(".copy"); if(c) copy($(c.dataset.from).textContent);
   if(e.target.closest(".seecase")) openCase(0);
 });
@@ -911,10 +972,13 @@ function setGroup(g){ st.me.group=g; save(); $$("#gp button").forEach(b=>b.class
 /* ===== timer ===== */
 const MINS=[5,10,20,10,5]; let tIdx=0, tLeft=300, tRun=null;
 const fmt=s=>`${String(s/60|0).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
-function tShow(){ $("clock").textContent=$("miniclock").textContent=fmt(tLeft); $("barfill").style.width=(100-tLeft/(MINS[tIdx]*60)*100)+"%"; $$(".step").forEach((s,k)=>s.classList.toggle("now",k===tIdx)); const low=tLeft<=60; $("clock").style.color=low?"var(--red)":""; $("mini").classList.toggle("low",low); }
+function tbUI(){ $$(".tbtn").forEach(b=>{ const i=+b.dataset.timer, nm=["開場","自學","共學","互學","導學"][i]; const cur=i===tIdx;
+    b.classList.toggle("run",cur&&!!tRun); b.textContent = cur&&tRun ? `⏸ ${nm} ${fmt(tLeft)}` : cur&&tLeft<MINS[i]*60 ? `▶ 繼續${nm}計時 ${fmt(tLeft)}` : `⏱ 開始${nm}計時 ${MINS[i]} 分`; }); }
+function tShow(){ tbUI();  $("clock").textContent=$("miniclock").textContent=fmt(tLeft); $("barfill").style.width=(100-tLeft/(MINS[tIdx]*60)*100)+"%"; $$(".step").forEach((s,k)=>s.classList.toggle("now",k===tIdx)); const low=tLeft<=60; $("clock").style.color=low?"var(--red)":""; $("mini").classList.toggle("low",low); }
 function tSet(i){ tIdx=i; tLeft=MINS[i]*60; clearInterval(tRun); tRun=null; $("tgo").textContent="▶ 開始"; tShow(); }
-function tToggle(){ if(tRun){ clearInterval(tRun); tRun=null; $("tgo").textContent="▶ 繼續"; return; } $("tgo").textContent="⏸ 暫停"; tRun=setInterval(()=>{ if(tLeft>0){tLeft--; tShow();} else { clearInterval(tRun); tRun=null; toast("⏰ 時間到！"); if(tIdx<MINS.length-1) tSet(tIdx+1); } },1000); }
+function tToggle(){ if(tRun){ clearInterval(tRun); tRun=null; $("tgo").textContent="▶ 繼續"; tShow(); return; } $("tgo").textContent="⏸ 暫停"; tRun=setInterval(()=>{ if(tLeft>0){tLeft--; tShow();} else { clearInterval(tRun); tRun=null; toast("⏰ 時間到！"); if(tIdx<MINS.length-1) tSet(tIdx+1); else tShow(); } },1000); tShow(); }
 $$(".step").forEach(s=>s.onclick=()=>tSet(+s.dataset.i));
+$$(".tbtn").forEach(b=>b.onclick=()=>{ const i=+b.dataset.timer; if(i!==tIdx) tSet(i); tToggle(); tbUI(); });
 $("tgo").onclick=tToggle; $("mini").onclick=tToggle; $("treset").onclick=()=>tSet(tIdx); tShow();
 
 /* ===== video ===== */
@@ -1137,8 +1201,10 @@ function renderRub(){ const t=$("pe-target").value; const s=(st.peer[t] ||= {});
   $("rub").innerHTML=PEER.map((p,i)=>`<div><b>${p[0]}</b><br><span class="muted">${p[1]}</span></div><div class="stars" data-i="${i}">${[1,2,3].map(n=>`<button data-n="${n}" class="${(s[i]||0)>=n?"on":""}">★</button>`).join("")}</div>`).join(""); }
 $("pe-target").onchange=renderRub;
 $("rub").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; const t=$("pe-target").value; st.peer[t][b.parentNode.dataset.i]=+b.dataset.n; save(); renderRub(); };
-$("cmts").innerHTML=CMTS.map((c,i)=>`<button data-c="${i}">${esc(c)}</button>`).join("");
-$("cmts").onclick=e=>{ const b=e.target.closest("button"); if(b) copy(CMTS[b.dataset.c]); };
+$("cmts").innerHTML=`<button data-c="rate" style="background:#fff4e6;font-weight:700">⭐ 只複製評分星星</button>`+CMTS.map((c,i)=>`<button data-c="${i}">${esc(c)}</button>`).join("");
+function peerText(){ const t=$("pe-target").value, sc=st.peer[t]||{}; const me=grp();
+  return `【${st.team.team||(me?"病例 "+me+" 組":"我們")} 互評 病例 ${t} 組】\n`+PEER.map((p,i)=>`${p[0]} ${"★".repeat(sc[i]||0)}${"☆".repeat(3-(sc[i]||0))}｜${p[1]}`).join("\n"); }
+$("cmts").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.c==="rate") copy(peerText()); else copy(peerText()+"\n\n"+CMTS[b.dataset.c]); };
 
 /* ===== self & teacher ===== */
 function renderSelf(){ $("selfstar").innerHTML=[1,2,3,4,5].map(n=>`<button data-n="${n}" class="${(st.wsq.self||0)>=n?"on":""}">★</button>`).join(""); }
@@ -1148,6 +1214,34 @@ $("tbtn").onclick=()=>{ if($("tpw").value.trim()!==TPW){ toast("密碼不對"); 
   $("ans").innerHTML=`<table class="anst"><tr><th>病例</th><th>病名</th><th>病原</th><th>關鍵證據</th></tr>${rows.map(r=>`<tr><td><b>${esc(r[0])}</b> ${esc(r[1])}</td><td><b>${esc(r[2])}</b></td><td><span class="pill">${esc(r[3])}</span></td><td>${esc(r[4])}</td></tr>`).join("")}</table>`;
   $("ans").classList.add("on"); };
 
+
+/* ===== 上台報告抽籤 ===== */
+{ const N=$("lotN"); N.innerHTML=[3,4,5,6,7,8].map(n=>`<option value="${n}">${n}</option>`).join("");
+  st.lot ||= {n:5,done:[]}; N.value=st.lot.n; $("lotNoRep").checked=st.lot.norep!==false;
+  const hist=()=>{ $("lotHist").innerHTML=st.lot.done.length?st.lot.done.map(x=>`<span class="g">第${x}組</span>`).join(""):"（還沒有）"; };
+  const showNum=(n,sub)=>{ $("lotBox").innerHTML=`<span>${n}<small>${sub||""}</small></span>`; };
+  if(st.lot.last) showNum(st.lot.last,"第"+st.lot.last+"組");
+  hist();
+  N.onchange=()=>{ st.lot.n=+N.value; st.lot.done=st.lot.done.filter(x=>x<=st.lot.n); save(); hist(); };
+  $("lotNoRep").onchange=()=>{ st.lot.norep=$("lotNoRep").checked; save(); };
+  let spinning=false;
+  $("lotGo").onclick=()=>{ if(spinning) return; const n=st.lot.n, norep=$("lotNoRep").checked;
+    let pool=[...Array(n)].map((_,i)=>i+1); if(norep) pool=pool.filter(x=>!st.lot.done.includes(x));
+    if(!pool.length){ $("lotCap").textContent="🎉 每一組都上台過了！按「重新開始」再抽一輪"; return; }
+    spinning=true; const box=$("lotBox"); box.classList.remove("done"); box.classList.add("spin"); $("lotCap").textContent="抽籤中…";
+    const pick=pool[Math.floor(Math.random()*pool.length)]; let t=0; const total=18;
+    const tick=()=>{ t++; showNum(pool.length>1?pool[Math.floor(Math.random()*pool.length)]:pick,"");
+      if(t<total) setTimeout(tick,60+t*12); else { showNum(pick,"第"+pick+"組"); box.classList.remove("spin"); void box.offsetWidth; box.classList.add("done");
+        $("lotCap").textContent=`🎤 請第 ${pick} 組上台報告！`; if(!st.lot.done.includes(pick)) st.lot.done.push(pick); st.lot.last=pick; save(); hist(); spinning=false; pReset(); } };
+    tick(); };
+  $("lotReset").onclick=()=>{ if(!$("lotReset").dataset.arm){ $("lotReset").dataset.arm=1; $("lotReset").textContent="⚠️ 再按一次確認"; setTimeout(()=>{ delete $("lotReset").dataset.arm; $("lotReset").textContent="↺ 重新開始"; },2500); return; }
+    delete $("lotReset").dataset.arm; $("lotReset").textContent="↺ 重新開始"; st.lot.done=[]; st.lot.last=null; save(); hist(); $("lotBox").innerHTML='<span class="lotq">?</span>'; $("lotCap").textContent="按下按鈕抽出上台的組別"; };
+  let pLeft=120, pRun=null;
+  const pShow=()=>{ $("pTime").textContent=`${pLeft/60|0}:${String(pLeft%60).padStart(2,"0")}`; $("pTime").classList.toggle("low",pLeft<=20); };
+  function pReset(){ clearInterval(pRun); pRun=null; pLeft=120; $("pGo").textContent="▶ 報告計時"; pShow(); }
+  $("pGo").onclick=()=>{ if(pRun){ clearInterval(pRun); pRun=null; $("pGo").textContent="▶ 繼續"; return; } $("pGo").textContent="⏸ 暫停";
+    pRun=setInterval(()=>{ if(pLeft>0){ pLeft--; pShow(); } else { clearInterval(pRun); pRun=null; $("pGo").textContent="▶ 報告計時"; toast("⏰ 2 分鐘到！"); } },1000); };
+  $("pReset").onclick=pReset; pShow(); }
 /* ===== boot ===== */
 setGroup(grp()); loadWSQ();
 const hm = location.hash.match(/^#p(\d+)$/);
