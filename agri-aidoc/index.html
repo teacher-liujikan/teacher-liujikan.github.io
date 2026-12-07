@@ -806,7 +806,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
       </div>
       <div class="card fcol noprint">
         <h3>🔐 老師公布答案</h3>
-        <div class="row"><input class="t" id="tpw" type="password" placeholder="老師密碼" style="width:10rem"><button class="btn g" id="tbtn">公布</button></div>
+        <div class="row"><input class="t" id="tpw" type="password" inputmode="numeric" placeholder="老師密碼" style="width:10rem"><button class="btn g" id="tbtn">公布</button></div>
         <div class="ans" id="ans" style="overflow:auto"></div>
       </div>
     </div>
@@ -872,7 +872,7 @@ const CASES = {
 };
 const PORTRAIT = ["A2-1","A2-2","B2-1"];
 const ANS_B64 = "W1siQSIsICLnlarojIQiLCAi6Z2S5p6v55eFIiwgIue0sOiPjCIsICLlhajmoKrnvLrmsLTokI7lh4vvvJvojpbliIflj6PmlL7muIXmsLTkuK3mnInnmb3oibLoj4zms6XmtYHlh7rvvJvntq3nrqHmnZ/opJDorooiXSwgWyJCIiwgIueOieexsyIsICLpirnnl4UiLCAi55yf6I+MIiwgIuiRieeJh+S4iuapmOm7g+iJsuOAgemQtemKueiJsueyieeLgOWtouWtkO+8m+eqgei1t+Wck+W9ouaWkem7niJdLCBbIkMiLCAi6JGJ6I+c6aGeIiwgIui7n+iFkOeXhSIsICLntLDoj4wiLCAi5rC05rW454uA6Luf6IWQ44CB5oOh6Iet77yb5YiH54mH572u5rC05Lit5pyJ6I+M5rOl5rmn5Ye6Il0sIFsiRCIsICLokavomIbnp5EiLCAi55m957KJ55eFIiwgIuecn+iPjCIsICLokYnpnaLjgIHokYnog4zmnInnmb3oibLnsonni4DnianvvIjoj4zntbLoiIflraLlrZDvvInvvJvlpJrlvp7kuIvkvY3okYnplovlp4siXSwgWyJFIiwgIuiRq+iYhuenkSIsICLltYzntIvnl4Xmr5IiLCAi55eF5q+SIiwgIuaWkemnge+8j+W1jOe0i+OAgeaWsOiRieeauue4ruaNsuabsuOAgeikque2oOm7g+WMlu+8m+WkmueUseianOifsuWCs+aSre+8m+eEoeeyieeLgOeJqeOAgeeEoeiPjOazpSJdXQ==";
-const TPW = "aidoc";
+const TPW = "0921";
 const ORD_ITEMS = ["①疑似蟲/病","②危害描述","③危害部位","④損害狀況"];
 const PEER = [["完整度","三種證據（人工觀察、AI 對照、資料庫病名）都有寫"],["邏輯性","從「看到什麼證據」推到「是什麼病原」說得通"],["AI 思辨","有比較 AI 和人工判斷的差異，不是照抄 AI"],["IPM 處方","優先提出非化學防治，化學防治有註明安全採收期"]];
 const CMTS = ["👍 我們認同你們的診斷，因為照片中＿＿＿的特徵和資料庫描述一致。","🤔 我們想提出證據質疑：照片中有＿＿＿，比較像＿＿＿（病原），你們怎麼排除？","💡 建議：處方中可以再加上＿＿＿（非化學防治方法），因為＿＿＿。"];
