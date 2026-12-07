@@ -101,10 +101,10 @@ input.t:focus,textarea:focus{outline:none;border-color:var(--green)}
 .tbtn{background:#2c5b29;color:#fff;font-variant-numeric:tabular-nums}
 .slide>h2 .tbtn{font-size:.85rem;min-height:2.1rem;padding:.25rem .8rem;margin-left:auto}
 .tbtn.run{background:var(--red)}
-.tipgrid{grid-template-columns:minmax(0,.75fr) minmax(0,1.6fr)}
-.tip3.ex{gap:.5rem}
-.tip3.ex .card{padding:.6rem .9rem}
-.exs{margin:.3rem 0 0;padding-left:1.1rem;font-size:.9rem;line-height:1.45}
+.tipgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.tip3.ex{gap:.55rem;justify-content:stretch}
+.tip3.ex .card{padding:.6rem .9rem;flex:1;align-items:center}
+.exs{margin:.3rem 0 0;padding-left:1.1rem;font-size:.98rem;line-height:1.5}
 .exs li{margin:.15rem 0}
 .exs li::marker{color:var(--green)}
 @media(max-width:760px),(max-height:520px){.tipgrid{grid-template-columns:1fr}}
