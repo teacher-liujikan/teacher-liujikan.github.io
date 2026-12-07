@@ -727,13 +727,13 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
         </div>
         <div class="lothist"><b>已上台：</b><span id="lotHist">（還沒有）</span></div>
         <div class="row noprint" style="justify-content:center">
-          <span class="ptime" id="pTime">2:00</span>
+          <span class="ptime" id="pTime">3:00</span>
           <button class="btn g" id="pGo">▶ 報告計時</button>
           <button class="btn g" id="pReset">↺</button>
         </div>
       </div>
       <div class="card fcol">
-        <h3>📋 上台報告這 5 件事（約 2 分鐘）</h3>
+        <h3>📋 上台報告這 5 件事（約 3 分鐘）</h3>
         <ol class="plist">
           <li><b>我們的病例</b>：作物是什麼？指出照片中最關鍵的病徵（遠景＋特寫）。</li>
           <li><b>人工觀察</b>：看到哪些病徵？一開始判斷是哪一類病原？理由是什麼？</li>
@@ -1246,11 +1246,11 @@ $("tbtn").onclick=()=>{ if($("tpw").value.trim()!==TPW){ toast("密碼不對"); 
     tick(); };
   $("lotReset").onclick=()=>{ if(!$("lotReset").dataset.arm){ $("lotReset").dataset.arm=1; $("lotReset").textContent="⚠️ 再按一次確認"; setTimeout(()=>{ delete $("lotReset").dataset.arm; $("lotReset").textContent="↺ 重新開始"; },2500); return; }
     delete $("lotReset").dataset.arm; $("lotReset").textContent="↺ 重新開始"; st.lot.done=[]; st.lot.last=null; save(); hist(); $("lotBox").innerHTML='<span class="lotq">?</span>'; $("lotCap").textContent="按下按鈕抽出上台的組別"; };
-  let pLeft=120, pRun=null;
-  const pShow=()=>{ $("pTime").textContent=`${pLeft/60|0}:${String(pLeft%60).padStart(2,"0")}`; $("pTime").classList.toggle("low",pLeft<=20); };
-  function pReset(){ clearInterval(pRun); pRun=null; pLeft=120; $("pGo").textContent="▶ 報告計時"; pShow(); }
+  let pLeft=180, pRun=null;
+  const pShow=()=>{ $("pTime").textContent=`${pLeft/60|0}:${String(pLeft%60).padStart(2,"0")}`; $("pTime").classList.toggle("low",pLeft<=30); };
+  function pReset(){ clearInterval(pRun); pRun=null; pLeft=180; $("pGo").textContent="▶ 報告計時"; pShow(); }
   $("pGo").onclick=()=>{ if(pRun){ clearInterval(pRun); pRun=null; $("pGo").textContent="▶ 繼續"; return; } $("pGo").textContent="⏸ 暫停";
-    pRun=setInterval(()=>{ if(pLeft>0){ pLeft--; pShow(); } else { clearInterval(pRun); pRun=null; $("pGo").textContent="▶ 報告計時"; toast("⏰ 2 分鐘到！"); } },1000); };
+    pRun=setInterval(()=>{ if(pLeft>0){ pLeft--; pShow(); } else { clearInterval(pRun); pRun=null; $("pGo").textContent="▶ 報告計時"; toast("⏰ 3 分鐘到！"); } },1000); };
   $("pReset").onclick=pReset; pShow(); }
 /* ===== boot ===== */
 setGroup(grp()); loadWSQ();
