@@ -367,7 +367,7 @@ function askAI(){if(busy)return;busy=true;offline=false;drawChat();
  fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({place:st.place,grid:st.grid,messages:msgs}),signal:ctl.signal})
  .then(r=>r.json().then(j=>({ok:r.ok,j})))
  .then(({ok,j})=>{if(!ok||!j.say)throw new Error(j.error||"err");
-  (j.fill||[]).forEach(f=>{if(CELLS.includes(f.cell))setCell(f.cell,f.text,true)});
+  (j.fill||[]).forEach(f=>{if(CELLS.includes(f.cell)&&!st.grid[f.cell])setCell(f.cell,f.text,true)});
   st.chat.push({role:"assistant",content:j.say});st.choices=j.choices||[];if(st.chat.length>80)st.chat=st.chat.slice(-80);})
  .catch(()=>{offline=true})
  .finally(()=>{clearTimeout(tm);busy=false;save();renderP0();render()});}
