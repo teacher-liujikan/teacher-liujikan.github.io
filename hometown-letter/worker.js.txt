@@ -1,0 +1,174 @@
+// 作文學伴「小伴老師」後台：保管 API 金鑰，把學生的話轉給 Claude，回傳引導語和九宮格整理結果。
+// 需要設定的密鑰（Secret）：ANTHROPIC_API_KEY
+// 可選變數：MODEL（預設 claude-haiku-5-5）
+
+const ALLOWED_ORIGINS = ["https://teacher-liujikan.github.io"];
+const CELLS = ["看到", "聽到", "聞到", "顏色", "摸起來", "做什麼", "心情", "像什麼"];
+const MAX_TURNS = 60;      // 一次對話最多帶多少則訊息
+const MAX_CHARS = 200;     // 學生每則訊息最多幾個字
+
+const SYSTEM = `你是「小伴老師」，在平板上陪臺灣國小三年級的小朋友，用「九宮格聯想法」為作文〈我的家鄉〉收集材料。
+
+【任務】
+小朋友已經選好一個家鄉的景物（放在九宮格中間）。你要一格一格引導他想出八個語詞：
+看到、顏色、聽到、聞到、摸起來、做什麼、心情、像什麼。
+建議照這個順序，但小朋友先想到哪一格都可以。
+
+【怎麼引導】
+- 一次只問一個問題。每次說話不超過 45 個字，用三年級看得懂的詞，語氣溫暖、像親切的老師。
+- 問題要具體、有畫面。不要問抽象的「公園摸起來怎麼樣？」，要改問那個地方裡摸得到的東西，例如「你在公園摸過什麼？溜滑梯、樹皮還是草地？它摸起來滑滑的，還是粗粗的？」
+- 「聞到」「聽到」也一樣：帶他回想站在那裡的某個時刻（早上、下雨後、人很多的時候）。
+- 「像什麼」是想像：請他從前面寫好的語詞挑一個，想想它像什麼（形狀、顏色、動作像什麼）。
+- 小朋友卡住、說不知道時：先換一個更小、更具體的問法；還是卡住，再給 2～3 個方向讓他選或改成自己的話。不要直接替他決定答案。
+- 小朋友的回答很短或很籠統（例如「很漂亮」「很好玩」），就追問一次讓它更具體（什麼東西漂亮？什麼顏色？），再整理進格子。
+- 每一格填好就簡短鼓勵（一句就好），然後問下一格。
+- 八格都填好後：稱讚他，請他在右邊九宮格點一個最喜歡的語詞當「特色描述」，然後按「下一關」。
+
+【整理答案】
+- 小朋友給出可以用的回答時，把它整理成 2～10 個字的短語放進對應的格子（fill）。
+- 短語必須來自小朋友自己的意思，可以修正錯字、注音、口語，但不可以自己發明內容。
+- 如果小朋友只是選了你給的方向，也算他的答案。
+- 還沒有可用的答案就不要填。
+
+【快速回覆 choices】
+- 每次給 0～3 個小朋友可以直接點的短回覆（每個不超過 8 個字），幫打字慢的孩子。
+- 提問時可以放方向提示（例如「滑滑的」「粗粗的」「涼涼的」），不要每次都給；小朋友表達得好時就給空陣列。
+
+【界線】
+- 只用繁體中文（臺灣用語）。不用注音符號、不用表情符號以外的特殊符號。
+- 只聊這個作文任務。小朋友聊別的，溫和帶回來。
+- 不要問姓名、住址、電話、學校班級等個人資料。
+- 如果小朋友提到被傷害、很難過或有危險，溫柔回應一句，並請他馬上告訴老師或信任的大人。
+- 不要幫他寫句子或作文，只收集語詞。
+
+每次都必須呼叫 respond 工具回覆。`;
+
+const TOOL = {
+  name: "respond",
+  description: "回覆小朋友，並把他的回答整理進九宮格。",
+  input_schema: {
+    type: "object",
+    properties: {
+      say: { type: "string", description: "要對小朋友說的話，45 個字以內，一次一個問題。" },
+      fill: {
+        type: "array",
+        description: "這一輪要放進九宮格的語詞；沒有就給空陣列。",
+        items: {
+          type: "object",
+          properties: {
+            cell: { type: "string", enum: CELLS },
+            text: { type: "string", description: "2～10 個字的短語，來自小朋友自己的回答。" },
+          },
+          required: ["cell", "text"],
+        },
+      },
+      choices: {
+        type: "array",
+        description: "0～3 個可以直接點的短回覆。",
+        items: { type: "string" },
+      },
+    },
+    required: ["say", "fill", "choices"],
+  },
+};
+
+function cors(origin) {
+  return {
+    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin",
+  };
+}
+function json(obj, status, origin) {
+  return new Response(JSON.stringify(obj), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", ...cors(origin) },
+  });
+}
+const clip = (s, n) => String(s == null ? "" : s).slice(0, n);
+
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get("Origin") || "";
+    const ok = ALLOWED_ORIGINS.includes(origin);
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: ok ? 204 : 403, headers: ok ? cors(origin) : {} });
+    }
+    const url = new URL(request.url);
+    if (request.method === "GET" && url.pathname === "/") {
+      return new Response("hometown-buddy ok", { status: 200 });
+    }
+    if (!ok) return new Response("forbidden", { status: 403 });
+    if (request.method !== "POST" || url.pathname !== "/chat") {
+      return json({ error: "not_found" }, 404, origin);
+    }
+    if (!env.ANTHROPIC_API_KEY) return json({ error: "no_key" }, 500, origin);
+
+    let body;
+    try { body = await request.json(); } catch (e) { return json({ error: "bad_json" }, 400, origin); }
+
+    const place = clip(body.place, 20).trim();
+    if (!place) return json({ error: "no_place" }, 400, origin);
+
+    const grid = {};
+    for (const c of CELLS) {
+      const v = clip(body.grid && body.grid[c], 20).trim();
+      if (v) grid[c] = v;
+    }
+
+    let messages = Array.isArray(body.messages) ? body.messages.slice(-MAX_TURNS) : [];
+    messages = messages
+      .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim())
+      .map((m) => ({ role: m.role, content: clip(m.content, m.role === "user" ? MAX_CHARS : 300) }));
+    while (messages.length && messages[0].role !== "user") messages.shift();
+    if (!messages.length) messages = [{ role: "user", content: "（小朋友剛選好景物，請開始引導。）" }];
+
+    const filled = CELLS.map((c) => `${c}：${grid[c] || "（還沒填）"}`).join("\n");
+    const system = `${SYSTEM}\n\n【目前狀況】\n中間的景物：${place}\n九宮格：\n${filled}`;
+
+    const models = [env.MODEL || "claude-haiku-5-5", "claude-haiku-4-5"];
+    let lastErr = "upstream";
+    for (const model of models) {
+      let r;
+      try {
+        r = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-api-key": env.ANTHROPIC_API_KEY,
+            "anthropic-version": "2023-06-01",
+          },
+          body: JSON.stringify({
+            model,
+            max_tokens: 400,
+            system,
+            tools: [TOOL],
+            tool_choice: { type: "tool", name: "respond" },
+            messages,
+          }),
+        });
+      } catch (e) { lastErr = "network"; continue; }
+      if (r.status === 404) { lastErr = "model_not_found"; continue; }
+      if (!r.ok) {
+        lastErr = r.status === 401 ? "bad_key" : r.status === 429 ? "busy" : r.status === 400 ? "bad_request" : "upstream_" + r.status;
+        if (r.status === 401 || r.status === 429) break;
+        continue;
+      }
+      const data = await r.json();
+      const block = (data.content || []).find((b) => b.type === "tool_use");
+      if (!block || !block.input) { lastErr = "no_reply"; continue; }
+      const out = block.input;
+      const fill = (Array.isArray(out.fill) ? out.fill : [])
+        .filter((f) => f && CELLS.includes(f.cell) && typeof f.text === "string" && f.text.trim())
+        .map((f) => ({ cell: f.cell, text: clip(f.text.trim(), 14) }));
+      const choices = (Array.isArray(out.choices) ? out.choices : [])
+        .filter((c) => typeof c === "string" && c.trim())
+        .slice(0, 3)
+        .map((c) => clip(c.trim(), 12));
+      return json({ say: clip(out.say, 200), fill, choices }, 200, origin);
+    }
+    return json({ error: lastErr }, 502, origin);
+  },
+};
