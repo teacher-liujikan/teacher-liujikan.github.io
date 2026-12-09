@@ -27,6 +27,8 @@ main{flex:1;min-height:0;margin-top:10px;position:relative}
 .chips{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
 .chip{border:2px solid #e3dccf;background:#fff;border-radius:14px;padding:9px 14px;font-size:18px;font-family:inherit;color:var(--ink);cursor:pointer;min-height:46px}
 .chip.on{color:#fff;border-color:transparent}
+.grp{font-size:14px;font-weight:700;color:var(--g);margin:6px 0 6px}
+.grp:first-child{margin-top:0}
 .g .chip.on{background:var(--g)}.o .chip.on{background:var(--o)}.p .chip.on{background:var(--p)}.r .chip.on{background:var(--r)}
 .own{display:flex;gap:6px;margin-top:8px}
 .own input{flex:1;min-width:0;font-size:18px;border:2px dashed #d8cfc0;border-radius:12px;padding:8px 10px;font-family:inherit;background:#fffdf9}
@@ -82,8 +84,8 @@ footer{display:flex;align-items:center;justify-content:space-between;margin-top:
   <section class="panel on" id="p0">
    <div class="card g" style="flex:1">
     <h3><span class="num" style="background:var(--g)">1</span>我的家鄉有什麼？選一個印象最深的</h3>
-    <div class="chips" id="placeChips"></div>
-    <div class="own"><input id="placeOwn" placeholder="都沒有？自己寫：例如 鹽田"></div>
+    <div id="placeChips" class="g" style="overflow:auto;min-height:0"></div>
+    <div class="own"><input id="placeOwn" placeholder="都沒有？自己寫你家鄉的地方"></div>
    </div>
    <div class="col" style="flex:1.25">
     <div class="card g grow">
@@ -156,7 +158,7 @@ footer{display:flex;align-items:center;justify-content:space-between;margin-top:
      <div class="field"><label>收信的學校（○○國小）</label><input id="toSchool" placeholder="例如：大海"></div>
      <div class="field"><label>我的學校</label><input id="mySchool" placeholder="例如：陽明"></div>
      <div class="field"><label>我的名字</label><input id="myName" placeholder="寫上你的名字"></div>
-     <div class="field"><label>我的家鄉在哪裡？</label><input id="where" placeholder="例如：臺南市安南區"></div>
+     <div class="field"><label>我的家鄉在哪裡？</label><input id="where" placeholder="例如：臺南市善化區"></div>
      <div class="field"><label>我可以帶你們去……</label><input id="goPlace" placeholder="例如：吃好吃的蚵仔煎"></div>
      <div class="field"><label>祝福語</label><div class="mini r" id="wishChips"></div></div>
     </div>
@@ -181,18 +183,31 @@ footer{display:flex;align-items:center;justify-content:space-between;margin-top:
 <div class="toast" id="toast"></div>
 
 <script>
-const PLACES={
+const LOCAL={
+ "善化牛墟":{f:["一攤一攤的小攤子","賣什麼東西都有","熱鬧的叫賣聲"],i:["一座大寶庫","一場尋寶遊戲","熱鬧的音樂會"],s:["大家都提著袋子，在攤子間走來走去。","我每次都會挑一樣好玩的小東西帶回家。","逛一圈下來，手上都提滿了東西。"]},
+ "胡麻田":{f:["一大片綠綠的胡麻","白白的小花","一串串的胡麻莢"],i:["綠色的大海","一個個小喇叭","一串串小鈴鐺"],s:["風一吹，胡麻就輕輕的點頭。","收成的時候，空氣裡都是香香的味道。","我最喜歡吃香噴噴的胡麻料理。"]},
+ "善化糖廠":{f:["高高的大煙囪","冰涼涼的冰棒","大大的老房子"],i:["巨人的吸管","冬天的雪花","爺爺的老相簿"],s:["夏天一到，大家都來這裡吃冰。","一口咬下去，冰涼又甜甜的。","我每次吃完，都還想再吃一支。"]},
+ "胡厝寮彩繪村":{f:["牆上畫滿了卡通圖案","五顏六色的牆壁","可愛的動物"],i:["一本打開的圖畫書","彩色的調色盤","一座童話王國"],s:["走在裡面，好像走進了故事書裡。","我和家人在每一面牆前面都拍了照。","每轉一個彎，就有新的驚喜。"]},
+ "善化夜市":{f:["一盞盞亮亮的燈","香噴噴的小吃","擠滿了人"],i:["天上的星星","一座美食王國","熱鬧的派對"],s:["一到晚上，大家都來這裡找好吃的。","我每次都吃得肚子圓滾滾的。","叫賣聲和笑聲混在一起，好熱鬧。"]},
+ "慶安宮":{f:["彎彎翹翹的屋頂","香煙一圈一圈的往上飄","熱鬧的廟會"],i:["燕子的尾巴","白白的雲霧","歡樂的嘉年華"],s:["過年過節的時候，這裡擠滿了人。","廟前的小吃攤，是我最愛去的地方。","鑼鼓聲一響，大家都跑來看熱鬧。"]},
+ "溪美森林公園":{f:["高高的大樹","涼涼的樹蔭","一張張長椅"],i:["一把把綠色的大傘","天然的冷氣機","等人來坐的好朋友"],s:["夏天來這裡，一點都不熱。","小鳥在樹上唱歌，好像在歡迎我。","我常常和家人來這裡散步。"]},
+ "御飯糰玻璃屋":{f:["三角形的玻璃屋","亮晶晶的玻璃","彎彎的旋轉樓梯"],i:["一個大飯糰","一顆大鑽石","捲捲的蝸牛殼"],s:["太陽照下來，整間屋子閃閃發亮。","一爬上樓梯，就看到外面的風景。","看到它，我的肚子就餓了。"]},
+ "曾文溪":{f:["長長的溪水","寬寬的河堤","河邊的芒草"],i:["一條藍色的緞帶","一條長長的跑道","白白的棉花糖"],s:["傍晚時，夕陽把溪水染成了金色。","我常常和家人在河堤上騎腳踏車。","小鳥在水邊走來走去找東西吃。"]}
+};
+const OTHER=["稻田","河邊","市場","海邊","公園","果園","夜市"];
+const PLACES0={
  "稻田":{f:["一大片綠油油的稻子","金黃色的稻穗","一格一格的田"],i:["綠色的大地毯","金色的海浪","一個大棋盤"],s:["風一吹，就一波一波的湧向遠方的山。","小鳥常常飛來找東西吃。","我每次看到都覺得好舒服。"]},
  "老街":{f:["紅紅的磚牆","彎彎曲曲的小巷","古老的房子"],i:["一條時光隧道","長長的迷宮","一本老故事書"],s:["走在裡面，好像回到了很久以前。","每個轉角都藏著好吃的小點心。","我每次去都捨不得離開。"]},
  "夜市":{f:["一盞盞亮亮的燈","香噴噴的小吃","擠滿了人"],i:["天上的星星","一座美食王國","熱鬧的派對"],s:["一到晚上，大家都來這裡找好吃的。","我每次都吃得肚子圓滾滾的。","叫賣聲和笑聲混在一起，好熱鬧。"]},
  "海邊":{f:["藍藍的大海","白白的浪花","細細軟軟的沙子"],i:["一面大鏡子","白色的蕾絲裙","鬆軟的棉花糖"],s:["海風吹來，帶著鹹鹹的味道。","浪花一來，就把我的腳印帶走了。","我最喜歡在這裡看夕陽。"]},
  "公園":{f:["高高的大樹","五顏六色的花","綠綠的草地"],i:["一把綠色的大傘","彩色的調色盤","軟綿綿的大床"],s:["大家都喜歡來這裡散步、運動。","小朋友在這裡跑來跑去，笑聲不停。","我常常躺在草地上看雲。"]},
  "廟口":{f:["彎彎翹翹的屋頂","香煙一圈一圈的往上飄","熱鬧的廟會"],i:["燕子的尾巴","白白的雲霧","歡樂的嘉年華"],s:["過年過節的時候，這裡擠滿了人。","廟前的小吃攤，是我最愛去的地方。","鑼鼓聲一響，大家都跑來看熱鬧。"]},
- "菜市場":{f:["新鮮的蔬菜水果","大聲的叫賣聲","來來往往的人"],i:["一顆顆彩色的寶石","熱鬧的音樂會","忙碌的螞蟻"],s:["每天早上，大家都來這裡買菜。","老闆常常笑著送我一點小東西。","我喜歡跟著家人來這裡逛一逛。"]},
- "溪邊":{f:["清清的溪水","圓圓的石頭","嘩啦啦的水聲"],i:["透明的玻璃","一顆顆大恐龍蛋","一首好聽的歌"],s:["小魚在水裡游來游去。","夏天的時候，大家都來這裡玩水。","我常常坐在石頭上聽水唱歌。"]},
+ "市場":{f:["新鮮的蔬菜水果","大聲的叫賣聲","來來往往的人"],i:["一顆顆彩色的寶石","熱鬧的音樂會","忙碌的螞蟻"],s:["每天早上，大家都來這裡買菜。","老闆常常笑著送我一點小東西。","我喜歡跟著家人來這裡逛一逛。"]},
+ "河邊":{f:["清清的溪水","圓圓的石頭","嘩啦啦的水聲"],i:["透明的玻璃","一顆顆大恐龍蛋","一首好聽的歌"],s:["小魚在水裡游來游去。","夏天的時候，大家都來這裡玩水。","我常常坐在石頭上聽水唱歌。"]},
  "果園":{f:["樹上掛滿了果子","甜甜的香味","一排一排的果樹"],i:["一串串小燈籠","一罐打開的果醬","排隊的士兵"],s:["果子成熟的時候，大家都忙著採收。","我最喜歡在這裡摘水果吃。","風一吹，整個果園都香香的。"]},
  "魚塭":{f:["一格一格的水池","轉個不停的水車","閃閃發亮的水面"],i:["一面面大鏡子","會唱歌的風車","撒滿碎鑽的地板"],s:["白鷺鷥常常站在旁邊等魚兒。","太陽下山時，水面變成了橘紅色。","我喜歡看水車把水打出白白的浪花。"]}
 };
+const PLACES=Object.assign({},LOCAL);OTHER.forEach(k=>{if(PLACES0[k])PLACES[k]=PLACES0[k]});
 const WHO=["家人","爺爺奶奶","外公外婆","爸爸媽媽","哥哥姊姊","弟弟妹妹","朋友","同學"];
 const DO=["散步","騎腳踏車","放風箏","吃小吃","撿貝殼","玩水","抓小魚","拜拜","買菜","看煙火","摘水果","看夕陽"];
 const FEEL=["好開心","好自由","好溫暖","好興奮","好放鬆","好幸福","好驚喜","心裡暖暖的","捨不得回家"];
@@ -217,7 +232,8 @@ function bindOwn(id,key,cb){const el=$(id);if(!el)return;
 
 function cfg(){return PLACES[st.place]||{f:[],i:[],s:[]};}
 function drawChips(){
- chips($("placeChips"),Object.keys(PLACES),"place",()=>{st.feat="";st.img="";st.side="";drawChips()});
+ const pc=$("placeChips");pc.innerHTML="";
+ [["📍 善化的地方",Object.keys(LOCAL)],["🌏 其他家鄉也可以選",OTHER]].forEach(([t,list])=>{const h=document.createElement("div");h.className="grp";h.textContent=t;pc.appendChild(h);const box=document.createElement("div");box.className="chips";pc.appendChild(box);chips(box,list,"place",()=>{st.feat="";st.img="";st.side="";drawChips()})});
  const c=cfg();
  chips($("featChips"),c.f.length?c.f:["先選左邊的地方，這裡會出現提示"].filter(()=>false),"feat");
  if(!c.f.length)$("featChips").innerHTML='<span class="tip">先在左邊選一個地方，這裡就會出現提示詞；也可以自己寫。</span>';
