@@ -197,6 +197,8 @@ input.t:focus,textarea:focus{outline:none;border-color:var(--green)}
 .wsqdoc ol.pa>li{counter-increment:pa}.wsqdoc ol.pa>li::before{content:"(" counter(pa) ") "}
 .wsqdoc .ans{display:inline-block;min-width:60%;border-bottom:1px solid #222;color:#1a4fa0;white-space:pre-wrap;padding:0 4px}
 .wsqdoc .ans.blank{min-height:1.4em}
+.wsqdoc .ans.blank.empty{background:#fde2e1;border-bottom:2px solid var(--red)}
+.wsqdoc .ans.blank.empty::after{content:"（未填，點我補寫）";color:#c0392b;font-size:11px}
 .wsqdoc .boxes{padding-left:6px}
 .rxdoc .rh{font-family:"Noto Sans TC",sans-serif;font-weight:800;margin-bottom:2px}
 .rxdoc .wt td{padding:6px 12px 10px}
@@ -573,6 +575,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
       <textarea class="sv" id="q1" placeholder="例如：如果 AI 的答案跟資料庫查到的不一樣，我要聽誰的？／為什麼有些病害在資料庫查不到照片？"></textarea>
     </div>
     <div class="row noprint">
+      <button class="btn" id="wsqpv">👀 預覽我的 WSQ</button>
       <button class="btn o" id="wsqpdf">⬇️ 下載我的 WSQ PDF</button>
       <button class="btn b" id="wsqjpg">🖼️ 下載 JPEG</button>
       <a class="btn p padletgo" href="#" target="_blank" rel="noopener">📌 開啟 Padlet 張貼</a>
@@ -857,6 +860,15 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
     <div class="muted" style="margin-top:.3rem">真的沒辦法掃描時：複製網址，貼到 Safari／Chrome 的網址列。</div>
   </div>
 </div>
+<div class="lb" id="wpv" style="background:rgba(20,30,18,.75)">
+  <div class="pdbox" style="width:min(900px,96vw);height:94vh">
+    <button class="x" id="wpvx" style="color:#333;top:.3rem;right:.6rem">✕</button>
+    <h3 style="margin:0 0 .3rem;color:var(--green-d)">👀 預覽我的 WSQ 自學紀錄單</h3>
+    <div class="row" style="margin-bottom:.4rem"><span class="chkline" id="wpvchk"></span><span class="muted">紅色空格是還沒寫的，點一下跳回去補。</span></div>
+    <div class="pvwrap" style="flex:1;min-height:0" id="wpvbox"></div>
+    <div class="row" style="margin-top:.5rem"><button class="btn o" id="wpvpdf">⬇️ 下載 PDF</button><button class="btn b" id="wpvjpg">🖼️ 下載 JPEG</button><span class="muted" id="wpvmsg"></span></div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -932,6 +944,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest(".seecase")) openCase(0);
 });
 document.addEventListener("keydown",e=>{
+  for(const id of ["wpv","pd","how"]){ const o=$(id); if(o&&o.classList.contains("on")){ if(e.key==="Escape") o.classList.remove("on"); return; } }
   if($("lb").classList.contains("on")){ if(e.key==="Escape") $("lbx").click(); if(e.key==="ArrowLeft") $("lbp").click(); if(e.key==="ArrowRight") $("lbn").click(); return; }
   if(e.target.closest("input,textarea,select")) return;
   if(["ArrowRight","PageDown"," "].includes(e.key)){ e.preventDefault(); show(cur+1); }
@@ -1176,7 +1189,7 @@ async function makePDF(which,btn,msg,fname,label,fmt="pdf"){ if(pdfBusy) return;
       if(host) host.remove();
       host=document.createElement("div"); host.style.cssText="position:absolute;left:0;top:0;width:794px;background:#fff;z-index:-1;opacity:1;pointer-events:none";
       const pg=src.cloneNode(true); pg.style.cssText="box-shadow:none;margin:0;width:794px;max-width:794px;padding:36px 42px;font-size:13px";
-      pg.querySelectorAll(".empty").forEach(e=>{ e.textContent=""; });
+      pg.querySelectorAll(".empty").forEach(e=>{ e.textContent=""; e.classList.remove("empty"); });
       host.appendChild(pg); document.body.appendChild(host);
       const cv=await html2canvas(pg,{scale:2,backgroundColor:"#ffffff",useCORS:true,windowWidth:1200,scrollX:0,scrollY:0});
       if(fmt==="jpg"){ cvs.push(cv); continue; }
@@ -1205,6 +1218,14 @@ $("wsqpdf").onclick=()=>{ const me=st.wsqMe||{}; if(!me.name){ toast("請先在 
 $("pdfjpg").onclick=()=>makePDF("rx",$("pdfjpg"),$("pdfmsg"),`${st.team.team||"第○組"}_數位診斷處方箋.jpg`,"🖼️ 下載 JPEG 圖片","jpg");
 $("wsqjpg").onclick=()=>{ const me=st.wsqMe||{}; if(!me.name){ toast("請先在 WSQ 第一頁填你的座號、姓名"); show(WSQS); return; }
   makePDF("wsq",$("wsqjpg"),$("wsqmsg"),`${me.seat||""}${me.name}_WSQ自學紀錄單.jpg`,"🖼️ 下載 JPEG","jpg"); };
+function openWpv(){ $("wpvbox").innerHTML=docHTML("wsq"); const n=$("wpvbox").querySelectorAll(".empty").length, me=st.wsqMe||{};
+  $("wpvchk").innerHTML=(n?`<span class="ng">還有 ${n} 題沒寫</span>`:`<span class="ok">✔ 全部寫好了！</span>`)+(me.name?"":`　<span class="ng">⚠️ 還沒填座號姓名</span>`);
+  $("wpv").classList.add("on"); }
+$("wsqpv").onclick=openWpv;
+$("wpvx").onclick=()=>$("wpv").classList.remove("on");
+$("wpv").onclick=e=>{ if(e.target.id==="wpv") $("wpv").classList.remove("on"); if(e.target.closest("#wpvbox [data-goto]")) $("wpv").classList.remove("on"); };
+$("wpvpdf").onclick=()=>{ const me=st.wsqMe||{}; if(!me.name){ $("wpv").classList.remove("on"); toast("請先在 WSQ 第一頁填你的座號、姓名"); show(WSQS); return; } makePDF("wsq",$("wpvpdf"),$("wpvmsg"),`${me.seat||""}${me.name}_WSQ自學紀錄單.pdf`,"⬇️ 下載 PDF"); };
+$("wpvjpg").onclick=()=>{ const me=st.wsqMe||{}; if(!me.name){ $("wpv").classList.remove("on"); toast("請先在 WSQ 第一頁填你的座號、姓名"); show(WSQS); return; } makePDF("wsq",$("wpvjpg"),$("wpvmsg"),`${me.seat||""}${me.name}_WSQ自學紀錄單.jpg`,"🖼️ 下載 JPEG","jpg"); };
 $("wsqnext").onclick=()=>{ if(!$("wsqnext").dataset.arm){ $("wsqnext").dataset.arm=1; $("wsqnext").textContent="⚠️ 確定清空？再按一次"; setTimeout(()=>{ delete $("wsqnext").dataset.arm; $("wsqnext").textContent="🔄 換下一位同學寫"; },3000); return; }
   st.wsq={ord:[],w3:[],self:st.wsq.self}; st.wsqMe={}; save(); loadWSQ(); delete $("wsqnext").dataset.arm; $("wsqnext").textContent="🔄 換下一位同學寫"; toast("已清空，換下一位同學"); show(WSQS); };
 $$(".padletgo").forEach(a=>{ a.href=CONFIG.padlet||"#"; a.onclick=e=>{ if(!CONFIG.padlet){ e.preventDefault(); toast("請等老師公布 Padlet 連結"); } }; });
