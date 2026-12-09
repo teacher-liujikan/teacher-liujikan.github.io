@@ -335,7 +335,7 @@ function startPlace(p){p=(p||"").trim();if(!p){toast("先寫一個地方吧！")
 $("placeGo").onclick=()=>startPlace($("placeOwn").value);
 $("placeOwn").addEventListener("keydown",e=>{if(e.key==="Enter")startPlace($("placeOwn").value)});
 $("changePlace").onclick=()=>{st.started=false;save();renderP0();render()};
-function setCell(c,text,flash){const old=st.grid[c];text=(text||"").trim();
+function setCell(c,text,flash){const old=st.grid[c];text=(text||"").trim();if(c==="像什麼")text=text.replace(/^(好|很|就|有點)?像(是)?/,"");
  if(text)st.grid[c]=text;else delete st.grid[c];
  if(c==="像什麼")st.img=text;else if(old&&st.feat===old)st.feat=text;
  if(flash)setTimeout(()=>{const el=document.querySelector('.cell[data-c="'+c+'"]');if(el){el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1000)}},30);}
