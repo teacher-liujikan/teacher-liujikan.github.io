@@ -108,6 +108,11 @@ input.t:focus,textarea:focus{outline:none;border-color:var(--green)}
 .exs li{margin:.15rem 0}
 .exs li::marker{color:var(--green)}
 @media(max-width:760px),(max-height:520px){.tipgrid{grid-template-columns:1fr}}
+.kwq{line-height:2.1}
+.kw{display:inline-block;border:2px dashed #e0a800;background:#fff6c7;border-radius:.4rem;padding:0 .3rem;margin:0 .1rem;font:inherit;font-weight:800;color:#6b4c00;min-width:2.2em;width:auto;max-width:100%;text-align:center;line-height:1.5;vertical-align:baseline}
+.kw::placeholder{color:#a08a3c;font-weight:700}
+.kw:focus{outline:none;border-style:solid;background:#fff}
+.kwdemo{border:2px dashed #e0a800;background:#fff6c7;border-radius:.3rem;padding:0 .3rem;font-weight:800;color:#6b4c00}
 /* present lottery */
 .prgrid{grid-template-columns:1fr 1.15fr}
 .lot{align-items:center;justify-content:center;gap:.6rem;text-align:center}
@@ -510,15 +515,16 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
   <!-- 5 三層次 -->
   <section class="slide" data-st="1" id="sl-lv">
     <h2>🤖 AI 科技輔助｜🪜 三個層次的問法 <span class="tag t1">① 自學</span></h2>
+    <div class="hint">✏️ <span class="kwdemo">黃色虛線框</span>是<b>要改寫的關鍵字</b>：換成你們病例的作物、部位、病徵、病名，句子其他部分照用。框裡沒填就會用灰色的範例字，按「📋 複製」就能貼到 Gemini。</div>
     <div class="body c3">
       <div class="lvl"><b>層次一：初步鑑定</b><span class="muted">基礎型｜鎖定嫌疑犯</span>
-        <q id="lv1">這是我在番茄葉片上拍到的病斑。請分析這最有可能是哪一種病原引起的？是因為真菌還是細菌？請說明原因。</q>
+        <q id="lv1" class="kwq">這是我在<input class="kw" placeholder="番茄" title="改成你們的作物" aria-label="作物" data-cat="作物"><input class="kw" placeholder="葉片" title="改成你們的部位" aria-label="部位" data-cat="部位">上拍到的病斑。請分析這最有可能是哪一種病原引起的？是因為<input class="kw" placeholder="真菌" title="改成你們的病原" aria-label="病原" data-cat="病原">還是<input class="kw" placeholder="細菌" title="改成你們的病原" aria-label="病原" data-cat="病原">？請說明原因。</q>
         <button class="btn g copy" data-from="lv1">📋 複製</button></div>
       <div class="lvl l2"><b>層次二：深度核實</b><span class="muted">進階型｜排除干擾選項</span>
-        <q id="lv2">這株作物有萎凋現象，葉片呈現斑駁嵌紋。我懷疑是病毒病，但我也擔心是缺肥。請根據圖片分析兩者的可能性，並告訴我除了看照片，我還可以在田間觀察哪些證據來確認？</q>
+        <q id="lv2" class="kwq">這株作物有<input class="kw" placeholder="萎凋" title="改成你們的病徵" aria-label="病徵" data-cat="病徵">現象，<input class="kw" placeholder="葉片" title="改成你們的部位" aria-label="部位" data-cat="部位">呈現<input class="kw" placeholder="斑駁嵌紋" title="改成你們的病徵" aria-label="病徵" data-cat="病徵">。我懷疑是<input class="kw" placeholder="病毒病" title="改成你們的懷疑的原因" aria-label="懷疑的原因" data-cat="懷疑的原因">，但我也擔心是<input class="kw" placeholder="缺肥" title="改成你們的另一種可能" aria-label="另一種可能" data-cat="另一種可能">。請根據圖片分析兩者的可能性，並告訴我除了看照片，我還可以在田間觀察哪些證據來確認？</q>
         <button class="btn g copy" data-from="lv2">📋 複製</button></div>
       <div class="lvl l3"><b>層次三：IPM 建議</b><span class="muted">應用型｜索取防治戰略</span>
-        <q id="lv3">AI 分析顯示這是「露菌病」。請根據 IPM（綜合防治）原則，給我三個非化學農藥的防治建議，並告訴我環境中哪些因子會加重這個病情？</q>
+        <q id="lv3" class="kwq">AI 分析顯示這是「<input class="kw" placeholder="露菌病" title="改成你們的病名" aria-label="病名" data-cat="病名">」。請根據 IPM（綜合防治）原則，給我<input class="kw" placeholder="三" title="改成你們的數量" aria-label="數量" data-cat="數量">個非化學農藥的防治建議，並告訴我環境中哪些因子會加重這個病情？</q>
         <button class="btn g copy" data-from="lv3">📋 複製</button></div>
     </div>
   </section>
@@ -922,7 +928,7 @@ $("next").onclick=()=>show(cur+1);
 document.addEventListener("click",e=>{
   const g=e.target.closest("[data-goto]"); if(g){ const v=g.dataset.goto; show(v[0]==="#"?slides.findIndex(x=>x.id===v.slice(1)):v); return; }
   const s=e.target.closest("[data-stage]"); if(s){ const st=s.dataset.stage; show(slides.findIndex(x=>x.dataset.st===st)); return; }
-  const c=e.target.closest(".copy"); if(c) copy($(c.dataset.from).textContent);
+  const c=e.target.closest(".copy"); if(c){ const q=$(c.dataset.from).cloneNode(true); q.querySelectorAll("input.kw").forEach((k,i)=>k.replaceWith(document.createTextNode($(c.dataset.from).querySelectorAll("input.kw")[i].value.trim()||k.placeholder))); copy(q.textContent); }
   if(e.target.closest(".seecase")) openCase(0);
 });
 document.addEventListener("keydown",e=>{
@@ -1258,6 +1264,10 @@ $("tbtn").onclick=()=>{ if($("tpw").value.trim()!==TPW){ toast("密碼不對"); 
   $("pGo").onclick=()=>{ if(pRun){ clearInterval(pRun); pRun=null; $("pGo").textContent="▶ 繼續"; return; } $("pGo").textContent="⏸ 暫停";
     pRun=setInterval(()=>{ if(pLeft>0){ pLeft--; pShow(); } else { clearInterval(pRun); pRun=null; $("pGo").textContent="▶ 報告計時"; toast("⏰ 2 分鐘到！"); } },1000); };
   $("pReset").onclick=pReset; pShow(); }
+/* ===== 關鍵字填空 ===== */
+{ const fit=k=>{ const t=k.value||k.placeholder; k.style.width=`calc(${[...t].reduce((a,ch)=>a+(ch.charCodeAt(0)>255?1:.55),0)}em + 1.2rem)`; };
+  st.kw ||= {};
+  $$("input.kw").forEach((k,i)=>{ k.value=st.kw[i]||""; fit(k); k.addEventListener("input",()=>{ st.kw[i]=k.value; save(); fit(k); }); }); }
 /* ===== boot ===== */
 setGroup(grp()); loadWSQ();
 const hm = location.hash.match(/^#p(\d+)$/);
