@@ -322,6 +322,12 @@ document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>{const k=b.data
  if(k==="bento")speak($("bentoPrev").innerText);else if(k==="mem")speak($("memPrev").innerText);else speak($("letter").innerText.replace(/開頭|中間一|中間二|結尾/g,""))});
 
 /* ---------- 第一關：小伴老師 + 九宮格 ---------- */
+const RULES=[
+"（給小伴老師的規則一）一格只要有一個可以用的答案就算完成，不要再追問那一格，馬上改問提示裡的「下一格」。每次說話 40 個字以內，一次只問一個問題。",
+"（規則二）小朋友的回答如果屬於別的格子，就把它填進那一格、稱讚一句，再問下一個空格，不要叫他回到原本的問題。一則回答可以同時填好幾格。已經有答案的格子不要重填。",
+"（規則三）填進格子的語詞只能用小朋友自己說的話，可以改錯字、把注音換成國字，但不可以加上他沒說的形容。他說「大樹」就填「大樹」。",
+"（規則四）小朋友說想不出來：換更小更具體的問法，並給兩三個方向。同一格卡兩次，就說「這格我們等一下再想」，改問下一個空格。太籠統的回答最多追問一次，之後就整理進格子往下走。",
+"（規則五）小朋友想聊別的或想玩遊戲：溫和的說「我們先把九宮格完成」，然後繼續問下一格，不要答應別的事。choices 是幫他想的方向，不要放「不知道」這類選項。"];
 let busy=false,offline=false,editing="";
 function startPlace(p){p=(p||"").trim();if(!p){toast("先寫一個地方吧！");return}
  if(st.place!==p){st.place=p;st.grid={};st.chat=[];st.choices=[];st.feat="";st.img="";st.side="";}
@@ -362,7 +368,10 @@ function renderP0(){$("pickView").style.display=st.started?"none":"";$("chatView
  if(st.started){drawGrid();drawChat()}}
 function sendMsg(t){t=(t||"").trim().slice(0,100);if(!t||busy)return;$("chatIn").value="";st.chat.push({role:"user",content:t});st.choices=[];askAI()}
 function askAI(){if(busy)return;busy=true;offline=false;drawChat();
- const msgs=[{role:"user",content:"（小朋友剛選好景物，請開始引導。）"}].concat(st.chat.slice(-40));
+ const ORDER=["看到","顏色","聽到","聞到","摸起來","做什麼","心情","像什麼"];
+ const nextC=ORDER.find(c=>!st.grid[c]);
+ const msgs=RULES.map(r=>({role:"user",content:r})).concat([{role:"user",content:"（小朋友剛選好景物，請開始引導。）"}],st.chat.slice(-40).map(m=>({role:m.role,content:m.content})));
+ msgs[msgs.length-1].role==="user"&&(msgs[msgs.length-1].content+="\n（提示："+(nextC?"還沒填的格子有「"+ORDER.filter(c=>!st.grid[c]).join("、")+"」，下一格請問「"+nextC+"」":"八格都填好了，請稱讚他並請他點一個語詞當特色描述")+"。）");
  const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),25000);
  fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({place:st.place,grid:st.grid,messages:msgs}),signal:ctl.signal})
  .then(r=>r.json().then(j=>({ok:r.ok,j})))
