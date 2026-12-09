@@ -4,6 +4,8 @@
 
 const ALLOWED_ORIGINS = ["https://teacher-liujikan.github.io"];
 const CELLS = ["看到", "聽到", "聞到", "顏色", "摸起來", "做什麼", "心情", "像什麼"];
+const PROMPT_URL = "https://teacher-liujikan.github.io/hometown-letter/prompt.txt"; // 引導語放在網站上，改引導方式不用重貼後台
+const ORDER = ["看到", "顏色", "聽到", "聞到", "摸起來", "做什麼", "心情", "像什麼"];
 const MAX_TURNS = 60;      // 一次對話最多帶多少則訊息
 const MAX_CHARS = 200;     // 學生每則訊息最多幾個字
 
@@ -125,8 +127,14 @@ export default {
     while (messages.length && messages[0].role !== "user") messages.shift();
     if (!messages.length) messages = [{ role: "user", content: "（小朋友剛選好景物，請開始引導。）" }];
 
-    const filled = CELLS.map((c) => `${c}：${grid[c] || "（還沒填）"}`).join("\n");
-    const system = `${SYSTEM}\n\n【目前狀況】\n中間的景物：${place}\n九宮格：\n${filled}`;
+    let base = SYSTEM;
+    try {
+      const pr = await fetch(PROMPT_URL, { cf: { cacheTtl: 60, cacheEverything: true } });
+      if (pr.ok) { const t = await pr.text(); if (t.length > 200 && t.includes("respond")) base = t; }
+    } catch (e) {}
+    const filled = ORDER.map((c) => `${c}：${grid[c] || "（還沒填）"}`).join("\n");
+    const nextCell = ORDER.find((c) => !grid[c]) || "（八格都填好了）";
+    const system = `${base}\n\n【目前狀況】\n中間的景物：${place}\n九宮格：\n${filled}\n下一格要問：${nextCell}`;
 
     const models = [env.MODEL || "claude-haiku-5-5", "claude-haiku-4-5"];
     let lastErr = "upstream";
@@ -161,7 +169,8 @@ export default {
       if (!block || !block.input) { lastErr = "no_reply"; continue; }
       const out = block.input;
       const fill = (Array.isArray(out.fill) ? out.fill : [])
-        .filter((f) => f && CELLS.includes(f.cell) && typeof f.text === "string" && f.text.trim())
+        .filter((f) => f && CELLS.includes(f.cell) && !grid[f.cell] && typeof f.text === "string" && f.text.trim())
+        .filter((f, i, arr) => arr.findIndex((g) => g.cell === f.cell) === i)
         .map((f) => ({ cell: f.cell, text: clip(f.text.trim(), 14) }));
       const choices = (Array.isArray(out.choices) ? out.choices : [])
         .filter((c) => typeof c === "string" && c.trim())
