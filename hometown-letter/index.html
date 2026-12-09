@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>作文學伴｜我的家鄉</title>
+<style>
+:root{--g:#2f7d6d;--g2:#9cc9bd;--g3:#e8f3ef;--o:#e8873a;--o2:#fbe3cc;--o3:#fff7ee;--p:#8a74c0;--p2:#e9e2f7;--r:#d0607a;--ink:#333;--mute:#888;--bg:#fbf8f2}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink);overflow:hidden}
+.app{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:1280px;margin:0 auto;padding:10px 16px 8px}
+header{display:flex;align-items:center;gap:12px}
+.logo{background:var(--g);color:#fff;border-radius:14px;padding:6px 14px;font-weight:900;font-size:20px;white-space:nowrap}
+.logo small{font-weight:400;font-size:12px;opacity:.85;margin-right:6px}
+.steps{display:flex;gap:6px;flex:1;justify-content:center}
+.step{border:none;background:#fff;border:2px solid #e5ddd0;border-radius:30px;padding:8px 14px;font-size:16px;font-weight:700;color:#999;cursor:pointer;font-family:inherit;white-space:nowrap}
+.step.on{color:#fff;border-color:transparent}
+.step.done:not(.on){color:var(--g);border-color:var(--g2)}
+.s1.on{background:var(--g)}.s2.on{background:var(--o)}.s3.on{background:var(--p)}.s4.on{background:var(--r)}
+main{flex:1;min-height:0;margin-top:10px;position:relative}
+.panel{position:absolute;inset:0;display:none;gap:14px}
+.panel.on{display:flex}
+.card{background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 2px 0 #eadfce;display:flex;flex-direction:column;min-height:0}
+.card h3{font-size:18px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.num{display:inline-flex;width:28px;height:28px;border-radius:50%;color:#fff;align-items:center;justify-content:center;font-size:15px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.chip{border:2px solid #e3dccf;background:#fff;border-radius:14px;padding:9px 14px;font-size:18px;font-family:inherit;color:var(--ink);cursor:pointer;min-height:46px}
+.chip.on{color:#fff;border-color:transparent}
+.g .chip.on{background:var(--g)}.o .chip.on{background:var(--o)}.p .chip.on{background:var(--p)}.r .chip.on{background:var(--r)}
+.own{display:flex;gap:6px;margin-top:8px}
+.own input{flex:1;min-width:0;font-size:18px;border:2px dashed #d8cfc0;border-radius:12px;padding:8px 10px;font-family:inherit;background:#fffdf9}
+.own input:focus{outline:none;border-color:var(--o);border-style:solid}
+.tip{font-size:14px;color:var(--mute);margin-bottom:8px}
+.say{border:none;background:var(--o3);color:var(--o);border-radius:12px;padding:8px 12px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+.preview{border-radius:16px;padding:12px 16px;font-size:22px;line-height:1.7;background:var(--o3);border:2px solid var(--o2)}
+.preview .w{border-bottom:3px solid var(--o);padding:0 3px;font-weight:700;color:#b85d16}
+.preview .w.empty{color:#ccc;font-weight:400}
+.col{flex:1;display:flex;flex-direction:column;gap:12px;min-width:0}
+.grow{flex:1;min-height:0;overflow:auto}
+footer{display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:10px}
+.nav{border:none;border-radius:16px;padding:12px 26px;font-size:20px;font-weight:900;cursor:pointer;font-family:inherit}
+.prev{background:#fff;color:#999;border:2px solid #e5ddd0}
+.next{background:var(--g);color:#fff}
+.copy{font-size:12px;color:#b5ab9b}
+.mascot{font-size:15px;color:#666;background:#fff;border-radius:14px;padding:8px 14px;flex:1;text-align:center}
+/* letter */
+.letter{background:#fffdf9;border:3px solid var(--o);border-radius:18px;padding:12px 20px;font-size:20px;line-height:1.85;overflow:auto;position:relative}
+.letter p{margin:0}
+.letter .ind{text-indent:2em}
+.letter .w{border-bottom:3px solid var(--o2);padding:0 2px;color:#b85d16;font-weight:700}
+.letter .w.empty{color:#d2c4b4;font-weight:400}
+.letter .sign{text-align:right}
+.tag{display:inline-block;font-size:12px;color:#fff;border-radius:10px;padding:0 8px;line-height:20px;vertical-align:3px;margin-right:4px;text-indent:0}
+.fields{display:grid;grid-template-columns:1fr;gap:8px}
+.field label{font-size:14px;color:#777;display:block;margin-bottom:2px}
+.field input{width:100%;font-size:18px;border:2px solid #e3dccf;border-radius:12px;padding:7px 10px;font-family:inherit}
+.field input:focus{outline:none;border-color:var(--r)}
+.mini{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.mini .chip{font-size:15px;padding:5px 10px;min-height:36px}
+.done-box{background:var(--g3);border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.8;color:#2b5e53}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%) translateY(-80px);background:var(--g);color:#fff;padding:10px 20px;border-radius:30px;font-size:17px;font-weight:700;transition:.3s;z-index:9}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media (max-height:640px){.chip{padding:6px 11px;font-size:16px;min-height:40px}.preview{font-size:19px}.letter{font-size:17px}.card{padding:10px 12px}}
+@media (orientation:portrait){body{overflow:auto}.app{height:auto}.panel.on{flex-direction:column;position:static}main{position:static}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header>
+  <div class="logo"><small>小作家</small>作文學伴｜我的家鄉 🏡</div>
+  <nav class="steps">
+   <button class="step s1 on" data-go="0">① 材料保鮮盒</button>
+   <button class="step s2" data-go="1">② 句子便當盒</button>
+   <button class="step s3" data-go="2">③ 回憶調味料</button>
+   <button class="step s4" data-go="3">④ 家鄉寄信站</button>
+  </nav>
+ </header>
+
+ <main>
+  <!-- 1 -->
+  <section class="panel on" id="p0">
+   <div class="card g" style="flex:1">
+    <h3><span class="num" style="background:var(--g)">1</span>我的家鄉有什麼？選一個印象最深的</h3>
+    <div class="chips" id="placeChips"></div>
+    <div class="own"><input id="placeOwn" placeholder="都沒有？自己寫：例如 鹽田"></div>
+   </div>
+   <div class="col" style="flex:1.25">
+    <div class="card g grow">
+     <h3><span class="num" style="background:var(--g)">2</span>它長什麼樣子？（特色描述）</h3>
+     <div class="chips" id="featChips"></div>
+     <div class="own"><input id="featOwn" placeholder="自己寫特色"></div>
+    </div>
+    <div class="card g grow">
+     <h3><span class="num" style="background:var(--g)">3</span>它讓你想到什麼？（想像事物）</h3>
+     <div class="chips" id="imgChips"></div>
+     <div class="own"><input id="imgOwn" placeholder="自己寫：它像什麼？"></div>
+    </div>
+   </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="panel" id="p1">
+   <div class="col" style="flex:1.2">
+    <div class="card">
+     <h3><span class="num" style="background:var(--o)">🍚</span>主食：把第一關的材料連起來</h3>
+     <div class="preview" id="mainPrev"></div>
+    </div>
+    <div class="card o grow">
+     <h3><span class="num" style="background:var(--o)">🥦</span>配菜：接下來發生什麼事？選一個或自己寫</h3>
+     <div class="chips" id="sideChips"></div>
+     <div class="own"><input id="sideOwn" placeholder="自己寫配菜，例如：我每次看到都好想跳進去。"></div>
+    </div>
+   </div>
+   <div class="col" style="flex:1">
+    <div class="card" style="flex:1">
+     <h3>🍱 我的句子便當</h3>
+     <div class="preview" id="bentoPrev" style="flex:1"></div>
+     <div style="display:flex;gap:8px;margin-top:10px"><button class="say" data-say="bento">🔊 唸給我聽</button></div>
+     <p class="tip" style="margin-top:8px">✏️ 把這個句子寫到學習單「第二關．我的便當」裡。</p>
+    </div>
+   </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="panel" id="p2">
+   <div class="col" style="flex:1.3">
+    <div class="card p">
+     <h3><span class="num" style="background:var(--p)">1</span>你和誰一起？</h3>
+     <div class="chips" id="whoChips"></div>
+    </div>
+    <div class="card p grow">
+     <h3><span class="num" style="background:var(--p)">2</span>在那裡做過什麼事？</h3>
+     <div class="chips" id="doChips"></div>
+     <div class="own"><input id="actOwn" placeholder="自己寫：例如 在廟口看布袋戲"></div>
+    </div>
+   </div>
+   <div class="col" style="flex:1">
+    <div class="card p grow">
+     <h3><span class="num" style="background:var(--p)">3</span>那時候你覺得……</h3>
+     <div class="chips" id="feelChips"></div>
+     <div class="own"><input id="feelOwn" placeholder="自己寫感受"></div>
+    </div>
+    <div class="card">
+     <div class="preview" id="memPrev" style="background:var(--p2);border-color:#d7cbef;font-size:20px"></div>
+     <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="say" data-say="mem" style="background:var(--p2);color:var(--p)">🔊 唸給我聽</button><span class="tip" style="margin:0">✏️ 寫到學習單「第三關」</span></div>
+    </div>
+   </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="panel" id="p3">
+   <div class="card" style="width:300px;flex:none;overflow:auto">
+    <h3>✉️ 最後幾個空格</h3>
+    <div class="fields">
+     <div class="field"><label>收信的學校（○○國小）</label><input id="toSchool" placeholder="例如：大海"></div>
+     <div class="field"><label>我的學校</label><input id="mySchool" placeholder="例如：陽明"></div>
+     <div class="field"><label>我的名字</label><input id="myName" placeholder="寫上你的名字"></div>
+     <div class="field"><label>我的家鄉在哪裡？</label><input id="where" placeholder="例如：臺南市安南區"></div>
+     <div class="field"><label>我可以帶你們去……</label><input id="goPlace" placeholder="例如：吃好吃的蚵仔煎"></div>
+     <div class="field"><label>祝福語</label><div class="mini r" id="wishChips"></div></div>
+    </div>
+   </div>
+   <div class="col" style="flex:1">
+    <div class="letter grow" id="letter"></div>
+    <div style="display:flex;gap:10px;align-items:center">
+     <button class="say" data-say="letter" style="background:#fbe6eb;color:var(--r)">🔊 把整封信唸給我聽</button>
+     <div class="done-box" style="flex:1">抄寫時記得：稱謂頂格加「：」、每段開頭空兩格、署名寫在右下角。</div>
+    </div>
+   </div>
+  </section>
+ </main>
+
+ <footer>
+  <button class="nav prev" id="prev">← 上一關</button>
+  <div class="mascot" id="hint">點選下面的詞語，也可以自己寫喔！</div>
+  <button class="nav next" id="next">下一關 →</button>
+ </footer>
+ <div class="copy" style="text-align:center">© 老師媽咪／范范老師</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const PLACES={
+ "稻田":{f:["一大片綠油油的稻子","金黃色的稻穗","一格一格的田"],i:["綠色的大地毯","金色的海浪","一個大棋盤"],s:["風一吹，就一波一波的湧向遠方的山。","小鳥常常飛來找東西吃。","我每次看到都覺得好舒服。"]},
+ "老街":{f:["紅紅的磚牆","彎彎曲曲的小巷","古老的房子"],i:["一條時光隧道","長長的迷宮","一本老故事書"],s:["走在裡面，好像回到了很久以前。","每個轉角都藏著好吃的小點心。","我每次去都捨不得離開。"]},
+ "夜市":{f:["一盞盞亮亮的燈","香噴噴的小吃","擠滿了人"],i:["天上的星星","一座美食王國","熱鬧的派對"],s:["一到晚上，大家都來這裡找好吃的。","我每次都吃得肚子圓滾滾的。","叫賣聲和笑聲混在一起，好熱鬧。"]},
+ "海邊":{f:["藍藍的大海","白白的浪花","細細軟軟的沙子"],i:["一面大鏡子","白色的蕾絲裙","鬆軟的棉花糖"],s:["海風吹來，帶著鹹鹹的味道。","浪花一來，就把我的腳印帶走了。","我最喜歡在這裡看夕陽。"]},
+ "公園":{f:["高高的大樹","五顏六色的花","綠綠的草地"],i:["一把綠色的大傘","彩色的調色盤","軟綿綿的大床"],s:["大家都喜歡來這裡散步、運動。","小朋友在這裡跑來跑去，笑聲不停。","我常常躺在草地上看雲。"]},
+ "廟口":{f:["彎彎翹翹的屋頂","香煙一圈一圈的往上飄","熱鬧的廟會"],i:["燕子的尾巴","白白的雲霧","歡樂的嘉年華"],s:["過年過節的時候，這裡擠滿了人。","廟前的小吃攤，是我最愛去的地方。","鑼鼓聲一響，大家都跑來看熱鬧。"]},
+ "菜市場":{f:["新鮮的蔬菜水果","大聲的叫賣聲","來來往往的人"],i:["一顆顆彩色的寶石","熱鬧的音樂會","忙碌的螞蟻"],s:["每天早上，大家都來這裡買菜。","老闆常常笑著送我一點小東西。","我喜歡跟著家人來這裡逛一逛。"]},
+ "溪邊":{f:["清清的溪水","圓圓的石頭","嘩啦啦的水聲"],i:["透明的玻璃","一顆顆大恐龍蛋","一首好聽的歌"],s:["小魚在水裡游來游去。","夏天的時候，大家都來這裡玩水。","我常常坐在石頭上聽水唱歌。"]},
+ "果園":{f:["樹上掛滿了果子","甜甜的香味","一排一排的果樹"],i:["一串串小燈籠","一罐打開的果醬","排隊的士兵"],s:["果子成熟的時候，大家都忙著採收。","我最喜歡在這裡摘水果吃。","風一吹，整個果園都香香的。"]},
+ "魚塭":{f:["一格一格的水池","轉個不停的水車","閃閃發亮的水面"],i:["一面面大鏡子","會唱歌的風車","撒滿碎鑽的地板"],s:["白鷺鷥常常站在旁邊等魚兒。","太陽下山時，水面變成了橘紅色。","我喜歡看水車把水打出白白的浪花。"]}
+};
+const WHO=["家人","爺爺奶奶","外公外婆","爸爸媽媽","哥哥姊姊","弟弟妹妹","朋友","同學"];
+const DO=["散步","騎腳踏車","放風箏","吃小吃","撿貝殼","玩水","抓小魚","拜拜","買菜","看煙火","摘水果","看夕陽"];
+const FEEL=["好開心","好自由","好溫暖","好興奮","好放鬆","好幸福","好驚喜","心裡暖暖的","捨不得回家"];
+const WISH=["平安快樂","天天開心","學業進步","身體健康"];
+
+const K="hometown-buddy-v1";
+let st={place:"",feat:"",img:"",side:"",who:"",act:"",feel:"",toSchool:"",mySchool:"",myName:"",where:"",goPlace:"",wish:"",own:{}};
+try{const s=JSON.parse(localStorage.getItem(K)||"null");if(s)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const strip=s=>s.replace(/[。，！]+$/,"");
+
+function chips(el,list,key,cb){
+ el.innerHTML="";
+ list.forEach(t=>{const b=document.createElement("button");b.className="chip"+(st[key]===t?" on":"");b.textContent=t;
+  b.onclick=()=>{st[key]=(st[key]===t?"":t);const o=$(key+"Own");if(o)o.value="";save();cb&&cb();render()};el.appendChild(b)});
+}
+function bindOwn(id,key,cb){const el=$(id);if(!el)return;
+ const cur=st[key];el.value=(cur&&!el.dataset.list?"" :"");
+ el.addEventListener("input",()=>{st[key]=el.value.trim();save();cb&&cb(true);render()});}
+
+function cfg(){return PLACES[st.place]||{f:[],i:[],s:[]};}
+function drawChips(){
+ chips($("placeChips"),Object.keys(PLACES),"place",()=>{st.feat="";st.img="";st.side="";drawChips()});
+ const c=cfg();
+ chips($("featChips"),c.f.length?c.f:["先選左邊的地方，這裡會出現提示"].filter(()=>false),"feat");
+ if(!c.f.length)$("featChips").innerHTML='<span class="tip">先在左邊選一個地方，這裡就會出現提示詞；也可以自己寫。</span>';
+ chips($("imgChips"),c.i,"img");
+ if(!c.i.length)$("imgChips").innerHTML='<span class="tip">先選地方，或自己寫：它像什麼？</span>';
+ chips($("sideChips"),c.s,"side");
+ if(!c.s.length)$("sideChips").innerHTML='<span class="tip">自己想一想：看到它的時候，會發生什麼事呢？</span>';
+ chips($("whoChips"),WHO,"who");chips($("doChips"),DO,"act");chips($("feelChips"),FEEL,"feel");chips($("wishChips"),WISH,"wish");
+}
+[["placeOwn","place"],["featOwn","feat"],["imgOwn","img"],["sideOwn","side"],["actOwn","act"],["feelOwn","feel"]].forEach(([id,k])=>{
+ const el=$(id);const listed=(k==="place"?Object.keys(PLACES):k==="act"?DO:k==="feel"?FEEL:null);
+ if(st[k]&&(!listed||!listed.includes(st[k]))&&!(k!=="place"&&PLACES[st.place]&&[...PLACES[st.place].f,...PLACES[st.place].i,...PLACES[st.place].s].includes(st[k])))el.value=st[k];
+ el.addEventListener("input",()=>{st[k]=el.value.trim();save();if(k==="place"){drawChips()}else{document.querySelectorAll("#"+{feat:"featChips",img:"imgChips",side:"sideChips",act:"doChips",feel:"feelChips"}[k]+" .chip").forEach(c=>c.classList.remove("on"))}render()});
+});
+["toSchool","mySchool","myName","where","goPlace"].forEach(k=>{const el=$(k);el.value=st[k]||"";el.addEventListener("input",()=>{st[k]=el.value.trim();save();render()})});
+
+const W=(v,ph)=>v?`<span class="w">${esc(v)}</span>`:`<span class="w empty">${ph}</span>`;
+function mainText(){return `家鄉的${st.place||"＿＿"}有${st.feat||"＿＿"}，像${st.img||"＿＿"}，`;}
+function memText(){const w=st.who?`和${st.who}一起`:"";return `在家鄉，我最難忘的事是${w}${st.act||"＿＿"}。那時候，我覺得${strip(st.feel)||"＿＿"}。`;}
+function render(){
+ const main=`家鄉的${W(st.place,"景物")}有${W(st.feat,"特色描述")}，像${W(st.img,"想像事物")}，`;
+ $("mainPrev").innerHTML=main;
+ $("bentoPrev").innerHTML=main+W(st.side,"配菜");
+ $("memPrev").innerHTML=`在家鄉，我最難忘的事是${st.who?"和"+W(st.who,"")+"一起":""}${W(st.act,"做過的事")}。<br>那時候，我覺得${W(strip(st.feel),"感受")}。`;
+ const side=st.side?(/[。！？]$/.test(st.side)?st.side:st.side+"。"):"";
+ $("letter").innerHTML=`
+ <p>親愛的${W(st.toSchool,"＿＿")}國小的小朋友：</p>
+ <p class="ind"><span class="tag" style="background:var(--g)">開頭</span>你們好！我是${W(st.mySchool,"＿＿")}國小三年級的${W(st.myName,"＿＿")}。我的家鄉在${W(st.where,"＿＿")}，今天我想寫信跟你們介紹我的家鄉。</p>
+ <p class="ind"><span class="tag" style="background:var(--o)">中間一</span>我的家鄉有${W(st.place,"景物")}，那裡有${W(st.feat,"特色描述")}。家鄉的${W(st.place,"景物")}，像${W(st.img,"想像事物")}，${side?`<span class="w">${esc(side)}</span>`:W("","配菜")}</p>
+ <p class="ind"><span class="tag" style="background:var(--p)">中間二</span>在家鄉，我最難忘的事是${st.who?"和"+W(st.who,"")+"一起":""}${W(st.act,"做過的事")}。那時候，我覺得${W(strip(st.feel),"感受")}。</p>
+ <p class="ind"><span class="tag" style="background:var(--r)">結尾</span>我很喜歡我的家鄉！歡迎你們有空來${W(st.place,"＿＿")}玩，我可以帶你們去${W(st.goPlace,"＿＿")}。</p>
+ <p class="ind">祝</p>
+ <p>${W(st.wish,"祝福語")}</p>
+ <p class="sign">${W(st.mySchool,"＿＿")}國小 三年級 ${W(st.myName,"＿＿")} 上</p>`;
+ document.querySelectorAll(".step").forEach((b,i)=>b.classList.toggle("done",isDone(i)));
+}
+function isDone(i){return [st.place&&st.feat&&st.img, st.side, st.act&&st.feel, st.myName&&st.wish][i];}
+
+let cur=0;const HINTS=["點選詞語，也可以自己寫喔！選好三個就到下一關。","把材料連成「主食」，再選一道「配菜」，句子便當就完成了！","想一想：你在家鄉做過最難忘的事是什麼？","你的信快完成了！填好左邊的空格，再照著抄到學習單背面。"];
+function go(i){cur=Math.max(0,Math.min(3,i));document.querySelectorAll(".panel").forEach((p,j)=>p.classList.toggle("on",j===cur));
+ document.querySelectorAll(".step").forEach((b,j)=>b.classList.toggle("on",j===cur));
+ $("hint").textContent=HINTS[cur];$("prev").style.visibility=cur?"visible":"hidden";
+ $("next").textContent=cur===3?"🎉 完成！":"下一關 →";$("next").style.background=["var(--g)","var(--o)","var(--p)","var(--r)"][cur];}
+document.querySelectorAll(".step").forEach(b=>b.onclick=()=>go(+b.dataset.go));
+$("prev").onclick=()=>go(cur-1);
+$("next").onclick=()=>{if(!isDone(cur)){toast(["還有空格沒選好喔！","選一道配菜吧！","選一件事和一個感受吧！","寫上名字、選個祝福語吧！"][cur]);return}
+ if(cur===3){toast("太棒了！記得把信抄到學習單上 ✉️");return}go(cur+1)};
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),1800)}
+
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/＿＿/g,"空格"));u.lang="zh-TW";u.rate=.85;speechSynthesis.speak(u)}catch(e){toast("這台平板不能唸喔")}}
+document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>{const k=b.dataset.say;
+ if(k==="bento")speak($("bentoPrev").innerText);else if(k==="mem")speak($("memPrev").innerText);else speak($("letter").innerText.replace(/開頭|中間一|中間二|結尾/g,""))});
+
+drawChips();render();go(0);
+</script>
+</body>
+</html>
