@@ -324,7 +324,7 @@ document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>{const k=b.data
 /* ---------- 第一關：小伴老師 + 九宮格 ---------- */
 const RULES=[
 "（給小伴老師的規則一）一格只要有一個可以用的答案就算完成。格子一填好，你的下一句話就要改問提示裡的「下一格」，不可以再問剛填好那一格的細節（例如填了「很多胡麻」就不要再問胡麻長得整不整齊）。每次說話 40 個字以內，一次只問一個問題。",
-"（規則二）小朋友的回答如果屬於別的格子，就把它填進那一格、稱讚一句，再問下一個空格，不要叫他回到原本的問題。一則回答可以同時填好幾格。已經有答案的格子不要重填。",
+"（規則二）小朋友的回答如果屬於別的格子，就填進那一格、稱讚一句，再問下一個空格。一則回答可以同時填好幾格。已經有答案的格子不要重填。小朋友說「我自己在某一格寫了…」時，那一格已經完成：稱讚他自己想到，不要再問那一格，直接問提示裡的下一格。",
 "（規則三）填進格子的語詞只能用小朋友自己說的話，可以改錯字、把注音換成國字，但不可以加上他沒說的形容。他說「大樹」就填「大樹」。",
 "（規則四）小朋友說想不出來時，照最後提示寫的方式換新的提示：每一次的問法和選項都要和之前不一樣，不可以重複問過的問題和給過的選項。太籠統的回答最多追問一次，之後就整理進格子往下走。提示說先跳過的格子就不要再問。",
 "（規則五）小朋友想聊別的：溫和的說「我們先把九宮格完成」，再問下一格。問題和 choices 都用三年級小朋友平常會說的話，不用「土壤、根部、莖、香氣」這類難詞。choices 不要放「不知道、沒有」這類選項。只有提示說跳過時才可以跳過格子。"];
@@ -352,7 +352,13 @@ function drawGrid(){const n=$("nine");n.innerHTML="";
  $("gridTip").textContent=n8<8?"已經填好 "+n8+" / 8 格。點 ✏️ 可以自己修改。":(st.feat?"太棒了！可以按「下一關」了。":"八格都填好了！點一個你最喜歡的語詞，當作 ⭐ 特色描述。");
  if(n8>=3&&!st.feat&&n8<8)$("gridTip").textContent+="  點一個語詞可以選它當 ⭐ 特色描述。";}
 function openEdit(c){editing=c;$("editbar").classList.add("on");$("editLab").textContent=ICON[c]+" "+c;$("editIn").value=st.grid[c]||"";$("editIn").focus()}
-function closeEdit(ok){if(ok&&editing){setCell(editing,$("editIn").value,true);save()}editing="";$("editbar").classList.remove("on");drawGrid();render()}
+function closeEdit(ok){let told=false;
+ if(ok&&editing){const c=editing,old=st.grid[c]||"";setCell(c,$("editIn").value,true);const now=st.grid[c]||"";
+  if(now&&now!==old){st.stuck[c]=0;st.skip=st.skip.filter(x=>x!==c);justSkipped="";
+   st.chat.push({role:"user",content:"✏️ 我自己在「"+c+"」這一格寫了「"+now+"」。"});st.choices=[];told=true}
+  save()}
+ editing="";$("editbar").classList.remove("on");drawGrid();render();
+ if(told){if(busy)drawChat();else askAI()}}
 $("editOk").onclick=()=>closeEdit(true);
 $("editIn").addEventListener("keydown",e=>{if(e.key==="Enter")closeEdit(true)});
 function drawChat(){const m=$("msgs");m.innerHTML="";
