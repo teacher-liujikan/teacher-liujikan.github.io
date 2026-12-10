@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的家鄉｜小作家闖關教學</title>
+<style>
+:root{--g:#2f7d6d;--g2:#9cc9bd;--g3:#e8f3ef;--o:#e8873a;--o2:#fbe3cc;--o3:#fff7ee;--p:#8a74c0;--p2:#e9e2f7;--r:#d0607a;--ink:#2f2f2f;--mute:#8a8a8a;--bg:#fbf8f2}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink);overflow:hidden;font-size:2.1vh}
+button,input{font-family:inherit}
+.app{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:1.6vh 2.2vw 1.2vh}
+header{display:flex;align-items:center;gap:1.2vw}
+.logo{background:var(--g);color:#fff;border-radius:1.4vh;padding:.8vh 1.2vw;font-weight:900;font-size:2.6vh;white-space:nowrap}
+.dots{display:flex;gap:.5vw;flex:1;justify-content:center;flex-wrap:wrap}
+.dot{border:.25vh solid #e5ddd0;background:#fff;border-radius:3vh;padding:.6vh 1vw;font-size:1.9vh;font-weight:700;color:#aaa;cursor:pointer;white-space:nowrap}
+.dot.on{background:var(--g);border-color:var(--g);color:#fff}
+.dot.c2.on{background:var(--o);border-color:var(--o)}.dot.c3.on{background:var(--p);border-color:var(--p)}.dot.c4.on{background:var(--r);border-color:var(--r)}
+.timer{display:flex;align-items:center;gap:.4vw;background:#fff;border-radius:1.4vh;padding:.5vh .7vw;border:.25vh solid #e5ddd0}
+.timer b{font-size:2.6vh;min-width:4.2vw;text-align:center;font-variant-numeric:tabular-nums}
+.timer button{border:none;background:var(--g3);color:var(--g);border-radius:1vh;padding:.5vh .6vw;font-size:1.7vh;font-weight:700;cursor:pointer}
+.timer.run b{color:var(--r)}.timer.end{background:#fde8ec;border-color:var(--r)}
+main{flex:1;min-height:0;position:relative;margin-top:1.4vh}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;gap:1.4vh}
+.slide.on{display:flex}
+h1{font-size:4.4vh;font-weight:900;display:flex;align-items:center;gap:1vw}
+h1 .tag{font-size:2.4vh;color:#fff;border-radius:3vh;padding:.4vh 1.2vw;background:var(--g)}
+.lead{font-size:2.7vh;color:#555;line-height:1.5}
+.row{display:flex;gap:1.6vw;flex:1;min-height:0}
+.card{background:#fff;border-radius:2vh;padding:1.8vh 1.4vw;box-shadow:0 .3vh 0 #eadfce;display:flex;flex-direction:column;min-height:0;min-width:0}
+.card h3{font-size:2.6vh;margin-bottom:1vh}
+.big{font-size:3.4vh;line-height:1.7}
+.say{background:var(--o3);border-left:.8vh solid var(--o);border-radius:1.2vh;padding:1.2vh 1.2vw;font-size:2.8vh;line-height:1.55}
+.say b{color:var(--o)}
+footer{display:flex;align-items:center;justify-content:space-between;margin-top:1vh;gap:1vw}
+.nav{border:none;border-radius:1.8vh;padding:1.3vh 2.4vw;font-size:2.6vh;font-weight:900;cursor:pointer}
+.prev{background:#fff;color:#999;border:.25vh solid #e5ddd0}.next{background:var(--g);color:#fff}
+.copy{font-size:1.5vh;color:#b5ab9b}
+.note{font-size:2vh;color:var(--mute)}
+/* cover */
+.cover{align-items:center;justify-content:center;text-align:center;gap:3vh}
+.cover .t{font-size:9vh;font-weight:900;color:var(--g);letter-spacing:.3vw}
+.path{display:flex;gap:1vw;align-items:center;font-size:3vh;font-weight:700}
+.path span{background:#fff;border-radius:1.6vh;padding:1.4vh 1.4vw;box-shadow:0 .3vh 0 #eadfce}
+.path i{font-style:normal;color:#ccc}
+/* nine */
+.nine{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:1vh;flex:1;min-height:0}
+.cell{border:.3vh solid var(--g2);border-radius:1.6vh;padding:.8vh .8vw;background:#fff;display:flex;flex-direction:column;cursor:pointer;min-height:0;position:relative}
+.cell .k{font-size:2vh;color:var(--g);font-weight:700;white-space:nowrap}
+.cell .v{flex:1;display:flex;align-items:center;justify-content:center;font-size:3.2vh;font-weight:900;text-align:center;line-height:1.25;word-break:break-word}
+.cell .v.q{color:#d8d2c6;font-size:4.5vh;font-weight:400}
+.cell.mid{background:var(--g);border-color:var(--g);color:#fff;cursor:default}
+.cell.mid .k{color:#fff;opacity:.85}.cell.mid .v{font-size:4vh}
+.cell.like{background:#f6f2fc;border-color:#cfc3ea}.cell.like .k{color:var(--p)}
+.cell.now{box-shadow:0 0 0 .6vh var(--o2);border-color:var(--o)}
+.cell.star{background:var(--o3);border-color:var(--o);box-shadow:0 0 0 .5vh var(--o2)}
+.cell.star .k::after{content:" ⭐特色"}
+.cell.pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+.ask{flex:1;display:flex;flex-direction:column;gap:1.4vh;min-height:0}
+.q1{font-size:3.6vh;font-weight:900;line-height:1.45}
+.q2{font-size:2.5vh;color:#666;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:.8vh .6vw}
+.chip{border:.25vh solid #e3dccf;background:#fff;border-radius:1.4vh;padding:1vh 1vw;font-size:2.5vh;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--g);border-color:var(--g);color:#fff}
+.in{display:flex;gap:.6vw}
+.in input{flex:1;min-width:0;font-size:3vh;border:.3vh solid var(--g2);border-radius:1.4vh;padding:1vh 1vw}
+.in input:focus{outline:none;border-color:var(--g)}
+.btn{border:none;border-radius:1.4vh;padding:1vh 1.4vw;font-size:2.4vh;font-weight:900;background:var(--g);color:#fff;cursor:pointer}
+.btn.ghost{background:var(--g3);color:var(--g)}
+/* bento */
+.formula{display:flex;align-items:center;flex-wrap:wrap;gap:.6vw;font-size:3.4vh;font-weight:700;line-height:2}
+.slot{display:inline-block;min-width:9vw;border-bottom:.5vh solid var(--o);text-align:center;padding:0 .6vw;color:#b85d16}
+.slot small{display:block;font-size:1.6vh;color:var(--mute);font-weight:400;line-height:1.2}
+.slot.empty{color:#d9cdbd}
+.bento{border:.4vh solid var(--o);border-radius:2vh;overflow:hidden;background:#fff}
+.bento .bh{background:var(--o);color:#fff;font-weight:900;font-size:2.6vh;padding:.8vh 1.2vw}
+.bento .bl{padding:1.2vh 1.2vw;font-size:3.4vh;line-height:1.7}
+.bento .bl+.bl{border-top:.25vh dashed var(--o2)}
+.bento .bt{font-size:2vh;color:var(--o);font-weight:700;display:block;line-height:1.2}
+.w{color:#b85d16;font-weight:900;border-bottom:.4vh solid var(--o2)}
+.w.empty{color:#d9cdbd;font-weight:400}
+.hide{filter:blur(1.2vh);cursor:pointer;user-select:none}
+/* memory */
+.mem{display:grid;grid-template-columns:auto 1fr 1fr;gap:0;border:.3vh solid #cfc3ea;border-radius:2vh;overflow:hidden;background:#fff;font-size:2.8vh}
+.mem div{padding:1.4vh 1.2vw;border-bottom:.2vh solid #e4dcf4;border-right:.2vh solid #e4dcf4}
+.mem .h{background:var(--p2);color:var(--p);font-weight:900;text-align:center}
+.mem .l{background:#f6f2fc;color:var(--p);font-weight:900;white-space:nowrap}
+.mem .e{color:#777}
+.feel .chip.on{background:var(--p);border-color:var(--p)}
+.check{font-size:3vh;line-height:2}
+.check label{display:flex;align-items:center;gap:1vw;cursor:pointer}
+.check input{width:3.4vh;height:3.4vh;accent-color:var(--g)}
+.qr{width:26vh;height:26vh;background:#fff;border-radius:1.6vh;padding:1.2vh}
+.qr svg{width:100%;height:100%;display:block}
+</style>
+</head>
+<body>
+<div class="app">
+ <header>
+  <div class="logo">🏡 我的家鄉｜小作家闖關</div>
+  <nav class="dots" id="dots"></nav>
+  <div class="timer" id="timer"><button data-m="3">3分</button><button data-m="5">5分</button><button data-m="8">8分</button><b id="clock">0:00</b><button id="tstop">停</button></div>
+ </header>
+
+ <main>
+  <!-- 0 封面 -->
+  <section class="slide cover">
+   <div class="lead">小作家闖關單</div>
+   <div class="t">我的家鄉</div>
+   <div class="path"><span>🧺 材料保鮮盒</span><i>→</i><span>🍱 句子便當盒</span><i>→</i><span>🧂 回憶調味料</span><i>→</i><span style="color:#bbb">💌 寫一封信</span></div>
+   <div class="say" style="text-align:left;max-width:70vw"><b>今天的任務：</b>完成學習單第一面的三關，收集好材料。下一節課，我們要把它寫成一封信，寄給別的學校的小朋友，介紹我們的家鄉！</div>
+  </section>
+
+  <!-- 1 暖身 -->
+  <section class="slide">
+   <h1><span class="tag">暖身</span>我的家鄉在哪裡？</h1>
+   <div class="row">
+    <div class="card" style="flex:1.1;justify-content:center;gap:2vh">
+     <div class="say"><b>家鄉</b>可以是你出生、長大的地方，也可以是現在住的地方，或是常常回去的地方。</div>
+     <div class="big">👀 閉上眼睛 10 秒鐘……<br>想到「家鄉」，你腦中第一個出現的<b style="color:var(--g)">地方</b>是哪裡？</div>
+     <div class="note">請兩三位小朋友說說看，老師把地方點亮。</div>
+    </div>
+    <div class="card" style="flex:1">
+     <h3>📍 大家想到的地方（可以點亮）</h3>
+     <div class="chips" id="warmChips" style="flex:1;align-content:flex-start;overflow:auto"></div>
+     <div class="in" style="margin-top:1vh"><input id="warmIn" placeholder="小朋友說的其他地方"><button class="btn" id="warmAdd">加上</button></div>
+    </div>
+   </div>
+  </section>
+
+  <!-- 2 示範九宮格 -->
+  <section class="slide">
+   <h1><span class="tag">第一關</span>材料保鮮盒：九宮格聯想 <span class="note" style="font-weight:400">老師示範</span></h1>
+   <div class="row">
+    <div class="card" style="flex:1.15"><div class="nine" id="demoNine"></div></div>
+    <div class="card ask" style="flex:1">
+     <div class="say"><b>怎麼玩？</b>中間寫一個家鄉的景物，用<b>眼睛、耳朵、鼻子、手</b>和<b>想像</b>，一格想一個語詞。</div>
+     <div class="q1" id="demoQ">點一格，先猜猜老師會寫什麼？</div>
+     <div class="q2" id="demoHint">每點一格，先請小朋友猜，再點一次看答案。</div>
+     <div style="margin-top:auto;display:flex;gap:.8vw"><button class="btn ghost" id="demoAll">全部打開</button><button class="btn ghost" id="demoReset">重來</button></div>
+    </div>
+   </div>
+  </section>
+
+  <!-- 3 全班共作 -->
+  <section class="slide">
+   <h1><span class="tag">第一關</span>全班一起想 <span class="note" style="font-weight:400">點格子 → 看問題 → 把小朋友說的填進去</span></h1>
+   <div class="row">
+    <div class="card" style="flex:1.15">
+     <div class="chips" id="placeChips" style="margin-bottom:1vh"></div>
+     <div class="nine" id="classNine"></div>
+    </div>
+    <div class="card ask" style="flex:1">
+     <div class="q1" id="classQ">先在上面選一個地方，再點一格開始。</div>
+     <div class="q2" id="classQ2"></div>
+     <div class="chips" id="classIdeas"></div>
+     <div class="in" style="margin-top:auto"><input id="classIn" placeholder="把小朋友說的語詞打在這裡" maxlength="14"><button class="btn" id="classOk">填入</button></div>
+     <div class="note">一格一個語詞就好。想不出來？換個更小的問題再問一次。</div>
+    </div>
+   </div>
+  </section>
+
+  <!-- 4 挑三個 -->
+  <section class="slide">
+   <h1><span class="tag">第一關</span>挑出來，帶去第二關 ⭐</h1>
+   <div class="row">
+    <div class="card" style="flex:1.15"><div class="nine" id="pickNine"></div></div>
+    <div class="card ask" style="flex:1">
+     <div class="say">九宮格寫好了，要<b>挑三個</b>語詞帶去第二關：</div>
+     <div class="big">① <b style="color:var(--g)">景物</b>：<span class="w" id="pkPlace"></span><br>② <b style="color:var(--o)">特色描述</b>：<span class="w" id="pkFeat"></span><br>③ <b style="color:var(--p)">想像事物</b>：<span class="w" id="pkImg"></span></div>
+     <div class="note">點左邊一個最喜歡的語詞當「特色描述」。「想像事物」就是 💭 它像什麼 那一格。</div>
+     <div class="say" style="margin-top:auto;border-color:var(--g);background:var(--g3)"><b style="color:var(--g)">✏️ 換你了！</b>在學習單第一關寫自己的九宮格，再把三個語詞抄到右邊的 ⭐ 格子。</div>
+    </div>
+   </div>
+  </section>
+
+  <!-- 5 便當 -->
+  <section class="slide">
+   <h1><span class="tag" style="background:var(--o)">第二關</span>句子便當盒 🍱</h1>
+   <div class="row">
+    <div class="card" style="flex:1.25;gap:1.6vh">
+     <div class="say"><b>主食</b>＝把三個語詞照順序連起來。<b>配菜</b>＝接下來發生什麼事？</div>
+     <div class="formula">家鄉的<span class="slot">景物</span>有<span class="slot">特色描述</span>，像<span class="slot">想像事物</span>，<span class="slot" style="min-width:14vw">配菜</span>。</div>
+     <div class="bento">
+      <div class="bh">🍱 全班的便當</div>
+      <div class="bl"><span class="bt">🍚 主食</span><span id="bMain"></span></div>
+      <div class="bl"><span class="bt">🥦 配菜</span><span id="bSide"></span></div>
+     </div>
+     <div class="in"><input id="sideIn" placeholder="把全班想的配菜打在這裡" maxlength="30"><button class="btn" id="sideOk" style="background:var(--o)">放進便當</button></div>
+    </div>
+    <div class="card" style="flex:1;gap:1.4vh">
+     <h3>🥦 配菜怎麼想？選一個開頭試試</h3>
+     <div class="chips" id="sideStarts"></div>
+     <div class="say" style="border-color:var(--mute);background:#f5f2ec"><b style="color:#777">例子：</b>家鄉的海邊有白白的浪花，像白色的蕾絲裙，<span class="hide" id="exSide">浪花一來，就把我的腳印帶走了。</span><div class="note">點模糊的地方看配菜</div></div>
+     <div class="say" style="margin-top:auto;border-color:var(--o)"><b>✏️ 換你了！</b>在學習單第二關「我的便當」寫下自己的句子。寫完小聲唸一遍，通不通順？</div>
+    </div>
+   </div>
+  </section>
+
+  <!-- 6 回憶 -->
+  <section class="slide">
+   <h1><span class="tag" style="background:var(--p)">第三關</span>回憶調味料 🧂</h1>
+   <div class="row">
+    <div class="card" style="flex:1.15;gap:1.6vh">
+     <div class="say" style="border-color:var(--p);background:#f6f2fc"><b style="color:var(--p)">想一想：</b>在這個地方，你做過什麼<b style="color:var(--p)">特別的事</b>？那時候你<b style="color:var(--p)">覺得怎麼樣</b>？</div>
+     <div class="mem">
+      <div class="h"></div><div class="h">例子</div><div class="h">問自己</div>
+      <div class="l">做過的事</div><div class="e">和家人在海邊撿貝殼</div><div>和<b>誰</b>？在<b>哪裡</b>？做<b>什麼</b>？</div>
+      <div class="l">我的感受</div><div class="e">海風吹在臉上好舒服，覺得好自由</div><div>身體感覺怎樣？<b>心裡</b>覺得怎樣？</div>
+     </div>
+     <div class="big" style="font-size:3vh">句子小幫手：<br>我和<span class="w empty">誰</span>一起在<span class="w empty">哪裡</span><span class="w empty">做什麼</span>。<br>那時候，我覺得<span class="w" id="feelShow" style="min-width:8vw;display:inline-block;text-align:center"></span>。</div>
+    </div>
+    <div class="card feel" style="flex:1;gap:1.4vh">
+     <h3>😊 心情語詞庫（不只有「很開心」！）</h3>
+     <div class="chips" id="feelChips"></div>
+     <div class="note">點一個語詞，左邊的句子會換上去，全班一起唸唸看。</div>
+     <div class="say" style="margin-top:auto;border-color:var(--p);background:#f6f2fc"><b style="color:var(--p)">✏️ 換你了！</b>在學習單第三關「我的回憶」寫下做過的事和感受。</div>
+    </div>
+   </div>
+  </section>
+
+  <!-- 7 收尾 -->
+  <section class="slide">
+   <h1><span class="tag" style="background:var(--r)">過關</span>檢查一下，準備寄信 💌</h1>
+   <div class="row">
+    <div class="card check" style="flex:1.3;justify-content:center">
+     <label><input type="checkbox">九宮格八格都寫了語詞</label>
+     <label><input type="checkbox">⭐ 挑好景物、特色描述、想像事物</label>
+     <label><input type="checkbox">便當句子有主食，也有配菜</label>
+     <label><input type="checkbox">句子唸一遍，很通順</label>
+     <label><input type="checkbox">寫了做過的事和我的感受</label>
+    </div>
+    <div class="card" style="flex:1;align-items:center;justify-content:center;gap:1.6vh;text-align:center">
+     <div class="qr" id="qr"></div>
+     <div class="big" style="font-size:2.8vh"><b style="color:var(--r)">📱 作文學伴</b><br>還有格子想不出來？<br>掃一掃，小伴老師陪你想！</div>
+     <div class="note">下一節課：翻到背面，把材料寫成一封信。</div>
+    </div>
+   </div>
+  </section>
+ </main>
+
+ <footer>
+  <button class="nav prev" id="prev">← 上一步</button>
+  <div class="copy">© 老師媽咪／范范老師　｜　鍵盤 ← → 也可以換頁</div>
+  <button class="nav next" id="next">下一步 →</button>
+ </footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const LAYOUT=["看到","聽到","聞到","顏色","","摸起來","做什麼","心情","像什麼"];
+const ICON={"看到":"👀","聽到":"👂","聞到":"👃","顏色":"🎨","摸起來":"✋","做什麼":"🏃","心情":"😊","像什麼":"💭"};
+const DEMO={"看到":"藍藍的大海","聽到":"嘩啦啦的浪聲","聞到":"鹹鹹的海風","顏色":"白白的浪花","摸起來":"細細軟軟的沙子","做什麼":"撿貝殼","心情":"好自由","像什麼":"白色的蕾絲裙"};
+const Q={"看到":["一走進{p}，你最先看到什麼？","大的東西？小的東西？會動的東西？"],
+ "聽到":["站在{p}，閉上眼睛，耳朵聽到什麼？","人的聲音？動物的聲音？風或水的聲音？"],
+ "聞到":["深呼吸一口，{p}有什麼味道？","香香的？鹹鹹的？還是泥土、青草的味道？"],
+ "顏色":["{p}裡，哪一個顏色最多？","是什麼東西的顏色？說出「顏色＋東西」。"],
+ "摸起來":["你在{p}摸過什麼東西？","它摸起來滑滑的、粗粗的、軟軟的，還是涼涼的？"],
+ "做什麼":["你在{p}做過什麼事？","和誰一起？玩什麼？吃什麼？"],
+ "心情":["在{p}的時候，你的心情怎麼樣？","開心、放鬆、興奮、自由……還有別的嗎？"],
+ "像什麼":["從前面的語詞挑一個，它像什麼？","想想它的形狀、顏色或動作，像哪一樣東西？"]};
+const PLACES=["善化牛墟","胡麻田","善化糖廠","胡厝寮彩繪村","善化夜市","慶安宮","溪美森林公園","曾文溪","公園","稻田","市場","海邊"];
+const STARTS=["風一吹，……","一到晚上，……","每到假日，……","我每次看到，都……","走近一看，……","下雨的時候，……"];
+const FEEL=["好開心","好興奮","好放鬆","好自由","好溫暖","好幸福","好驚喜","好滿足","好涼快","心裡暖暖的","捨不得回家","還想再去一次"];
+const NAMES=["開始","暖身","示範","全班想","挑三個","句子便當","回憶調味","過關"];
+const DOTC=["","","","","","c2","c3","c4"];
+
+const K="hometown-teach-v1";
+let st={cur:0,warm:[],warmOn:[],demo:{},place:"",grid:{},feat:"",side:"",feel:"好自由"};
+try{const s=JSON.parse(localStorage.getItem(K)||"null");if(s)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+let demoNow="",classNow="";
+
+function nine(el,place,grid,opt){el.innerHTML="";
+ LAYOUT.forEach(c=>{const d=document.createElement("div");
+  if(!c){d.className="cell mid";d.innerHTML='<span class="k">我家鄉的</span><span class="v">'+esc(place||"？")+'</span>';el.appendChild(d);return}
+  const v=grid[c]||"";
+  d.className="cell"+(c==="像什麼"?" like":"")+(opt.now===c?" now":"")+(opt.star&&v&&v===opt.star&&c!=="像什麼"?" star":"");
+  d.innerHTML='<span class="k">'+ICON[c]+" "+(c==="像什麼"?"它像什麼":c)+'</span><span class="v'+(v?"":" q")+'">'+(v?esc(v):"？")+'</span>';
+  d.onclick=()=>opt.click(c,d);el.appendChild(d)});}
+
+function drawDemo(){nine($("demoNine"),"海邊",st.demo,{now:demoNow,click:c=>{
+  if(st.demo[c]){demoNow=c}else if(demoNow===c){st.demo[c]=DEMO[c];save()}else{demoNow=c}
+  $("demoQ").textContent=Q[c][0].replace("{p}","海邊");$("demoHint").textContent=st.demo[c]?"老師寫的是：「"+DEMO[c]+"」":Q[c][1]+"（再點一次看老師的答案）";drawDemo()}});}
+$("demoAll").onclick=()=>{st.demo=Object.assign({},DEMO);save();drawDemo()};
+$("demoReset").onclick=()=>{st.demo={};demoNow="";save();$("demoQ").textContent="點一格，先猜猜老師會寫什麼？";$("demoHint").textContent="每點一格，先請小朋友猜，再點一次看答案。";drawDemo()};
+
+function drawWarm(){const el=$("warmChips");el.innerHTML="";PLACES.concat(st.warm).forEach(p=>{const b=document.createElement("button");b.className="chip"+(st.warmOn.includes(p)?" on":"");b.textContent=p;
+  b.onclick=()=>{st.warmOn=st.warmOn.includes(p)?st.warmOn.filter(x=>x!==p):st.warmOn.concat(p);save();drawWarm();drawPlaces()};el.appendChild(b)})}
+function addWarm(){const v=$("warmIn").value.trim();if(!v)return;if(!PLACES.concat(st.warm).includes(v))st.warm.push(v);if(!st.warmOn.includes(v))st.warmOn.push(v);$("warmIn").value="";save();drawWarm();drawPlaces()}
+$("warmAdd").onclick=addWarm;$("warmIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)addWarm()});
+
+function drawPlaces(){const el=$("placeChips");el.innerHTML="";const list=(st.warmOn.length?st.warmOn:PLACES.slice(0,8));
+ list.forEach(p=>{const b=document.createElement("button");b.className="chip"+(st.place===p?" on":"");b.style.fontSize="2.1vh";b.style.padding=".6vh .8vw";b.textContent=p;
+  b.onclick=()=>{if(st.place!==p){st.place=p;st.grid={};st.feat="";st.side="";classNow=""}save();drawClass();drawPlaces()};el.appendChild(b)})}
+function drawClass(){nine($("classNine"),st.place,st.grid,{now:classNow,click:c=>{if(!st.place){$("classQ").textContent="先在上面選一個地方喔！";return}classNow=c;$("classIn").value=st.grid[c]||"";drawClass();$("classIn").focus()}});
+ if(classNow){$("classQ").textContent=Q[classNow][0].replace("{p}",st.place);$("classQ2").textContent=Q[classNow][1]}
+ else{$("classQ").textContent=st.place?"點一格開始，問問小朋友。":"先在上面選一個地方，再點一格開始。";$("classQ2").textContent=""}
+ const ideas=$("classIdeas");ideas.innerHTML="";
+ if(classNow==="像什麼"){Object.entries(st.grid).filter(([k])=>k!=="像什麼"&&k!=="心情"&&k!=="做什麼").forEach(([k,v])=>{const s=document.createElement("span");s.className="chip";s.style.cursor="default";s.textContent=v+" 像…？";ideas.appendChild(s)})}}
+function classFill(){if(!classNow)return;const v=$("classIn").value.trim();const old=st.grid[classNow];
+ if(v)st.grid[classNow]=v;else delete st.grid[classNow];if(old&&st.feat===old)st.feat=v;
+ const order=["看到","顏色","聽到","聞到","摸起來","做什麼","心情","像什麼"];classNow=order.find(c=>!st.grid[c])||"";$("classIn").value="";save();drawClass();if(classNow)$("classIn").focus()}
+$("classOk").onclick=classFill;$("classIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)classFill()});
+
+const W=(v,ph)=>v?'<span class="w">'+esc(v)+'</span>':'<span class="w empty">'+ph+'</span>';
+function drawPick(){const g=Object.keys(st.grid).length?st.grid:DEMO,pl=Object.keys(st.grid).length?st.place:"海邊";
+ const feat=Object.keys(st.grid).length?st.feat:"";
+ nine($("pickNine"),pl,g,{star:feat,click:c=>{if(c==="像什麼"||!g[c]||g===DEMO)return;st.feat=st.feat===g[c]?"":g[c];save();drawPick();drawBento()}});
+ $("pkPlace").textContent=pl;$("pkFeat").innerHTML=feat?esc(feat):'<span style="color:#d9cdbd;font-weight:400">點左邊選一個</span>';$("pkImg").innerHTML=g["像什麼"]?esc(g["像什麼"]):'<span style="color:#d9cdbd;font-weight:400">還沒寫</span>'}
+function drawBento(){const has=Object.keys(st.grid).length>0;
+ $("bMain").innerHTML="家鄉的"+W(has?st.place:"","景物")+"有"+W(st.feat,"特色描述")+"，像"+W(st.grid["像什麼"],"想像事物")+"，";
+ $("bSide").innerHTML=W(st.side,"接下來發生什麼事？")+(st.side&&!/[。！？]$/.test(st.side)?"。":"")}
+function sideOk(){st.side=$("sideIn").value.trim();save();drawBento()}
+$("sideOk").onclick=sideOk;$("sideIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)sideOk()});
+(function(){const el=$("sideStarts");STARTS.forEach(t=>{const b=document.createElement("button");b.className="chip";b.textContent=t;b.onclick=()=>{$("sideIn").value=t.replace("……","");$("sideIn").focus()};el.appendChild(b)})})();
+$("exSide").onclick=e=>e.target.classList.toggle("hide");
+function drawFeel(){const el=$("feelChips");el.innerHTML="";FEEL.forEach(t=>{const b=document.createElement("button");b.className="chip"+(st.feel===t?" on":"");b.textContent=t;b.onclick=()=>{st.feel=t;save();drawFeel()};el.appendChild(b)});$("feelShow").textContent=st.feel}
+
+/* 換頁 */
+const slides=[...document.querySelectorAll(".slide")];
+(function(){const el=$("dots");NAMES.forEach((n,i)=>{const b=document.createElement("button");b.className="dot "+DOTC[i];b.textContent=n;b.onclick=()=>go(i);el.appendChild(b)})})();
+function go(i){st.cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,j)=>s.classList.toggle("on",j===st.cur));
+ [...$("dots").children].forEach((d,j)=>d.classList.toggle("on",j===st.cur));
+ $("prev").style.visibility=st.cur?"visible":"hidden";$("next").style.visibility=st.cur<slides.length-1?"visible":"hidden";
+ $("next").style.background=["var(--g)","var(--g)","var(--g)","var(--g)","var(--o)","var(--p)","var(--r)","var(--r)"][st.cur];
+ save();drawPick();drawBento();if(st.cur===3)drawClass()}
+$("prev").onclick=()=>go(st.cur-1);$("next").onclick=()=>go(st.cur+1);
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(e.key==="ArrowRight"||e.key==="PageDown")go(st.cur+1);if(e.key==="ArrowLeft"||e.key==="PageUp")go(st.cur-1)});
+
+/* 計時器 */
+let tEnd=0,tInt=null;
+function tick(){const left=Math.max(0,Math.round((tEnd-Date.now())/1000));$("clock").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
+ if(left<=0){clearInterval(tInt);tInt=null;$("timer").classList.remove("run");$("timer").classList.add("end");try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.2,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.3);o.start(a.currentTime+t);o.stop(a.currentTime+t+.3)})}catch(e){}}}
+document.querySelectorAll("#timer [data-m]").forEach(b=>b.onclick=()=>{tEnd=Date.now()+b.dataset.m*60000;$("timer").classList.add("run");$("timer").classList.remove("end");clearInterval(tInt);tInt=setInterval(tick,250);tick()});
+$("tstop").onclick=()=>{clearInterval(tInt);tInt=null;$("clock").textContent="0:00";$("timer").classList.remove("run","end")};
+
+$("qr").innerHTML="<svg width=\"35mm\" height=\"35mm\" version=\"1.1\" viewBox=\"0 0 35 35\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M1,1H2V2H1zM2,1H3V2H2zM3,1H4V2H3zM4,1H5V2H4zM5,1H6V2H5zM6,1H7V2H6zM7,1H8V2H7zM10,1H11V2H10zM11,1H12V2H11zM13,1H14V2H13zM15,1H16V2H15zM17,1H18V2H17zM19,1H20V2H19zM20,1H21V2H20zM21,1H22V2H21zM24,1H25V2H24zM27,1H28V2H27zM28,1H29V2H28zM29,1H30V2H29zM30,1H31V2H30zM31,1H32V2H31zM32,1H33V2H32zM33,1H34V2H33zM1,2H2V3H1zM7,2H8V3H7zM13,2H14V3H13zM16,2H17V3H16zM19,2H20V3H19zM21,2H22V3H21zM22,2H23V3H22zM23,2H24V3H23zM25,2H26V3H25zM27,2H28V3H27zM33,2H34V3H33zM1,3H2V4H1zM3,3H4V4H3zM4,3H5V4H4zM5,3H6V4H5zM7,3H8V4H7zM9,3H10V4H9zM10,3H11V4H10zM12,3H13V4H12zM13,3H14V4H13zM15,3H16V4H15zM16,3H17V4H16zM22,3H23V4H22zM25,3H26V4H25zM27,3H28V4H27zM29,3H30V4H29zM30,3H31V4H30zM31,3H32V4H31zM33,3H34V4H33zM1,4H2V5H1zM3,4H4V5H3zM4,4H5V5H4zM5,4H6V5H5zM7,4H8V5H7zM9,4H10V5H9zM13,4H14V5H13zM19,4H20V5H19zM20,4H21V5H20zM23,4H24V5H23zM24,4H25V5H24zM25,4H26V5H25zM27,4H28V5H27zM29,4H30V5H29zM30,4H31V5H30zM31,4H32V5H31zM33,4H34V5H33zM1,5H2V6H1zM3,5H4V6H3zM4,5H5V6H4zM5,5H6V6H5zM7,5H8V6H7zM9,5H10V6H9zM10,5H11V6H10zM13,5H14V6H13zM15,5H16V6H15zM16,5H17V6H16zM17,5H18V6H17zM18,5H19V6H18zM21,5H22V6H21zM22,5H23V6H22zM24,5H25V6H24zM27,5H28V6H27zM29,5H30V6H29zM30,5H31V6H30zM31,5H32V6H31zM33,5H34V6H33zM1,6H2V7H1zM7,6H8V7H7zM9,6H10V7H9zM10,6H11V7H10zM13,6H14V7H13zM15,6H16V7H15zM18,6H19V7H18zM19,6H20V7H19zM20,6H21V7H20zM22,6H23V7H22zM23,6H24V7H23zM27,6H28V7H27zM33,6H34V7H33zM1,7H2V8H1zM2,7H3V8H2zM3,7H4V8H3zM4,7H5V8H4zM5,7H6V8H5zM6,7H7V8H6zM7,7H8V8H7zM9,7H10V8H9zM11,7H12V8H11zM13,7H14V8H13zM15,7H16V8H15zM17,7H18V8H17zM19,7H20V8H19zM21,7H22V8H21zM23,7H24V8H23zM25,7H26V8H25zM27,7H28V8H27zM28,7H29V8H28zM29,7H30V8H29zM30,7H31V8H30zM31,7H32V8H31zM32,7H33V8H32zM33,7H34V8H33zM9,8H10V9H9zM10,8H11V9H10zM12,8H13V9H12zM15,8H16V9H15zM17,8H18V9H17zM20,8H21V9H20zM21,8H22V9H21zM22,8H23V9H22zM23,8H24V9H23zM1,9H2V10H1zM3,9H4V10H3zM4,9H5V10H4zM5,9H6V10H5zM6,9H7V10H6zM7,9H8V10H7zM10,9H11V10H10zM13,9H14V10H13zM14,9H15V10H14zM15,9H16V10H15zM18,9H19V10H18zM20,9H21V10H20zM23,9H24V10H23zM24,9H25V10H24zM25,9H26V10H25zM27,9H28V10H27zM28,9H29V10H28zM29,9H30V10H29zM30,9H31V10H30zM31,9H32V10H31zM3,10H4V11H3zM4,10H5V11H4zM5,10H6V11H5zM8,10H9V11H8zM10,10H11V11H10zM11,10H12V11H11zM14,10H15V11H14zM17,10H18V11H17zM18,10H19V11H18zM19,10H20V11H19zM20,10H21V11H20zM21,10H22V11H21zM22,10H23V11H22zM23,10H24V11H23zM24,10H25V11H24zM27,10H28V11H27zM28,10H29V11H28zM30,10H31V11H30zM31,10H32V11H31zM33,10H34V11H33zM1,11H2V12H1zM3,11H4V12H3zM7,11H8V12H7zM8,11H9V12H8zM12,11H13V12H12zM13,11H14V12H13zM14,11H15V12H14zM15,11H16V12H15zM16,11H17V12H16zM18,11H19V12H18zM22,11H23V12H22zM23,11H24V12H23zM26,11H27V12H26zM29,11H30V12H29zM31,11H32V12H31zM32,11H33V12H32zM1,12H2V13H1zM2,12H3V13H2zM6,12H7V13H6zM8,12H9V13H8zM10,12H11V13H10zM12,12H13V13H12zM13,12H14V13H13zM14,12H15V13H14zM16,12H17V13H16zM17,12H18V13H17zM18,12H19V13H18zM19,12H20V13H19zM20,12H21V13H20zM22,12H23V13H22zM23,12H24V13H23zM24,12H25V13H24zM25,12H26V13H25zM26,12H27V13H26zM29,12H30V13H29zM30,12H31V13H30zM31,12H32V13H31zM32,12H33V13H32zM1,13H2V14H1zM2,13H3V14H2zM4,13H5V14H4zM5,13H6V14H5zM7,13H8V14H7zM10,13H11V14H10zM12,13H13V14H12zM13,13H14V14H13zM15,13H16V14H15zM16,13H17V14H16zM17,13H18V14H17zM20,13H21V14H20zM23,13H24V14H23zM25,13H26V14H25zM26,13H27V14H26zM28,13H29V14H28zM29,13H30V14H29zM30,13H31V14H30zM33,13H34V14H33zM2,14H3V15H2zM3,14H4V15H3zM4,14H5V15H4zM6,14H7V15H6zM9,14H10V15H9zM11,14H12V15H11zM12,14H13V15H12zM13,14H14V15H13zM14,14H15V15H14zM16,14H17V15H16zM19,14H20V15H19zM22,14H23V15H22zM23,14H24V15H23zM24,14H25V15H24zM25,14H26V15H25zM26,14H27V15H26zM27,14H28V15H27zM30,14H31V15H30zM32,14H33V15H32zM33,14H34V15H33zM1,15H2V16H1zM2,15H3V16H2zM5,15H6V16H5zM7,15H8V16H7zM9,15H10V16H9zM10,15H11V16H10zM11,15H12V16H11zM12,15H13V16H12zM13,15H14V16H13zM14,15H15V16H14zM15,15H16V16H15zM16,15H17V16H16zM17,15H18V16H17zM19,15H20V16H19zM21,15H22V16H21zM25,15H26V16H25zM26,15H27V16H26zM27,15H28V16H27zM30,15H31V16H30zM32,15H33V16H32zM1,16H2V17H1zM2,16H3V17H2zM3,16H4V17H3zM5,16H6V17H5zM8,16H9V17H8zM12,16H13V17H12zM13,16H14V17H13zM15,16H16V17H15zM16,16H17V17H16zM20,16H21V17H20zM21,16H22V17H21zM22,16H23V17H22zM24,16H25V17H24zM26,16H27V17H26zM27,16H28V17H27zM29,16H30V17H29zM31,16H32V17H31zM4,17H5V18H4zM7,17H8V18H7zM8,17H9V18H8zM9,17H10V18H9zM10,17H11V18H10zM11,17H12V18H11zM14,17H15V18H14zM16,17H17V18H16zM17,17H18V18H17zM18,17H19V18H18zM20,17H21V18H20zM24,17H25V18H24zM25,17H26V18H25zM26,17H27V18H26zM28,17H29V18H28zM29,17H30V18H29zM33,17H34V18H33zM4,18H5V19H4zM9,18H10V19H9zM10,18H11V19H10zM12,18H13V19H12zM15,18H16V19H15zM17,18H18V19H17zM19,18H20V19H19zM20,18H21V19H20zM21,18H22V19H21zM22,18H23V19H22zM24,18H25V19H24zM26,18H27V19H26zM27,18H28V19H27zM28,18H29V19H28zM30,18H31V19H30zM31,18H32V19H31zM33,18H34V19H33zM1,19H2V20H1zM3,19H4V20H3zM4,19H5V20H4zM6,19H7V20H6zM7,19H8V20H7zM8,19H9V20H8zM11,19H12V20H11zM13,19H14V20H13zM14,19H15V20H14zM15,19H16V20H15zM16,19H17V20H16zM17,19H18V20H17zM19,19H20V20H19zM21,19H22V20H21zM22,19H23V20H22zM23,19H24V20H23zM26,19H27V20H26zM28,19H29V20H28zM29,19H30V20H29zM31,19H32V20H31zM32,19H33V20H32zM2,20H3V21H2zM4,20H5V21H4zM6,20H7V21H6zM9,20H10V21H9zM10,20H11V21H10zM12,20H13V21H12zM13,20H14V21H13zM14,20H15V21H14zM15,20H16V21H15zM16,20H17V21H16zM21,20H22V21H21zM22,20H23V21H22zM25,20H26V21H25zM28,20H29V21H28zM29,20H30V21H29zM30,20H31V21H30zM31,20H32V21H31zM33,20H34V21H33zM2,21H3V22H2zM4,21H5V22H4zM7,21H8V22H7zM8,21H9V22H8zM9,21H10V22H9zM12,21H13V22H12zM14,21H15V22H14zM19,21H20V22H19zM23,21H24V22H23zM25,21H26V22H25zM26,21H27V22H26zM28,21H29V22H28zM29,21H30V22H29zM30,21H31V22H30zM32,21H33V22H32zM33,21H34V22H33zM1,22H2V23H1zM2,22H3V23H2zM3,22H4V23H3zM5,22H6V23H5zM6,22H7V23H6zM9,22H10V23H9zM11,22H12V23H11zM12,22H13V23H12zM14,22H15V23H14zM16,22H17V23H16zM17,22H18V23H17zM18,22H19V23H18zM20,22H21V23H20zM23,22H24V23H23zM24,22H25V23H24zM27,22H28V23H27zM30,22H31V23H30zM33,22H34V23H33zM1,23H2V24H1zM3,23H4V24H3zM7,23H8V24H7zM9,23H10V24H9zM14,23H15V24H14zM15,23H16V24H15zM18,23H19V24H18zM22,23H23V24H22zM23,23H24V24H23zM26,23H27V24H26zM29,23H30V24H29zM30,23H31V24H30zM32,23H33V24H32zM1,24H2V25H1zM5,24H6V25H5zM6,24H7V25H6zM8,24H9V25H8zM10,24H11V25H10zM11,24H12V25H11zM15,24H16V25H15zM17,24H18V25H17zM19,24H20V25H19zM20,24H21V25H20zM22,24H23V25H22zM23,24H24V25H23zM24,24H25V25H24zM29,24H30V25H29zM30,24H31V25H30zM31,24H32V25H31zM32,24H33V25H32zM33,24H34V25H33zM1,25H2V26H1zM3,25H4V26H3zM5,25H6V26H5zM6,25H7V26H6zM7,25H8V26H7zM10,25H11V26H10zM13,25H14V26H13zM15,25H16V26H15zM18,25H19V26H18zM19,25H20V26H19zM21,25H22V26H21zM23,25H24V26H23zM25,25H26V26H25zM26,25H27V26H26zM27,25H28V26H27zM28,25H29V26H28zM29,25H30V26H29zM9,26H10V27H9zM10,26H11V27H10zM15,26H16V27H15zM17,26H18V27H17zM18,26H19V27H18zM19,26H20V27H19zM20,26H21V27H20zM21,26H22V27H21zM22,26H23V27H22zM25,26H26V27H25zM29,26H30V27H29zM31,26H32V27H31zM33,26H34V27H33zM1,27H2V28H1zM2,27H3V28H2zM3,27H4V28H3zM4,27H5V28H4zM5,27H6V28H5zM6,27H7V28H6zM7,27H8V28H7zM12,27H13V28H12zM13,27H14V28H13zM16,27H17V28H16zM17,27H18V28H17zM18,27H19V28H18zM21,27H22V28H21zM22,27H23V28H22zM23,27H24V28H23zM24,27H25V28H24zM25,27H26V28H25zM27,27H28V28H27zM29,27H30V28H29zM31,27H32V28H31zM1,28H2V29H1zM7,28H8V29H7zM9,28H10V29H9zM11,28H12V29H11zM14,28H15V29H14zM17,28H18V29H17zM18,28H19V29H18zM19,28H20V29H19zM22,28H23V29H22zM24,28H25V29H24zM25,28H26V29H25zM29,28H30V29H29zM30,28H31V29H30zM31,28H32V29H31zM33,28H34V29H33zM1,29H2V30H1zM3,29H4V30H3zM4,29H5V30H4zM5,29H6V30H5zM7,29H8V30H7zM9,29H10V30H9zM11,29H12V30H11zM13,29H14V30H13zM14,29H15V30H14zM15,29H16V30H15zM16,29H17V30H16zM17,29H18V30H17zM20,29H21V30H20zM21,29H22V30H21zM23,29H24V30H23zM25,29H26V30H25zM26,29H27V30H26zM27,29H28V30H27zM28,29H29V30H28zM29,29H30V30H29zM30,29H31V30H30zM1,30H2V31H1zM3,30H4V31H3zM4,30H5V31H4zM5,30H6V31H5zM7,30H8V31H7zM9,30H10V31H9zM12,30H13V31H12zM13,30H14V31H13zM14,30H15V31H14zM16,30H17V31H16zM18,30H19V31H18zM19,30H20V31H19zM20,30H21V31H20zM21,30H22V31H21zM24,30H25V31H24zM25,30H26V31H25zM26,30H27V31H26zM29,30H30V31H29zM32,30H33V31H32zM33,30H34V31H33zM1,31H2V32H1zM3,31H4V32H3zM4,31H5V32H4zM5,31H6V32H5zM7,31H8V32H7zM9,31H10V32H9zM11,31H12V32H11zM13,31H14V32H13zM14,31H15V32H14zM16,31H17V32H16zM17,31H18V32H17zM18,31H19V32H18zM21,31H22V32H21zM22,31H23V32H22zM23,31H24V32H23zM24,31H25V32H24zM25,31H26V32H25zM27,31H28V32H27zM28,31H29V32H28zM31,31H32V32H31zM1,32H2V33H1zM7,32H8V33H7zM11,32H12V33H11zM13,32H14V33H13zM16,32H17V33H16zM19,32H20V33H19zM21,32H22V33H21zM22,32H23V33H22zM24,32H25V33H24zM26,32H27V33H26zM27,32H28V33H27zM29,32H30V33H29zM30,32H31V33H30zM31,32H32V33H31zM1,33H2V34H1zM2,33H3V34H2zM3,33H4V34H3zM4,33H5V34H4zM5,33H6V34H5zM6,33H7V34H6zM7,33H8V34H7zM9,33H10V34H9zM10,33H11V34H10zM12,33H13V34H12zM13,33H14V34H13zM15,33H16V34H15zM16,33H17V34H16zM18,33H19V34H18zM23,33H24V34H23zM24,33H25V34H24zM25,33H26V34H25zM26,33H27V34H26zM27,33H28V34H27zM28,33H29V34H28zM32,33H33V34H32z\" id=\"qr-path\" fill=\"#000000\" fill-opacity=\"1\" fill-rule=\"nonzero\" stroke=\"none\"/></svg>";
+drawWarm();drawPlaces();drawDemo();drawClass();drawFeel();go(st.cur);
+</script>
+</body>
+</html>
