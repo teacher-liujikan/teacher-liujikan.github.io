@@ -8,13 +8,13 @@
 :root{--g:#2f7d6d;--g2:#9cc9bd;--g3:#e8f3ef;--o:#e8873a;--o2:#fbe3cc;--o3:#fff7ee;--p:#8a74c0;--p2:#e9e2f7;--r:#d0607a;--ink:#2f2f2f;--mute:#8a8a8a;--bg:#fbf8f2}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink);overflow:hidden;font-size:2.1vh}
+body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink);overflow:hidden;font-size:2.56vh}
 button,input{font-family:inherit}
 .app{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:1.6vh 2.2vw 1.2vh}
 header{display:flex;align-items:center;gap:1.2vw}
 .logo{background:var(--g);color:#fff;border-radius:1.4vh;padding:.8vh 1.2vw;font-weight:900;font-size:2.6vh;white-space:nowrap}
 .dots{display:flex;gap:.5vw;flex:1;justify-content:center;flex-wrap:wrap}
-.dot{border:.25vh solid #e5ddd0;background:#fff;border-radius:3vh;padding:.6vh 1vw;font-size:1.9vh;font-weight:700;color:#aaa;cursor:pointer;white-space:nowrap}
+.dot{border:.25vh solid #e5ddd0;background:#fff;border-radius:3vh;padding:.6vh 1vw;font-size:2.2vh;font-weight:700;color:#aaa;cursor:pointer;white-space:nowrap}
 .dot.on{background:var(--g);border-color:var(--g);color:#fff}
 .dot.c2.on{background:var(--o);border-color:var(--o)}.dot.c3.on{background:var(--p);border-color:var(--p)}.dot.c4.on{background:var(--r);border-color:var(--r)}
 .timer{display:flex;align-items:center;gap:.4vw;background:#fff;border-radius:1.4vh;padding:.5vh .7vw;border:.25vh solid #e5ddd0}
@@ -24,34 +24,34 @@ header{display:flex;align-items:center;gap:1.2vw}
 main{flex:1;min-height:0;position:relative;margin-top:1.4vh}
 .slide{position:absolute;inset:0;display:none;flex-direction:column;gap:1.4vh}
 .slide.on{display:flex}
-h1{font-size:4.4vh;font-weight:900;display:flex;align-items:center;gap:1vw}
-h1 .tag{font-size:2.4vh;color:#fff;border-radius:3vh;padding:.4vh 1.2vw;background:var(--g)}
-.lead{font-size:2.7vh;color:#555;line-height:1.5}
+h1{font-size:5.37vh;font-weight:900;display:flex;align-items:center;gap:1vw}
+h1 .tag{font-size:2.93vh;color:#fff;border-radius:3vh;padding:.4vh 1.2vw;background:var(--g)}
+.lead{font-size:3.29vh;color:#555;line-height:1.5}
 .row{display:flex;gap:1.6vw;flex:1;min-height:0}
-.card{background:#fff;border-radius:2vh;padding:1.8vh 1.4vw;box-shadow:0 .3vh 0 #eadfce;display:flex;flex-direction:column;min-height:0;min-width:0}
-.card h3{font-size:2.6vh;margin-bottom:1vh}
-.big{font-size:3.4vh;line-height:1.7}
-.say{background:var(--o3);border-left:.8vh solid var(--o);border-radius:1.2vh;padding:1.2vh 1.2vw;font-size:2.8vh;line-height:1.55}
+.card{background:#fff;border-radius:2vh;padding:1.4vh 1.2vw;box-shadow:0 .3vh 0 #eadfce;display:flex;flex-direction:column;min-height:0;min-width:0}
+.card h3{font-size:3.17vh;margin-bottom:1vh}
+.big{font-size:4.15vh;line-height:1.7}
+.say{background:var(--o3);border-left:.8vh solid var(--o);border-radius:1.2vh;padding:1.2vh 1.2vw;font-size:3.42vh;line-height:1.55}
 .say b{color:var(--o)}
 footer{display:flex;align-items:center;justify-content:space-between;margin-top:1vh;gap:1vw}
-.nav{border:none;border-radius:1.8vh;padding:1.3vh 2.4vw;font-size:2.6vh;font-weight:900;cursor:pointer}
+.nav{border:none;border-radius:1.8vh;padding:1.3vh 2.4vw;font-size:3.17vh;font-weight:900;cursor:pointer}
 .prev{background:#fff;color:#999;border:.25vh solid #e5ddd0}.next{background:var(--g);color:#fff}
 .copy{font-size:1.5vh;color:#b5ab9b}
-.note{font-size:2vh;color:var(--mute)}
+.note{font-size:2.44vh;color:var(--mute)}
 /* cover */
 .cover{align-items:center;justify-content:center;text-align:center;gap:3vh}
 .cover .t{font-size:9vh;font-weight:900;color:var(--g);letter-spacing:.3vw}
-.path{display:flex;gap:1vw;align-items:center;font-size:3vh;font-weight:700}
+.path{display:flex;gap:1vw;align-items:center;font-size:3.66vh;font-weight:700}
 .path span{background:#fff;border-radius:1.6vh;padding:1.4vh 1.4vw;box-shadow:0 .3vh 0 #eadfce}
 .path i{font-style:normal;color:#ccc}
 /* nine */
 .nine{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:1vh;flex:1;min-height:0}
 .cell{border:.3vh solid var(--g2);border-radius:1.6vh;padding:.8vh .8vw;background:#fff;display:flex;flex-direction:column;cursor:pointer;min-height:0;position:relative}
-.cell .k{font-size:2vh;color:var(--g);font-weight:700;white-space:nowrap}
-.cell .v{flex:1;display:flex;align-items:center;justify-content:center;font-size:3.2vh;font-weight:900;text-align:center;line-height:1.25;word-break:break-word}
-.cell .v.q{color:#d8d2c6;font-size:4.5vh;font-weight:400}
+.cell .k{font-size:2.44vh;color:var(--g);font-weight:700;white-space:nowrap}
+.cell .v{flex:1;display:flex;align-items:center;justify-content:center;font-size:3.90vh;font-weight:900;text-align:center;line-height:1.25;word-break:break-word}
+.cell .v.q{color:#d8d2c6;font-size:5.49vh;font-weight:400}
 .cell.mid{background:var(--g);border-color:var(--g);color:#fff;cursor:default}
-.cell.mid .k{color:#fff;opacity:.85}.cell.mid .v{font-size:4vh}
+.cell.mid .k{color:#fff;opacity:.85}.cell.mid .v{font-size:4.88vh}
 .cell.like{background:#f6f2fc;border-color:#cfc3ea}.cell.like .k{color:var(--p)}
 .cell.now{box-shadow:0 0 0 .6vh var(--o2);border-color:var(--o)}
 .cell.star{background:var(--o3);border-color:var(--o);box-shadow:0 0 0 .5vh var(--o2)}
@@ -59,37 +59,37 @@ footer{display:flex;align-items:center;justify-content:space-between;margin-top:
 .cell.pop{animation:pop .5s}
 @keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
 .ask{flex:1;display:flex;flex-direction:column;gap:1.4vh;min-height:0}
-.q1{font-size:3.6vh;font-weight:900;line-height:1.45}
-.q2{font-size:2.5vh;color:#666;line-height:1.5}
+.q1{font-size:4.39vh;font-weight:900;line-height:1.45}
+.q2{font-size:3.05vh;color:#666;line-height:1.5}
 .chips{display:flex;flex-wrap:wrap;gap:.8vh .6vw}
-.chip{border:.25vh solid #e3dccf;background:#fff;border-radius:1.4vh;padding:1vh 1vw;font-size:2.5vh;cursor:pointer;color:var(--ink)}
+.chip{border:.25vh solid #e3dccf;background:#fff;border-radius:1.4vh;padding:1vh 1vw;font-size:3.05vh;cursor:pointer;color:var(--ink)}
 .chip.on{background:var(--g);border-color:var(--g);color:#fff}
 .in{display:flex;gap:.6vw}
-.in input{flex:1;min-width:0;font-size:3vh;border:.3vh solid var(--g2);border-radius:1.4vh;padding:1vh 1vw}
+.in input{flex:1;min-width:0;font-size:3.66vh;border:.3vh solid var(--g2);border-radius:1.4vh;padding:1vh 1vw}
 .in input:focus{outline:none;border-color:var(--g)}
-.btn{border:none;border-radius:1.4vh;padding:1vh 1.4vw;font-size:2.4vh;font-weight:900;background:var(--g);color:#fff;cursor:pointer}
+.btn{border:none;border-radius:1.4vh;padding:1vh 1.4vw;font-size:2.93vh;font-weight:900;background:var(--g);color:#fff;cursor:pointer}
 .btn.ghost{background:var(--g3);color:var(--g)}
 /* bento */
-.formula{display:flex;align-items:center;flex-wrap:wrap;gap:.6vw;font-size:3.4vh;font-weight:700;line-height:2}
+.formula{display:flex;align-items:center;flex-wrap:wrap;gap:.6vw;font-size:4.15vh;font-weight:700;line-height:2}
 .slot{display:inline-block;min-width:9vw;border-bottom:.5vh solid var(--o);text-align:center;padding:0 .6vw;color:#b85d16}
-.slot small{display:block;font-size:1.6vh;color:var(--mute);font-weight:400;line-height:1.2}
+.slot small{display:block;font-size:1.95vh;color:var(--mute);font-weight:400;line-height:1.2}
 .slot.empty{color:#d9cdbd}
-.bento{border:.4vh solid var(--o);border-radius:2vh;overflow:hidden;background:#fff}
-.bento .bh{background:var(--o);color:#fff;font-weight:900;font-size:2.6vh;padding:.8vh 1.2vw}
-.bento .bl{padding:1.2vh 1.2vw;font-size:3.4vh;line-height:1.7}
+.bento{border:.4vh solid var(--o);border-radius:2vh;overflow:hidden;background:#fff;flex:none}
+.bento .bh{background:var(--o);color:#fff;font-weight:900;font-size:3.17vh;padding:.8vh 1.2vw}
+.bento .bl{padding:1.2vh 1.2vw;font-size:4.15vh;line-height:1.7}
 .bento .bl+.bl{border-top:.25vh dashed var(--o2)}
-.bento .bt{font-size:2vh;color:var(--o);font-weight:700;display:block;line-height:1.2}
+.bento .bt{font-size:2.44vh;color:var(--o);font-weight:700;display:block;line-height:1.2}
 .w{color:#b85d16;font-weight:900;border-bottom:.4vh solid var(--o2)}
 .w.empty{color:#d9cdbd;font-weight:400}
 .hide{filter:blur(1.2vh);cursor:pointer;user-select:none}
 /* memory */
-.mem{display:grid;grid-template-columns:auto 1fr 1fr;gap:0;border:.3vh solid #cfc3ea;border-radius:2vh;overflow:hidden;background:#fff;font-size:2.8vh}
+.mem{display:grid;grid-template-columns:auto 1fr 1fr;gap:0;border:.3vh solid #cfc3ea;border-radius:2vh;overflow:hidden;background:#fff;font-size:3.42vh}
 .mem div{padding:1.4vh 1.2vw;border-bottom:.2vh solid #e4dcf4;border-right:.2vh solid #e4dcf4}
 .mem .h{background:var(--p2);color:var(--p);font-weight:900;text-align:center}
 .mem .l{background:#f6f2fc;color:var(--p);font-weight:900;white-space:nowrap}
 .mem .e{color:#777}
 .feel .chip.on{background:var(--p);border-color:var(--p)}
-.check{font-size:3vh;line-height:2}
+.check{font-size:4.6vh;line-height:2}
 .check label{display:flex;align-items:center;gap:1vw;cursor:pointer}
 .check input{width:3.4vh;height:3.4vh;accent-color:var(--g)}
 .qr{width:26vh;height:26vh;background:#fff;border-radius:1.6vh;padding:1.2vh}
@@ -182,7 +182,6 @@ footer{display:flex;align-items:center;justify-content:space-between;margin-top:
    <div class="row">
     <div class="card" style="flex:1.25;gap:1.6vh">
      <div class="say"><b>主食</b>＝把三個語詞照順序連起來。<b>配菜</b>＝接下來發生什麼事？</div>
-     <div class="formula">家鄉的<span class="slot">景物</span>有<span class="slot">特色描述</span>，像<span class="slot">想像事物</span>，<span class="slot" style="min-width:14vw">配菜</span>。</div>
      <div class="bento">
       <div class="bh">🍱 全班的便當</div>
       <div class="bl"><span class="bt">🍚 主食</span><span id="bMain"></span></div>
@@ -210,7 +209,7 @@ footer{display:flex;align-items:center;justify-content:space-between;margin-top:
       <div class="l">做過的事</div><div class="e">和家人在海邊撿貝殼</div><div>和<b>誰</b>？在<b>哪裡</b>？做<b>什麼</b>？</div>
       <div class="l">我的感受</div><div class="e">海風吹在臉上好舒服，覺得好自由</div><div>身體感覺怎樣？<b>心裡</b>覺得怎樣？</div>
      </div>
-     <div class="big" style="font-size:3vh">句子小幫手：<br>我和<span class="w empty">誰</span>一起在<span class="w empty">哪裡</span><span class="w empty">做什麼</span>。<br>那時候，我覺得<span class="w" id="feelShow" style="min-width:8vw;display:inline-block;text-align:center"></span>。</div>
+     <div class="big" style="font-size:3.54vh">句子小幫手：<br>我和<span class="w empty">誰</span>一起在<span class="w empty">哪裡</span><span class="w empty">做什麼</span>。<br>那時候，我覺得<span class="w" id="feelShow" style="min-width:8vw;display:inline-block;text-align:center"></span>。</div>
     </div>
     <div class="card feel" style="flex:1;gap:1.4vh">
      <h3>😊 心情語詞庫（不只有「很開心」！）</h3>
@@ -234,7 +233,7 @@ footer{display:flex;align-items:center;justify-content:space-between;margin-top:
     </div>
     <div class="card" style="flex:1;align-items:center;justify-content:center;gap:1.6vh;text-align:center">
      <div class="qr" id="qr"></div>
-     <div class="big" style="font-size:2.8vh"><b style="color:var(--r)">📱 作文學伴</b><br>還有格子想不出來？<br>掃一掃，小伴老師陪你想！</div>
+     <div class="big" style="font-size:3.30vh"><b style="color:var(--r)">📱 作文學伴</b><br>還有格子想不出來？<br>掃一掃，小伴老師陪你想！</div>
      <div class="note">下一節課：翻到背面，把材料寫成一封信。</div>
     </div>
    </div>
@@ -294,7 +293,7 @@ function addWarm(){const v=$("warmIn").value.trim();if(!v)return;if(!PLACES.conc
 $("warmAdd").onclick=addWarm;$("warmIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)addWarm()});
 
 function drawPlaces(){const el=$("placeChips");el.innerHTML="";const list=(st.warmOn.length?st.warmOn:PLACES.slice(0,8));
- list.forEach(p=>{const b=document.createElement("button");b.className="chip"+(st.place===p?" on":"");b.style.fontSize="2.1vh";b.style.padding=".6vh .8vw";b.textContent=p;
+ list.forEach(p=>{const b=document.createElement("button");b.className="chip"+(st.place===p?" on":"");b.style.fontSize="2.5vh";b.style.padding=".6vh .8vw";b.textContent=p;
   b.onclick=()=>{if(st.place!==p){st.place=p;st.grid={};st.feat="";st.side="";classNow=""}save();drawClass();drawPlaces()};el.appendChild(b)})}
 function drawClass(){nine($("classNine"),st.place,st.grid,{now:classNow,click:c=>{if(!st.place){$("classQ").textContent="先在上面選一個地方喔！";return}classNow=c;$("classIn").value=st.grid[c]||"";drawClass();$("classIn").focus()}});
  if(classNow){$("classQ").textContent=Q[classNow][0].replace("{p}",st.place);$("classQ2").textContent=Q[classNow][1]}
