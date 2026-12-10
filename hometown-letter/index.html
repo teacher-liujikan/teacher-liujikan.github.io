@@ -331,7 +331,7 @@ const RULES=[
 "（規則五）小朋友想聊別的：溫和的說「我們先把九宮格完成」，再問下一格。問題和 choices 都用三年級小朋友平常會說的話，不用「土壤、根部、莖、香氣」這類難詞。choices 不要放「不知道、沒有」這類選項。只有提示說跳過時才可以跳過格子。"];
 let busy=false,offline=false,editing="";
 function startPlace(p){p=(p||"").trim();if(!p){toast("先寫一個地方吧！");return}
- if(st.place!==p){st.place=p;st.grid={};st.chat=[];st.choices=[];st.stuck={};st.skip=[];st.used=[];st.reviews=0;st.warn="";st.revise=0;st.feat="";st.img="";st.side="";}
+ if(st.place!==p){st.place=p;st.grid={};st.chat=[];st.choices=[];st.stuck={};st.skip=[];st.used=[];st.reviews=0;st.warn="";st.revise=0;st.autoRev=false;st.feat="";st.img="";st.side="";}
  st.started=true;save();drawChips();renderP0();render();if(!st.chat.length)askAI();}
 $("placeGo").onclick=()=>startPlace($("placeOwn").value);
 $("placeOwn").addEventListener("keydown",e=>{if(e.key==="Enter")startPlace($("placeOwn").value)});
@@ -402,7 +402,8 @@ function sendMsg(t){t=(t||"").trim().slice(0,100);if(!t||busy)return;$("chatIn")
    if(st.stuck[c]>=4&&ORDER.some(x=>x!==c&&!st.grid[x]&&!st.skip.includes(x))){st.skip.push(c);st.stuck[c]=0;justSkipped=c}}}
  if(/怪|想改|要改|改一下|改成|改掉|換成|換一個|想換|不對|寫錯|錯了|重寫|重新|不好|不喜歡|不適合|不像/.test(t)&&Object.keys(st.grid).length)st.revise=3;
  st.chat.push({role:"user",content:t});st.choices=[];askAI()}
-function askAI(){if(busy)return;busy=true;offline=false;drawChat();
+let chain=0;document.addEventListener("pointerdown",()=>{chain=0},true);document.addEventListener("keydown",()=>{chain=0},true);
+function askAI(){if(busy)return;if(++chain>2)return;busy=true;offline=false;drawChat();
  const nextC=target(),n=nextC?(st.stuck[nextC]||0):0,reviewing=!nextC&&(st.reviews||0)<3;
  const msgs=RULES.map(r=>({role:"user",content:r})).concat([{role:"user",content:"（小朋友剛選好景物，請開始引導。）"}],st.chat.slice(-40).map(m=>({role:m.role,content:m.content})));
  if(KNOW[st.place])msgs.splice(RULES.length,0,{role:"user",content:"（背景知識，問問題和給選項時請用這些真的會在那裡遇到的東西，不要亂編）"+KNOW[st.place]});
@@ -428,7 +429,7 @@ function askAI(){if(busy)return;busy=true;offline=false;drawChat();
   (j.fill||[]).forEach(f=>{if(!CELLS.includes(f.cell))return;if(!st.grid[f.cell])setCell(f.cell,f.text,true);else if(revising&&f.text.trim()!==st.grid[f.cell]){setCell(f.cell,f.text,true);st.revise=Math.max(st.revise,3);if(st.warn===f.cell)st.warn=""}});if(revising&&st.revise>0)st.revise--;
   st.chat.push({role:"assistant",content:j.say});st.choices=j.choices||[];st.choices.forEach(c=>{if(!st.used.includes(c))st.used.push(c)});st.used=st.used.slice(-30);st.skip=st.skip.filter(c=>!st.grid[c]);if(reviewing&&!revising){st.reviews=(st.reviews||0)+1;st.warn=CELLS.find(c=>j.say.includes("「"+c+"」"))||"";if(!st.warn)st.reviews=3}if(st.chat.length>80)st.chat=st.chat.slice(-80);})
  .catch(()=>{offline=true})
- .finally(()=>{clearTimeout(tm);busy=false;lastEdit=null;save();renderP0();render();if(!offline&&st.started&&CELLS.every(c=>st.grid[c])&&!(st.reviews>0))askAI()});}
+ .finally(()=>{clearTimeout(tm);busy=false;lastEdit=null;save();renderP0();render();if(!offline&&st.started&&CELLS.every(c=>st.grid[c])&&!(st.reviews>0)&&!(st.revise>0)&&!st.autoRev){st.autoRev=true;save();askAI()}});}
 $("send").onclick=()=>sendMsg($("chatIn").value);
 $("chatIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)sendMsg($("chatIn").value)});
 (function(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const mic=$("mic");if(!SR){mic.style.display="none";return}
