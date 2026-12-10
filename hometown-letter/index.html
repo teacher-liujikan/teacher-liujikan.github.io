@@ -113,6 +113,7 @@ footer{display:flex;align-items:center;justify-content:space-between;margin-top:
    <button class="step s3" data-go="2">③ 回憶調味料</button>
    <button class="step s4" data-go="3">④ 家鄉寄信站</button>
   </nav>
+  <button id="seatBtn" style="display:none;margin-left:10px;border:2px solid #cfe3d6;background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;font-size:16px;color:var(--g);cursor:pointer;white-space:nowrap">🪑 選座號</button>
  </header>
 
  <main>
@@ -204,6 +205,7 @@ footer{display:flex;align-items:center;justify-content:space-between;margin-top:
     <div class="letter grow" id="letter"></div>
     <div style="display:flex;gap:10px;align-items:center">
      <button class="say" data-say="letter" style="background:#fbe6eb;color:var(--r)">🔊 把整封信唸給我聽</button>
+     <button class="say" id="handIn" style="display:none;background:#e3f3ea;color:var(--g)">📮 交給老師</button>
      <div class="done-box" style="flex:1">抄寫時記得：稱謂頂格加「：」、每段開頭空兩格、署名寫在右下角。</div>
     </div>
    </div>
@@ -218,6 +220,17 @@ footer{display:flex;align-items:center;justify-content:space-between;margin-top:
  <div class="copy" style="text-align:center">© 老師媽咪／范范老師</div>
 </div>
 <div class="toast" id="toast"></div>
+<div id="seatOv" style="display:none;position:fixed;inset:0;background:rgba(40,50,45,.55);z-index:50;align-items:center;justify-content:center;padding:16px">
+ <div style="background:#fff;border-radius:22px;padding:22px 26px;max-width:680px;width:100%;max-height:92vh;overflow:auto;text-align:center">
+  <div id="seatQ" style="font-size:26px;font-weight:800;margin-bottom:6px">你是幾號？</div>
+  <div id="seatSub" style="font-size:17px;color:#667;margin-bottom:14px">點一下自己的座號，老師才知道這是誰的信。</div>
+  <div id="seatGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:10px"></div>
+  <div id="seatAsk" style="display:none;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:6px">
+   <button id="seatKeep" class="ib" style="padding:14px 22px;font-size:20px">是我寫的，繼續寫</button>
+   <button id="seatNew" class="ib" style="padding:14px 22px;font-size:20px;background:#fff;color:var(--g);border:2px solid var(--g)">不是我的，重新開始</button>
+  </div>
+ </div>
+</div>
 
 <script>
 const LOCAL={
@@ -257,7 +270,7 @@ const ICON={"看到":"👀","聽到":"👂","聞到":"👃","顏色":"🎨","摸
 const K="hometown-buddy-v2";
 let st={place:"",feat:"",img:"",side:"",who:"",act:"",feel:"",toSchool:"",mySchool:"",myName:"",where:"",goPlace:"",comeTo:"",wish:"",own:{},started:false,grid:{},chat:[],choices:[],stuck:{},skip:[],used:[],reviews:0,warn:"",revise:0};
 try{const s=JSON.parse(localStorage.getItem(K)||"null");if(s)st=Object.assign(st,s)}catch(e){}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}queueSync()};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 const strip=s=>s.replace(/[。，！]+$/,"");
@@ -481,6 +494,31 @@ $("chatIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)se
   rec.onresult=e=>{$("chatIn").value=e.results[0][0].transcript;$("chatIn").focus()};
   rec.onend=()=>{rec=null;mic.classList.remove("rec")};rec.onerror=()=>{toast("沒有聽清楚，再說一次或用打字的")};
   mic.classList.add("rec");rec.start()}catch(e){rec=null;mic.classList.remove("rec")}}})();
+
+// ---------- 座號＋把信和對話交到老師後台（沒有姓名、沒有校名） ----------
+const BASE=API.replace(/\/chat$/,""),CLS=(new URLSearchParams(location.search).get("c")||"").toUpperCase().slice(0,12);
+let hasDB=false,seatN=30,syncT=null,lastSent="";
+const post=(path,b)=>fetch(BASE+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>r.json());
+function letterText(){const B=v=>v||"＿＿",side=st.side?(/[。！？]$/.test(st.side)?st.side:st.side+"。"):"＿＿";
+ return "親愛的○○國小的小朋友：\n　　你們好！我是○○國小三年級的○○。我的家鄉在"+B(st.where)+"，今天我想寫信跟你們介紹我的家鄉。\n　　我的家鄉有一個我最喜歡的地方，就是"+B(st.place)+"。家鄉的"+B(st.place)+"有"+B(st.feat)+"，像"+B(st.img)+"，"+side+"\n　　在家鄉，我最難忘的事是"+(st.who?"和"+st.who+"一起":"")+B(st.act)+"。那時候，我覺得"+B(strip(st.feel||""))+"。\n　　我很喜歡我的家鄉！歡迎你們有空來"+B(st.comeTo)+"玩，我可以帶你們去"+B(st.goPlace)+"。\n　　祝\n"+B(st.wish)}
+function queueSync(now){if(!hasDB||!st.seat)return;clearTimeout(syncT);syncT=setTimeout(doSync,now?0:8000)}
+function doSync(say){let log=(st.chat||[]).map(m=>({role:m.role,content:m.content}));while(log.length>1&&JSON.stringify(log).length>13000)log.shift();
+ const b={code:CLS,seat:st.seat,place:st.place||"",letter:st.started&&(st.feat||st.side||st.act)?letterText():"",chat:log.length?JSON.stringify(log):""},key=JSON.stringify(b);
+ if(key===lastSent){if(say)toast("已經交給老師了！");return}
+ post("/student/save",b).then(j=>{if(j.ok){lastSent=key;if(say)toast("已經交給老師了！")}else if(say)toast("現在交不出去，等一下再試試看")}).catch(()=>{if(say)toast("現在交不出去，等一下再試試看")})}
+function seatLabel(){$("seatBtn").style.display=hasDB?"":"none";$("seatBtn").textContent=st.seat?"🪑 "+st.seat+" 號":"🪑 選座號";$("handIn").style.display=hasDB?"":"none"}
+function openSeat(){const g=$("seatGrid");g.innerHTML="";g.style.display="grid";$("seatAsk").style.display="none";$("seatQ").textContent="你是幾號？";$("seatSub").textContent="點一下自己的座號，老師才知道這是誰的信。";
+ for(let i=1;i<=seatN;i++){const b=document.createElement("button");b.textContent=i;b.style.cssText="height:64px;border-radius:16px;border:2px solid "+(st.seat===i?"var(--g)":"#d9e2dc")+";background:"+(st.seat===i?"#e3f3ea":"#fff")+";font:inherit;font-size:26px;font-weight:800;cursor:pointer";b.onclick=()=>pickSeat(i);g.appendChild(b)}
+ $("seatOv").style.display="flex"}
+function pickSeat(i){const had=st.started&&(st.chat||[]).length>1,old=st.seat;
+ if(had&&old!==i){$("seatGrid").style.display="none";$("seatAsk").style.display="flex";$("seatQ").textContent=i+" 號，這台平板上已經有寫到一半的內容";$("seatSub").textContent="是你自己寫的嗎？";
+  $("seatKeep").onclick=()=>{st.seat=i;lastSent="";save();seatLabel();$("seatOv").style.display="none";queueSync(true)};
+  $("seatNew").onclick=()=>{try{localStorage.setItem(K,JSON.stringify({seat:i}))}catch(e){}location.reload()};return}
+ st.seat=i;save();seatLabel();$("seatOv").style.display="none";queueSync(true)}
+$("seatBtn").onclick=openSeat;
+$("handIn").onclick=()=>{if(!st.seat){openSeat();return}clearTimeout(syncT);doSync(true)};
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&hasDB&&st.seat){clearTimeout(syncT);doSync()}});
+post("/class/info",{code:CLS}).then(j=>{if(!j.ok)return;hasDB=true;seatN=j.seats||30;if(st.seat>seatN)st.seat=0;seatLabel();if(!st.seat)openSeat();else queueSync()}).catch(()=>{});
 
 drawChips();render();renderP0();go(0);
 if(st.started&&!st.chat.length)askAI();

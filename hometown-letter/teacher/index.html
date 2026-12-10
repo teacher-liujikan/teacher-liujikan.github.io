@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>作文學伴｜老師後台</title>
+<style>
+:root{--g:#2f8f63;--g2:#e6f4ec;--ink:#26332d;--mut:#6b7a72;--line:#dfe7e2;--bg:#f6f8f5;--o:#d9822b;--o2:#fdf1e2;--r:#c8506a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 20px;background:#fff;border-bottom:1px solid var(--line)}
+header h1{font-size:20px;margin:0;margin-right:auto}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:700}
+.btn.p{background:var(--g);border-color:var(--g);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.login{max-width:440px;margin:6vh auto 0}
+.login h2{margin:0 0 4px;font-size:22px}
+.login label{display:block;font-weight:700;margin:14px 0 4px}
+.login input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:17px}
+.tabs{display:flex;gap:8px;margin:12px 0 0}
+.tabs button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:700;cursor:pointer}
+.tabs button.on{background:var(--g2);border-color:var(--g);color:var(--g)}
+.err{color:var(--r);font-weight:700;min-height:1.6em;margin-top:8px}
+.note{color:var(--mut);font-size:14px}
+.seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin:12px 0 16px}
+.seat{border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 4px;text-align:center;cursor:pointer;line-height:1.25}
+.seat b{display:block;font-size:21px}
+.seat small{font-size:12px;color:var(--mut)}
+.seat.has{border-color:#b9d9c7;background:var(--g2)}
+.seat.part{border-color:#efd3ad;background:var(--o2)}
+.seat.cm small{color:var(--g);font-weight:700}
+.seat.on{outline:3px solid var(--g);outline-offset:1px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;border:2px solid var(--line);vertical-align:-1px;margin-right:4px}
+.two{display:grid;grid-template-columns:1.05fr 1fr;gap:16px;align-items:start}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+h3{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.letter{white-space:pre-wrap;font-size:17px;line-height:1.95;background:#fffdf6;border:1px solid #eee3c6;border-radius:12px;padding:14px 16px}
+.letter mark{background:#ffe2e2;color:var(--r);border-radius:4px;padding:0 2px}
+textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical;line-height:1.7}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.log{max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px 2px}
+.m{max-width:86%;padding:7px 11px;border-radius:12px;font-size:15px;line-height:1.55;white-space:pre-wrap}
+.m.t{background:#f0f3f1;align-self:flex-start}
+.m.u{background:var(--g2);align-self:flex-end}
+.stat{font-size:14px;color:var(--mut)}
+.pill{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--o2);color:var(--o)}
+.linkbox{font-family:ui-monospace,monospace;font-size:13px;background:#f0f3f1;border-radius:8px;padding:6px 10px;word-break:break-all}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+ <h1>📮 作文學伴｜老師後台</h1>
+ <span id="who" class="stat"></span>
+ <button class="btn" id="reload" hidden>重新整理</button>
+ <button class="btn" id="logout" hidden>登出</button>
+</header>
+<div class="wrap">
+
+ <div class="card login" id="loginView">
+  <h2>老師登入</h2>
+  <div class="note">學生只會留下座號，後台不會有姓名和校名。</div>
+  <div class="tabs"><button id="tabIn" class="on">我有班級代號</button><button id="tabNew">建立新班級</button></div>
+  <div id="inBox">
+   <label for="code">班級代號</label><input id="code" autocomplete="username" maxlength="12" placeholder="6 碼英數">
+   <label for="pw">密碼</label><input id="pw" type="password" autocomplete="current-password" maxlength="60">
+   <div class="row"><button class="btn p" id="doLogin">登入</button></div>
+  </div>
+  <div id="newBox" hidden>
+   <label for="npw">自己設一組密碼（至少 4 個字）</label><input id="npw" type="password" autocomplete="new-password" maxlength="60">
+   <label for="nseats">班上最大的座號</label><input id="nseats" type="number" min="1" max="45" value="30">
+   <div class="row"><button class="btn p" id="doCreate">建立班級</button></div>
+   <div class="note" style="margin-top:8px">建立後會得到一組班級代號，請記下來；密碼忘記了沒辦法找回。</div>
+  </div>
+  <div class="err" id="err"></div>
+ </div>
+
+ <div id="mainView" hidden>
+  <div class="card">
+   <h3>全班狀況 <span class="stat" id="sum"></span>
+    <button class="btn p" id="allBtn" style="margin-left:auto">✨ 全班一次產生評語</button>
+    <button class="btn" id="copyAll">複製全班評語</button></h3>
+   <div class="seats" id="seats"></div>
+   <div class="legend"><span><i style="background:var(--g2);border-color:#b9d9c7"></i>信寫完了</span><span><i style="background:var(--o2);border-color:#efd3ad"></i>還有空格</span><span><i></i>還沒有資料</span><span>✓ 已有評語</span></div>
+   <div class="note" id="linkNote" style="margin-top:10px"></div>
+  </div>
+
+  <div class="two" id="detail" hidden style="margin-top:16px">
+   <div class="card">
+    <h3><span id="dTitle"></span><span class="pill" id="dPart" hidden>還有空格沒填</span><span class="stat" id="dTime" style="margin-left:auto"></span></h3>
+    <div class="letter" id="dLetter"></div>
+    <h3 style="margin-top:18px">💬 和小伴老師的問答紀錄 <span class="stat" id="dCount"></span></h3>
+    <div class="log" id="dLog"></div>
+   </div>
+   <div class="card">
+    <h3>🌟 給學生的鼓勵評語</h3>
+    <textarea id="praise" rows="5" placeholder="按下面的「AI 幫我寫」，或自己寫"></textarea>
+    <div class="row"><button class="btn" id="cpPraise">複製</button></div>
+    <h3 style="margin-top:18px">📝 給老師的批改建議 <span class="stat">（只有老師看得到）</span></h3>
+    <textarea id="advice" rows="6"></textarea>
+    <div class="row">
+     <button class="btn p" id="aiBtn">✨ AI 幫我寫</button>
+     <button class="btn" id="saveBtn">儲存我改的</button>
+     <span class="stat" id="msg"></span>
+     <button class="btn" id="clearBtn" style="margin-left:auto;color:var(--r)">清除這個座號</button>
+    </div>
+    <div class="note" style="margin-top:10px">AI 的評語是草稿，請老師看過再用。批改建議是提醒老師留意的地方，不一定都對。</div>
+   </div>
+  </div>
+ </div>
+</div>
+<script>
+const BASE="https://hometown-buddy.tina12345920.workers.dev";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const post=(path,b)=>fetch(BASE+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>r.json());
+const ERR={bad_login:"班級代號或密碼不對。",short_password:"密碼至少要 4 個字。",no_db:"後台資料庫還沒接好，請稍後再試。",not_found:"後台功能還沒開通，請稍後再試。",no_letter:"這個座號還沒有信。",ai_format:"AI 回的格式怪怪的，請再按一次。",full:"班級數量已滿。"};
+const why=j=>ERR[j&&j.error]||(j&&j.error&&j.error.startsWith("ai_")?"AI 暫時沒有回應，請再試一次。":"連不上後台，請檢查網路後再試。");
+let cred=null,data=null,cur=0,busyAll=false;
+try{cred=JSON.parse(sessionStorage.getItem("hb-teacher")||"null")}catch(e){}
+
+function tab(n){$("tabIn").classList.toggle("on",!n);$("tabNew").classList.toggle("on",n);$("inBox").hidden=n;$("newBox").hidden=!n;$("err").textContent=""}
+$("tabIn").onclick=()=>tab(false);$("tabNew").onclick=()=>tab(true);
+$("doLogin").onclick=()=>{cred={code:$("code").value.trim().toUpperCase(),password:$("pw").value};load(true)};
+$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")$("doLogin").click()});
+$("doCreate").onclick=()=>{const pw=$("npw").value;$("err").textContent="";
+ post("/class/create",{password:pw,seats:$("nseats").value}).then(j=>{if(!j.ok){$("err").textContent=why(j);return}cred={code:j.code,password:pw};load(true)}).catch(()=>{$("err").textContent=why()})};
+$("logout").onclick=()=>{cred=null;data=null;try{sessionStorage.removeItem("hb-teacher")}catch(e){}show()};
+$("reload").onclick=()=>load();
+
+function load(first){if(!cred)return show();
+ return post("/teacher/list",cred).then(j=>{if(!j.ok){if(first||j.error==="bad_login"){$("err").textContent=why(j);cred=null;data=null}return show()}
+  data=j;try{sessionStorage.setItem("hb-teacher",JSON.stringify(cred))}catch(e){}show()}).catch(()=>{if(first){$("err").textContent=why();cred=null}show()})}
+const by=n=>data.students.find(s=>s.seat===n);
+const whole=s=>s&&s.letter&&!s.letter.includes("＿＿");
+function show(){const on=!!(cred&&data);$("loginView").hidden=on;$("mainView").hidden=!on;$("logout").hidden=!on;$("reload").hidden=!on;$("who").textContent=on?"班級代號 "+data.code:"";
+ if(!on)return;
+ const g=$("seats");g.innerHTML="";let nL=0,nC=0;
+ for(let i=1;i<=data.seats;i++){const s=by(i),b=document.createElement("button");
+  b.className="seat"+(s&&s.letter?(whole(s)?" has":" part"):"")+(s&&s.praise?" cm":"")+(cur===i?" on":"");
+  if(s&&s.letter)nL++;if(s&&s.praise)nC++;
+  b.innerHTML="<b>"+i+"</b><small>"+(s&&s.praise?"✓ 有評語":s&&s.letter?esc(s.place||"有信"):s?"只有對話":"—")+"</small>";b.onclick=()=>{cur=i;show()};g.appendChild(b)}
+ $("sum").textContent="有信 "+nL+" 人・已有評語 "+nC+" 人";
+ const link="https://teacher-liujikan.github.io/hometown-letter/"+(data.isDefault?"":"?c="+data.code);
+ $("linkNote").innerHTML="學生用的網址：<span class='linkbox'>"+esc(link)+"</span>"+(data.isDefault?"（就是學習單上的 QR code）":"（請把這個網址給你的學生，資料才會進到這個班）");
+ const s=by(cur);$("detail").hidden=!cur;if(!cur)return;
+ $("dTitle").textContent=cur+" 號"+(s&&s.place?"｜"+s.place:"");$("dPart").hidden=!(s&&s.letter&&!whole(s));
+ $("dTime").textContent=s&&s.updated?"最後更新 "+new Date(s.updated).toLocaleString("zh-TW",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):"";
+ $("dLetter").innerHTML=s&&s.letter?esc(s.letter).replace(/＿＿/g,"<mark>＿＿</mark>"):"<span class='stat'>這個座號還沒有信。</span>";
+ let log=[];try{log=JSON.parse((s&&s.chat)||"[]")}catch(e){}
+ const kid=log.filter(m=>m.role==="user");$("dCount").textContent=log.length?"學生說了 "+kid.length+" 次，其中 "+kid.filter(m=>/想不出來/.test(m.content)).length+" 次說想不出來":"";
+ $("dLog").innerHTML=log.length?log.map(m=>"<div class='m "+(m.role==="user"?"u":"t")+"'>"+esc(m.content)+"</div>").join(""):"<span class='stat'>沒有問答紀錄。</span>";
+ if($("praise").dataset.seat!==String(cur)){$("praise").value=(s&&s.praise)||"";$("advice").value=(s&&s.advice)||"";$("praise").dataset.seat=cur;$("msg").textContent=""}
+ $("aiBtn").disabled=!(s&&s.letter)||busyAll;$("saveBtn").disabled=!s;$("clearBtn").disabled=!s;$("allBtn").disabled=busyAll}
+function gen(seat){return post("/teacher/comment",Object.assign({seat},cred)).then(j=>{if(j.ok){const s=by(seat);if(s){s.praise=j.praise;s.advice=j.advice}if(cur===seat){$("praise").value=j.praise;$("advice").value=j.advice}}return j})}
+$("aiBtn").onclick=()=>{const seat=cur;if(($("praise").value||$("advice").value)&&!$("aiBtn").dataset.sure){$("aiBtn").dataset.sure=1;$("aiBtn").textContent="會蓋掉現在的評語，再按一次確定";setTimeout(()=>{delete $("aiBtn").dataset.sure;$("aiBtn").textContent="✨ AI 幫我寫"},4000);return}
+ delete $("aiBtn").dataset.sure;$("aiBtn").textContent="✨ AI 幫我寫";$("aiBtn").disabled=true;$("msg").textContent="AI 正在讀信…";
+ gen(seat).then(j=>{$("msg").textContent=j.ok?"寫好了，請看一下。":why(j)}).catch(()=>{$("msg").textContent=why()}).finally(()=>show())};
+$("saveBtn").onclick=()=>{const seat=cur,p=$("praise").value,a=$("advice").value;post("/teacher/saveComment",Object.assign({seat,praise:p,advice:a},cred)).then(j=>{if(j.ok){const s=by(seat);if(s){s.praise=p;s.advice=a}$("msg").textContent="已儲存。";show()}else $("msg").textContent=why(j)}).catch(()=>{$("msg").textContent=why()})};
+$("clearBtn").onclick=()=>{const b=$("clearBtn"),seat=cur;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="會刪掉 "+seat+" 號的信、對話和評語，再按一次確定";setTimeout(()=>{delete b.dataset.sure;b.textContent="清除這個座號"},4000);return}
+ delete b.dataset.sure;b.textContent="清除這個座號";post("/teacher/clear",Object.assign({seat},cred)).then(j=>{if(j.ok){data.students=data.students.filter(s=>s.seat!==seat);$("praise").dataset.seat="";show()}})};
+async function copy(t,el){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}const o=el.textContent;el.textContent="已複製";setTimeout(()=>el.textContent=o,1200)}
+$("cpPraise").onclick=()=>copy($("praise").value,$("cpPraise"));
+$("copyAll").onclick=()=>copy(data.students.filter(s=>s.praise).map(s=>s.seat+" 號\t"+s.praise.replace(/\s*\n\s*/g," ")).join("\n"),$("copyAll"));
+$("allBtn").onclick=async()=>{const todo=data.students.filter(s=>s.letter&&!s.praise);if(!todo.length){$("sum").textContent="有信的座號都已經有評語了。";return}
+ busyAll=true;show();let ok=0;for(const s of todo){$("allBtn").textContent="產生中 "+(ok+1)+"／"+todo.length+"…";try{const j=await gen(s.seat);if(j.ok)ok++}catch(e){}show()}
+ busyAll=false;$("allBtn").textContent="✨ 全班一次產生評語";show();$("sum").textContent+="・剛剛寫好 "+ok+" 人"};
+if(cred)load();else show();
+</script>
+</body>
+</html>

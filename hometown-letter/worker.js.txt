@@ -56,6 +56,88 @@ function json(obj, status, origin) {
 }
 const clip = (s, n) => String(s == null ? "" : s).slice(0, n);
 
+// ---------- 老師後台：班級、學生的信與對話、AI 評語（資料庫 D1，綁定名稱 DB） ----------
+const hex = (buf) => [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, "0")).join("");
+async function sha(t) { return hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t))); }
+function rnd(n, abc) { const a = crypto.getRandomValues(new Uint8Array(n)); return [...a].map((x) => abc[x % abc.length]).join(""); }
+async function findClass(env, code) {
+  code = clip(code, 12).trim().toUpperCase();
+  return code
+    ? await env.DB.prepare("SELECT * FROM classes WHERE code=?").bind(code).first()
+    : await env.DB.prepare("SELECT * FROM classes WHERE is_default=1").first();
+}
+async function auth(env, b) {
+  const c = await findClass(env, b.code || "-");
+  if (!c || (await sha(c.salt + clip(b.password, 60))) !== c.pwhash) throw new Error("bad_login");
+  return c;
+}
+const COMMENT_SYS = "你是國小三年級導師的批改助手。學生照固定句型，寫了一封向別校小朋友介紹家鄉的信。請只輸出一個 JSON 物件，不要其他文字：{\"praise\":\"…\",\"advice\":\"…\"}。praise 是給學生看的鼓勵評語：2～3 句、70 字以內，用三年級看得懂的話，一定要引用信裡一個他寫得好的詞句並說好在哪裡，最後給一句溫暖的鼓勵；不要打分數，不要只說「很棒」。advice 是只給老師看的批改建議：2～3 點，每點一行、以「・」開頭、30 字以內，指出語句不通順、錯字、比喻不合理、內容和景物不合、空格沒填好等需要老師確認的地方；真的沒有問題就寫可以肯定之處。可以參考對話紀錄，說明他是自己想的多，還是多半點選選項。全部用繁體中文。信裡的「○○」是隱去的姓名和校名，不算缺漏。";
+async function api(path, b, env) {
+  if (!env.DB) return { error: "no_db" };
+  const now = new Date().toISOString();
+  if (path === "/class/create") {
+    const pw = clip(b.password, 60);
+    if (pw.length < 4) return { error: "short_password" };
+    const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM classes").first();
+    if (n.n >= 300) return { error: "full" };
+    const code = rnd(6, "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"), salt = rnd(12, "abcdefghijklmnopqrstuvwxyz0123456789");
+    const seats = Math.min(45, Math.max(1, parseInt(b.seats, 10) || 30));
+    await env.DB.prepare("INSERT INTO classes (code,salt,pwhash,seats,is_default,created) VALUES (?,?,?,?,?,?)")
+      .bind(code, salt, await sha(salt + pw), seats, n.n === 0 ? 1 : 0, now).run();
+    return { ok: true, code, seats, isDefault: n.n === 0 };
+  }
+  if (path === "/class/info") {
+    const c = await findClass(env, b.code);
+    return c ? { ok: true, code: c.code, seats: c.seats } : { error: "no_class" };
+  }
+  if (path === "/student/save") {
+    const c = await findClass(env, b.code);
+    if (!c) return { error: "no_class" };
+    const seat = parseInt(b.seat, 10);
+    if (!(seat >= 1 && seat <= c.seats)) return { error: "bad_seat" };
+    const letter = clip(b.letter, 1500), chat = clip(b.chat, 14000), place = clip(b.place, 20);
+    await env.DB.prepare("INSERT INTO students (code,seat,place,letter,chat,updated) VALUES (?,?,?,?,?,?) ON CONFLICT(code,seat) DO UPDATE SET place=excluded.place, letter=CASE WHEN excluded.letter<>'' THEN excluded.letter ELSE students.letter END, chat=CASE WHEN excluded.chat<>'' THEN excluded.chat ELSE students.chat END, updated=excluded.updated")
+      .bind(c.code, seat, place, letter, chat, now).run();
+    return { ok: true };
+  }
+  if (path.startsWith("/teacher/")) {
+    const c = await auth(env, b);
+    const seat = parseInt(b.seat, 10);
+    if (path === "/teacher/list") {
+      const r = await env.DB.prepare("SELECT seat,place,letter,chat,praise,advice,updated FROM students WHERE code=? ORDER BY seat").bind(c.code).all();
+      return { ok: true, code: c.code, seats: c.seats, isDefault: !!c.is_default, students: r.results || [] };
+    }
+    if (path === "/teacher/saveComment") {
+      await env.DB.prepare("UPDATE students SET praise=?, advice=? WHERE code=? AND seat=?").bind(clip(b.praise, 400), clip(b.advice, 600), c.code, seat).run();
+      return { ok: true };
+    }
+    if (path === "/teacher/clear") {
+      await env.DB.prepare("DELETE FROM students WHERE code=? AND seat=?").bind(c.code, seat).run();
+      return { ok: true };
+    }
+    if (path === "/teacher/comment") {
+      const s = await env.DB.prepare("SELECT * FROM students WHERE code=? AND seat=?").bind(c.code, seat).first();
+      if (!s || !s.letter) return { error: "no_letter" };
+      let talk = "";
+      try { talk = JSON.parse(s.chat || "[]").slice(-40).map((m) => (m.role === "user" ? "學生：" : "學伴：") + m.content).join("\n"); } catch (e) {}
+      const r = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
+        body: JSON.stringify({ model: env.COMMENT_MODEL || env.MODEL || "claude-sonnet-5-5", max_tokens: 2000, system: COMMENT_SYS,
+          messages: [{ role: "user", content: "介紹的景物：" + (s.place || "") + "\n\n【學生的信】\n" + s.letter + "\n\n【和學伴的對話紀錄】\n" + (talk || "（沒有紀錄）") }] }),
+      });
+      if (!r.ok) return { error: "ai_" + r.status, detail: (await r.text()).slice(0, 160) };
+      const txt = ((await r.json()).content || []).filter((x) => x.type === "text").map((x) => x.text).join("");
+      let o = {};
+      try { o = JSON.parse(txt.slice(txt.indexOf("{"), txt.lastIndexOf("}") + 1)); } catch (e) { return { error: "ai_format" }; }
+      const praise = clip(o.praise, 400), advice = clip(o.advice, 600);
+      await env.DB.prepare("UPDATE students SET praise=?, advice=? WHERE code=? AND seat=?").bind(praise, advice, c.code, seat).run();
+      return { ok: true, praise, advice };
+    }
+  }
+  return { error: "not_found" };
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
@@ -68,8 +150,12 @@ export default {
       return new Response("hometown-buddy ok", { status: 200 });
     }
     if (!ok) return new Response("forbidden", { status: 403 });
-    if (request.method !== "POST" || url.pathname !== "/chat") {
-      return json({ error: "not_found" }, 404, origin);
+    if (request.method !== "POST") return json({ error: "not_found" }, 404, origin);
+    if (url.pathname !== "/chat") {
+      let b;
+      try { b = await request.json(); } catch (e) { return json({ error: "bad_json" }, 400, origin); }
+      try { return json(await api(url.pathname, b || {}, env), 200, origin); }
+      catch (e) { return json({ error: String((e && e.message) || e).slice(0, 80) }, 200, origin); }
     }
     if (!env.ANTHROPIC_API_KEY) return json({ error: "no_key" }, 500, origin);
 
