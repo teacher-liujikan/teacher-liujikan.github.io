@@ -410,7 +410,7 @@ function askAI(){if(busy)return;busy=true;offline=false;drawChat();
  let h;
  const selfMsg=st.chat.length&&st.chat[st.chat.length-1].role==="user"&&st.chat[st.chat.length-1].content.startsWith("✏️");
  const revising=st.revise>0&&!selfMsg;
- if(revising)h="小朋友覺得九宮格裡自己寫的某個答案怪怪的或想改，這是很好的檢查，不要說他已經完成、也不要叫他選特色。從他的話判斷是哪一格，問他覺得哪裡怪、想換成什麼，陪他想一個更合適的。他說出新答案時，用 fill 把新語詞填進那一格（這次可以蓋掉舊的），再稱讚他會自己檢查。";
+ if(revising)h="小朋友覺得九宮格裡自己寫的某個答案怪怪的或想改，這是很好的檢查，不要說他已經完成、也不要叫他選特色。從他的話判斷是哪一格，問他覺得哪裡怪、想換成什麼，陪他想一個更合適的。只有他說出「新的答案」時才用 fill 把新語詞填進那一格（可以蓋掉舊的）；他只是說理由時 fill 給空陣列。改好後稱讚他會自己檢查。";
  else if(reviewing&&st.reviews>0&&lastEdit&&selfMsg)h="八格都填好了。小朋友剛把「"+lastEdit.c+"」改成「"+lastEdit.v+"」。只看這一格現在合不合理：合理就稱讚他，請他點一個最喜歡的語詞當特色描述，不要再挑別的格子；還是不合理，才用「」寫出這一格的名稱請他再改。fill 給空陣列。";
  else if(reviewing)h="八格都填好了，現在請你當檢查老師，不要再問新問題。看九宮格每一格的語詞合不合理：是不是「"+st.place+"」真的會有的、有沒有放錯格子、是不是亂寫或看不懂。有不合理的，只挑最需要改的一格，用「」寫出那一格的名稱，溫和的說哪裡怪怪的，請他點那格的鉛筆修改。都合理就稱讚他，請他點一個最喜歡的語詞當特色描述。fill 給空陣列。";
  else if(!nextC)h="八格都填好了，請稱讚他並請他點一個語詞當特色描述。";
@@ -425,7 +425,7 @@ function askAI(){if(busy)return;busy=true;offline=false;drawChat();
  fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({place:st.place,grid:st.grid,messages:msgs}),signal:ctl.signal})
  .then(r=>r.json().then(j=>({ok:r.ok,j})))
  .then(({ok,j})=>{if(!ok||!j.say)throw new Error(j.error||"err");
-  (j.fill||[]).forEach(f=>{if(!CELLS.includes(f.cell))return;if(!st.grid[f.cell])setCell(f.cell,f.text,true);else if(revising&&f.text.trim()!==st.grid[f.cell]){setCell(f.cell,f.text,true);st.revise=0;if(st.warn===f.cell)st.warn=""}});if(revising&&st.revise>0)st.revise--;
+  (j.fill||[]).forEach(f=>{if(!CELLS.includes(f.cell))return;if(!st.grid[f.cell])setCell(f.cell,f.text,true);else if(revising&&f.text.trim()!==st.grid[f.cell]){setCell(f.cell,f.text,true);st.revise=Math.max(st.revise,3);if(st.warn===f.cell)st.warn=""}});if(revising&&st.revise>0)st.revise--;
   st.chat.push({role:"assistant",content:j.say});st.choices=j.choices||[];st.choices.forEach(c=>{if(!st.used.includes(c))st.used.push(c)});st.used=st.used.slice(-30);st.skip=st.skip.filter(c=>!st.grid[c]);if(reviewing&&!revising){st.reviews=(st.reviews||0)+1;st.warn=CELLS.find(c=>j.say.includes("「"+c+"」"))||"";if(!st.warn)st.reviews=3}if(st.chat.length>80)st.chat=st.chat.slice(-80);})
  .catch(()=>{offline=true})
  .finally(()=>{clearTimeout(tm);busy=false;lastEdit=null;save();renderP0();render();if(!offline&&st.started&&CELLS.every(c=>st.grid[c])&&!(st.reviews>0))askAI()});}
