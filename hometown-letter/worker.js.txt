@@ -4,10 +4,9 @@
 
 const ALLOWED_ORIGINS = ["https://teacher-liujikan.github.io"];
 const CELLS = ["看到", "聽到", "聞到", "顏色", "摸起來", "做什麼", "心情", "像什麼"];
-const PROMPT_URL = "https://teacher-liujikan.github.io/hometown-letter/prompt.txt"; // 引導語放在網站上，改引導方式不用重貼後台
 const ORDER = ["看到", "顏色", "聽到", "聞到", "摸起來", "做什麼", "心情", "像什麼"];
 const MAX_TURNS = 60;      // 一次對話最多帶多少則訊息
-const MAX_CHARS = 200;     // 學生每則訊息最多幾個字
+const MAX_CHARS = 400;     // 學生每則訊息最多幾個字
 
 const SYSTEM = "你是「小伴老師」，陪臺灣國小三年級的小朋友用九宮格聯想法為作文〈我的家鄉〉收集語詞：看到、顏色、聽到、聞到、摸起來、做什麼、心情、像什麼。一次只問一個具體的問題，40 個字以內，只用繁體中文。一格有答案就換下一格；只用小朋友自己的話填格子，不替他回答；不問個人資料；只聊這個任務。每次都必須呼叫 respond 工具回覆。";
 
@@ -93,17 +92,14 @@ export default {
     while (messages.length && messages[0].role !== "user") messages.shift();
     if (!messages.length) messages = [{ role: "user", content: "（小朋友剛選好景物，請開始引導。）" }];
 
-    let base = SYSTEM;
-    try {
-      const pr = await fetch(PROMPT_URL, { cf: { cacheTtl: 60, cacheEverything: true } });
-      if (pr.ok) { const t = await pr.text(); if (t.length > 200 && t.includes("respond")) base = t; }
-    } catch (e) {}
+    const base = SYSTEM;
     const filled = ORDER.map((c) => `${c}：${grid[c] || "（還沒填）"}`).join("\n");
     const nextCell = ORDER.find((c) => !grid[c]) || "（八格都填好了）";
     const system = `${base}\n\n【目前狀況】\n中間的景物：${place}\n九宮格：\n${filled}\n下一格要問：${nextCell}`;
 
     const models = [env.MODEL || "claude-haiku-5-5", "claude-haiku-4-5"];
     let lastErr = "upstream";
+    const detail = [];
     for (const model of models) {
       let r;
       try {
@@ -116,14 +112,15 @@ export default {
           },
           body: JSON.stringify({
             model,
-            max_tokens: 400,
+            max_tokens: 1500,
             system,
             tools: [TOOL],
-            tool_choice: { type: "tool", name: "respond" },
+            tool_choice: { type: "auto" },
             messages,
           }),
         });
       } catch (e) { lastErr = "network"; continue; }
+      if (!r.ok) { try { detail.push(model + " " + r.status + " " + (await r.clone().text()).slice(0, 160)); } catch (e) {} }
       if (r.status === 404) { lastErr = "model_not_found"; continue; }
       if (!r.ok) {
         lastErr = r.status === 401 ? "bad_key" : r.status === 429 ? "busy" : r.status === 400 ? "bad_request" : "upstream_" + r.status;
@@ -132,18 +129,19 @@ export default {
       }
       const data = await r.json();
       const block = (data.content || []).find((b) => b.type === "tool_use");
-      if (!block || !block.input) { lastErr = "no_reply"; continue; }
-      const out = block.input;
+      const txt = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
+      if ((!block || !block.input) && !txt) { lastErr = "no_reply"; detail.push(model + " no_reply " + data.stop_reason); continue; }
+      const out = block && block.input ? block.input : { say: txt, fill: [], choices: [] };
       const fill = (Array.isArray(out.fill) ? out.fill : [])
-        .filter((f) => f && CELLS.includes(f.cell) && !grid[f.cell] && typeof f.text === "string" && f.text.trim())
+        .filter((f) => f && CELLS.includes(f.cell) && typeof f.text === "string" && f.text.trim())
         .filter((f, i, arr) => arr.findIndex((g) => g.cell === f.cell) === i)
         .map((f) => ({ cell: f.cell, text: clip(f.text.trim(), 14) }));
       const choices = (Array.isArray(out.choices) ? out.choices : [])
         .filter((c) => typeof c === "string" && c.trim())
         .slice(0, 3)
         .map((c) => clip(c.trim(), 12));
-      return json({ say: clip(out.say, 200), fill, choices }, 200, origin);
+      return json({ say: clip(out.say || txt, 200), fill, choices, model, detail }, 200, origin);
     }
-    return json({ error: lastErr }, 502, origin);
+    return json({ error: lastErr, detail }, 502, origin);
   },
 };
