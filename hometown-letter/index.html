@@ -327,7 +327,7 @@ const RULES=[
 "（規則二）小朋友的回答如果屬於別的格子，就把它填進那一格、稱讚一句，再問下一個空格，不要叫他回到原本的問題。一則回答可以同時填好幾格。已經有答案的格子不要重填。",
 "（規則三）填進格子的語詞只能用小朋友自己說的話，可以改錯字、把注音換成國字，但不可以加上他沒說的形容。他說「大樹」就填「大樹」。",
 "（規則四）小朋友說想不出來時，照最後提示寫的方式換新的提示：每一次的問法和選項都要和之前不一樣，不可以重複問過的問題和給過的選項。太籠統的回答最多追問一次，之後就整理進格子往下走。提示說先跳過的格子就不要再問。",
-"（規則五）小朋友想聊別的或想玩遊戲：溫和的說「我們先把九宮格完成」，然後繼續問下一格，不要答應別的事。choices 是幫他想的方向，不要放「不知道」這類選項。"];
+"（規則五）小朋友想聊別的或想玩遊戲：溫和的說「我們先把九宮格完成」，然後繼續問下一格，不要答應別的事。choices 是幫他想的語詞，不要放「不知道、不記得、沒有、聞不出來」這類選項。只有提示說跳過時才可以跳過格子。"];
 let busy=false,offline=false,editing="";
 function startPlace(p){p=(p||"").trim();if(!p){toast("先寫一個地方吧！");return}
  if(st.place!==p){st.place=p;st.grid={};st.chat=[];st.choices=[];st.stuck={};st.skip=[];st.used=[];st.feat="";st.img="";st.side="";}
@@ -368,6 +368,8 @@ function renderP0(){$("pickView").style.display=st.started?"none":"";$("chatView
  if(st.started){drawGrid();drawChat()}}
 const ORDER=["看到","顏色","聽到","聞到","摸起來","做什麼","心情","像什麼"];
 let justSkipped="";
+const PAIR={"看到":"是大大的東西，還是小小的東西？","顏色":"是亮亮的顏色，還是深深的顏色？","聽到":"是大聲的，還是小聲的？","聞到":"是香香的，還是淡淡的？","摸起來":"是軟軟的，還是硬硬的？","做什麼":"是用腳玩（走、跑、騎車），還是用手玩（摘、拿、吃）？","心情":"是很興奮的開心，還是很放鬆的舒服？","像什麼":"它的形狀是圓圓的、長長的，還是尖尖的？"};
+const STEM={"看到":"我看到＿＿","顏色":"那裡有＿＿色的東西","聽到":"我聽到＿＿的聲音","聞到":"我聞到＿＿的味道","摸起來":"它摸起來＿＿的","做什麼":"我在那裡＿＿","心情":"我覺得好＿＿","像什麼":"它看起來像＿＿"};
 function target(){return ORDER.find(c=>!st.grid[c]&&!st.skip.includes(c))||ORDER.find(c=>!st.grid[c])||""}
 function sendMsg(t){t=(t||"").trim().slice(0,100);if(!t||busy)return;$("chatIn").value="";justSkipped="";
  if(/想不出來|想不到|不知道|不會|不曉得|沒想法|沒有想法|不確定/.test(t)){const c=target();if(c){st.stuck[c]=(st.stuck[c]||0)+1;
@@ -381,9 +383,9 @@ function askAI(){if(busy)return;busy=true;offline=false;drawChat();
  if(!nextC)h="八格都填好了，請稱讚他並請他點一個語詞當特色描述。";
  else{h="還沒填的格子有「"+ORDER.filter(c=>!st.grid[c]).join("、")+"」。";
   if(justSkipped)h+="「"+justSkipped+"」先跳過，跟他說這格等一下再想，現在不要再問它，改問「"+nextC+"」。";
-  else if(n===1)h+="小朋友對「"+nextC+"」第 1 次說想不出來：把問題變得更小、更具體，問一樣他在那裡一定碰過的東西，choices 給三個新的方向。";
-  else if(n===2)h+="小朋友對「"+nextC+"」第 2 次說想不出來：換一個完全不同的角度（換一個時間、位置，或和誰一起去的時候），choices 給三個沒給過的新選項。";
-  else if(n>=3)h+="小朋友對「"+nextC+"」第 3 次說想不出來：不要再問問題，給他一個句子開頭讓他接（例如「我"+(nextC==="像什麼"?"覺得它像":nextC)+"＿＿」），choices 給三個可以直接接上的新語詞。";
+  else if(n===1)h+="小朋友對「"+nextC+"」第 1 次說想不出來。繼續問「"+nextC+"」，不要跳過：把問題變小，只問"+st.place+"裡一樣他一定看過或碰過的東西。choices 給三個新的具體語詞。";
+  else if(n===2)h+="小朋友對「"+nextC+"」第 2 次說想不出來。繼續問「"+nextC+"」，不要跳過：這次改用二選一的問法問他：「"+PAIR[nextC]+"」choices 給這幾個選項。";
+  else if(n>=3)h+="小朋友對「"+nextC+"」第 3 次說想不出來。繼續問「"+nextC+"」，不要跳過也不要再問問題：請他接這個句子「"+STEM[nextC]+"」，choices 給三個沒給過、可以直接填進空格的語詞。";
   else h+="下一格請問「"+nextC+"」。"+(st.skip.includes(nextC)?"這格剛才跳過，現在回來想，請用新的問法。":"");}
  msgs.push({role:"user",content:"（提示："+h+"）"});
  const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),25000);
