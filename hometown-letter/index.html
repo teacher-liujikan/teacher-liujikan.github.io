@@ -356,7 +356,7 @@ function drawGrid(){const n=$("nine");n.innerHTML="";
 function openEdit(c){editing=c;$("editbar").classList.add("on");$("editLab").textContent=ICON[c]+" "+c;$("editIn").value=st.grid[c]||"";$("editIn").focus()}
 function closeEdit(ok){let told=false;
  if(ok&&editing){const c=editing,old=st.grid[c]||"";setCell(c,$("editIn").value,true);const now=st.grid[c]||"";
-  if(now&&now!==old){st.stuck[c]=0;st.skip=st.skip.filter(x=>x!==c);justSkipped="";if(st.warn===c)st.warn="";if(st.reviews>=3)st.reviews=2;
+  if(now&&now!==old){st.stuck[c]=0;st.skip=st.skip.filter(x=>x!==c);justSkipped="";if(st.warn===c)st.warn="";if(st.reviews>=3)st.reviews=2;lastEdit={c:c,v:now};
    st.chat.push({role:"user",content:"✏️ 我自己在「"+c+"」這一格寫了「"+now+"」。"});st.choices=[];told=true}
   save()}
  editing="";$("editbar").classList.remove("on");drawGrid();render();
@@ -376,7 +376,7 @@ function drawChat(){const m=$("msgs");m.innerHTML="";
 function renderP0(){$("pickView").style.display=st.started?"none":"";$("chatView").style.display=st.started?"":"none";$("gridView").style.display=st.started?"":"none";
  if(st.started){drawGrid();drawChat()}}
 const ORDER=["看到","顏色","聽到","聞到","摸起來","做什麼","心情","像什麼"];
-let justSkipped="";
+let justSkipped="",lastEdit=null;
 const KNOW={
 "善化牛墟":"善化牛墟是很老的傳統市集，以前在這裡買賣牛，現在有一攤一攤的攤子賣小吃、農具、衣服、玩具和雜貨，人很多，叫賣聲很熱鬧。",
 "胡麻田":"善化出產胡麻（芝麻）。胡麻長得比小朋友高，葉子綠綠的，開白色或淡紫色像小喇叭的花，會結一節一節的胡麻莢；收成時割下來綁成一束束曬乾，敲一敲胡麻粒就掉出來，可以做成香香的麻油。",
@@ -407,14 +407,16 @@ function askAI(){if(busy)return;busy=true;offline=false;drawChat();
  if(KNOW[st.place])msgs.splice(RULES.length,0,{role:"user",content:"（背景知識，問問題和給選項時請用這些真的會在那裡遇到的東西，不要亂編）"+KNOW[st.place]});
  if(st.used.length)msgs.push({role:"user",content:"（提示：已經給過的選項有「"+st.used.slice(-14).join("、")+"」。之後的問題和 choices 都不要重複這些，要換新的。）"});
  let h;
- if(reviewing)h="八格都填好了，現在請你當檢查老師，不要再問新問題。看九宮格每一格的語詞合不合理：是不是「"+st.place+"」真的會有的、有沒有放錯格子、是不是亂寫或看不懂。有不合理的，只挑最需要改的一格，用「」寫出那一格的名稱，溫和的說哪裡怪怪的，請他點那格的鉛筆修改。都合理就稱讚他，請他點一個最喜歡的語詞當特色描述。fill 給空陣列。";
+ const selfMsg=st.chat.length&&st.chat[st.chat.length-1].role==="user"&&st.chat[st.chat.length-1].content.startsWith("✏️");
+ if(reviewing&&st.reviews>0&&lastEdit&&selfMsg)h="八格都填好了。小朋友剛把「"+lastEdit.c+"」改成「"+lastEdit.v+"」。只看這一格現在合不合理：合理就稱讚他，請他點一個最喜歡的語詞當特色描述，不要再挑別的格子；還是不合理，才用「」寫出這一格的名稱請他再改。fill 給空陣列。";
+ else if(reviewing)h="八格都填好了，現在請你當檢查老師，不要再問新問題。看九宮格每一格的語詞合不合理：是不是「"+st.place+"」真的會有的、有沒有放錯格子、是不是亂寫或看不懂。有不合理的，只挑最需要改的一格，用「」寫出那一格的名稱，溫和的說哪裡怪怪的，請他點那格的鉛筆修改。都合理就稱讚他，請他點一個最喜歡的語詞當特色描述。fill 給空陣列。";
  else if(!nextC)h="八格都填好了，請稱讚他並請他點一個語詞當特色描述。";
  else{h="還沒填的格子有「"+ORDER.filter(c=>!st.grid[c]).join("、")+"」。";
   if(justSkipped)h+="「"+justSkipped+"」先跳過，跟他說這格等一下再想，現在不要再問它，改問「"+nextC+"」。";
   else if(n===1)h+="小朋友對「"+nextC+"」第 1 次說想不出來。繼續問「"+nextC+"」，不要跳過：把問題變小，只問"+st.place+"裡一樣他一定看過或碰過的東西。choices 給三個新的具體語詞。";
   else if(n===2)h+="小朋友對「"+nextC+"」第 2 次說想不出來。繼續問「"+nextC+"」，不要跳過：這次改用二選一的問法問他：「"+PAIR[nextC]+"」choices 給這幾個選項。";
   else if(n>=3)h+="小朋友對「"+nextC+"」第 3 次說想不出來。繼續問「"+nextC+"」，不要跳過也不要再問問題：請他接這個句子「"+STEM[nextC]+"」，choices 給三個沒給過、可以直接填進空格的語詞。";
-  else h+="下一格請問「"+nextC+"」。"+(st.skip.includes(nextC)?"這格剛才跳過，現在回來想，請用新的問法。":"");}
+  else h+=(selfMsg?"先看他自己寫的那一格合不合理：合理就稱讚他自己想到；如果不像「"+st.place+"」會有的或放錯格子，溫和的說哪裡怪，請他再點鉛筆改。然後":"")+"下一格請問「"+nextC+"」。"+(st.skip.includes(nextC)?"這格剛才跳過，現在回來想，請用新的問法。":"");}
  msgs.push({role:"user",content:"（提示："+h+"）"});
  const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),25000);
  fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({place:st.place,grid:st.grid,messages:msgs}),signal:ctl.signal})
@@ -423,7 +425,7 @@ function askAI(){if(busy)return;busy=true;offline=false;drawChat();
   (j.fill||[]).forEach(f=>{if(CELLS.includes(f.cell)&&!st.grid[f.cell])setCell(f.cell,f.text,true)});
   st.chat.push({role:"assistant",content:j.say});st.choices=j.choices||[];st.choices.forEach(c=>{if(!st.used.includes(c))st.used.push(c)});st.used=st.used.slice(-30);st.skip=st.skip.filter(c=>!st.grid[c]);if(reviewing){st.reviews=(st.reviews||0)+1;st.warn=CELLS.find(c=>j.say.includes("「"+c+"」"))||"";if(!st.warn)st.reviews=3}if(st.chat.length>80)st.chat=st.chat.slice(-80);})
  .catch(()=>{offline=true})
- .finally(()=>{clearTimeout(tm);busy=false;save();renderP0();render();if(!offline&&st.started&&CELLS.every(c=>st.grid[c])&&!(st.reviews>0))askAI()});}
+ .finally(()=>{clearTimeout(tm);busy=false;lastEdit=null;save();renderP0();render();if(!offline&&st.started&&CELLS.every(c=>st.grid[c])&&!(st.reviews>0))askAI()});}
 $("send").onclick=()=>sendMsg($("chatIn").value);
 $("chatIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)sendMsg($("chatIn").value)});
 (function(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const mic=$("mic");if(!SR){mic.style.display="none";return}
