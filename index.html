@@ -13,7 +13,7 @@
 <style>
 /* 集郵冊版：整個網站是一本安靜的集郵冊。米色紙張、淡格線，只有郵票有顏色。
    一個作品＝一枚郵票（齒孔紙邊＋作品真實畫面）＋下面一張打字機風格的目錄小卡。
-   首頁：最新在上、可切科目；單篇介紹文網址是 #/p/作品代號。
+   首頁：一個科目一個資料夾，點進去才看到裡面的郵票（網址 #/c/科目，全部是 #/all）；單篇介紹文網址是 #/p/作品代號。
    新增作品：在下方 POSTS 加一筆，並把畫面截圖存成 stamps/作品代號.jpg（沒有截圖會先顯示科目色塊和大字）。 */
 :root{
   --bg:#F2EDE1; --card:#FAF7EF; --ink:#22201C; --ink2:#6E685C; --line:#D8D1C0; --soft:#E9E3D4;
@@ -59,6 +59,32 @@ h1,h2,h3,p{margin:0}
 .tab sup{font-family:var(--mono);font-weight:400;font-size:11px;margin-left:3px}
 .tab:hover{color:var(--ink)}
 .tab[aria-current="true"]{color:var(--ink);border-color:var(--accent)}
+
+/* 資料夾：一個科目一個，點進去選作品 */
+.sec{font-family:var(--serif);font-weight:900;font-size:26px;display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap}
+.folders{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 26px}
+@media (max-width:960px){.folders{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.folders{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 16px}}
+.fd{position:relative;display:block;aspect-ratio:4/3.3;container-type:inline-size;color:#22201C;filter:drop-shadow(0 1px 1px rgba(40,30,10,.25)) drop-shadow(0 8px 14px rgba(40,30,10,.16));transition:transform .25s;-webkit-tap-highlight-color:transparent}
+.fd-tab{position:absolute;left:0;top:0;width:58%;height:15%;background:var(--cx);color:#fff;border-radius:8px 0 0 0;clip-path:polygon(0 0,84% 0,100% 100%,0 100%);display:flex;align-items:center;gap:.3em;padding-left:7%;font-size:12px;font-size:clamp(11px,5.6cqw,14px);letter-spacing:.04em;white-space:nowrap}
+.fd-tab b{font-family:var(--mono);font-weight:500}
+.fd-back{position:absolute;inset:14.5% 0 0 0;background:var(--cx);border-radius:0 8px 8px 8px}
+.fd-p{position:absolute;top:19%;width:50%;aspect-ratio:400/280;object-fit:cover;object-position:center top;border:3px solid #FFFDF6;box-shadow:0 2px 5px rgba(0,0,0,.25);transition:transform .25s}
+.fd-p:nth-of-type(1){left:7%;transform:rotate(-5deg)}
+.fd-p:nth-of-type(2){right:7%;transform:rotate(4deg)}
+.fd-p:nth-of-type(n+3){display:none}
+.fd-front{position:absolute;inset:44% 0 0 0;background:var(--ca);border-radius:3px 3px 8px 8px;box-shadow:0 -1px 0 rgba(255,255,255,.7) inset,0 -3px 6px rgba(0,0,0,.14);padding:0 7% 7%;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;transform-origin:50% 100%;transition:transform .25s}
+.fd-n{font-family:var(--serif);font-weight:900;font-size:22px;font-size:clamp(19px,11cqw,34px);line-height:1.2;color:var(--cx)}
+.fd-s{font-size:13px;color:#4a463e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fd-go{color:#22201C;font-size:12px}
+@container (max-width:210px){.fd-s{display:none}}
+.fd:hover,.fd:focus-visible{transform:translateY(-4px)}
+.fd:hover .fd-p:nth-of-type(1),.fd:focus-visible .fd-p:nth-of-type(1){transform:translateY(-14%) rotate(-7deg)}
+.fd:hover .fd-p:nth-of-type(2),.fd:focus-visible .fd-p:nth-of-type(2){transform:translateY(-14%) rotate(6deg)}
+.fd:hover .fd-front,.fd:focus-visible .fd-front{transform:perspective(500px) rotateX(-14deg)}
+.fd:active{transform:scale(.97)}
+.fh{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.fh h2{font-family:var(--serif);font-weight:900;font-size:clamp(30px,6vw,48px);line-height:1.2}
 
 /* 集郵頁：郵票＋目錄小卡 */
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 34px}
@@ -163,21 +189,34 @@ footer{border-top:1px solid var(--line);padding-top:18px;font-size:13px;color:va
   <div class="top">
     <a class="brand" href="#/">老師媽咪的求生指南</a>
     <nav aria-label="主選單">
-      <a href="#/">所有作品</a>
+      <a href="#/">資料夾</a>
+      <a href="#/all">所有作品</a>
       <a href="#/about">關於我</a>
       <a href="https://www.threads.com/@teacher_liujikan" target="_blank" rel="noopener">Threads ↗</a>
     </nav>
   </div>
 
   <main id="home" style="display:contents">
-    <header class="hero">
+    <header class="hero" id="hero">
       <span class="mono" id="issue"></span>
       <h1>老師媽咪的<em>求生指南</em></h1>
       <p class="lead">生活亂成一鍋粥，我趁熱拿起來喝。<br>製作 AI 工具成癮的老師媽咪，把每個作品收成一枚郵票。</p>
     </header>
 
-    <section class="idx" aria-label="作品">
-      <div class="tabs" id="tabs" role="group" aria-label="依科目篩選"></div>
+    <section class="idx" id="shelf" aria-labelledby="shelf-h">
+      <h2 class="sec" id="shelf-h">作品資料夾<span class="mono">點一個資料夾，進去選作品</span></h2>
+      <div class="folders" id="folders"></div>
+    </section>
+
+    <section class="idx" id="latest" aria-labelledby="latest-h">
+      <h2 class="sec" id="latest-h">最新上架</h2>
+      <div class="grid" id="latestGrid"></div>
+    </section>
+
+    <section class="idx" id="list" aria-labelledby="listH" hidden>
+      <a class="back mono" href="#/">← 回資料夾</a>
+      <div class="fh"><h2 id="listH"></h2><span class="mono" id="listN"></span></div>
+      <div class="tabs" id="tabs" role="group" aria-label="換一個資料夾"></div>
       <div class="grid" id="grid"></div>
     </section>
 
@@ -403,12 +442,24 @@ const item=(p,first)=>first?
  `<a class="it first" href="#/p/${p.id}">${stamp(p,1)}<div class="tx">${meta(p)}<h3>${esc(p.t)}</h3><p>${esc(p.d)}</p><span class="go">看介紹 →</span></div></a>`:
  `<a class="it" href="#/p/${p.id}">${stamp(p)}${meta(p)}<h3>${esc(p.t)}</h3><p>${esc(p.d)}</p></a>`;
 
-function renderHome(k){
-  const list=k?POSTS.filter(p=>p.c.includes(k)):POSTS;
+/* 首頁：資料夾櫃。一個科目一個資料夾，最後一個是「全部作品」；下面放最新上架的三枚 */
+const ALL={k:"全部作品",a:"#EDE7D8",b:"#22201C"};
+const inCat=k=>k?POSTS.filter(p=>p.c.includes(k)):POSTS;
+const folder=(c,href,list)=>`<a class="fd" href="${href}" style="--ca:${c.a};--cx:${c.b}" aria-label="${c.k}資料夾，${list.length} 個作品"><span class="fd-tab" aria-hidden="true"><b>${list.length}</b>個作品</span><span class="fd-back"></span>${list.slice(0,4).map(p=>`<img class="fd-p" src="stamps/${p.id}.jpg" alt="" loading="lazy" onerror="this.remove()">`).join("")}<span class="fd-front" aria-hidden="true"><span class="fd-n">${c.k}</span><span class="fd-s">${esc(list.slice(0,3).map(p=>p.t).join("、"))}</span><span class="fd-go mono">打開 →</span></span></a>`;
+function renderShelf(){
   $("issue").textContent=`作品集郵冊 · 共 ${POSTS.length} 枚 · ${fmt(NEWEST)} 更新`;
-  $("tabs").innerHTML=`<a class="tab" href="#/" aria-current="${!k}">全部<sup>${POSTS.length}</sup></a>`+
-    CATS.map(c=>{const n=POSTS.filter(p=>p.c.includes(c.k)).length;return n?`<a class="tab" href="#/c/${encodeURIComponent(c.k)}" aria-current="${k===c.k}">${c.k}<sup>${n}</sup></a>`:""}).join("");
-  $("grid").innerHTML=list.map((p,i)=>item(p,i===0&&!k)).join("");
+  $("folders").innerHTML=CATS.map(c=>{const l=inCat(c.k);return l.length?folder(c,"#/c/"+encodeURIComponent(c.k),l):""}).join("")+folder(ALL,"#/all",POSTS);
+  $("latestGrid").innerHTML=POSTS.slice(0,3).map(p=>item(p)).join("");
+  fillPV($("latestGrid"));
+}
+/* 打開一個資料夾：裡面的郵票，上面一排可以直接換資料夾 */
+function renderList(k){
+  const list=inCat(k);
+  $("listH").textContent=k||ALL.k;
+  $("listN").textContent=`共 ${list.length} 枚`;
+  $("tabs").innerHTML=CATS.map(c=>{const n=inCat(c.k).length;return n?`<a class="tab" href="#/c/${encodeURIComponent(c.k)}" aria-current="${k===c.k}">${c.k}<sup>${n}</sup></a>`:""}).join("")+
+    `<a class="tab" href="#/all" aria-current="${!k}">全部<sup>${POSTS.length}</sup></a>`;
+  $("grid").innerHTML=list.map(p=>item(p)).join("");
   fillPV($("grid"));
 }
 
@@ -418,7 +469,7 @@ function renderPost(p){
   const open=p.series?`<a class="cta" href="#books">選版本和年級 ↓</a>`:`<a class="cta" href="${p.u}" target="_blank" rel="noopener">打開作品 →</a>`;
   const info=[["編號","No."+num(p)],["科目",p.c.map(c=>`<a href="#/c/${encodeURIComponent(c)}">${c}</a>`).join("、")],["適合",p.who&&esc(p.who)],["怎麼用",p.how&&esc(p.how)],["上架",`<time datetime="${p.date}">${fmt(p.date)}</time>`]].filter(r=>r[1]);
   $("post").innerHTML=`
-  <a class="back mono" href="#/">← 回集郵冊</a>
+  <a class="back mono" href="#/c/${encodeURIComponent(p.c[0])}">← 回「${p.c[0]}」資料夾</a>
   <div class="ph">${stamp(p,1)}<div class="tx">${meta(p)}<h1>${esc(p.t)}</h1><p class="lead">${esc(p.d)}。</p><div class="acts">${open}<button type="button" class="ghost" id="share">複製這篇的連結</button></div></div></div>
   <div class="cols">
     <dl class="info">${info.map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join("")}</dl>
@@ -443,10 +494,13 @@ function route(){
   let h="";try{h=decodeURIComponent(location.hash.replace(/^#\/?/,""))}catch(e){}
   const m=h.match(/^p\/(.+)$/), p=m&&POSTS.find(x=>x.id===m[1]);
   if(p){$("home").hidden=true;$("post").hidden=false;renderPost(p);document.title=p.t+"｜"+SITE;scrollTo(0,0);prev="post";return}
-  const c=h.match(/^c\/(.+)$/), k=c&&CATS.some(x=>x.k===c[1])?c[1]:null;
-  $("post").hidden=true;$("post").innerHTML="";$("home").hidden=false;renderHome(k);document.title=(k?k+"｜":"")+SITE;
-  if(h==="about")$("about").scrollIntoView();else if(prev!=="list")scrollTo(0,0);
-  prev="list";
+  const c=h.match(/^c\/(.+)$/), k=c&&CATS.some(x=>x.k===c[1])?c[1]:null, isList=!!k||h==="all";
+  $("post").hidden=true;$("post").innerHTML="";$("home").hidden=false;
+  ["hero","shelf","latest","about"].forEach(id=>$(id).hidden=isList);$("list").hidden=!isList;
+  if(isList)renderList(k);else renderShelf();
+  document.title=(isList?(k||ALL.k)+"｜":"")+SITE;
+  if(h==="about")$("about").scrollIntoView();else if(!(isList&&prev==="list"))scrollTo(0,0);
+  prev=isList?"list":"home";
 }
 addEventListener("hashchange",route);
 route();
