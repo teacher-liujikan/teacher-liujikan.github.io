@@ -93,6 +93,7 @@ footer{display:flex;align-items:center;justify-content:space-between;margin-top:
 .cell.like{background:#f6f2fc;border-color:#cfc3ea;cursor:default}.cell.like .k{color:var(--p)}
 .cell.star{border-color:var(--o);background:var(--o3);box-shadow:0 0 0 3px var(--o2)}
 .cell.star .k::after{content:" ⭐特色"}
+.cell.warn{border-color:var(--r);box-shadow:0 0 0 3px #f9d5dc}
 .cell.flash{animation:fl 1s}
 @keyframes fl{0%{transform:scale(1.1);background:#fff3c4}100%{transform:scale(1)}}
 .editbar{display:none;gap:6px;margin-top:8px}.editbar.on{display:flex}
@@ -132,7 +133,7 @@ footer{display:flex;align-items:center;justify-content:space-between;margin-top:
     <h3>🧺 我的九宮格<button class="say" id="changePlace" style="margin-left:auto;font-size:14px;padding:5px 10px">換一個地方</button></h3>
     <div class="nine" id="nine"></div>
     <div class="editbar" id="editbar"><span id="editLab" style="align-self:center;font-weight:700;color:var(--g);white-space:nowrap"></span><input id="editIn" maxlength="14"><button class="ib" id="editOk">好</button></div>
-    <p class="tip" id="gridTip" style="margin:8px 0 0"></p>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:8px"><p class="tip" id="gridTip" style="margin:0;flex:1"></p><button class="say" id="revBtn" style="display:none;font-size:14px;padding:6px 10px;white-space:nowrap;background:#fbe6eb;color:var(--r)">🔍 請小伴老師檢查</button></div>
    </div>
   </section>
 
@@ -252,7 +253,7 @@ const API="https://hometown-buddy.tina12345920.workers.dev/chat";
 const CELLS=["看到","聽到","聞到","顏色","摸起來","做什麼","心情","像什麼"];
 const ICON={"看到":"👀","聽到":"👂","聞到":"👃","顏色":"🎨","摸起來":"✋","做什麼":"🏃","心情":"😊","像什麼":"💭"};
 const K="hometown-buddy-v2";
-let st={place:"",feat:"",img:"",side:"",who:"",act:"",feel:"",toSchool:"",mySchool:"",myName:"",where:"",goPlace:"",wish:"",own:{},started:false,grid:{},chat:[],choices:[],stuck:{},skip:[],used:[]};
+let st={place:"",feat:"",img:"",side:"",who:"",act:"",feel:"",toSchool:"",mySchool:"",myName:"",where:"",goPlace:"",wish:"",own:{},started:false,grid:{},chat:[],choices:[],stuck:{},skip:[],used:[],reviews:0,warn:""};
 try{const s=JSON.parse(localStorage.getItem(K)||"null");if(s)st=Object.assign(st,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -330,7 +331,7 @@ const RULES=[
 "（規則五）小朋友想聊別的：溫和的說「我們先把九宮格完成」，再問下一格。問題和 choices 都用三年級小朋友平常會說的話，不用「土壤、根部、莖、香氣」這類難詞。choices 不要放「不知道、沒有」這類選項。只有提示說跳過時才可以跳過格子。"];
 let busy=false,offline=false,editing="";
 function startPlace(p){p=(p||"").trim();if(!p){toast("先寫一個地方吧！");return}
- if(st.place!==p){st.place=p;st.grid={};st.chat=[];st.choices=[];st.stuck={};st.skip=[];st.used=[];st.feat="";st.img="";st.side="";}
+ if(st.place!==p){st.place=p;st.grid={};st.chat=[];st.choices=[];st.stuck={};st.skip=[];st.used=[];st.reviews=0;st.warn="";st.feat="";st.img="";st.side="";}
  st.started=true;save();drawChips();renderP0();render();if(!st.chat.length)askAI();}
 $("placeGo").onclick=()=>startPlace($("placeOwn").value);
 $("placeOwn").addEventListener("keydown",e=>{if(e.key==="Enter")startPlace($("placeOwn").value)});
@@ -343,23 +344,25 @@ function drawGrid(){const n=$("nine");n.innerHTML="";
  ["看到","聽到","聞到","顏色","","摸起來","做什麼","心情","像什麼"].forEach(c=>{const d=document.createElement("div");
   if(!c){d.className="cell mid";d.innerHTML='<span class="k">我家鄉的</span><span class="v">'+esc(st.place)+'</span>';n.appendChild(d);return}
   const v=st.grid[c]||"";d.dataset.c=c;
-  d.className="cell"+(c==="像什麼"?" like":"")+(v&&c!=="像什麼"&&st.feat===v?" star":"");
+  d.className="cell"+(c==="像什麼"?" like":"")+(v&&c!=="像什麼"&&st.feat===v?" star":"")+(st.warn===c?" warn":"");
   d.innerHTML='<span class="k">'+ICON[c]+" "+(c==="像什麼"?"它像什麼":c)+'</span><span class="v'+(v?"":" none")+'">'+(v?esc(v):"？")+'</span><button class="e" aria-label="修改">✏️</button>';
   d.querySelector(".e").onclick=e=>{e.stopPropagation();openEdit(c)};
   d.onclick=()=>{if(c==="像什麼")return;if(!v){openEdit(c);return}st.feat=(st.feat===v?"":v);save();drawGrid();render()};
   n.appendChild(d)});
  const n8=CELLS.filter(c=>st.grid[c]).length;
  $("gridTip").textContent=n8<8?"已經填好 "+n8+" / 8 格。點 ✏️ 可以自己修改。":(st.feat?"太棒了！可以按「下一關」了。":"八格都填好了！點一個你最喜歡的語詞，當作 ⭐ 特色描述。");
+ $("revBtn").style.display=n8===8?"":"none";
  if(n8>=3&&!st.feat&&n8<8)$("gridTip").textContent+="  點一個語詞可以選它當 ⭐ 特色描述。";}
 function openEdit(c){editing=c;$("editbar").classList.add("on");$("editLab").textContent=ICON[c]+" "+c;$("editIn").value=st.grid[c]||"";$("editIn").focus()}
 function closeEdit(ok){let told=false;
  if(ok&&editing){const c=editing,old=st.grid[c]||"";setCell(c,$("editIn").value,true);const now=st.grid[c]||"";
-  if(now&&now!==old){st.stuck[c]=0;st.skip=st.skip.filter(x=>x!==c);justSkipped="";
+  if(now&&now!==old){st.stuck[c]=0;st.skip=st.skip.filter(x=>x!==c);justSkipped="";if(st.warn===c)st.warn="";if(st.reviews>=3)st.reviews=2;
    st.chat.push({role:"user",content:"✏️ 我自己在「"+c+"」這一格寫了「"+now+"」。"});st.choices=[];told=true}
   save()}
  editing="";$("editbar").classList.remove("on");drawGrid();render();
  if(told){if(busy)drawChat();else askAI()}}
 $("editOk").onclick=()=>closeEdit(true);
+$("revBtn").onclick=()=>{if(busy)return;st.reviews=Math.min(st.reviews||0,2);if(st.reviews>=2)st.reviews=1;st.chat.push({role:"user",content:"🔍 請幫我檢查九宮格。"});askAI()};
 $("editIn").addEventListener("keydown",e=>{if(e.key==="Enter")closeEdit(true)});
 function drawChat(){const m=$("msgs");m.innerHTML="";
  st.chat.forEach(x=>{const d=document.createElement("div");d.className="m "+(x.role==="assistant"?"t":"u");d.textContent=x.content;if(x.role==="assistant")d.onclick=()=>speak(x.content);m.appendChild(d)});
@@ -399,12 +402,13 @@ function sendMsg(t){t=(t||"").trim().slice(0,100);if(!t||busy)return;$("chatIn")
    if(st.stuck[c]>=4&&ORDER.some(x=>x!==c&&!st.grid[x]&&!st.skip.includes(x))){st.skip.push(c);st.stuck[c]=0;justSkipped=c}}}
  st.chat.push({role:"user",content:t});st.choices=[];askAI()}
 function askAI(){if(busy)return;busy=true;offline=false;drawChat();
- const nextC=target(),n=nextC?(st.stuck[nextC]||0):0;
+ const nextC=target(),n=nextC?(st.stuck[nextC]||0):0,reviewing=!nextC&&(st.reviews||0)<3;
  const msgs=RULES.map(r=>({role:"user",content:r})).concat([{role:"user",content:"（小朋友剛選好景物，請開始引導。）"}],st.chat.slice(-40).map(m=>({role:m.role,content:m.content})));
  if(KNOW[st.place])msgs.splice(RULES.length,0,{role:"user",content:"（背景知識，問問題和給選項時請用這些真的會在那裡遇到的東西，不要亂編）"+KNOW[st.place]});
  if(st.used.length)msgs.push({role:"user",content:"（提示：已經給過的選項有「"+st.used.slice(-14).join("、")+"」。之後的問題和 choices 都不要重複這些，要換新的。）"});
  let h;
- if(!nextC)h="八格都填好了，請稱讚他並請他點一個語詞當特色描述。";
+ if(reviewing)h="八格都填好了，現在請你當檢查老師，不要再問新問題。看九宮格每一格的語詞合不合理：是不是「"+st.place+"」真的會有的、有沒有放錯格子、是不是亂寫或看不懂。有不合理的，只挑最需要改的一格，用「」寫出那一格的名稱，溫和的說哪裡怪怪的，請他點那格的鉛筆修改。都合理就稱讚他，請他點一個最喜歡的語詞當特色描述。fill 給空陣列。";
+ else if(!nextC)h="八格都填好了，請稱讚他並請他點一個語詞當特色描述。";
  else{h="還沒填的格子有「"+ORDER.filter(c=>!st.grid[c]).join("、")+"」。";
   if(justSkipped)h+="「"+justSkipped+"」先跳過，跟他說這格等一下再想，現在不要再問它，改問「"+nextC+"」。";
   else if(n===1)h+="小朋友對「"+nextC+"」第 1 次說想不出來。繼續問「"+nextC+"」，不要跳過：把問題變小，只問"+st.place+"裡一樣他一定看過或碰過的東西。choices 給三個新的具體語詞。";
@@ -417,9 +421,9 @@ function askAI(){if(busy)return;busy=true;offline=false;drawChat();
  .then(r=>r.json().then(j=>({ok:r.ok,j})))
  .then(({ok,j})=>{if(!ok||!j.say)throw new Error(j.error||"err");
   (j.fill||[]).forEach(f=>{if(CELLS.includes(f.cell)&&!st.grid[f.cell])setCell(f.cell,f.text,true)});
-  st.chat.push({role:"assistant",content:j.say});st.choices=j.choices||[];st.choices.forEach(c=>{if(!st.used.includes(c))st.used.push(c)});st.used=st.used.slice(-30);st.skip=st.skip.filter(c=>!st.grid[c]);if(st.chat.length>80)st.chat=st.chat.slice(-80);})
+  st.chat.push({role:"assistant",content:j.say});st.choices=j.choices||[];st.choices.forEach(c=>{if(!st.used.includes(c))st.used.push(c)});st.used=st.used.slice(-30);st.skip=st.skip.filter(c=>!st.grid[c]);if(reviewing){st.reviews=(st.reviews||0)+1;st.warn=CELLS.find(c=>j.say.includes("「"+c+"」"))||"";if(!st.warn)st.reviews=3}if(st.chat.length>80)st.chat=st.chat.slice(-80);})
  .catch(()=>{offline=true})
- .finally(()=>{clearTimeout(tm);busy=false;save();renderP0();render()});}
+ .finally(()=>{clearTimeout(tm);busy=false;save();renderP0();render();if(!offline&&st.started&&CELLS.every(c=>st.grid[c])&&!(st.reviews>0))askAI()});}
 $("send").onclick=()=>sendMsg($("chatIn").value);
 $("chatIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)sendMsg($("chatIn").value)});
 (function(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const mic=$("mic");if(!SR){mic.style.display="none";return}
