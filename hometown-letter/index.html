@@ -220,6 +220,15 @@ footer{display:flex;align-items:center;justify-content:space-between;margin-top:
  <div class="copy" style="text-align:center">© 老師媽咪／范范老師</div>
 </div>
 <div class="toast" id="toast"></div>
+<div id="lockOv" style="display:none;position:fixed;inset:0;background:rgba(40,50,45,.55);z-index:60;align-items:center;justify-content:center;padding:16px">
+ <div style="background:#fff;border-radius:22px;padding:22px 26px;max-width:420px;width:100%;text-align:center">
+  <div style="font-size:24px;font-weight:800;margin-bottom:6px">🔒 老師解鎖</div>
+  <div style="font-size:16px;color:#667;margin-bottom:12px">請老師輸入後台密碼</div>
+  <input id="lockPw" type="password" autocomplete="off" maxlength="60" style="width:100%;padding:12px;border:2px solid #d9e2dc;border-radius:12px;font:inherit;font-size:20px;text-align:center">
+  <div id="lockErr" style="color:#c8506a;font-weight:700;min-height:1.6em;margin-top:6px"></div>
+  <div style="display:flex;gap:10px;justify-content:center"><button id="lockNo" class="ib" style="padding:12px 20px;background:#fff;color:var(--g);border:2px solid var(--g)">取消</button><button id="lockOk" class="ib" style="padding:12px 24px">解鎖</button></div>
+ </div>
+</div>
 <div id="seatOv" style="display:none;position:fixed;inset:0;background:rgba(40,50,45,.55);z-index:50;align-items:center;justify-content:center;padding:16px">
  <div style="background:#fff;border-radius:22px;padding:22px 26px;max-width:680px;width:100%;max-height:92vh;overflow:auto;text-align:center">
   <div id="seatQ" style="font-size:26px;font-weight:800;margin-bottom:6px">你是幾號？</div>
@@ -392,7 +401,8 @@ function drawChat(){const m=$("msgs");m.innerHTML="";
  const q=$("quick");q.innerHTML="";
  if(!busy&&!offline){(st.choices||[]).forEach(t=>{const b=document.createElement("button");b.className="chip";b.textContent=t;b.onclick=()=>sendMsg(t);q.appendChild(b)});
   if(st.chat.length){const b=document.createElement("button");b.className="chip dunno";b.textContent="我想不出來";b.onclick=()=>sendMsg("我想不出來");q.appendChild(b)}}
- $("send").disabled=busy;$("chatIn").disabled=busy;}
+ if(st.muted){q.innerHTML="";const b=document.createElement("button");b.className="chip";b.textContent="🔒 請老師來解鎖";b.onclick=openLock;q.appendChild(b)}
+ $("send").disabled=busy||!!st.muted;$("chatIn").disabled=busy||!!st.muted;$("mic").disabled=!!st.muted;$("chatIn").placeholder=st.muted?"小伴老師休息中（還是可以點九宮格的 ✏️ 自己寫）":"在這裡回答小伴老師…";}
 function renderP0(){$("pickView").style.display=st.started?"none":"";$("chatView").style.display=st.started?"":"none";$("gridView").style.display=st.started?"":"none";
  if(st.started){drawGrid();drawChat()}}
 const ORDER=["看到","顏色","聽到","聞到","摸起來","做什麼","心情","像什麼"];
@@ -432,7 +442,11 @@ function guardSend(t){const today=new Date().toISOString().slice(0,10);if(st.day
  const us=st.chat.filter(m=>m.role==="user").slice(-2).map(m=>m.content);
  if(us.length===2&&us[0]===t&&us[1]===t&&!/想不出來|不知道|好，用這個/.test(t))return "同樣的話說三次了，換一句說說看！";
  return ""}
-function sendMsg(t){t=(t||"").trim().slice(0,50);if(!t||busy)return;
+const BAD=/靠北|靠腰|靠杯|靠盃|白[癡痴]|智障|笨蛋|蠢蛋|去死|[他她你妳]媽的|媽的|三小|王八|混蛋|混帳|北七|低能|廢物|神經病|醜八怪|[雞機]掰|幹[你妳恁您]|[你妳]娘|操[你妳]|[哇我]操(?!場)|哇靠|賤人|閉嘴|白目|腦殘|吃屎|吃大便|屁眼|雞雞|ㄋㄟㄋㄟ|(AI|你|妳|小伴老師|小伴|老師|學伴)(好|很|超|真|太|最|是)?(笨|爛|蠢|醜|臭(?!臭|豆腐)|白癡|智障|廢|噁心|討厭)|fuck|shit|bitch|ㄍㄢˋ|ㄎㄠˋ/i;
+const MUTE_MSG="⛔ 這樣說話不禮貌喔。小伴老師先休息，請舉手找老師。",OPEN_MSG="🔓 老師解開了，我們繼續！記得好好說話喔。";
+function mute(){st.muted=true;st.choices=[];st.chat.push({role:"assistant",content:MUTE_MSG});recommend=null;save();renderP0();setTimeout(()=>doSync(),300)}
+function sendMsg(t){t=(t||"").trim().slice(0,50);if(!t||busy||st.muted)return;
+ if(hasDB&&(BAD.test(t.replace(/[\s.,。，、!！?？*＊_\-~～]/g,""))||/^(幹|靠|操|屁啦|哇靠)+[啊喔啦!！。]*$/.test(t))){$("chatIn").value="";st.chat.push({role:"user",content:t});mute();return}
  const why=guardSend(t);if(why){toast(why);$("chatIn").value="";return}
  lastSendAt=Date.now();st.sent=(st.sent||0)+1;
  $("chatIn").value="";justSkipped="";lastKid=t;
@@ -443,7 +457,7 @@ function sendMsg(t){t=(t||"").trim().slice(0,50);if(!t||busy)return;
  if(/怪|想改|要改|改一下|改成|改掉|換成|換一個|想換|不對|寫錯|錯了|重寫|重新|不好|不喜歡|不適合|不像/.test(t)&&Object.keys(st.grid).length)st.revise=3;
  st.chat.push({role:"user",content:t});st.choices=[];askAI()}
 let chain=0;document.addEventListener("pointerdown",()=>{chain=0},true);document.addEventListener("keydown",()=>{chain=0},true);
-function askAI(){if(busy)return;if(++chain>2)return;busy=true;offline=false;drawChat();
+function askAI(){if(busy||st.muted)return;if(++chain>2)return;busy=true;offline=false;drawChat();
  const nextC=target(),n=nextC?(st.stuck[nextC]||0):0,reviewing=!nextC&&(st.reviews||0)<3;
  const msgs=RULES.map(r=>({role:"user",content:r})).concat([{role:"user",content:"（小朋友剛選好景物，請開始引導。）"}],st.chat.slice(-40).map(m=>({role:m.role,content:m.content})));
  if(KNOW[st.place])msgs.splice(RULES.length,0,{role:"user",content:"（背景知識，問問題和給選項時請用這些真的會在那裡遇到的東西，不要亂編）"+KNOW[st.place]});
@@ -475,6 +489,7 @@ function askAI(){if(busy)return;if(++chain>2)return;busy=true;offline=false;draw
  fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({place:st.place,grid:st.grid,messages:msgs}),signal:ctl.signal})
  .then(r=>r.json().then(j=>({ok:r.ok,j})))
  .then(({ok,j})=>{if(!ok||!j.say)throw new Error(j.error||"err");
+  if(j.rude===true&&hasDB&&st.chat.length&&st.chat[st.chat.length-1].role==="user"&&!/^(✏️|🔍)/.test(st.chat[st.chat.length-1].content)){mute();return}
   let fills=(j.fill||[]).filter(f=>CELLS.includes(f.cell));
   if(rec)fills=fills.filter(f=>f.cell!==rec.c);
   if(fills.length===1&&fills[0].cell!=="像什麼"&&fills[0].text.length>lastKid.length&&!revising&&/^[\u4e00-\u9fff]{2,8}$/.test(lastKid)&&!/^(好|好啊|好的|可以|嗯|對|要|用這個)$/.test(lastKid)&&!stuckNow&&!fills[0].text.includes(lastKid)&&!lastKid.includes(fills[0].text))fills[0].text=lastKid;
@@ -497,7 +512,13 @@ $("chatIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)se
 
 // ---------- 座號＋把信和對話交到老師後台（沒有姓名、沒有校名） ----------
 const BASE=API.replace(/\/chat$/,""),CLS=(new URLSearchParams(location.search).get("c")||"").toUpperCase().slice(0,12);
-let hasDB=false,seatN=30,syncT=null,lastSent="";
+let hasDB=false,seatN=30,syncT=null,lastSent="",clsCode=CLS;
+function openLock(){$("lockPw").value="";$("lockErr").textContent="";$("lockOv").style.display="flex";$("lockPw").focus()}
+$("lockNo").onclick=()=>{$("lockPw").value="";$("lockOv").style.display="none"};
+$("lockOk").onclick=()=>{const pw=$("lockPw").value;if(!pw)return;$("lockErr").textContent="確認中…";
+ post("/teacher/check",{code:clsCode,password:pw}).then(j=>{$("lockPw").value="";if(!j.ok){$("lockErr").textContent=j.error==="bad_login"?"密碼不對":"現在連不上，等一下再試";return}
+  st.muted=false;st.chat.push({role:"assistant",content:OPEN_MSG});$("lockOv").style.display="none";save();renderP0();queueSync(true);chain=0;askAI()}).catch(()=>{$("lockErr").textContent="現在連不上，等一下再試"})};
+$("lockPw").addEventListener("keydown",e=>{if(e.key==="Enter")$("lockOk").click()});
 const post=(path,b)=>fetch(BASE+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>r.json());
 function letterText(){const B=v=>v||"＿＿",side=st.side?(/[。！？]$/.test(st.side)?st.side:st.side+"。"):"＿＿";
  return "親愛的○○國小的小朋友：\n　　你們好！我是○○國小三年級的○○。我的家鄉在"+B(st.where)+"，今天我想寫信跟你們介紹我的家鄉。\n　　我的家鄉有一個我最喜歡的地方，就是"+B(st.place)+"。家鄉的"+B(st.place)+"有"+B(st.feat)+"，像"+B(st.img)+"，"+side+"\n　　在家鄉，我最難忘的事是"+(st.who?"和"+st.who+"一起":"")+B(st.act)+"。那時候，我覺得"+B(strip(st.feel||""))+"。\n　　我很喜歡我的家鄉！歡迎你們有空來"+B(st.comeTo)+"玩，我可以帶你們去"+B(st.goPlace)+"。\n　　祝\n"+B(st.wish)}
@@ -518,7 +539,7 @@ function pickSeat(i){const had=st.started&&(st.chat||[]).length>1,old=st.seat;
 $("seatBtn").onclick=openSeat;
 $("handIn").onclick=()=>{if(!st.seat){openSeat();return}clearTimeout(syncT);doSync(true)};
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&hasDB&&st.seat){clearTimeout(syncT);doSync()}});
-post("/class/info",{code:CLS}).then(j=>{if(!j.ok)return;hasDB=true;seatN=j.seats||30;if(st.seat>seatN)st.seat=0;seatLabel();if(!st.seat)openSeat();else queueSync()}).catch(()=>{});
+post("/class/info",{code:CLS}).then(j=>{if(!j.ok)return;hasDB=true;seatN=j.seats||30;clsCode=j.code||CLS;if(st.seat>seatN)st.seat=0;seatLabel();if(!st.seat)openSeat();else queueSync()}).catch(()=>{});
 
 drawChips();render();renderP0();go(0);
 if(st.started&&!st.chat.length)askAI();

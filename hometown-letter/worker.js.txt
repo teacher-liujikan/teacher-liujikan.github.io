@@ -34,8 +34,12 @@ const TOOL = {
         description: "0～3 個可以直接點的短回覆。",
         items: { type: "string" },
       },
+      rude: {
+        type: "boolean",
+        description: "小朋友「最新這一句」是不是不禮貌的話。以下設 true：罵人或罵你（例如 AI 好笨、你很爛、笨蛋、白癡、醜八怪、去死、閉嘴）、髒話或粗話（含注音、諧音、英文、拆字、故意打錯字或夾符號的寫法）、拿大便尿尿屁股放屁等來亂鬧或取笑、嘲笑同學或老師、拿身體隱私部位開玩笑（例如雞雞、ㄋㄟㄋㄟ）、和性或暴力有關的難聽話；小朋友會一直發明新的講法，請看意思，不要只看字。以下設 false：認真描述景物的話，就算裡面有這些字（例如牛墟有牛大便臭臭的、公園有垃圾桶、樹幹粗粗的、水溝有臭味）；只是亂打字、離題、說想不出來、說不想寫、說好無聊；指出你說錯了。拿不準時設 false。",
+      },
     },
-    required: ["say", "fill", "choices"],
+    required: ["say", "fill", "choices", "rude"],
   },
 };
 
@@ -103,6 +107,7 @@ async function api(path, b, env) {
   if (path.startsWith("/teacher/")) {
     const c = await auth(env, b);
     const seat = parseInt(b.seat, 10);
+    if (path === "/teacher/check") return { ok: true };
     if (path === "/teacher/list") {
       const r = await env.DB.prepare("SELECT seat,place,letter,chat,praise,advice,updated FROM students WHERE code=? ORDER BY seat").bind(c.code).all();
       return { ok: true, code: c.code, seats: c.seats, isDefault: !!c.is_default, students: r.results || [] };
@@ -226,7 +231,7 @@ export default {
         .filter((c) => typeof c === "string" && c.trim())
         .slice(0, 3)
         .map((c) => clip(c.trim(), 12));
-      return json({ say: clip(out.say || txt, 200), fill, choices, model, detail }, 200, origin);
+      return json({ say: clip(out.say || txt, 200), fill, choices, rude: out.rude === true, model, detail }, 200, origin);
     }
     return json({ error: lastErr, detail }, 502, origin);
   },

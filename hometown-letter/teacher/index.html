@@ -47,6 +47,7 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px
 .m{max-width:86%;padding:7px 11px;border-radius:12px;font-size:15px;line-height:1.55;white-space:pre-wrap}
 .m.t{background:#f0f3f1;align-self:flex-start}
 .m.u{background:var(--g2);align-self:flex-end}
+.m.ban{background:#ffe2e2;color:var(--r);font-weight:700}
 .stat{font-size:14px;color:var(--mut)}
 .pill{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--o2);color:var(--o)}
 .linkbox{font-family:ui-monospace,monospace;font-size:13px;background:#f0f3f1;border-radius:8px;padding:6px 10px;word-break:break-all}
@@ -138,13 +139,16 @@ function load(first){if(!cred)return show();
   data=j;try{sessionStorage.setItem("hb-teacher",JSON.stringify(cred))}catch(e){}show()}).catch(()=>{if(first){$("err").textContent=why();cred=null}show()})}
 const by=n=>data.students.find(s=>s.seat===n);
 const whole=s=>s&&s.letter&&!s.letter.includes("＿＿");
+const logOf=s=>{try{return JSON.parse((s&&s.chat)||"[]")}catch(e){return []}};
+const mutes=s=>logOf(s).filter(m=>m.role==="assistant"&&m.content.startsWith("⛔")).length;
+const mutedNow=s=>{const l=logOf(s).filter(m=>m.role==="assistant"&&/^(⛔|🔓)/.test(m.content));return l.length>0&&l[l.length-1].content.startsWith("⛔")};
 function show(){const on=!!(cred&&data);$("loginView").hidden=on;$("mainView").hidden=!on;$("logout").hidden=!on;$("reload").hidden=!on;$("who").textContent=on?"班級代號 "+data.code:"";
  if(!on)return;
  const g=$("seats");g.innerHTML="";let nL=0,nC=0;
  for(let i=1;i<=data.seats;i++){const s=by(i),b=document.createElement("button");
   b.className="seat"+(s&&s.letter?(whole(s)?" has":" part"):"")+(s&&s.praise?" cm":"")+(cur===i?" on":"");
   if(s&&s.letter)nL++;if(s&&s.praise)nC++;
-  b.innerHTML="<b>"+i+"</b><small>"+(s&&s.praise?"✓ 有評語":s&&s.letter?esc(s.place||"有信"):s?"只有對話":"—")+"</small>";b.onclick=()=>{cur=i;show()};g.appendChild(b)}
+  b.innerHTML="<b>"+i+"</b><small>"+(mutedNow(s)?"<span style='color:var(--r);font-weight:700'>🚫 禁言中</span>":s&&s.praise?"✓ 有評語":s&&s.letter?esc(s.place||"有信"):s?"只有對話":"—")+"</small>";b.onclick=()=>{cur=i;show()};g.appendChild(b)}
  $("sum").textContent="有信 "+nL+" 人・已有評語 "+nC+" 人";
  const link="https://teacher-liujikan.github.io/hometown-letter/"+(data.isDefault?"":"?c="+data.code);
  $("linkNote").innerHTML="學生用的網址：<span class='linkbox'>"+esc(link)+"</span>"+(data.isDefault?"（就是學習單上的 QR code）":"（請把這個網址給你的學生，資料才會進到這個班）");
@@ -153,8 +157,8 @@ function show(){const on=!!(cred&&data);$("loginView").hidden=on;$("mainView").h
  $("dTime").textContent=s&&s.updated?"最後更新 "+new Date(s.updated).toLocaleString("zh-TW",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):"";
  $("dLetter").innerHTML=s&&s.letter?esc(s.letter).replace(/＿＿/g,"<mark>＿＿</mark>"):"<span class='stat'>這個座號還沒有信。</span>";
  let log=[];try{log=JSON.parse((s&&s.chat)||"[]")}catch(e){}
- const kid=log.filter(m=>m.role==="user");$("dCount").textContent=log.length?"學生說了 "+kid.length+" 次，其中 "+kid.filter(m=>/想不出來/.test(m.content)).length+" 次說想不出來":"";
- $("dLog").innerHTML=log.length?log.map(m=>"<div class='m "+(m.role==="user"?"u":"t")+"'>"+esc(m.content)+"</div>").join(""):"<span class='stat'>沒有問答紀錄。</span>";
+ const kid=log.filter(m=>m.role==="user");$("dCount").textContent=log.length?"學生說了 "+kid.length+" 次，其中 "+kid.filter(m=>/想不出來/.test(m.content)).length+" 次說想不出來"+(mutes(s)?"・被禁言 "+mutes(s)+" 次":""):"";
+ $("dLog").innerHTML=log.length?log.map(m=>"<div class='m "+(m.role==="user"?"u":"t")+(m.role!=="user"&&m.content.startsWith("⛔")?" ban":"")+"'>"+esc(m.content)+"</div>").join(""):"<span class='stat'>沒有問答紀錄。</span>";
  if($("praise").dataset.seat!==String(cur)){$("praise").value=(s&&s.praise)||"";$("advice").value=(s&&s.advice)||"";$("praise").dataset.seat=cur;$("msg").textContent=""}
  $("aiBtn").disabled=!(s&&s.letter)||busyAll;$("saveBtn").disabled=!s;$("clearBtn").disabled=!s;$("allBtn").disabled=busyAll}
 function gen(seat){return post("/teacher/comment",Object.assign({seat},cred)).then(j=>{if(j.ok){const s=by(seat);if(s){s.praise=j.praise;s.advice=j.advice}if(cur===seat){$("praise").value=j.praise;$("advice").value=j.advice}}return j})}
