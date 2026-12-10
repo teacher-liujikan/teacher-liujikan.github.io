@@ -253,7 +253,7 @@ const API="https://hometown-buddy.tina12345920.workers.dev/chat";
 const CELLS=["看到","聽到","聞到","顏色","摸起來","做什麼","心情","像什麼"];
 const ICON={"看到":"👀","聽到":"👂","聞到":"👃","顏色":"🎨","摸起來":"✋","做什麼":"🏃","心情":"😊","像什麼":"💭"};
 const K="hometown-buddy-v2";
-let st={place:"",feat:"",img:"",side:"",who:"",act:"",feel:"",toSchool:"",mySchool:"",myName:"",where:"",goPlace:"",wish:"",own:{},started:false,grid:{},chat:[],choices:[],stuck:{},skip:[],used:[],reviews:0,warn:""};
+let st={place:"",feat:"",img:"",side:"",who:"",act:"",feel:"",toSchool:"",mySchool:"",myName:"",where:"",goPlace:"",wish:"",own:{},started:false,grid:{},chat:[],choices:[],stuck:{},skip:[],used:[],reviews:0,warn:"",revise:0};
 try{const s=JSON.parse(localStorage.getItem(K)||"null");if(s)st=Object.assign(st,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -325,13 +325,13 @@ document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>{const k=b.data
 /* ---------- 第一關：小伴老師 + 九宮格 ---------- */
 const RULES=[
 "（給小伴老師的規則一）一格只要有一個可以用的答案就算完成。格子一填好，你的下一句話就要改問提示裡的「下一格」，不可以再問剛填好那一格的細節（例如填了「很多胡麻」就不要再問胡麻長得整不整齊）。每次說話 40 個字以內，一次只問一個問題。",
-"（規則二）小朋友的回答如果屬於別的格子，就填進那一格、稱讚一句，再問下一個空格。一則回答可以同時填好幾格。已經有答案的格子不要重填。小朋友說「我自己在某一格寫了…」時，那一格已經完成：稱讚他自己想到，不要再問那一格，直接問提示裡的下一格。",
+"（規則二）小朋友的回答如果屬於別的格子，就填進那一格、稱讚一句，再問下一個空格。一則回答可以填好幾格。有答案的格子不要重填，除非小朋友自己說想改或覺得怪怪的，那時要陪他改。小朋友說「我自己在某一格寫了…」時，那一格已完成，稱讚他，直接問下一格。",
 "（規則三）填進格子的語詞只能用小朋友自己說的話，可以改錯字、把注音換成國字，但不可以加上他沒說的形容。他說「大樹」就填「大樹」。",
 "（規則四）小朋友說想不出來時，照最後提示寫的方式換新的提示：每一次的問法和選項都要和之前不一樣，不可以重複問過的問題和給過的選項。太籠統的回答最多追問一次，之後就整理進格子往下走。提示說先跳過的格子就不要再問。",
 "（規則五）小朋友想聊別的：溫和的說「我們先把九宮格完成」，再問下一格。問題和 choices 都用三年級小朋友平常會說的話，不用「土壤、根部、莖、香氣」這類難詞。choices 不要放「不知道、沒有」這類選項。只有提示說跳過時才可以跳過格子。"];
 let busy=false,offline=false,editing="";
 function startPlace(p){p=(p||"").trim();if(!p){toast("先寫一個地方吧！");return}
- if(st.place!==p){st.place=p;st.grid={};st.chat=[];st.choices=[];st.stuck={};st.skip=[];st.used=[];st.reviews=0;st.warn="";st.feat="";st.img="";st.side="";}
+ if(st.place!==p){st.place=p;st.grid={};st.chat=[];st.choices=[];st.stuck={};st.skip=[];st.used=[];st.reviews=0;st.warn="";st.revise=0;st.feat="";st.img="";st.side="";}
  st.started=true;save();drawChips();renderP0();render();if(!st.chat.length)askAI();}
 $("placeGo").onclick=()=>startPlace($("placeOwn").value);
 $("placeOwn").addEventListener("keydown",e=>{if(e.key==="Enter")startPlace($("placeOwn").value)});
@@ -400,6 +400,7 @@ function target(){return ORDER.find(c=>!st.grid[c]&&!st.skip.includes(c))||ORDER
 function sendMsg(t){t=(t||"").trim().slice(0,100);if(!t||busy)return;$("chatIn").value="";justSkipped="";
  if(/想不出來|想不到|不知道|不會|不曉得|沒想法|沒有想法|不確定/.test(t)){const c=target();if(c){st.stuck[c]=(st.stuck[c]||0)+1;
    if(st.stuck[c]>=4&&ORDER.some(x=>x!==c&&!st.grid[x]&&!st.skip.includes(x))){st.skip.push(c);st.stuck[c]=0;justSkipped=c}}}
+ if(/怪|想改|要改|改一下|改成|改掉|換成|換一個|想換|不對|寫錯|錯了|重寫|重新|不好|不喜歡|不適合|不像/.test(t)&&Object.keys(st.grid).length)st.revise=3;
  st.chat.push({role:"user",content:t});st.choices=[];askAI()}
 function askAI(){if(busy)return;busy=true;offline=false;drawChat();
  const nextC=target(),n=nextC?(st.stuck[nextC]||0):0,reviewing=!nextC&&(st.reviews||0)<3;
@@ -408,7 +409,9 @@ function askAI(){if(busy)return;busy=true;offline=false;drawChat();
  if(st.used.length)msgs.push({role:"user",content:"（提示：已經給過的選項有「"+st.used.slice(-14).join("、")+"」。之後的問題和 choices 都不要重複這些，要換新的。）"});
  let h;
  const selfMsg=st.chat.length&&st.chat[st.chat.length-1].role==="user"&&st.chat[st.chat.length-1].content.startsWith("✏️");
- if(reviewing&&st.reviews>0&&lastEdit&&selfMsg)h="八格都填好了。小朋友剛把「"+lastEdit.c+"」改成「"+lastEdit.v+"」。只看這一格現在合不合理：合理就稱讚他，請他點一個最喜歡的語詞當特色描述，不要再挑別的格子；還是不合理，才用「」寫出這一格的名稱請他再改。fill 給空陣列。";
+ const revising=st.revise>0&&!selfMsg;
+ if(revising)h="小朋友覺得九宮格裡自己寫的某個答案怪怪的或想改，這是很好的檢查，不要說他已經完成、也不要叫他選特色。從他的話判斷是哪一格，問他覺得哪裡怪、想換成什麼，陪他想一個更合適的。他說出新答案時，用 fill 把新語詞填進那一格（這次可以蓋掉舊的），再稱讚他會自己檢查。";
+ else if(reviewing&&st.reviews>0&&lastEdit&&selfMsg)h="八格都填好了。小朋友剛把「"+lastEdit.c+"」改成「"+lastEdit.v+"」。只看這一格現在合不合理：合理就稱讚他，請他點一個最喜歡的語詞當特色描述，不要再挑別的格子；還是不合理，才用「」寫出這一格的名稱請他再改。fill 給空陣列。";
  else if(reviewing)h="八格都填好了，現在請你當檢查老師，不要再問新問題。看九宮格每一格的語詞合不合理：是不是「"+st.place+"」真的會有的、有沒有放錯格子、是不是亂寫或看不懂。有不合理的，只挑最需要改的一格，用「」寫出那一格的名稱，溫和的說哪裡怪怪的，請他點那格的鉛筆修改。都合理就稱讚他，請他點一個最喜歡的語詞當特色描述。fill 給空陣列。";
  else if(!nextC)h="八格都填好了，請稱讚他並請他點一個語詞當特色描述。";
  else{h="還沒填的格子有「"+ORDER.filter(c=>!st.grid[c]).join("、")+"」。";
@@ -422,8 +425,8 @@ function askAI(){if(busy)return;busy=true;offline=false;drawChat();
  fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({place:st.place,grid:st.grid,messages:msgs}),signal:ctl.signal})
  .then(r=>r.json().then(j=>({ok:r.ok,j})))
  .then(({ok,j})=>{if(!ok||!j.say)throw new Error(j.error||"err");
-  (j.fill||[]).forEach(f=>{if(CELLS.includes(f.cell)&&!st.grid[f.cell])setCell(f.cell,f.text,true)});
-  st.chat.push({role:"assistant",content:j.say});st.choices=j.choices||[];st.choices.forEach(c=>{if(!st.used.includes(c))st.used.push(c)});st.used=st.used.slice(-30);st.skip=st.skip.filter(c=>!st.grid[c]);if(reviewing){st.reviews=(st.reviews||0)+1;st.warn=CELLS.find(c=>j.say.includes("「"+c+"」"))||"";if(!st.warn)st.reviews=3}if(st.chat.length>80)st.chat=st.chat.slice(-80);})
+  (j.fill||[]).forEach(f=>{if(!CELLS.includes(f.cell))return;if(!st.grid[f.cell])setCell(f.cell,f.text,true);else if(revising&&f.text.trim()!==st.grid[f.cell]){setCell(f.cell,f.text,true);st.revise=0;if(st.warn===f.cell)st.warn=""}});if(revising&&st.revise>0)st.revise--;
+  st.chat.push({role:"assistant",content:j.say});st.choices=j.choices||[];st.choices.forEach(c=>{if(!st.used.includes(c))st.used.push(c)});st.used=st.used.slice(-30);st.skip=st.skip.filter(c=>!st.grid[c]);if(reviewing&&!revising){st.reviews=(st.reviews||0)+1;st.warn=CELLS.find(c=>j.say.includes("「"+c+"」"))||"";if(!st.warn)st.reviews=3}if(st.chat.length>80)st.chat=st.chat.slice(-80);})
  .catch(()=>{offline=true})
  .finally(()=>{clearTimeout(tm);busy=false;lastEdit=null;save();renderP0();render();if(!offline&&st.started&&CELLS.every(c=>st.grid[c])&&!(st.reviews>0))askAI()});}
 $("send").onclick=()=>sendMsg($("chatIn").value);
