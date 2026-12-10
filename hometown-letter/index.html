@@ -195,6 +195,7 @@ footer{display:flex;align-items:center;justify-content:space-between;margin-top:
      <div class="field"><label>我的學校</label><input id="mySchool" placeholder="例如：陽明"></div>
      <div class="field"><label>我的名字</label><input id="myName" placeholder="寫上你的名字"></div>
      <div class="field"><label>我的家鄉在哪裡？</label><input id="where" placeholder="例如：臺南市善化區"></div>
+     <div class="field"><label>歡迎你們有空來＿＿玩</label><input id="comeTo" placeholder="例如：善化"></div>
      <div class="field"><label>我可以帶你們去……</label><input id="goPlace" placeholder="例如：吃好吃的蚵仔煎"></div>
      <div class="field"><label>祝福語</label><div class="mini r" id="wishChips"></div></div>
     </div>
@@ -253,7 +254,7 @@ const API="https://hometown-buddy.tina12345920.workers.dev/chat";
 const CELLS=["看到","聽到","聞到","顏色","摸起來","做什麼","心情","像什麼"];
 const ICON={"看到":"👀","聽到":"👂","聞到":"👃","顏色":"🎨","摸起來":"✋","做什麼":"🏃","心情":"😊","像什麼":"💭"};
 const K="hometown-buddy-v2";
-let st={place:"",feat:"",img:"",side:"",who:"",act:"",feel:"",toSchool:"",mySchool:"",myName:"",where:"",goPlace:"",wish:"",own:{},started:false,grid:{},chat:[],choices:[],stuck:{},skip:[],used:[],reviews:0,warn:"",revise:0};
+let st={place:"",feat:"",img:"",side:"",who:"",act:"",feel:"",toSchool:"",mySchool:"",myName:"",where:"",goPlace:"",comeTo:"",wish:"",own:{},started:false,grid:{},chat:[],choices:[],stuck:{},skip:[],used:[],reviews:0,warn:"",revise:0};
 try{const s=JSON.parse(localStorage.getItem(K)||"null");if(s)st=Object.assign(st,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -283,7 +284,7 @@ function drawChips(){
  if(st[k]&&(!listed||!listed.includes(st[k]))&&!(k!=="place"&&PLACES[st.place]&&[...PLACES[st.place].f,...PLACES[st.place].i,...PLACES[st.place].s].includes(st[k])))el.value=st[k];
  el.addEventListener("input",()=>{st[k]=el.value.trim();save();if(k==="place"){drawChips()}else{document.querySelectorAll("#"+{feat:"featChips",img:"imgChips",side:"sideChips",act:"doChips",feel:"feelChips"}[k]+" .chip").forEach(c=>c.classList.remove("on"))}render()});
 });
-["toSchool","mySchool","myName","where","goPlace"].forEach(k=>{const el=$(k);el.value=st[k]||"";el.addEventListener("input",()=>{st[k]=el.value.trim();save();render()})});
+["toSchool","mySchool","myName","where","goPlace","comeTo"].forEach(k=>{const el=$(k);el.value=st[k]||"";el.addEventListener("input",()=>{st[k]=el.value.trim();save();render()})});
 
 const W=(v,ph)=>v?`<span class="w">${esc(v)}</span>`:`<span class="w empty">${ph}</span>`;
 function mainText(){return `家鄉的${st.place||"＿＿"}有${st.feat||"＿＿"}，像${st.img||"＿＿"}，`;}
@@ -297,12 +298,12 @@ function render(){
  $("letter").innerHTML=`
  <p>親愛的${W(st.toSchool,"＿＿")}國小的小朋友：</p>
  <p class="ind"><span class="tag" style="background:var(--g)">開頭</span>你們好！我是${W(st.mySchool,"＿＿")}國小三年級的${W(st.myName,"＿＿")}。我的家鄉在${W(st.where,"＿＿")}，今天我想寫信跟你們介紹我的家鄉。</p>
- <p class="ind"><span class="tag" style="background:var(--o)">中間一</span>我的家鄉有${W(st.place,"景物")}，那裡有${W(st.feat,"特色描述")}。家鄉的${W(st.place,"景物")}，像${W(st.img,"想像事物")}，${side?`<span class="w">${esc(side)}</span>`:W("","配菜")}</p>
+ <p class="ind"><span class="tag" style="background:var(--o)">中間一</span>我的家鄉有一個我最喜歡的地方，就是${W(st.place,"景物")}。家鄉的${W(st.place,"景物")}有${W(st.feat,"特色描述")}，像${W(st.img,"想像事物")}，${side?`<span class="w">${esc(side)}</span>`:W("","配菜")}</p>
  <p class="ind"><span class="tag" style="background:var(--p)">中間二</span>在家鄉，我最難忘的事是${st.who?"和"+W(st.who,"")+"一起":""}${W(st.act,"做過的事")}。那時候，我覺得${W(strip(st.feel),"感受")}。</p>
- <p class="ind"><span class="tag" style="background:var(--r)">結尾</span>我很喜歡我的家鄉！歡迎你們有空來${W(st.place,"＿＿")}玩，我可以帶你們去${W(st.goPlace,"＿＿")}。</p>
+ <p class="ind"><span class="tag" style="background:var(--r)">結尾</span>我很喜歡我的家鄉！歡迎你們有空來${W(st.comeTo,"＿＿")}玩，我可以帶你們去${W(st.goPlace,"＿＿")}。</p>
  <p class="ind">祝</p>
  <p>${W(st.wish,"祝福語")}</p>
- <p class="sign">${W(st.mySchool,"＿＿")}國小 三年級 ${W(st.myName,"＿＿")} 上</p>`;
+ <p class="sign">${W(st.mySchool,"＿＿")}國小 三年級 ${W(st.myName,"＿＿")} 上<br>${(d=>W(String(d.getFullYear()-1911),"")+"年"+W(String(d.getMonth()+1),"")+"月"+W(String(d.getDate()),"")+"日")(new Date())}</p>`;
  document.querySelectorAll(".step").forEach((b,i)=>b.classList.toggle("done",isDone(i)));
 }
 function isDone(i){return [st.place&&st.started&&st.feat&&st.img, st.side, st.act&&st.feel, st.myName&&st.wish][i];}
