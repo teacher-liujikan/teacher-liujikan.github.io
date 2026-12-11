@@ -11,16 +11,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
-/* 檔案總管版：像老師打開自己的電腦。黑板綠桌面、一個白色視窗，左邊科目資料夾，右邊作品介紹。
+/* 檔案總管版：像老師打開自己的電腦。粉嫩桌面（粉紅、奶油黃、薄荷、淡藍）、一個白色視窗，左邊科目資料夾，右邊作品介紹。
    舊的集郵冊版首頁備份在 index-stamp.html */
 :root{color-scheme:light dark;
---desk:light-dark(#1e4d3f,#0f2620);--deskInk:#f3f1e8;
---win:light-dark(#ffffff,#1b1f1d);--side:light-dark(#f6f6f3,#151917);--bar:light-dark(#ececE7,#232826);
---ink:light-dark(#1d2320,#e9ece9);--soft:light-dark(#5d6762,#9aa59f);--line:light-dark(#e1e1db,#2e3431);
---sel:light-dark(#dcebe4,#24392f);--folder:#e8b84a;--folderDk:#c9962a;--acc:light-dark(#1f8a5b,#4cc38a)}
+--desk:light-dark(#ffdfe5,#3a2a30);--desk2:light-dark(#fff3cf,#2f2a22);--deskInk:light-dark(#5b3a33,#fbe9ea);--btn:light-dark(#ef7f97,#f59bb0);--btnInk:light-dark(#ffffff,#3a2a30);
+--win:light-dark(#ffffff,#2a2024);--side:light-dark(#fffaf5,#241c1f);--bar:light-dark(#fdeef0,#30252a);
+--ink:light-dark(#1d2320,#e9ece9);--soft:light-dark(#5d6762,#9aa59f);--line:light-dark(#f0e0e2,#443338);
+--sel:light-dark(#ffe3ea,#4a3038);--folder:#e8b84a;--folderDk:#c9962a;--acc:light-dark(#3fae94,#7fd8c0)}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:radial-gradient(circle at 12% 8%,light-dark(#d9f2ea,#2c3a36) 0 140px,transparent 141px),radial-gradient(circle at 92% 30%,light-dark(#dcecff,#2b3240) 0 180px,transparent 181px),linear-gradient(170deg,var(--desk),var(--desk2));background-attachment:fixed;min-height:100vh;color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
 [hidden]{display:none!important}
 .wrap{max-width:1240px;margin:0 auto;padding-block:clamp(24px,4vw,48px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
@@ -29,7 +29,7 @@ h1{font-weight:900;font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacin
 .head p{margin:6px 0 0;opacity:.85}
 .tally{display:flex;gap:20px;font-size:14px}
 .tally b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
-.window{background:var(--win);border-radius:12px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.25),0 14px 30px -18px rgba(0,0,0,.6)}
+.window{background:var(--win);border-radius:14px;overflow:hidden;box-shadow:0 1px 0 rgba(120,60,70,.15),0 14px 30px -18px rgba(120,60,70,.45)}
 .titlebar{display:flex;align-items:center;gap:14px;padding:10px 14px;background:var(--bar);border-bottom:1px solid var(--line)}
 .dots{display:flex;gap:7px}.dots i{width:12px;height:12px;border-radius:50%;background:#ec6a5e}.dots i:nth-child(2){background:#f4bf4f}.dots i:nth-child(3){background:#61c554}
 .path{flex:1;font-size:14px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -69,7 +69,7 @@ h1{font-weight:900;font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacin
 .tag{font-size:13px;padding:2px 10px;border-radius:99px;background:var(--ca);color:var(--cx);white-space:nowrap}
 .acts{display:flex;flex-wrap:wrap;gap:10px}
 .cta,.ghost{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:9px 18px;border-radius:8px;text-decoration:none;font:inherit;font-weight:700;cursor:pointer}
-.cta{background:var(--desk);color:var(--deskInk);border:0}
+.cta{background:var(--btn);color:var(--btnInk);border:0}
 .ghost{background:var(--win);color:var(--ink);border:1px solid var(--line);font-weight:500}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:22px 0}
 .facts div{background:var(--win);padding:12px 14px}
@@ -100,7 +100,7 @@ video{width:100%;max-width:360px;border-radius:10px;background:#000;display:bloc
 .odo i>span{display:flex;flex-direction:column;transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
 .odo i>span>span{height:1.1em;line-height:1.1}
 .odo .c{width:.3em}
-.vis b.hit{color:#ffd84a;transition:color .4s}
+.vis b.hit{color:var(--btn);transition:color .4s}
 .vis small{display:block;font-size:12px;opacity:.85}
 @media(max-width:560px){.tally>div:not(.vis){display:none}.head{position:relative;padding-top:58px}.tally{position:absolute;top:0;right:0;text-align:right}.vis b{font-size:22px}.find{width:44%}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 @media(prefers-reduced-motion:reduce){.tri,.odo i>span{transition:none}}
