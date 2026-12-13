@@ -142,6 +142,7 @@ input.t:focus,textarea:focus{outline:none;border-color:var(--green)}
 .cbtn b{font-size:1.6rem}
 .cbtn span{font-size:.8rem;font-weight:600}
 .cbtn:active{transform:scale(.95)}
+.warn .ex{display:block;margin-top:.3rem;font-size:.78rem;color:#6b3a37;line-height:1.5}
 /* peer assign */
 .assign{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;background:#fff4e6;border:2px solid var(--orange);border-radius:.9rem;padding:.5rem .9rem}
 .amine{font-weight:800;font-size:1.15rem;color:#8a4a0b}
@@ -786,9 +787,9 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
     <div class="body c21">
       <div class="imgcell"><img class="fit zoom" src="img/S3-1.jpg" alt="AI 診斷限制" data-cap="AI 診斷限制：AI 可能會把生理障礙（營養不良）誤判為病毒病"></div>
       <div class="lim">
-        <div class="warn big">📷 AI 只看<b>一張照片</b>，看不到田間怎麼擴散、看不到昨天的樣子。</div>
-        <div class="warn big">🌦 AI 不知道<b>天氣、土壤、施肥紀錄</b>，常把缺肥、寒害誤判成傳染性病害。</div>
-        <div class="warn big">📚 AI 不一定認識<b>台灣在地的品種和病害</b>，遇到少見的病例，可能會<b>很有自信地猜錯</b>。</div>
+        <div class="warn big">📷 AI 只看<b>一張照片</b>，看不到田間怎麼擴散、看不到昨天的樣子。<small class="ex">例：照片只拍到一片萎凋的番茄葉，AI 猜是缺水；到田間才發現整排植株一起倒下，原來是青枯病。</small></div>
+        <div class="warn big">🌦 AI 不知道<b>天氣、土壤、施肥紀錄</b>，常把缺肥、寒害誤判成傳染性病害。<small class="ex">例：寒流過後葉片發紫、葉緣乾枯，AI 說是病毒病；其實只是低溫寒害，天氣回暖就慢慢恢復。</small></div>
+        <div class="warn big">📚 AI 不一定認識<b>台灣在地的品種和病害</b>，遇到少見的病例，可能會<b>很有自信地猜錯</b>。<small class="ex">例：AI 套用國外的資料，推薦一種台灣沒有登記在這個作物上的農藥；真的照著用就違法了。</small></div>
       </div>
     </div>
   </section>
