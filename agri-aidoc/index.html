@@ -135,6 +135,13 @@ input.t:focus,textarea:focus{outline:none;border-color:var(--green)}
 .plist{margin:0;padding-left:1.4rem;display:flex;flex-direction:column;gap:.55rem;font-size:1.05rem;flex:1}
 .plist li::marker{font-weight:900;color:var(--orange)}
 @media(max-width:760px),(max-height:520px){.prgrid{grid-template-columns:1fr}.lotbox{width:min(11rem,50%)}}
+@media(max-height:720px){.lotbox{width:min(9.5rem,40%)}.lot{gap:.35rem}.ptime{font-size:1.6rem}}
+.cbtns{display:flex;flex-direction:column;align-items:flex-start;gap:.4rem;margin-top:auto}
+#caseBtns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5rem;width:100%}
+.cbtn{border:2px solid var(--green);background:var(--green-l);color:var(--green-d);border-radius:.8rem;padding:.4rem .3rem;display:flex;flex-direction:column;align-items:center;line-height:1.15;min-width:3.6rem}
+.cbtn b{font-size:1.6rem}
+.cbtn span{font-size:.8rem;font-weight:600}
+.cbtn:active{transform:scale(.95)}
 /* peer assign */
 .assign{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;background:#fff4e6;border:2px solid var(--orange);border-radius:.9rem;padding:.5rem .9rem}
 .amine{font-weight:800;font-size:1.15rem;color:#8a4a0b}
@@ -750,6 +757,7 @@ label.f{display:block;font-weight:700;margin:.2rem 0 .3rem}
           <li><b>資料庫核實</b>：最後確認的病名是什麼？什麼環境容易發生？</li>
           <li><b>IPM 處方</b>：給農民的建議，先講非化學防治。</li>
         </ol>
+        <div class="cbtns noprint"><b>📷 點病例看病徵照片（報告時放大給大家看）</b><span id="caseBtns"></span></div>
         <div class="hint">🙋 台下同學：聽完後到「⭐ 互評」頁幫指定的組打星星、到 Padlet 留言或提出證據質疑。</div>
       </div>
     </div>
@@ -1030,7 +1038,8 @@ $("lbn").onclick=()=>{ lbI=(lbI+1)%lbList.length; lbShow(); };
 $$("img.zoom").forEach(im=>im.onclick=()=>lbOpen([{src:im.src,cap:im.dataset.cap||im.alt}],0));
 
 /* ===== case ===== */
-function caseList(){ const g=grp(); if(!g) return []; const out=[]; CASES[g].slides.forEach(s=>s[2].forEach(n=>out.push({src:`img/${n}.jpg`,cap:`病例 ${g}・${s[0]}${s[1]?"："+s[1]:""}`}))); return out; }
+function caseList(gg){ const g=gg||grp(); if(!g) return []; const out=[]; CASES[g].slides.forEach(s=>s[2].forEach(n=>out.push({src:`img/${n}.jpg`,cap:`病例 ${g}・${s[0]}${s[1]?"："+s[1]:""}`}))); return out; }
+function openCaseOf(g){ lbOpen(caseList(g),0); }
 function openCase(i){ const l=caseList(); if(!l.length){ toast("請先在封面選病例"); return; } lbOpen(l,i); }
 function renderCase(){ const g=grp(); $("casenone").style.display=g?"none":"";
   if(!g){ $("caseslides").innerHTML=""; $("casehd").innerHTML=`🔬 我們的病例 <span class="tag t2">② 組內共學</span>`; return; }
@@ -1258,6 +1267,9 @@ $("tbtn").onclick=()=>{ if($("tpw").value.trim()!==TPW){ toast("密碼不對"); 
   $("ans").classList.add("on"); };
 
 
+/* ===== 上台報告：各病例照片按鈕 ===== */
+$("caseBtns").innerHTML=groups.map(g=>`<button class="cbtn" data-case="${g}"><b>${g}</b><span>${esc(CASES[g].crop.replace(/（.*/,""))}</span></button>`).join("");
+$("caseBtns").onclick=e=>{ const b=e.target.closest("[data-case]"); if(b) openCaseOf(b.dataset.case); };
 /* ===== 上台報告抽籤 ===== */
 { const N=$("lotN"); N.innerHTML=[3,4,5,6,7,8].map(n=>`<option value="${n}">${n}</option>`).join("");
   st.lot ||= {n:5,done:[]}; N.value=st.lot.n; $("lotNoRep").checked=st.lot.norep!==false;
