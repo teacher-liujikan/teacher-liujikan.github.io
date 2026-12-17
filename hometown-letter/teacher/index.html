@@ -73,6 +73,7 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px
    <div class="row"><button class="btn p" id="doLogin">登入</button></div>
   </div>
   <div id="newBox" hidden>
+   <label for="nname">班級名稱（學生會看到，例如：三甲）</label><input id="nname" maxlength="10" autocomplete="off">
    <label for="npw">自己設一組密碼（至少 4 個字）</label><input id="npw" type="password" autocomplete="new-password" maxlength="60">
    <label for="nseats">班上最大的座號</label><input id="nseats" type="number" min="1" max="45" value="30">
    <div class="row"><button class="btn p" id="doCreate">建立班級</button></div>
@@ -88,6 +89,7 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px
     <button class="btn" id="copyAll">複製全班評語</button></h3>
    <div class="seats" id="seats"></div>
    <div class="legend"><span><i style="background:var(--g2);border-color:#b9d9c7"></i>信寫完了</span><span><i style="background:var(--o2);border-color:#efd3ad"></i>還有空格</span><span><i></i>還沒有資料</span><span>✓ 已有評語</span></div>
+   <div class="row" style="margin-top:12px"><label for="cname" style="font-weight:700">班級名稱</label><input id="cname" maxlength="10" placeholder="例如：三甲" style="padding:7px 10px;border:1px solid var(--line);border-radius:10px;width:150px"><button class="btn" id="cnameBtn">儲存名稱</button><span class="stat">學生選班級時會看到這個名字</span></div>
    <div class="note" id="linkNote" style="margin-top:10px"></div>
   </div>
 
@@ -130,9 +132,10 @@ $("tabIn").onclick=()=>tab(false);$("tabNew").onclick=()=>tab(true);
 $("doLogin").onclick=()=>{cred={code:$("code").value.trim().toUpperCase(),password:$("pw").value};load(true)};
 $("pw").addEventListener("keydown",e=>{if(e.key==="Enter")$("doLogin").click()});
 $("doCreate").onclick=()=>{const pw=$("npw").value;$("err").textContent="";
- post("/class/create",{password:pw,seats:$("nseats").value}).then(j=>{if(!j.ok){$("err").textContent=why(j);return}cred={code:j.code,password:pw};load(true)}).catch(()=>{$("err").textContent=why()})};
+ post("/class/create",{password:pw,seats:$("nseats").value,name:$("nname").value.trim()}).then(j=>{if(!j.ok){$("err").textContent=why(j);return}cred={code:j.code,password:pw};load(true)}).catch(()=>{$("err").textContent=why()})};
 $("logout").onclick=()=>{cred=null;data=null;try{sessionStorage.removeItem("hb-teacher")}catch(e){}show()};
 $("reload").onclick=()=>load();
+$("cnameBtn").onclick=()=>{const n=$("cname").value.trim();post("/teacher/rename",Object.assign({name:n},cred)).then(j=>{if(j.ok){data.name=n;$("cnameBtn").textContent="已儲存";setTimeout(()=>$("cnameBtn").textContent="儲存名稱",1200);show()}}).catch(()=>{})};
 
 function load(first){if(!cred)return show();
  return post("/teacher/list",cred).then(j=>{if(!j.ok){if(first||j.error==="bad_login"){$("err").textContent=why(j);cred=null;data=null}return show()}
@@ -142,7 +145,7 @@ const whole=s=>s&&s.letter&&!s.letter.includes("＿＿");
 const logOf=s=>{try{return JSON.parse((s&&s.chat)||"[]")}catch(e){return []}};
 const mutes=s=>logOf(s).filter(m=>m.role==="assistant"&&m.content.startsWith("⛔")).length;
 const mutedNow=s=>{const l=logOf(s).filter(m=>m.role==="assistant"&&/^(⛔|🔓)/.test(m.content));return l.length>0&&l[l.length-1].content.startsWith("⛔")};
-function show(){const on=!!(cred&&data);$("loginView").hidden=on;$("mainView").hidden=!on;$("logout").hidden=!on;$("reload").hidden=!on;$("who").textContent=on?"班級代號 "+data.code:"";
+function show(){const on=!!(cred&&data);$("loginView").hidden=on;$("mainView").hidden=!on;$("logout").hidden=!on;$("reload").hidden=!on;$("who").textContent=on?(data.name?data.name+"・":"")+"班級代號 "+data.code:"";
  if(!on)return;
  const g=$("seats");g.innerHTML="";let nL=0,nC=0;
  for(let i=1;i<=data.seats;i++){const s=by(i),b=document.createElement("button");
@@ -150,8 +153,8 @@ function show(){const on=!!(cred&&data);$("loginView").hidden=on;$("mainView").h
   if(s&&s.letter)nL++;if(s&&s.praise)nC++;
   b.innerHTML="<b>"+i+"</b><small>"+(mutedNow(s)?"<span style='color:var(--r);font-weight:700'>🚫 禁言中</span>":s&&s.praise?"✓ 有評語":s&&s.letter?esc(s.place||"有信"):s?"只有對話":"—")+"</small>";b.onclick=()=>{cur=i;show()};g.appendChild(b)}
  $("sum").textContent="有信 "+nL+" 人・已有評語 "+nC+" 人";
- const link="https://teacher-liujikan.github.io/hometown-letter/"+(data.isDefault?"":"?c="+data.code);
- $("linkNote").innerHTML="學生用的網址：<span class='linkbox'>"+esc(link)+"</span>"+(data.isDefault?"（就是學習單上的 QR code）":"（請把這個網址給你的學生，資料才會進到這個班）");
+ if(document.activeElement!==$("cname"))$("cname").value=data.name||"";
+ $("linkNote").innerHTML="學生掃學習單上的 QR code 就可以了：有兩個班以上時，會先選班級，再選座號。";
  const s=by(cur);$("detail").hidden=!cur;if(!cur)return;
  $("dTitle").textContent=cur+" 號"+(s&&s.place?"｜"+s.place:"");$("dPart").hidden=!(s&&s.letter&&!whole(s));
  $("dTime").textContent=s&&s.updated?"最後更新 "+new Date(s.updated).toLocaleString("zh-TW",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):"";

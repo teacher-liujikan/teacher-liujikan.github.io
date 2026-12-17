@@ -86,9 +86,13 @@ async function api(path, b, env) {
     if (n.n >= 300) return { error: "full" };
     const code = rnd(6, "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"), salt = rnd(12, "abcdefghijklmnopqrstuvwxyz0123456789");
     const seats = Math.min(45, Math.max(1, parseInt(b.seats, 10) || 30));
-    await env.DB.prepare("INSERT INTO classes (code,salt,pwhash,seats,is_default,created) VALUES (?,?,?,?,?,?)")
-      .bind(code, salt, await sha(salt + pw), seats, n.n === 0 ? 1 : 0, now).run();
+    await env.DB.prepare("INSERT INTO classes (code,salt,pwhash,seats,is_default,created,name) VALUES (?,?,?,?,?,?,?)")
+      .bind(code, salt, await sha(salt + pw), seats, n.n === 0 ? 1 : 0, now, clip(b.name, 10).trim()).run();
     return { ok: true, code, seats, isDefault: n.n === 0 };
+  }
+  if (path === "/class/list") {
+    const r = await env.DB.prepare("SELECT code,name,seats FROM classes ORDER BY created LIMIT 12").all();
+    return { ok: true, classes: (r.results || []).map((c, i) => ({ code: c.code, name: c.name || "第 " + (i + 1) + " 班", seats: c.seats })) };
   }
   if (path === "/class/info") {
     const c = await findClass(env, b.code);
@@ -110,7 +114,11 @@ async function api(path, b, env) {
     if (path === "/teacher/check") return { ok: true };
     if (path === "/teacher/list") {
       const r = await env.DB.prepare("SELECT seat,place,letter,chat,praise,advice,updated FROM students WHERE code=? ORDER BY seat").bind(c.code).all();
-      return { ok: true, code: c.code, seats: c.seats, isDefault: !!c.is_default, students: r.results || [] };
+      return { ok: true, code: c.code, name: c.name || "", seats: c.seats, isDefault: !!c.is_default, students: r.results || [] };
+    }
+    if (path === "/teacher/rename") {
+      await env.DB.prepare("UPDATE classes SET name=? WHERE code=?").bind(clip(b.name, 10).trim(), c.code).run();
+      return { ok: true };
     }
     if (path === "/teacher/saveComment") {
       await env.DB.prepare("UPDATE students SET praise=?, advice=? WHERE code=? AND seat=?").bind(clip(b.praise, 400), clip(b.advice, 600), c.code, seat).run();
