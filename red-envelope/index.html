@@ -732,7 +732,8 @@ document.addEventListener('keydown',e=>{
 
 /* ---------- 開始 ---------- */
 const hot=self.claude&&self.claude.hot;
-function ser(){return{bg:S.bg,pat:S.pat,view:S.view,items:S.items.map(it=>{const o=Object.assign({},it);delete o.img;delete o.pimg;return o;})};}
+/* 重新載入時只還原版面與文字；照片一律不交出去，所以上傳圖片與頭像不會被保存 */
+function ser(){return{bg:S.bg,pat:S.pat,view:S.view,items:S.items.filter(it=>it.t!=='img').map(it=>{const o=Object.assign({},it);delete o.img;delete o.pimg;delete o.psrc;delete o.src;return o;})};}
 function start(d){
   if(d&&Array.isArray(d.items)){
     S.bg=d.bg||S.bg;S.pat=d.pat||S.pat;S.view=VIEWS[d.view]?d.view:'front';
