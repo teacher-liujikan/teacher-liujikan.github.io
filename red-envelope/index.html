@@ -617,7 +617,9 @@ function fdOpen(it){fdIt=it;fdP=it.pimg?{img:it.pimg,src:it.psrc,iw:it.piw,ih:it
 function camStop(){if(fdStream)fdStream.getTracks().forEach(t=>t.stop());fdStream=null;camOn=false;vid.hidden=true;vid.srcObject=null;}
 async function camStart(){camStop();
   try{fdStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:1280}},audio:false});
-    vid.srcObject=fdStream;vid.hidden=false;await vid.play();camOn=true;fdSync();}
+    vid.srcObject=fdStream;vid.hidden=false;
+    /* 自拍鏡頭的預覽要像照鏡子一樣左右鏡像，拍下來的照片維持正常方向 */
+    const fm=(fdStream.getVideoTracks()[0].getSettings()||{}).facingMode;vid.style.transform=fm==='environment'?'':'scaleX(-1)';await vid.play();camOn=true;fdSync();}
   catch(_){camStop();fdSync('相機打不開（可能沒有允許使用相機）。請改按「選照片」。');}}
 function fdClose(){camStop();$('fd').hidden=true;fdIt=null;fdP=null;}
 $('fdCam').onclick=camStart;
