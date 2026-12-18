@@ -139,7 +139,7 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
     <button role="tab" data-p="pBg" aria-selected="false">底色</button>
   </div>
   <div class="pane" id="pSheep">
-    <p class="note">點紅包袋上的羊，再按工具列的「放入頭像」，學生的臉就會出現在羊臉的洞裡。不放照片直接印，洞會留白，可以貼真的大頭照或讓學生自己畫。照片如果先去背（iPhone 相簿長按人像可以存成去背圖），放入後按「照片已去背」，就是整顆頭戴羊帽。</p>
+    <p class="note">點一下羊的臉就能拍照或選照片，已經有照片時再點一下可以重拍、更換或調整位置，學生的臉就會出現在羊臉的洞裡。不放照片直接印，洞會留白，可以貼真的大頭照或讓學生自己畫。照片如果先去背（iPhone 相簿長按人像可以存成去背圖），放入後按「照片已去背」，就是整顆頭戴羊帽。</p>
     <h2 data-s="雙關語"><span>雙關吉祥話：點一句，字裡的「羊」會變成小朋友羊，印在正面</span></h2>
     <div class="row" id="puns"></div>
     <h2 data-s="換造型"><span>換造型（沒選到羊的時候，是多加一隻）</span></h2>
@@ -321,7 +321,7 @@ function faceHole(c,it,cy,R,editor,s){
   if(!cutout){c.beginPath();c.arc(0,cy,R,0,7);c.fillStyle='#fff8ec';c.fill();}
   if(it.pimg){c.save();if(!cutout){c.beginPath();c.arc(0,cy,R,0,7);c.clip();}const z=2*R/Math.min(it.piw,it.pih)*(it.pz||1);
     c.drawImage(it.pimg,(it.px||0)*R-it.piw*z/2,cy+(it.py||0)*R-it.pih*z/2,it.piw*z,it.pih*z);c.restore();}
-  else if(editor){c.fillStyle='#b9a79c';c.font='600 '+(.09*s)+'px '+HEI;c.textAlign='center';c.textBaseline='middle';c.fillText('放頭像',0,cy);}
+  else if(editor){c.fillStyle='#b9a79c';c.font='600 '+(.075*s)+'px '+HEI;c.textAlign='center';c.textBaseline='middle';c.fillText('點我放頭像',0,cy);}
   if(!cutout){c.beginPath();c.arc(0,cy,R,0,7);c.stroke();}
 }
 function drawHood(c,it,editor){
@@ -494,17 +494,18 @@ function handleAt(it,p){const [w,h]=box(it),l=local(it,p),near=(x,y)=>Math.hypot
   return near(w/2,h/2)?'xf':near(-w/2,-h/2)?'del':near(w/2,-h/2)?'copy':null;}
 const snap=r=>{const q=Math.PI/2,n=Math.round(r/q)*q;return Math.abs(r-n)<.05?n:r;};
 const clampS=s=>Math.max(4,Math.min(260,s));
-const pts=new Map();let drag=null;
+const pts=new Map();let drag=null,tap=null;
+function faceGeom(it){const k=kindOf(it),s=it.s;return k.pic?{x:k.hx*s,y:k.hy*s,r:k.hr*s}:k.hood?{x:0,y:-.27*s,r:.36*s}:{x:0,y:(k.body?-.27:.03)*s,r:.27*s};}
 cv.addEventListener('pointerdown',e=>{
   try{cv.setPointerCapture(e.pointerId);}catch(_){}
-  const p=mm(e);pts.set(e.pointerId,p);
+  const p=mm(e);pts.set(e.pointerId,p);tap=null;
   if(pts.size===2){if(sel){const [a,b]=[...pts.values()];
     drag={m:'pinch',d0:Math.hypot(a.x-b.x,a.y-b.y)||1,a0:Math.atan2(b.y-a.y,b.x-a.x),s0:sel.s,r0:sel.r};}return;}
   const hd=sel&&handleAt(sel,p);
   if(hd==='del'){S.items.splice(S.items.indexOf(sel),1);pts.delete(e.pointerId);select(null);return;}
   if(hd==='copy'){const c2=Object.assign({},sel,{x:sel.x+6,y:sel.y+6});delete c2.pun;S.items.push(c2);pts.delete(e.pointerId);select(c2);return;}
   if(hd==='xf'){drag={m:'xf',d0:Math.hypot(p.x-sel.x,p.y-sel.y)||1,a0:Math.atan2(p.y-sel.y,p.x-sel.x),s0:sel.s,r0:sel.r};return;}
-  const h=hit(p);select(h);drag=h?{m:'mv',dx:p.x-h.x,dy:p.y-h.y}:null;
+  const h=hit(p);select(h);drag=h?{m:'mv',dx:p.x-h.x,dy:p.y-h.y}:null;tap=h?{x:e.clientX,y:e.clientY,it:h,p}:null;
 });
 cv.addEventListener('pointermove',e=>{
   if(!pts.has(e.pointerId))return;const p=mm(e);pts.set(e.pointerId,p);
@@ -516,7 +517,11 @@ cv.addEventListener('pointermove',e=>{
     sel.s=clampS(drag.s0*Math.hypot(a.x-b.x,a.y-b.y)/drag.d0);sel.r=snap(drag.r0+Math.atan2(b.y-a.y,b.x-a.x)-drag.a0);}
   draw();
 });
-const up=e=>{pts.delete(e.pointerId);drag=null;};
+const up=e=>{pts.delete(e.pointerId);drag=null;
+  /* 沒有拖動、只是點一下羊的臉：直接打開拍照／換照片 */
+  if(e.type==='pointerup'&&tap&&tap.it.t==='sheep'&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<8){
+    const g=faceGeom(tap.it),l=local(tap.it,tap.p);if(Math.hypot(l.x-g.x,l.y-g.y)<=g.r){const it=tap.it;tap=null;fdOpen(it);return;}}
+  tap=null;};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 
 function add(it){const [x,y]=CENTER[S.view];const n=S.items.length%5;
@@ -607,13 +612,14 @@ function fdDraw(){const B=600,R=B*.36;fx.clearRect(0,0,B,B);
   if(!fdP&&!camOn){fx.fillStyle='#fff';fx.font='600 26px '+HEI;fx.textAlign='center';fx.textBaseline='middle';fx.fillText('臉放這裡',B/2,B/2);}
 }
 function fdSync(m){
+  $('fdCam').textContent=fdP?'重拍':'開相機對框拍';$('fdPick').textContent=fdP?'換一張照片':'從相簿選';
   $('fdCam').hidden=!camOK()||camOn;$('fdShoot').hidden=$('fdFlip').hidden=!camOn;$('fdPick').hidden=camOn;
   $('fdMinus').hidden=$('fdPlus').hidden=!fdP||camOn;$('fdOK').disabled=!fdP||camOn;
   $('fdMsg').textContent=m||(camOn?'請學生看鏡頭，把整張臉放進虛線圓圈，再按拍照。':
     fdP?'用手指拖曳照片、兩指縮放，讓臉剛好在虛線圓圈裡。':
     camOK()?'開相機會出現虛線圓圈，對準臉再拍；也可以選現成的照片。':'這裡是預覽，不能開相機。先選照片，下一步把臉拖進虛線圓圈；放到 GitHub Pages 後會多一顆「開相機對框拍」。');
   fdDraw();}
-function fdOpen(it){fdIt=it;fdP=it.pimg?{img:it.pimg,src:it.psrc,iw:it.piw,ih:it.pih,px:it.px||0,py:it.py||0,pz:it.pz||1}:null;$('fd').hidden=false;fdSync();}
+function fdOpen(it){fdIt=it;fdP=it.pimg?{img:it.pimg,src:it.psrc,iw:it.piw,ih:it.pih,px:it.px||0,py:it.py||0,pz:it.pz||1}:null;$('fd').hidden=false;fdSync();if(!fdP&&camOK())camStart();}
 function camStop(){if(fdStream)fdStream.getTracks().forEach(t=>t.stop());fdStream=null;camOn=false;vid.hidden=true;vid.srcObject=null;}
 async function camStart(){camStop();
   try{fdStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:1280}},audio:false});
