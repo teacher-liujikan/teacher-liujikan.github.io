@@ -164,7 +164,7 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
     </div>
     <h2 data-s="吉祥話"><span>常用吉祥話</span></h2>
     <div class="row" id="phrases"></div>
-    <p class="note">加入後點選文字，可以在上方工具列切換直書、橫書和顏色。</p>
+    <p class="note">加入後點選文字，可以在工具列換字體、字色，還有外框、陰影、立體、雙框、發光等特效和邊框顏色。</p>
   </div>
   <div class="pane" id="pBg" hidden>
     <h2 data-s="底色"><span>底色</span></h2>
@@ -241,6 +241,19 @@ const KAI='"LXGW WenKai TC","BiauKai","Kaiti TC","DFKai-SB",serif';
 const HEI='"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
 const FONTS={round:['粉圓體','"Huninn",'+HEI],hand:['手寫體','"Iansui",'+KAI],kai:['楷體',KAI],hei:['黑體',HEI]};
 const fam=it=>(FONTS[it.font]||FONTS.kai)[1];
+const FX=[['none','無'],['outline','外框'],['shadow','陰影'],['lift','立體'],['double','雙框'],['glow','發光']];
+const OCOL=['#5a3a2e','#ffffff','#c8281e','#f2c14e','#1f6fd6','#2f8f5b','#2a2422'];
+const fxOf=it=>it.fx||(it.fun?'outline':'none');
+const ocOf=it=>it.oc||(it.color==='#2a2422'?'#ffffff':'#5a3a2e');
+function textFx(c,g,it){
+  const f=fxOf(it),oc=ocOf(it),s=it.s;c.lineJoin='round';
+  if(f==='shadow'){c.fillStyle='rgba(0,0,0,.4)';c.fillText(g,s*.06,s*.07);}
+  if(f==='lift'){c.strokeStyle=oc;c.lineWidth=s*.16;for(let d=5;d>=1;d--)c.strokeText(g,s*.016*d,s*.02*d);}
+  if(f==='double'){c.lineWidth=s*.32;c.strokeStyle=oc==='#ffffff'?'#5a3a2e':'#ffffff';c.strokeText(g,0,0);}
+  if(f==='outline'||f==='lift'||f==='double'){c.lineWidth=s*.16;c.strokeStyle=oc;c.strokeText(g,0,0);}
+  if(f==='glow'){const m=c.getTransform();c.save();c.shadowColor=oc;c.shadowBlur=s*.3*Math.hypot(m.a,m.b);c.fillStyle=oc;c.fillText(g,0,0);c.fillText(g,0,0);c.restore();}
+  c.fillStyle=it.color;c.fillText(g,0,0);
+}
 const EMO='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 const BGS=[['大紅','#d7261e'],['朱紅','#ea4a2c'],['桃粉','#f8b9b3'],['金黃','#f2c14e'],['白色（省墨）','#ffffff']];
 const PATS=[['none','素面'],['frame','金框'],['dots','圓點'],['stripe','斜紋']];
@@ -276,7 +289,7 @@ function box(it){
 const SHEEP=[
  {id:'h_ingot',name:'羊帽抱元寶',hood:1,prop:'ingot',hat:1,cloth:'#d7261e'},
  {id:'h_env',name:'羊帽拿紅包',hood:1,prop:'env',cloth:'#f7c948'},
- {id:'h_drum',name:'羊帽打鼓',hood:1,prop:'drum',hat:1,cloth:'#f7c948'},
+ {id:'h_apple',name:'羊帽捧蘋果',hood:1,prop:'apple',hat:1,cloth:'#f7c948'},
  {id:'h_orange',name:'羊帽捧橘子',hood:1,prop:'orange',cloth:'#d7261e'},
  {id:'white',name:'白綿羊',wool:'#ffffff',ear:'#f6c9b8',horn:'small'},
  {id:'scarf',name:'圍巾羊',wool:'#fff6e6',ear:'#f6c9b8',horn:'small',acc:'scarf'},
@@ -318,10 +331,11 @@ function drawHood(c,it,editor){
     c.beginPath();c.moveTo(...P(-.27,.4));c.quadraticCurveTo(-.2*s,.46*s,...P(-.1,.44));c.lineTo(...P(.1,.44));c.quadraticCurveTo(.2*s,.46*s,...P(.27,.4));
     c.quadraticCurveTo(.24*s,.6*s,0,.6*s);c.quadraticCurveTo(-.24*s,.6*s,...P(-.27,.4));c.closePath();fs('#f2c14e');}
   if(k.prop==='env'){c.beginPath();c.rect(-.11*s,.3*s,.22*s,.3*s);fs('#d7261e');c.beginPath();c.arc(0,.43*s,.055*s,0,7);c.fillStyle=G;c.fill();}
-  if(k.prop==='drum'){for(const g of [-1,1]){c.beginPath();c.moveTo(g*.25*s,.42*s);c.lineTo(g*.36*s,.24*s);c.stroke();c.beginPath();c.arc(g*.36*s,.24*s,.03*s,0,7);fs('#d7261e');}
-    c.beginPath();c.moveTo(...P(-.2,.44));c.lineTo(...P(-.2,.58));c.quadraticCurveTo(0,.66*s,...P(.2,.58));c.lineTo(...P(.2,.44));c.closePath();fs('#d7261e');
-    c.beginPath();c.ellipse(0,.44*s,.2*s,.06*s,0,0,7);fs('#fff3df');
-    [-.13,0,.13].forEach(x=>{c.beginPath();c.arc(x*s,.57*s,.018*s,0,7);c.fillStyle=G;c.fill();});}
+  if(k.prop==='apple'){c.beginPath();c.moveTo(0,.36*s);c.bezierCurveTo(.2*s,.26*s,.26*s,.52*s,.06*s,.62*s);c.quadraticCurveTo(0,.6*s,-.06*s,.62*s);
+    c.bezierCurveTo(-.26*s,.52*s,-.2*s,.26*s,0,.36*s);c.closePath();fs('#e5322d');
+    c.beginPath();c.moveTo(0,.37*s);c.quadraticCurveTo(0,.31*s,.03*s,.28*s);c.stroke();
+    c.beginPath();c.ellipse(.08*s,.3*s,.055*s,.026*s,-.5,0,7);fs('#5c9a3c');
+    c.beginPath();c.ellipse(-.08*s,.44*s,.025*s,.045*s,.4,0,7);c.fillStyle='rgba(255,255,255,.55)';c.fill();}
   if(k.prop==='orange'){c.beginPath();c.arc(0,.45*s,.14*s,0,7);fs('#ff8c1a');
     c.beginPath();c.ellipse(.05*s,.3*s,.06*s,.028*s,-.5,0,7);fs('#5c9a3c');}
   for(const g of [-1,1]){for(const [w,col] of [[.12*s,LINE],[.085*s,k.cloth]]){c.beginPath();c.moveTo(g*.2*s,.12*s);c.lineTo(g*.25*s,.4*s);c.lineWidth=w;c.strokeStyle=col;c.stroke();}
@@ -397,9 +411,8 @@ function drawItem(c,it,editor){
     const ch=[...it.text],st=it.s*1.08,ws=ch.map(g=>c.measureText(g).width),tw=ws.reduce((a,b)=>a+b,0);let x=-tw/2;
     ch.forEach((g,i)=>{const px=it.vert?0:x+ws[i]/2,py=it.vert?(i-(ch.length-1)/2)*st:0;x+=ws[i];
       c.save();c.translate(px,py);
-      if(it.fun){c.rotate((i%2?1:-1)*.09);c.translate(0,(i%2?1:-1)*it.s*.03);
-        c.lineWidth=it.s*.16;c.strokeStyle=it.color==='#2a2422'?'#fff':'#5a3a2e';c.strokeText(g,0,0);}
-      c.fillStyle=it.color;c.fillText(g,0,0);c.restore();});
+      if(it.fun){c.rotate((i%2?1:-1)*.09);c.translate(0,(i%2?1:-1)*it.s*.03);}
+      textFx(c,g,it);c.restore();});
   }
   c.restore();
 }
@@ -517,8 +530,13 @@ function select(it){sel=it;const bar=$('bar');bar.textContent='';
   if(it.t==='txt'){
     bar.append(btn(it.vert?'直書':'橫書',()=>{it.vert=!it.vert;select(it);},{aria:'切換直書或橫書'}),
       btn('字體：'+(FONTS[it.font]||FONTS.kai)[0],()=>{const k=Object.keys(FONTS);it.font=k[(k.indexOf(it.font)+1)%k.length];loadFont(it.text);select(it);},{aria:'換下一種字體'}),
-      btn('跳跳字',()=>{it.fun=!it.fun;select(it);},{pressed:!!it.fun,aria:'字加外框、歪歪跳跳的可愛效果'}));
+      btn('跳跳字',()=>{if(it.fx==null)it.fx=fxOf(it);it.fun=!it.fun;select(it);},{pressed:!!it.fun,aria:'每個字歪歪跳跳的可愛效果'}));
+    const lab=t=>{const e=document.createElement('span');e.className='hint';e.textContent=t;return e;};
+    bar.append(lab('字色'));
     TCOL.forEach(c=>{const b=btn('',()=>{it.color=c;select(it);},{cls:'sw',pressed:it.color===c,aria:'文字顏色 '+c});b.style.background=c;bar.append(b);});
+    bar.append(gap(),btn('特效：'+FX.find(x=>x[0]===fxOf(it))[1],()=>{const k=FX.map(x=>x[0]);it.fx=k[(k.indexOf(fxOf(it))+1)%k.length];select(it);},{cls:'go',aria:'換下一種文字特效'}));
+    if(!['none','shadow'].includes(fxOf(it))){bar.append(lab('框色'));
+      OCOL.forEach(c=>{const b=btn('',()=>{it.oc=c;select(it);},{cls:'sw',pressed:ocOf(it)===c,aria:'邊框顏色 '+c});b.style.background=c;bar.append(b);});}
     bar.append(gap());
   }
   bar.append(
