@@ -322,7 +322,11 @@ const SHEEP=[
  {id:'f_apple',name:'綿羊裝蘋果',pic:'art/f_apple.webp',ar:1.4322,hx:0.0105,hy:-0.1311,hr:0.2813,back:'f_apple_back',bs:1.0169},
  {id:'f_ingot',name:'綿羊裝元寶',pic:'art/f_ingot.webp',ar:1.389,hx:0.0056,hy:-0.1234,hr:0.2833,back:'f_ingot_back',bs:1.0014},
  {id:'f_orange',name:'綿羊裝橘子',pic:'art/f_orange.webp',ar:1.4028,hx:0.0041,hy:-0.1307,hr:0.2853,back:'f_orange_back',bs:1.0056},
- {id:'f_env',name:'綿羊裝紅包',pic:'art/f_env.webp',ar:1.4408,hx:-0.001,hy:-0.1325,hr:0.2752,back:'f_env_back',bs:0.9857}];
+ {id:'f_env',name:'綿羊裝紅包',pic:'art/f_env.webp',ar:1.4408,hx:-0.001,hy:-0.1325,hr:0.2752,back:'f_env_back',bs:0.9857},
+ {id:'f_rainbow',name:'彩虹羊',pic:'art/f_rainbow.webp',ar:1.4693,hx:-0.0049,hy:-0.2134,hr:0.2604,back:'f_rainbow_back',bs:1.021},
+ {id:'f_pink',name:'蝴蝶結羊',pic:'art/f_pink.webp',ar:1.4201,hx:-0.0063,hy:-0.193,hr:0.2948,back:'f_pink_back',bs:1.016},
+ {id:'f_gold',name:'金羊',pic:'art/f_gold.webp',ar:1.4794,hx:-0.0027,hy:-0.1623,hr:0.2676,back:'f_gold_back',bs:1.025},
+ {id:'f_king',name:'羊王',pic:'art/f_king.webp',ar:1.4539,hx:0.0016,hy:-0.1372,hr:0.263,back:'f_king_back',bs:1.0058}];
 const RB=['#ffb3ba','#ffdfba','#ffffba','#baffc9','#bae1ff','#d9c2ff'], LINE='#5a3a2e';
 const kindOf=it=>SHEEP.find(x=>x.id===it.kind)||SHEEP[0];
 const ASP=kind=>{const q=kindOf({kind});return q.pic?q.ar:q.hood?1.7:q.body?1.5:1.08;};
@@ -413,7 +417,7 @@ function drawSheep(c,it,editor){
 }
 /* 老師用 AI 生成、切好的手繪素材，檔案在 art/ 資料夾 */
 const ART_LIST=[{"id": "s_wave", "name": "揮手小羊", "group": "小羊", "ar": 1.0706}, {"id": "s_jump", "name": "歡呼小羊", "group": "小羊", "ar": 1.028}, {"id": "s_heart", "name": "愛心小羊", "group": "小羊", "ar": 1.134}, {"id": "s_sleep", "name": "睡覺小羊", "group": "小羊", "ar": 0.7705}, {"id": "s_peek", "name": "探頭小羊", "group": "小羊", "ar": 1.3018}, {"id": "s_bag", "name": "福袋小羊", "group": "小羊", "ar": 1.1139}, {"id": "n_ingot", "name": "元寶", "group": "年節小物", "ar": 0.8895}, {"id": "n_env", "name": "紅包", "group": "年節小物", "ar": 1.0189}, {"id": "n_fire", "name": "鞭炮", "group": "年節小物", "ar": 1.3014}, {"id": "n_lantern", "name": "燈籠", "group": "年節小物", "ar": 1.195}, {"id": "n_orange", "name": "橘子", "group": "年節小物", "ar": 1.3014}, {"id": "n_plum", "name": "梅花", "group": "年節小物", "ar": 1.0218}, {"id": "n_coins", "name": "金幣", "group": "年節小物", "ar": 0.8526}, {"id": "n_apple", "name": "蘋果", "group": "年節小物", "ar": 1.0795}, {"id": "n_firework", "name": "煙火", "group": "年節小物", "ar": 0.9525}, {"id": "p_diamond", "name": "菱形春聯", "group": "空白字牌", "ar": 0.934}, {"id": "p_scroll", "name": "直式卷軸", "group": "空白字牌", "ar": 1.3541}, {"id": "p_banner", "name": "橫式卷軸", "group": "空白字牌", "ar": 0.6385}, {"id": "p_cloud", "name": "雲朵框", "group": "空白字牌", "ar": 0.8019}, {"id": "p_badge", "name": "圓形徽章", "group": "空白字牌", "ar": 0.9956}, {"id": "p_ribbon", "name": "金色緞帶", "group": "空白字牌", "ar": 0.525}, {"id": "d_spark", "name": "亮晶晶", "group": "點綴", "ar": 0.993}, {"id": "d_stars", "name": "三顆星", "group": "點綴", "ar": 1.1194}, {"id": "d_plumpink", "name": "粉梅花", "group": "點綴", "ar": 0.9254}, {"id": "d_plumwhite", "name": "白梅花", "group": "點綴", "ar": 0.9317}, {"id": "d_cloudgold", "name": "金祥雲", "group": "點綴", "ar": 0.7167}, {"id": "d_cloudwhite", "name": "白祥雲", "group": "點綴", "ar": 0.7763}, {"id": "d_heartred", "name": "紅愛心", "group": "點綴", "ar": 0.8315}, {"id": "d_heartgold", "name": "金愛心", "group": "點綴", "ar": 0.8682}, {"id": "d_ribbon", "name": "彩帶", "group": "點綴", "ar": 1.0208}, {"id": "d_dots", "name": "金圓點", "group": "點綴", "ar": 1.0353}, {"id": "d_leaf", "name": "葉子", "group": "點綴", "ar": 0.8165}, {"id": "d_coin", "name": "銅錢", "group": "點綴", "ar": 1.0036}];
-const ART_BACKS=[{"id": "f_bag_back", "ar": 1.5}, {"id": "f_apple_back", "ar": 1.4083}, {"id": "f_ingot_back", "ar": 1.3898}, {"id": "f_orange_back", "ar": 1.3936}, {"id": "f_env_back", "ar": 1.4515}];
+const ART_BACKS=[{"id": "f_bag_back", "ar": 1.5}, {"id": "f_apple_back", "ar": 1.4083}, {"id": "f_ingot_back", "ar": 1.3898}, {"id": "f_orange_back", "ar": 1.3936}, {"id": "f_env_back", "ar": 1.4515}, {"id": "f_rainbow_back", "ar": 1.4273}, {"id": "f_pink_back", "ar": 1.3662}, {"id": "f_gold_back", "ar": 1.4462}, {"id": "f_king_back", "ar": 1.4513}];
 const ARTS={};
 [...ART_LIST,...ART_BACKS].forEach(a=>{const im=new Image();ARTS[a.id]={im,ar:a.ar};im.onload=()=>draw();im.src='art/'+a.id+'.webp';});
 ARTS.back=ARTS.f_bag_back; /* 舊名稱相容 */
