@@ -132,27 +132,37 @@ img{max-width:100%}
   <p class="note" id="msg3" aria-live="polite">選一個字。</p>
 </section>
 
-<!-- 第 4 關：選一句 -->
+<!-- 第 4 關：選一句，掃 QR code 去做紅包袋 -->
 <style>
-#pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
-#pick button{text-align:left;border:3px solid var(--line);background:#fff;border-radius:16px;padding:10px 14px;line-height:1.5}
-#pick button b{display:block;font:400 26px/1.3 var(--display);color:var(--deep)}
-#pick button span{font-size:15px;color:var(--mute)}
+#wrap4{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+#pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+#pick button{text-align:left;border:3px solid var(--line);background:#fff;border-radius:14px;padding:8px 12px;line-height:1.45}
+#pick button b{display:block;font:400 24px/1.3 var(--display);color:var(--deep)}
+#pick button span{font-size:14px;color:var(--mute)}
 #pick button[aria-pressed="true"]{border-color:var(--red);background:#fff0ee}
-#sent{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:400 22px/1.8 var(--display)}
-#sent input{font:inherit;font-size:20px;border:0;border-bottom:3px solid var(--ink);background:none;padding:2px 6px;min-width:0;color:var(--red)}
-#go{display:inline-block;background:var(--red);color:#fff;font:400 24px/1 var(--display);padding:18px 28px;border-radius:999px;text-decoration:none;align-self:flex-start}
-#go[aria-disabled="true"]{background:#cbb9ae;pointer-events:none}
+#frame{font:400 22px/1.8 var(--display)}
+#qrbox{background:#fff;border:3px solid var(--line);border-radius:20px;padding:16px;text-align:center}
+#qr{width:100%;aspect-ratio:1;display:block}
+#qr svg,#qr img{width:100%;height:100%;display:block}
+#qrbox b{display:block;font:400 22px/1.4 var(--display);color:var(--deep);margin-bottom:8px}
+#qrbox small{display:block;font-size:13px;color:var(--mute);word-break:break-all;margin-top:8px}
+@media (max-width:760px){#wrap4{grid-template-columns:1fr}#qrbox{max-width:300px;margin:0 auto}}
 </style>
 <section class="card" data-step="4">
-  <div class="row"><img class="mascot" src="art/s_bag.webp" alt="背著福袋的小綿羊" style="width:110px">
-    <div style="flex:1;min-width:240px"><h2>第 4 關　選一句送出去</h2>
-    <p id="stars"></p><p>選一句你最喜歡的羊年吉祥話，它會印在你的紅包袋上，裡面的「羊」就是你。</p></div></div>
-  <div id="pick"></div>
-  <div class="note" id="sentBox" hidden>
-    <div id="sent">我想把「<span id="chosen" class="hl"></span>」送給<input id="to" type="text" maxlength="12" size="8" placeholder="誰" aria-label="想送給誰">，<br>因為<input id="why" type="text" maxlength="40" size="22" placeholder="寫下你的理由" aria-label="理由">。</div>
+  <div class="row"><img class="mascot" src="art/s_bag.webp" alt="背著福袋的小綿羊" style="width:96px">
+    <div style="flex:1;min-width:240px"><h2>第 4 關　選一句，做自己的紅包袋</h2>
+    <p>想一想：你最想把哪一句送出去？紅包袋上的「羊」就是你。</p></div></div>
+  <div id="wrap4">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div id="pick"></div>
+      <p class="note" id="frame">說說看：我想把「<span id="chosen" class="hl">＿＿＿＿</span>」送給＿＿＿，因為＿＿＿＿＿＿。</p>
+    </div>
+    <div id="qrbox">
+      <b>用平板掃我，開始做紅包袋</b>
+      <div id="qr" role="img" aria-label="紅包袋產生器的 QR code"><svg viewBox="0 0 296 296" xmlns="http://www.w3.org/2000/svg" class="segno"><path transform="scale(8)" class="qrline" stroke="#3d1f14" d="M2 2.5h7m1 0h1m1 0h2m1 0h1m3 0h2m3 0h1m3 0h7m-33 1h1m5 0h1m1 0h3m1 0h3m3 0h2m1 0h2m1 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h6m2 0h1m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m2 0h1m1 0h3m1 0h4m1 0h2m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h1m3 0h2m4 0h2m3 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m2 0h2m3 0h3m1 0h2m3 0h2m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-23 1h1m2 0h1m1 0h2m5 0h1m-23 1h1m2 0h6m3 0h1m1 0h1m1 0h2m5 0h3m2 0h1m1 0h3m-33 1h1m1 0h3m3 0h8m1 0h3m3 0h1m4 0h3m-30 1h6m2 0h3m1 0h1m1 0h1m4 0h2m1 0h1m1 0h1m2 0h5m-32 1h1m6 0h2m3 0h1m4 0h2m2 0h1m1 0h2m1 0h1m2 0h2m-32 1h2m1 0h1m2 0h3m2 0h1m1 0h1m1 0h1m1 0h1m5 0h2m1 0h2m3 0h1m-30 1h4m1 0h1m1 0h1m1 0h2m1 0h1m3 0h3m2 0h1m1 0h1m3 0h1m-30 1h4m1 0h3m1 0h2m2 0h3m2 0h3m1 0h1m3 0h4m-30 1h2m2 0h2m6 0h1m1 0h1m1 0h1m3 0h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h1m-33 1h1m1 0h2m2 0h2m2 0h1m3 0h3m3 0h1m2 0h7m-30 1h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h5m1 0h4m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m-32 1h2m2 0h4m3 0h1m1 0h2m1 0h3m1 0h1m1 0h1m2 0h2m1 0h2m1 0h1m-32 1h2m1 0h2m1 0h1m1 0h1m1 0h1m7 0h1m2 0h1m1 0h1m1 0h1m1 0h4m-31 1h1m3 0h3m2 0h2m1 0h2m1 0h1m1 0h2m2 0h1m1 0h1m2 0h1m1 0h1m2 0h1m-33 1h1m1 0h1m4 0h1m3 0h1m1 0h1m3 0h1m3 0h3m3 0h3m-30 1h1m1 0h1m3 0h1m1 0h1m1 0h1m1 0h2m5 0h8m4 0h2m-33 1h1m1 0h2m7 0h3m1 0h1m1 0h4m6 0h2m1 0h1m-31 1h3m3 0h1m1 0h2m2 0h1m3 0h1m1 0h1m4 0h6m2 0h2m-25 1h1m1 0h2m1 0h6m2 0h1m2 0h1m3 0h1m1 0h2m-32 1h7m1 0h1m6 0h1m1 0h1m1 0h2m2 0h2m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h2m1 0h1m3 0h1m1 0h2m1 0h1m2 0h2m3 0h3m-31 1h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h5m1 0h3m1 0h6m3 0h1m-33 1h1m1 0h3m1 0h1m1 0h4m1 0h2m1 0h1m1 0h1m2 0h2m1 0h2m1 0h1m1 0h4m-33 1h1m1 0h3m1 0h1m4 0h1m1 0h1m1 0h1m3 0h3m2 0h2m1 0h3m1 0h2m-33 1h1m5 0h1m2 0h1m1 0h1m1 0h2m3 0h3m2 0h1m3 0h6m-33 1h7m1 0h1m2 0h1m3 0h3m1 0h1m3 0h6"/></svg></div>
+      <small id="qrurl"></small>
+    </div>
   </div>
-  <a id="go" href="#" aria-disabled="true">去做我的紅包袋</a>
 </section>
 </main>
 
@@ -192,7 +202,7 @@ const PH=[
 const QUIZ=[0,1,2,3,4,5];
 const TILES=[['陽','ㄧㄤˊ',1,'太陽的陽，讀音一樣'],['牛','ㄋㄧㄡˊ',0,'讀音不一樣'],['洋','ㄧㄤˊ',1,'海洋的洋，讀音一樣'],['祥','ㄒㄧㄤˊ',0,'裡面有羊，可是前面多了ㄒ'],
                ['年','ㄋㄧㄢˊ',0,'讀音不一樣'],['揚','ㄧㄤˊ',1,'飛揚的揚，讀音一樣'],['美','ㄇㄟˇ',0,'上面有羊，可是讀音不一樣'],['樣','ㄧㄤˋ',1,'聲調不同，但是很像，也可以']];
-let S={step:0,flips:[0,0],found:[],tried:[],qi:0,first:0,wrong:[],solved:false,pick:-1,to:'',why:''};
+let S={step:0,flips:[0,0],found:[],tried:[],qi:0,first:0,wrong:[],solved:false,pick:-1};
 const withSheep=t=>[...t].map(g=>g==='羊'?SHEEP:g).join('');
 
 /* 第 1 關 */
@@ -214,7 +224,9 @@ TILES.forEach((t,i)=>{const b=document.createElement('button');b.className='tile
 /* 第 4 關 */
 PH.forEach((p,i)=>{const b=document.createElement('button');b.innerHTML='<b></b><span></span>';b.firstChild.innerHTML=withSheep(p[0]);b.lastChild.textContent='＝'+p[1]+'：'+p[3];
   b.setAttribute('aria-label',p[0]+'，等於'+p[1]);b.onclick=()=>{S.pick=i;render();};$('pick').append(b);});
-$('to').oninput=e=>{S.to=e.target.value;};$('why').oninput=e=>{S.why=e.target.value;};
+/* 學生用平板掃 QR code 打開紅包袋產生器 */
+$('qrurl').textContent=MAKER.replace('https://','');
+/* QR code 是事先產生好、直接寫在網頁裡的，不需要連外部程式庫 */
 
 function canNext(){
   if(S.step===1)return (S.flipSeen||0)===3;
@@ -233,12 +245,8 @@ function render(){
   $('q').innerHTML='<span class="big">'+(S.solved?[...p[1]].map((g,i)=>[...p[0]][i]==='羊'?'<span style="color:#fff">'+g+'</span>':g).join(''):withSheep(p[0]))+'</span>';
   [...$('opts').children].forEach(b=>{const g=b.textContent;b.className=S.solved&&g===p[2]?'yes':S.wrong.includes(g)?'no':'';b.disabled=S.solved||S.wrong.includes(g);});
   $('msg3').textContent=S.solved?'答對了！「'+p[0]+'」就是「'+p[1]+'」：'+p[3]:S.wrong.length?'再想想，這句話是在說：'+p[3]:'選一個字。';
-  $('stars').textContent='第 3 關你一次就答對 '+S.first+' 題，共 '+QUIZ.length+' 題。';
   [...$('pick').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===S.pick));
-  $('sentBox').hidden=S.pick<0;
-  if(S.pick>=0){$('chosen').innerHTML=withSheep(PH[S.pick][0]);$('go').href=MAKER+'?p='+encodeURIComponent(PH[S.pick][0]);$('go').setAttribute('aria-disabled','false');}
-  else $('go').setAttribute('aria-disabled','true');
-  if($('to').value!==S.to)$('to').value=S.to;if($('why').value!==S.why)$('why').value=S.why;
+  if(S.pick>=0)$('chosen').innerHTML=withSheep(PH[S.pick][0]);else $('chosen').textContent='＿＿＿＿';
   $('prev').hidden=S.step===0;$('next').hidden=S.step===4;
   $('next').textContent=S.step===0?'開始':S.step===3&&S.qi<QUIZ.length-1?'下一題':'下一關';
   $('next').disabled=!canNext();
