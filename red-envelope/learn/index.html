@@ -9,14 +9,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
 <style>
 :root{
-  /* 版面：上方進度、中間一張大卡片、下方固定的「上一步／下一步」；一次只做一件事 */
+  /* 版面：一頁往下捲。上方固定一排關卡按鈕，四關依序排成四張大卡片 */
   --red:#e0231c; --deep:#b3140f; --gold:#ffd84a; --paper:#fff8ee; --ink:#3d1f14; --mute:#8a6f62; --line:#f0dccb; --ok:#2f8f5b;
   --display:"Huninn","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
   --body:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
   color-scheme:light;
 }
 *{box-sizing:border-box;touch-action:manipulation}
-html,body{height:100%;margin:0;overscroll-behavior:none}
+html,body{margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
 body{background:var(--red);color:var(--ink);font:18px/1.7 var(--body);-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid #1f6fd6;outline-offset:2px}
@@ -28,23 +29,22 @@ rt{font-size:.34em;color:var(--mute);font-family:var(--body);letter-spacing:0}
 <div id="app">
 
 <style>
-#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-width:980px;margin:0 auto}
-header{display:flex;align-items:center;gap:14px;padding:10px 16px;color:#fff}
+#app{max-width:980px;margin:0 auto;padding-bottom:40px}
+header{display:flex;align-items:center;gap:14px;padding:10px 16px;color:#fff;position:sticky;top:0;z-index:5;background:var(--red)}
 header h1{font:400 22px/1.2 var(--display);margin:0;letter-spacing:.04em;white-space:nowrap}
 #dots{display:flex;gap:8px;margin-left:auto;list-style:none;padding:0;margin-block:0}
-#dots li{width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.22);color:#fff;font:400 17px/34px var(--display);text-align:center}
-#dots li[aria-current="step"]{background:var(--gold);color:var(--ink)}
-#dots li.done{background:#fff;color:var(--red)}
+#dots li{display:block}
+#dots button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.22);color:#fff;font:400 19px/44px var(--display);text-align:center;padding:0}
+#dots button.done{background:#fff;color:var(--red)}
 </style>
 <header>
   <h1>羊年雙關小學堂</h1>
-  <ol id="dots" aria-label="學習進度"><li>1</li><li>2</li><li>3</li><li>4</li></ol>
+  <ol id="dots" aria-label="跳到第幾關"><li><button data-go="1" aria-label="第 1 關">1</button></li><li><button data-go="2" aria-label="第 2 關">2</button></li><li><button data-go="3" aria-label="第 3 關">3</button></li><li><button data-go="4" aria-label="第 4 關">4</button></li></ol>
 </header>
 
 <style>
-main{min-height:0;padding:0 12px}
-.card{height:100%;background:var(--paper);border-radius:22px;padding:22px 26px;overflow-y:auto;display:none;flex-direction:column;gap:16px}
-.card.on{display:flex}
+main{padding:0 12px;display:flex;flex-direction:column;gap:18px}
+.card{background:var(--paper);border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:16px}
 .card h2{font:400 30px/1.3 var(--display);margin:0;color:var(--deep);text-wrap:balance}
 .card p{margin:0;max-width:34em}
 .big{font:400 54px/1.25 var(--display);letter-spacing:.06em}
@@ -59,7 +59,7 @@ img{max-width:100%}
 <main>
 
 <!-- 封面 -->
-<section class="card on" data-step="0" style="align-items:center;justify-content:center;text-align:center">
+<section class="card" data-step="0" style="align-items:center;text-align:center;padding-block:36px">
   <img class="mascot" src="art/s_wave.webp" alt="揮手的小綿羊" style="width:200px">
   <h2 style="font-size:40px">明年是羊年！</h2>
   <p>過年的時候，大家會說很多吉祥話。<br>有些吉祥話裡，偷偷藏著一隻<strong class="hl">羊</strong>。<br>跟小綿羊一起把牠找出來，再做一個自己的紅包袋吧。</p>
@@ -76,7 +76,7 @@ img{max-width:100%}
 .flip[aria-pressed="true"] .b{display:block}
 .fish{width:92px;height:56px}
 </style>
-<section class="card" data-step="1">
+<section class="card" data-step="1" id="s1">
   <h2>第 1 關　一句話，兩個意思</h2>
   <p>過年的餐桌上常常有一條魚，還有一盤橘子。為什麼呢？<strong>點一下卡片</strong>，看看它們真正想說的話。</p>
   <div class="row">
@@ -106,7 +106,7 @@ img{max-width:100%}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media (max-width:560px){#tiles{grid-template-columns:repeat(2,1fr)}.big{font-size:44px}}
 </style>
-<section class="card" data-step="2">
+<section class="card" data-step="2" id="s2">
   <div class="row"><img class="mascot" src="art/s_peek.webp" alt="探頭的小綿羊" style="width:110px">
     <div style="flex:1;min-width:240px"><h2>第 2 關　誰的讀音跟「羊」很像？</h2>
     <p><ruby class="big hl" style="font-size:40px">羊<rt>ㄧㄤˊ</rt></ruby>　下面有 4 個字讀起來跟「羊」一樣或很像，把它們找出來。</p></div></div>
@@ -124,12 +124,13 @@ img{max-width:100%}
 #opts button.no{border-color:#e9b9b5;background:#fdf1f0;opacity:.55}
 #qn{color:var(--mute);font-size:16px}
 </style>
-<section class="card" data-step="3">
+<section class="card" data-step="3" id="s3">
   <div class="row" style="justify-content:space-between"><h2>第 3 關　把羊變回原來的字</h2><span id="qn"></span></div>
   <p>這些吉祥話裡的「羊」是借來的。小綿羊站的地方，原本是哪一個字？</p>
   <div id="q" aria-live="polite"></div>
   <div id="opts"></div>
   <p class="note" id="msg3" aria-live="polite">選一個字。</p>
+  <button id="qnext" class="pill" hidden>下一題</button>
 </section>
 
 <!-- 第 4 關：選一句，掃 QR code 去做紅包袋 -->
@@ -148,7 +149,7 @@ img{max-width:100%}
 #qrbox small{display:block;font-size:13px;color:var(--mute);word-break:break-all;margin-top:8px}
 @media (max-width:760px){#wrap4{grid-template-columns:1fr}#qrbox{max-width:300px;margin:0 auto}}
 </style>
-<section class="card" data-step="4">
+<section class="card" data-step="4" id="s4">
   <div class="row"><img class="mascot" src="art/s_bag.webp" alt="背著福袋的小綿羊" style="width:96px">
     <div style="flex:1;min-width:240px"><h2>第 4 關　選一句，做自己的紅包袋</h2>
     <p>想一想：你最想把哪一句送出去？紅包袋上的「羊」就是你。</p></div></div>
@@ -167,19 +168,9 @@ img{max-width:100%}
 </main>
 
 <style>
-footer{display:flex;gap:12px;padding:12px 16px 16px;align-items:center}
-footer button{border:0;border-radius:999px;font:400 22px/1 var(--display);padding:16px 30px}
-#prev{background:rgba(0,0,0,.22);color:#fff}
-#next{background:var(--gold);color:var(--ink);margin-left:auto}
-#next:disabled{background:rgba(255,255,255,.35);color:rgba(255,255,255,.8)}
-footer button[hidden]{display:none}
-#hint{color:#fff;font-size:15px;margin-left:auto}
+.pill{align-self:flex-end;border:0;border-radius:999px;background:var(--gold);color:var(--ink);font:400 22px/1 var(--display);padding:16px 30px}
+.pill[hidden]{display:none}
 </style>
-<footer>
-  <button id="prev">上一步</button>
-  <span id="hint" aria-live="polite"></span>
-  <button id="next">開始</button>
-</footer>
 </div>
 
 <script>
@@ -228,18 +219,13 @@ PH.forEach((p,i)=>{const b=document.createElement('button');b.innerHTML='<b></b>
 $('qrurl').textContent=MAKER.replace('https://','');
 /* QR code 是事先產生好、直接寫在網頁裡的，不需要連外部程式庫 */
 
-function canNext(){
-  if(S.step===1)return (S.flipSeen||0)===3;
-  if(S.step===2)return S.found.length===4;
-  if(S.step===3)return S.solved;
-  return true;}
 function render(){
-  document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',+c.dataset.step===S.step));
-  document.querySelectorAll('#dots li').forEach((d,i)=>{d.className=i+1<S.step?'done':'';if(i+1===S.step)d.setAttribute('aria-current','step');else d.removeAttribute('aria-current');});
+  const done=[(S.flipSeen||0)===3,S.found.length===4,S.allDone,S.pick>=0];
+  document.querySelectorAll('#dots button').forEach((d,i)=>d.classList.toggle('done',!!done[i]));
   document.querySelectorAll('[data-flip]').forEach((b,i)=>b.setAttribute('aria-pressed',!!S.flips[i]));
   $('rule1').hidden=(S.flipSeen||0)!==3;
   [...$('tiles').children].forEach((b,i)=>{const t=TILES[i],tr=S.tried.includes(i);b.classList.toggle('yes',tr&&!!t[2]);b.classList.toggle('no',tr&&!t[2]);b.lastChild.textContent=tr?t[1]:'';});
-  if(S.found.length===4&&S.step===2)$('msg2').textContent='四個都找到了：陽、洋、揚、樣。它們都可以跟「羊」互相借用。';
+  if(S.found.length===4)$('msg2').textContent='四個都找到了：陽、洋、揚、樣。它們都可以跟「羊」互相借用。';
   const p=PH[QUIZ[S.qi]];
   $('qn').textContent='第 '+(S.qi+1)+' 題，共 '+QUIZ.length+' 題';
   $('q').innerHTML='<span class="big">'+(S.solved?[...p[1]].map((g,i)=>[...p[0]][i]==='羊'?'<span style="color:#fff">'+g+'</span>':g).join(''):withSheep(p[0]))+'</span>';
@@ -247,20 +233,15 @@ function render(){
   $('msg3').textContent=S.solved?'答對了！「'+p[0]+'」就是「'+p[1]+'」：'+p[3]:S.wrong.length?'再想想，這句話是在說：'+p[3]:'選一個字。';
   [...$('pick').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===S.pick));
   if(S.pick>=0)$('chosen').innerHTML=withSheep(PH[S.pick][0]);else $('chosen').textContent='＿＿＿＿';
-  $('prev').hidden=S.step===0;$('next').hidden=S.step===4;
-  $('next').textContent=S.step===0?'開始':S.step===3&&S.qi<QUIZ.length-1?'下一題':'下一關';
-  $('next').disabled=!canNext();
-  $('hint').textContent=canNext()||S.step===4?'':S.step===1?'兩張卡片都點一下':S.step===2?'還有 '+(4-S.found.length)+' 個字沒找到':'先答對這一題';
+  const last=S.qi===QUIZ.length-1;$('qnext').hidden=!S.solved||(last&&S.allDone);$('qnext').textContent=last?'完成第 3 關':'下一題';
+  if(last&&S.allDone)$('msg3').textContent+='　六題都完成了，你一次就答對 '+S.first+' 題！';
 }
-$('next').onclick=()=>{if(!canNext())return;
-  if(S.step===3&&S.qi<QUIZ.length-1){S.qi++;S.solved=false;S.wrong=[];}
-  else S.step=Math.min(4,S.step+1);
-  render();document.querySelector('.card.on').scrollTop=0;};
-$('prev').onclick=()=>{S.step=Math.max(0,S.step-1);render();};
+$('qnext').onclick=()=>{if(!S.solved)return;if(S.qi<QUIZ.length-1){S.qi++;S.solved=false;S.wrong=[];}else S.allDone=true;render();};
+document.querySelectorAll('#dots button').forEach(b=>b.onclick=()=>$('s'+b.dataset.go).scrollIntoView());
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 
 const hot=self.claude&&self.claude.hot;
-function start(d){if(d&&typeof d.step==='number')S=Object.assign(S,d);render();}
+function start(d){if(d&&Array.isArray(d.found))S=Object.assign(S,d);render();}
 try{hot&&hot.snapshot&&hot.snapshot(()=>S);}catch(_){}
 if(hot&&hot.ready)hot.ready(start);else start({});
 </script>
