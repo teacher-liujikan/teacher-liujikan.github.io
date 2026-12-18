@@ -56,7 +56,7 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
 #minis canvas{aspect-ratio:auto}
 #minis button[aria-pressed="true"]{background:#fff;color:var(--red);font-weight:700}
 #minis canvas{width:100%;display:block;border-radius:3px}
-@media (min-width:820px){#minis{width:92px;top:14px;right:14px}#minis button{font-size:13px}}
+@media (min-width:1000px){#minis{width:92px;top:14px;right:14px}#minis button{font-size:13px}}
 </style>
 <div id="stage"><canvas id="cv" aria-label="紅包袋編輯畫面，可拖曳圖案"></canvas>
   <div id="minis" aria-label="成品示意圖，點一下切換正面或背面">
@@ -109,7 +109,7 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
 .pat[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .note{font-size:13px;color:var(--mute);margin:0}
 #btnClear{align-self:flex-start;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;color:var(--mute)}
-@media (max-width:819px){
+@media (max-width:999px){
   /* 手機與直拿平板：畫面大部分留給紅包袋，素材變成底部一條可左右滑的抽屜 */
   #app{grid-template-rows:auto minmax(0,1fr) auto auto}
   header{flex-wrap:nowrap;padding:6px 10px}
@@ -135,16 +135,20 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
   .big{padding:10px}
 }
 @media (max-width:440px){header h1{display:none}.seg{margin-right:auto}}
-@media (max-width:819px){.wide{display:none}}
-@media (min-width:820px){
-  /* 平板與電腦：調整按鈕全部攤開換行，不用左右滑 */
-  #bar{flex-wrap:wrap;overflow-x:hidden;overflow-y:auto;white-space:normal;height:200px;align-content:flex-start}
-  #bar .hint:only-child{margin:auto}
-  #app{grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr) auto}
-  header{grid-column:1/3}
-  #stage{grid-column:1;grid-row:2}
-  #bar{grid-column:1;grid-row:3}
-  #panel{grid-column:2;grid-row:2/4;border-left:1px solid var(--line)}
+@media (max-width:999px){.wide{display:none}}
+@media (min-width:1000px){
+  /* 橫放的平板與電腦：左邊是調整工具、中間是紅包袋、右邊是素材。工具欄固定寬度，設計畫面不會忽大忽小 */
+  #app{grid-template-columns:232px minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr)}
+  header{grid-column:1/4}
+  #bar{grid-column:1;grid-row:2;height:auto;min-height:0;flex-wrap:wrap;align-content:flex-start;align-items:center;overflow-x:hidden;overflow-y:auto;white-space:normal;
+    border:0;border-right:1px solid var(--line);padding:14px 12px;gap:8px}
+  #bar button:not(.sw){flex:1 1 calc(50% - 4px);padding:10px 4px;font-size:16px;min-height:48px}
+  #bar .sw{width:40px;height:40px}
+  #bar .gap{width:100%;height:1px;margin:4px 0}
+  #bar .hint{width:100%;font-size:14px}
+  #bar .hint:only-child{font-size:15px;line-height:1.7;padding:8px 4px}
+  #stage{grid-column:2;grid-row:2}
+  #panel{grid-column:3;grid-row:2;border-left:1px solid var(--line)}
 }
 </style>
 <div id="panel">
@@ -156,11 +160,10 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
     <button role="tab" data-p="pBg" aria-selected="false">底色</button>
   </div>
   <div class="pane" id="pSheep">
-    <p class="note">點一下羊的臉就能拍照或選照片，已經有照片時再點一下可以重拍、更換或調整位置，學生的臉就會出現在羊臉的洞裡。不放照片直接印，洞會留白，可以貼真的大頭照或讓學生自己畫。照片如果先去背（iPhone 相簿長按人像可以存成去背圖），放入後按「照片已去背」，就是整顆頭戴羊帽。</p>
+    <p class="note">點一下羊的臉就能拍照或選照片。照片先去背的話，放入後按「照片已去背」。</p>
     <h2 data-s="雙關語"><span>雙關吉祥話：點一句，字裡的「羊」會變成小朋友羊，印在正面</span></h2>
     <div class="row" id="puns"></div>
-    <h2 data-s="換造型"><span>換造型（沒選到羊的時候，是多加一隻）</span></h2>
-    <div class="grid sheepgrid" id="sheeps"></div>
+        <div id="sheeps" style="display:contents"></div>
   </div>
   <div class="pane" id="pImg" hidden>
     <label class="big">＋ 上傳圖片（可一次選多張）<input id="file" type="file" accept="image/*" multiple></label>
@@ -629,7 +632,7 @@ function applyPun(ph){
   const base=old?{kind:old.kind,pimg:old.pimg,psrc:old.psrc,piw:old.piw,pih:old.pih,px:old.px,py:old.py,pz:old.pz,pr:old.pr,cut:old.cut}:{kind:'g_bag'};
   S.items=S.items.filter(i=>!i.pun);
   const col=lightBg()?'#c8281e':'#ffe033',m=ph.match(/^([^羊]+)(羊+)$/);let first=null;
-  const sheep=(x,y,ch,cw)=>{const it=Object.assign({t:'sheep',s:sheepSize(base.kind,ch,cw),x,y,r:0,pun:1,cell:ch,cellW:cw},base);S.items.push(it);first=first||it;};
+  const sheep=(x,y,ch,cw,kind)=>{const kd=kind||base.kind,it=Object.assign({t:'sheep',x,y,r:0,pun:1,cell:ch,cellW:cw},base,{kind:kd,s:sheepSize(kd,ch,cw)});S.items.push(it);first=first||it;};
   if(m){ /* 句尾是羊：字排在上面，小朋友羊放大站在下面 */
     const n=[...m[1]].length,b=[...m[2]].length,fs=Math.min(24,72/n),top=72+fs*1.3,H=217-top,cw=76/b;
     S.items.push({t:'txt',text:m[1],s:fs,vert:false,font:'round',fun:1,color:col,x:156,y:72+fs*.6,r:0,pun:1});
@@ -650,9 +653,9 @@ function applyPun(ph){
       if(ans[n])S.items.push({t:'seal',text:ans[n],s:bs*.4,x:bx+bs*.3,y:f.y-bs*.36,r:.2,pun:1});n++;}
   });
   /* 春聯：2×2 排列，「羊」那一格換成小朋友羊；三個字的句子，下排整排給羊 */
-  {const ch=[...ph],cw=64,ox=SQC[0]-cw,oy=SQC[1]-cw;
+  {const ch=[...ph],cw=64,ox=SQC[0]-cw,oy=SQC[1]-cw,hk='h_'+base.kind.slice(2),sqKind=SHEEP.some(k=>k.id===hk)?hk:'h_white'; /* 春聯用頭像款比較大 */
     ch.forEach((g,i)=>{const wide=ch.length===3&&i===2,x=wide?ox+cw:ox+(i%2+.5)*cw,y=oy+(Math.floor(i/2)+.5)*cw;
-      if(g==='羊')sheep(x,y+(wide?4:0),cw+(wide?8:-2),wide?110:cw-2);
+      if(g==='羊')sheep(x,y+(wide?4:0),cw+(wide?8:-2),wide?110:cw-2,sqKind);
       else S.items.push({t:'txt',text:g,s:46,vert:false,font:'round',fx:'outline',color:col,x,y,r:(i%2?1:-1)*.06,pun:1});});}
   S.ph=ph;loadFont(ph+(PUN_ANS[ph]||''));setView('front');select(first);
 }
@@ -660,10 +663,13 @@ PUNS.forEach(t=>$('puns').append(btn(t,()=>applyPun(t),{cls:'chip'})));
 function pickSheep(k){
   if(sel&&sel.t==='sheep'){const list=sel.pun?punSheep():[sel];list.forEach(i=>{i.kind=k.id;if(i.cell)i.s=sheepSize(k.id,i.cell,i.cellW);});if(sel.pun&&S.ph){applyPun(S.ph);return;}select(sel);return;}
   add({t:'sheep',kind:k.id,s:k.pic?50:k.hood?44:k.body?46:58});}
-function buildSheeps(){$('sheeps').textContent='';SHEEP.forEach(k=>{const b=btn('',()=>pickSheep(k),{aria:k.name});
+function buildSheeps(){const box=$('sheeps');box.textContent='';const grids={};
+  [['f','全身造型（紅包袋用）'],['h','頭像造型（春聯用）']].forEach(([key,label])=>{const h=document.createElement('h2');h.dataset.s=label.slice(0,4);const sp=document.createElement('span');sp.textContent=label;h.append(sp);
+    const g=document.createElement('div');g.className='grid sheepgrid';grids[key]=g;box.append(h,g);});
+  SHEEP.forEach(k=>{const b=btn('',()=>pickSheep(k),{aria:k.name});
   const c=document.createElement('canvas');c.width=150;c.height=k.pic?222:k.hood?236:k.body?210:156;const g=c.getContext('2d');
   g.translate(75,c.height/2);drawSheep(g,{kind:k.id,s:132},false);
-  const n=document.createElement('span');n.textContent=k.name;b.append(c,n);$('sheeps').append(b);});}
+  const n=document.createElement('span');n.textContent=k.name.replace('（頭）','').replace('綿羊裝','');b.append(c,n);grids[k.id[0]==='h'?'h':'f'].append(b);});}
 buildSheeps();
 SHEEP.filter(k=>k.pic).forEach(k=>{k.im=new Image();k.im.onload=()=>{buildSheeps();draw();};k.im.src=k.pic;});
 
