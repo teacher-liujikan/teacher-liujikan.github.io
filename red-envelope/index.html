@@ -212,20 +212,32 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
 #fd .row{justify-content:center}
 #fd button{border:1px solid #fff;background:none;color:#fff;padding:9px 14px;border-radius:8px}
 #fd button.solid{background:var(--gold);border-color:var(--gold);color:#4a2a00;font-weight:700}
-#fd button[hidden]{display:none}
+#fd button[hidden],#fd .row[hidden],#fd .cambar[hidden]{display:none}
+/* 拍照列：比照手機相機，快門在正中間，相簿在左、換鏡頭在右 */
+.cambar{display:flex;align-items:center;justify-content:space-between;width:min(88vw,56vh,440px);padding:4px 12px}
+#fd #fdShoot{width:74px;height:74px;border-radius:50%;background:#fff;border:4px solid #1b1412;box-shadow:0 0 0 4px #fff;padding:0}
+#fd #fdShoot:active{background:#ddd}
+#fd .side{width:62px;height:62px;border-radius:50%;padding:0;font-size:13px;background:rgba(255,255,255,.14);border:0}
 #fd button:disabled{opacity:.4}
 @media print{#fd{display:none!important}}
 </style>
 <div id="fd" hidden role="dialog" aria-label="對準頭像">
   <p id="fdMsg"></p>
   <div id="fdBox"><video id="fdVid" playsinline muted hidden></video><canvas id="fdCv" width="600" height="600"></canvas></div>
-  <div class="row">
-    <button id="fdCam">開相機對框拍</button>
-    <button id="fdShoot" class="solid">拍照</button>
-    <button id="fdFlip">換鏡頭</button>
-    <button id="fdPick">選照片</button>
+  <div class="cambar" id="fdCamBar">
+    <button id="fdPickC" class="side">相簿</button>
+    <button id="fdShoot" aria-label="拍照"></button>
+    <button id="fdFlip" class="side">換鏡頭</button>
+  </div>
+  <div class="row" id="fdAdj">
     <button id="fdMinus" aria-label="照片縮小">縮小</button>
     <button id="fdPlus" aria-label="照片放大">放大</button>
+    <button id="fdRotL" aria-label="照片向左轉">↺ 左轉</button>
+    <button id="fdRotR" aria-label="照片向右轉">右轉 ↻</button>
+  </div>
+  <div class="row" id="fdSrc">
+    <button id="fdCam">開相機對框拍</button>
+    <button id="fdPick">選照片</button>
   </div>
   <div class="row">
     <button id="fdOK" class="solid">完成</button>
@@ -320,7 +332,7 @@ function faceHole(c,it,cy,R,editor,s){
   const cutout=it.cut&&it.pimg;
   if(!cutout){c.beginPath();c.arc(0,cy,R,0,7);c.fillStyle='#fff8ec';c.fill();}
   if(it.pimg){c.save();if(!cutout){c.beginPath();c.arc(0,cy,R,0,7);c.clip();}const z=2*R/Math.min(it.piw,it.pih)*(it.pz||1);
-    c.drawImage(it.pimg,(it.px||0)*R-it.piw*z/2,cy+(it.py||0)*R-it.pih*z/2,it.piw*z,it.pih*z);c.restore();}
+    c.translate((it.px||0)*R,cy+(it.py||0)*R);c.rotate(it.pr||0);c.drawImage(it.pimg,-it.piw*z/2,-it.pih*z/2,it.piw*z,it.pih*z);c.restore();}
   else if(editor){c.fillStyle='#b9a79c';c.font='600 '+(.075*s)+'px '+HEI;c.textAlign='center';c.textBaseline='middle';c.fillText('點我放頭像',0,cy);}
   if(!cutout){c.beginPath();c.arc(0,cy,R,0,7);c.stroke();}
 }
@@ -572,7 +584,7 @@ const punSheep=()=>S.items.filter(i=>i.t==='sheep'&&i.pun);
 function sheepSize(kind,ch,cw){return Math.min((cw||999)/1.05,ch/ASP(kind))*.95;}
 function applyPun(ph){
   const old=(sel&&sel.t==='sheep'?sel:null)||punSheep()[0]||S.items.find(i=>i.t==='sheep');
-  const base=old?{kind:old.kind,pimg:old.pimg,psrc:old.psrc,piw:old.piw,pih:old.pih,px:old.px,py:old.py,pz:old.pz,cut:old.cut}:{kind:'g_bag'};
+  const base=old?{kind:old.kind,pimg:old.pimg,psrc:old.psrc,piw:old.piw,pih:old.pih,px:old.px,py:old.py,pz:old.pz,pr:old.pr,cut:old.cut}:{kind:'g_bag'};
   S.items=S.items.filter(i=>!i.pun);
   const col=lightBg()?'#c8281e':'#f7d774',m=ph.match(/^([^羊]+)(羊+)$/);let first=null;
   const sheep=(x,y,ch,cw)=>{const it=Object.assign({t:'sheep',s:sheepSize(base.kind,ch,cw),x,y,r:0,pun:1,cell:ch,cellW:cw},base);S.items.push(it);first=first||it;};
@@ -606,20 +618,20 @@ let fdIt=null,fdP=null,fdStream=null,camOn=false,facing='environment';
 const camOK=()=>!(self.claude&&self.claude.use)&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
 function fdDraw(){const B=600,R=B*.36;fx.clearRect(0,0,B,B);
   if(fdP&&!camOn){fx.fillStyle='#222';fx.fillRect(0,0,B,B);const z=2*R/Math.min(fdP.iw,fdP.ih)*fdP.pz;
-    fx.drawImage(fdP.img,B/2+fdP.px*R-fdP.iw*z/2,B/2+fdP.py*R-fdP.ih*z/2,fdP.iw*z,fdP.ih*z);}
+    fx.save();fx.translate(B/2+fdP.px*R,B/2+fdP.py*R);fx.rotate(fdP.pr||0);fx.drawImage(fdP.img,-fdP.iw*z/2,-fdP.ih*z/2,fdP.iw*z,fdP.ih*z);fx.restore();}
   fx.beginPath();fx.rect(0,0,B,B);fx.moveTo(B/2+R,B/2);fx.arc(B/2,B/2,R,0,Math.PI*2,true);fx.closePath();fx.fillStyle='rgba(0,0,0,.55)';fx.fill('evenodd');
   fx.setLineDash([14,10]);fx.lineWidth=4;fx.strokeStyle='#fff';fx.beginPath();fx.arc(B/2,B/2,R,0,7);fx.stroke();fx.setLineDash([]);
   if(!fdP&&!camOn){fx.fillStyle='#fff';fx.font='600 26px '+HEI;fx.textAlign='center';fx.textBaseline='middle';fx.fillText('臉放這裡',B/2,B/2);}
 }
 function fdSync(m){
   $('fdCam').textContent=fdP?'重拍':'開相機對框拍';$('fdPick').textContent=fdP?'換一張照片':'從相簿選';
-  $('fdCam').hidden=!camOK()||camOn;$('fdShoot').hidden=$('fdFlip').hidden=!camOn;$('fdPick').hidden=camOn;
-  $('fdMinus').hidden=$('fdPlus').hidden=!fdP||camOn;$('fdOK').disabled=!fdP||camOn;
+  $('fdCamBar').hidden=!camOn;$('fdAdj').hidden=!fdP||camOn;$('fdSrc').hidden=camOn;$('fdCam').hidden=!camOK();
+  $('fdOK').hidden=camOn;$('fdOK').disabled=!fdP;
   $('fdMsg').textContent=m||(camOn?'請學生看鏡頭，把整張臉放進虛線圓圈，再按拍照。':
-    fdP?'用手指拖曳照片、兩指縮放，讓臉剛好在虛線圓圈裡。':
+    fdP?'拖曳移動照片，兩指可以縮放和旋轉，讓臉剛好在虛線圓圈裡。':
     camOK()?'開相機會出現虛線圓圈，對準臉再拍；也可以選現成的照片。':'這裡是預覽，不能開相機。先選照片，下一步把臉拖進虛線圓圈；放到 GitHub Pages 後會多一顆「開相機對框拍」。');
   fdDraw();}
-function fdOpen(it){fdIt=it;fdP=it.pimg?{img:it.pimg,src:it.psrc,iw:it.piw,ih:it.pih,px:it.px||0,py:it.py||0,pz:it.pz||1}:null;$('fd').hidden=false;fdSync();if(!fdP&&camOK())camStart();}
+function fdOpen(it){fdIt=it;fdP=it.pimg?{img:it.pimg,src:it.psrc,iw:it.piw,ih:it.pih,px:it.px||0,py:it.py||0,pz:it.pz||1,pr:it.pr||0}:null;$('fd').hidden=false;fdSync();if(!fdP&&camOK())camStart();}
 function camStop(){if(fdStream)fdStream.getTracks().forEach(t=>t.stop());fdStream=null;camOn=false;vid.hidden=true;vid.srcObject=null;}
 async function camStart(){camStop();
   try{fdStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:1280}},audio:false});
@@ -634,21 +646,22 @@ $('fdShoot').onclick=()=>{const m=Math.min(vid.videoWidth,vid.videoHeight);if(!m
   const c=document.createElement('canvas');c.width=c.height=800;
   c.getContext('2d').drawImage(vid,(vid.videoWidth-m)/2,(vid.videoHeight-m)/2,m,m,0,0,800,800);
   fdP={img:c,src:c.toDataURL('image/jpeg',.9),iw:800,ih:800,px:0,py:0,pz:1/.72};camStop();fdSync();};
-$('fdPick').onclick=()=>$('face').click();
+$('fdPick').onclick=$('fdPickC').onclick=()=>$('face').click();
+const fdRot=a=>{if(fdP){fdP.pr=(fdP.pr||0)+a;fdDraw();}};$('fdRotL').onclick=()=>fdRot(-Math.PI/18);$('fdRotR').onclick=()=>fdRot(Math.PI/18);
 $('face').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const u=await readFile(f);fdP={img:u.img,src:u.src,iw:u.iw,ih:u.ih,px:0,py:0,pz:1};fdSync();}
+  try{const u=await readFile(f);camStop();fdP={img:u.img,src:u.src,iw:u.iw,ih:u.ih,px:0,py:0,pz:1};fdSync();}
   catch(_){fdSync('這張照片讀不出來，請改用 JPG 或 PNG。');}});
 const fdZoom=k=>{if(fdP){fdP.pz=Math.max(.6,Math.min(6,fdP.pz*k));fdDraw();}};
 $('fdMinus').onclick=()=>fdZoom(1/1.12);$('fdPlus').onclick=()=>fdZoom(1.12);
 $('fdCancel').onclick=fdClose;
-$('fdOK').onclick=()=>{if(fdIt&&fdP){Object.assign(fdIt,{pimg:fdP.img,psrc:fdP.src,piw:fdP.iw,pih:fdP.ih,px:fdP.px,py:fdP.py,pz:fdP.pz});const it=fdIt;
-  if(it.pun)punSheep().forEach(i=>Object.assign(i,{pimg:it.pimg,psrc:it.psrc,piw:it.piw,pih:it.pih,px:it.px,py:it.py,pz:it.pz}));fdClose();select(it);}};
-const fpts=new Map();let fd0=null;
+$('fdOK').onclick=()=>{if(fdIt&&fdP){Object.assign(fdIt,{pimg:fdP.img,psrc:fdP.src,piw:fdP.iw,pih:fdP.ih,px:fdP.px,py:fdP.py,pz:fdP.pz,pr:fdP.pr||0});const it=fdIt;
+  if(it.pun)punSheep().forEach(i=>Object.assign(i,{pimg:it.pimg,psrc:it.psrc,piw:it.piw,pih:it.pih,px:it.px,py:it.py,pz:it.pz,pr:it.pr}));fdClose();select(it);}};
+const fpts=new Map();let fd0=null,fa0=0;
 const fpos=e=>{const r=fcv.getBoundingClientRect();return{x:(e.clientX-r.left)*600/r.width,y:(e.clientY-r.top)*600/r.height};};
 fcv.addEventListener('pointerdown',e=>{try{fcv.setPointerCapture(e.pointerId);}catch(_){}fpts.set(e.pointerId,fpos(e));fd0=null;});
 fcv.addEventListener('pointermove',e=>{if(!fpts.has(e.pointerId)||!fdP||camOn)return;const prev=fpts.get(e.pointerId),p=fpos(e);fpts.set(e.pointerId,p);
   if(fpts.size===1){fdP.px=Math.max(-4,Math.min(4,fdP.px+(p.x-prev.x)/216));fdP.py=Math.max(-4,Math.min(4,fdP.py+(p.y-prev.y)/216));}
-  else{const [a,b]=[...fpts.values()],d=Math.hypot(a.x-b.x,a.y-b.y)||1;if(fd0)fdZoom(d/fd0);fd0=d;}
+  else{const [a,b]=[...fpts.values()],d=Math.hypot(a.x-b.x,a.y-b.y)||1,ang=Math.atan2(b.y-a.y,b.x-a.x);if(fd0){fdZoom(d/fd0);fdP.pr=(fdP.pr||0)+ang-fa0;}fd0=d;fa0=ang;}
   fdDraw();});
 const fup=e=>{fpts.delete(e.pointerId);fd0=null;};
 fcv.addEventListener('pointerup',fup);fcv.addEventListener('pointercancel',fup);
