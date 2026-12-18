@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>導師評語小幫手</title>
+<meta name="description" content="國小導師寫期末成績單評語的小工具：點選孩子的特質、職務與期許，用內建句庫拼出評語。不是 AI 生成，資料只留在自己的瀏覽器。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>
+/* 版面：上方座號列選學生；左邊點選特質，右邊是像成績單欄位的評語預覽（桌機固定在旁，手機排在下方） */
+:root{
+  --bg:#f1f5f2; --surface:#ffffff; --sunk:#e7eee9; --ink:#1c2a24; --muted:#5d6e66; --line:#cfdad3;
+  --accent:#2c6a54; --on-accent:#ffffff; --accent-soft:#dcebe3; --stamp:#b8402f;
+  --f0:#c8743a; --f1:#2f7fb0; --f2:#b0558f; --f3:#3f8f5f; --f4:#8a6ac2; --f5:#b59520; --f6:#5f7f93;
+  --font-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --font-kai:"LXGW WenKai TC","BiauKai","DFKai-SB","Kaiti TC",serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#121c18; --surface:#1a2822; --sunk:#22332c; --ink:#e7f0ea; --muted:#9db0a6; --line:#33483f;
+  --accent:#7fcdae; --on-accent:#0f1f18; --accent-soft:#24402f; --stamp:#ec8a78;
+  --f0:#e39a66; --f1:#6db3de; --f2:#d98fbe; --f3:#74c492; --f4:#b29ae6; --f5:#d9bd4f; --f6:#9fbccd; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#121c18; --surface:#1a2822; --sunk:#22332c; --ink:#e7f0ea; --muted:#9db0a6; --line:#33483f;
+  --accent:#7fcdae; --on-accent:#0f1f18; --accent-soft:#24402f; --stamp:#ec8a78;
+  --f0:#e39a66; --f1:#6db3de; --f2:#d98fbe; --f3:#74c492; --f4:#b29ae6; --f5:#d9bd4f; --f6:#9fbccd; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.6}
+.wrap{max-width:1120px;margin:0 auto;padding-block:20px 48px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
+  display:flex;flex-direction:column;gap:16px}
+h1{font-family:var(--font-kai);font-size:1.9rem;margin:0;line-height:1.2;text-wrap:balance}
+h2{font-size:1rem;margin:0;font-weight:700}
+p{margin:0}
+.lead{color:var(--muted);font-size:.95rem;max-width:40em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.notice{background:var(--accent-soft);border-radius:10px;padding:10px 14px;font-size:.9rem}
+.notice b{color:var(--accent)}
+
+.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.field{display:flex;align-items:center;gap:8px;font-size:.92rem}
+.field input[type=number]{width:4.5em}
+input[type=text],input[type=number],select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
+textarea{width:100%;resize:vertical;min-height:4.5em}
+
+.seats{display:flex;flex-wrap:wrap;gap:6px}
+.seat{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--surface);
+  font-variant-numeric:tabular-nums;font-weight:500;position:relative}
+.seat.done{background:var(--accent-soft);border-color:var(--accent)}
+.seat.cur{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.seat.done::after{content:"";position:absolute;right:1px;top:1px;width:9px;height:9px;border-radius:50%;background:var(--stamp);border:2px solid var(--bg)}
+
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){ .cols{grid-template-columns:minmax(0,1fr)} }
+.editor{display:flex;flex-direction:column;gap:18px;min-width:0}
+.who{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.who .no{font-family:var(--font-kai);font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}
+.who input{flex:1 1 9em}
+.nav{display:flex;gap:6px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
+.btn.warn{border-color:var(--stamp);color:var(--stamp)}
+
+.group{display:flex;flex-direction:column;gap:8px}
+.group h2{display:flex;align-items:center;gap:8px}
+.dot{width:11px;height:11px;border-radius:3px;flex:none}
+.hint{color:var(--muted);font-size:.85rem;font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 13px;font-size:.95rem}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:500}
+.addrow{display:flex;gap:8px}
+.addrow input{flex:1 1 auto}
+
+.side{position:sticky;top:calc(env(safe-area-inset-top, 0px) + 12px);display:flex;flex-direction:column;gap:12px;min-width:0}
+@media (max-width:820px){ .side{position:static} }
+.slip{background:var(--surface);border:2px solid var(--ink);border-radius:4px}
+.slip-head{display:flex;justify-content:space-between;gap:8px;border-bottom:2px solid var(--ink);padding:6px 12px;font-size:.85rem;font-weight:700;letter-spacing:.15em}
+.slip-head span:last-child{letter-spacing:0;font-weight:400;font-variant-numeric:tabular-nums;color:var(--muted)}
+.slip-body{font-family:var(--font-kai);font-size:1.2rem;line-height:1.85;padding:14px 16px;min-height:9em;white-space:pre-wrap;overflow-wrap:anywhere}
+.slip-body.empty{color:var(--muted);font-family:var(--font-body);font-size:.95rem}
+.mix{display:flex;flex-direction:column;gap:6px;font-size:.82rem;color:var(--muted)}
+.mixbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--sunk)}
+.mixbar i{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.toast{font-size:.88rem;color:var(--accent);min-height:1.4em;font-weight:500}
+.ai{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px;font-size:.88rem}
+.ai label{display:flex;gap:8px;align-items:flex-start}
+.ai .caution{color:var(--stamp)}
+#fallback{font-size:.85rem}
+footer{color:var(--muted);font-size:.85rem;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px}
+</style>
+<script data-goatcounter="https://teacher-liujikan.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:6px">
+    <h1>導師評語小幫手</h1>
+    <p class="lead">點一點孩子的特質、職務和期許，評語就用內建句庫拼好。不是 AI 生成，每一句都是老師選出來的。</p>
+  </header>
+
+  <p class="notice"><b>資料不上傳。</b>您填的內容只留在這台裝置的這個瀏覽器，不會傳到任何伺服器。用公用電腦的話，結束前請按最下面的「清除全部資料」。</p>
+
+  <div class="bar">
+    <label class="field">班級人數 <input type="number" id="classSize" min="1" max="45" inputmode="numeric"></label>
+    <label class="field">評語稱呼
+      <select id="person">
+        <option value="name">用名字（沒填就寫「孩子」）</option>
+        <option value="you">用「你」</option>
+        <option value="student">用「該生」</option>
+      </select>
+    </label>
+    <span class="hint" id="progress"></span>
+  </div>
+
+  <div class="seats" id="seats" aria-label="選擇座號"></div>
+
+  <div class="cols">
+    <section class="editor">
+      <div class="who">
+        <span class="no" id="curNo"></span>
+        <input type="text" id="stuName" placeholder="名字（可不填，只寫座號更安全）" autocomplete="off">
+        <span class="nav">
+          <button class="btn" id="prev" type="button">上一位</button>
+          <button class="btn" id="next" type="button">下一位</button>
+        </span>
+      </div>
+
+      <div id="facets" style="display:flex;flex-direction:column;gap:18px"></div>
+
+      <div class="group">
+        <h2>擔任職務 <span class="hint">可複選</span></h2>
+        <div class="chips" id="roles"></div>
+        <div class="addrow">
+          <input type="text" id="newRole" placeholder="自己加一個職務，例如：午餐小幫手" autocomplete="off">
+          <button class="btn" id="addRole" type="button">加入</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <h2>特別事蹟 <span class="hint">老師自己打，會原句放進評語</span></h2>
+        <textarea id="special" placeholder="例如：代表班上參加校慶大隊接力，表現亮眼。"></textarea>
+      </div>
+
+      <div class="group">
+        <h2>期許 <span class="hint">放在評語最後</span></h2>
+        <div class="chips" id="hopes"></div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="slip">
+        <div class="slip-head"><span>導師評語</span><span id="count"></span></div>
+        <div class="slip-body" id="out"></div>
+      </div>
+      <div class="mix" id="mix"></div>
+      <div class="actions">
+        <button class="btn primary" id="copyOne" type="button">複製這則評語</button>
+        <button class="btn" id="reword" type="button">換個說法</button>
+        <button class="btn" id="copyAll" type="button">複製全班</button>
+      </div>
+      <div class="toast" id="toast" role="status"></div>
+      <textarea id="fallback" hidden readonly rows="5" aria-label="請手動複製"></textarea>
+
+      <div class="ai">
+        <b>想再請 AI 潤飾？</b>
+        <label><input type="checkbox" id="anon" checked> <span>複製時把名字換成「○○」（建議打勾）</span></label>
+        <button class="btn" id="copyAI" type="button" style="align-self:flex-start">複製成給 AI 的潤飾提示</button>
+        <p class="caution">提醒：貼給 AI 之前，請確認沒有學生全名、家庭狀況、健康或輔導等個資。特別事蹟是您自己打的字，請再看一眼。</p>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    <span>座號 1 是範例，可以直接改掉。</span>
+    <span style="display:flex;gap:8px;align-items:center">
+      <button class="btn warn" id="clear" type="button">清除全部資料</button>
+      <button class="btn" id="clearNo" type="button" hidden>先不要</button>
+    </span>
+  </footer>
+  <p class="hint" style="text-align:center">© 老師媽咪／范范老師　歡迎教學使用，請保留作者名稱</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var FACETS=[
+ {name:"個性氣質",items:[
+  ["活潑開朗",["個性活潑開朗，是班上的開心果","活潑開朗，總是帶著笑容來上學"]],
+  ["文靜內斂",["個性文靜內斂，做事安靜而專注","文靜乖巧，總是默默把事情做好"]],
+  ["溫和有禮",["待人溫和有禮，是個貼心的孩子","個性溫和，對師長和同學都很有禮貌"]],
+  ["熱情大方",["熱情大方，樂於和大家打成一片","個性熱情，總能帶動班上的氣氛"]],
+  ["沉穩細心",["個性沉穩，觀察力敏銳又細心","沉穩懂事，做事讓人很放心"]],
+  ["幽默風趣",["幽默風趣，常為班上帶來歡笑","說話風趣，是同學眼中的開心夥伴"]],
+  ["天真單純",["天真單純，保有一顆純真的心","個性純真可愛，笑容很有感染力"]],
+  ["心地善良",["心地善良，待人真誠","善良體貼，是個溫暖的孩子"]],
+  ["獨立自主",["個性獨立，自己的事情能自己處理","獨立自主，有自己的想法"]],
+  ["害羞慢熟",["個性較為害羞，熟悉之後便能自在地和大家相處","起初比較慢熟，漸漸地也能展現自己"]],
+  ["活力充沛",["活力充沛，對各項活動都充滿熱情","精力旺盛，下課時總能看見奔跑的身影"]],
+  ["乖巧懂事",["乖巧懂事，是師長眼中貼心的孩子","懂事有分寸，很讓人疼愛"]]]},
+ {name:"學習態度",items:[
+  ["認真專注",["上課認真專注，學習態度值得肯定","上課專心聆聽，學習十分投入"]],
+  ["主動積極",["學習主動積極，常舉手發表想法","上課踴躍發言，樂於參與討論"]],
+  ["好奇愛問",["求知慾強，遇到不懂的地方會主動發問","充滿好奇心，喜歡追根究柢"]],
+  ["踏實努力",["學習踏實努力，一步一腳印地進步","肯下功夫，作業都能用心完成"]],
+  ["思考靈活",["思考靈活，常有獨到的見解","反應敏捷，理解力很好"]],
+  ["喜愛閱讀",["喜愛閱讀，常沉浸在書本的世界裡","熱愛閱讀，語文表達能力佳"]],
+  ["作業用心",["作業用心書寫，訂正也很確實","每一份作業都能認真完成"]],
+  ["字跡工整",["字跡工整漂亮，作業簿賞心悅目","寫字端正，一筆一畫都很用心"]],
+  ["進步很多",["這學期進步很多，努力大家都看得見","學習表現穩定進步，值得鼓勵"]],
+  ["表達流暢",["口語表達流暢，上臺發表落落大方","能清楚說出自己的想法，表達有條理"]],
+  ["數理見長",["數學邏輯清楚，解題又快又準","對數理很有興趣，喜歡動腦思考"]],
+  ["藝能出色",["在藝能科目表現出色，很有天分","美勞、音樂或體育活動中常有亮眼表現"]]]},
+ {name:"人際互動",items:[
+  ["樂於助人",["樂於助人，看到同學有困難會主動幫忙","熱心助人，是同學的好幫手"]],
+  ["人緣很好",["人緣很好，深受同學喜愛","與同學相處融洽，身邊總有好朋友"]],
+  ["善於合作",["分組活動時能和同學分工合作","有團隊精神，能和組員一起完成任務"]],
+  ["體貼同理",["懂得體貼別人，會留意同學的感受","心思細膩，能設身處地為別人著想"]],
+  ["樂於分享",["樂於和同學分享自己的想法與發現","大方分享，不吝於教導同學"]],
+  ["有領導力",["有領導能力，能帶領同學一起完成工作","做事有主見，是小組裡的好領袖"]],
+  ["尊重他人",["懂得尊重別人，能耐心聽完同學的意見","尊重每一位同學，不隨意打斷別人說話"]],
+  ["友愛同學",["友愛同學，從不和人計較","對同學友善，相處和樂"]],
+  ["善於溝通",["遇到問題能好好溝通，不起爭執","善於溝通協調，常幫忙化解同學間的小摩擦"]],
+  ["敬愛師長",["尊敬師長，見到老師總會主動問好","對師長有禮貌，樂於幫老師的忙"]],
+  ["包容大方",["心胸寬大，能包容同學的不同","不記仇，很快就能和同學和好"]],
+  ["照顧同學",["會主動照顧需要幫忙的同學","像個小哥哥小姊姊一樣照顧同學"]]]},
+ {name:"生活常規",items:[
+  ["遵守規矩",["能遵守班級常規，是同學的好榜樣","守規矩、有分寸，不需要老師操心"]],
+  ["有責任感",["有責任感，交代的事情都能確實做好","做事負責，值得信賴"]],
+  ["整潔有條理",["座位和物品都整理得井然有序","生活習慣良好，東西收拾得很整齊"]],
+  ["準時守信",["作業準時繳交，答應的事都能做到","守時守信，從不拖延"]],
+  ["自動自發",["自動自發，不用提醒就能完成分內的事","能自己安排時間，自律又自主"]],
+  ["熱心服務",["熱心班級事務，常主動幫忙","樂於為班級服務，是老師的好幫手"]],
+  ["有禮貌",["很有禮貌，請、謝謝、對不起常掛在嘴邊","應對進退有禮，讓人印象很好"]],
+  ["愛惜物品",["愛惜自己和班上的物品","懂得珍惜物品，用完會歸回原位"]],
+  ["用餐習慣好",["用餐習慣良好，不挑食也不浪費","午餐時間能安靜用餐，並把餐具收拾乾淨"]],
+  ["打掃認真",["打掃工作認真確實，不怕髒也不怕累","掃地時間總是盡心盡力完成自己的工作"]],
+  ["守秩序",["排隊和上下課都能遵守秩序","注重安全，在走廊上不奔跑"]],
+  ["出席良好",["每天準時到校，精神飽滿","出席狀況良好，很少遲到"]]]},
+ {name:"做事風格",items:[
+  ["細心謹慎",["做事細心謹慎，很少出錯","做事仔細，會再三檢查"]],
+  ["動作俐落",["做事俐落有效率","動作快又確實，完成度很高"]],
+  ["堅持不放棄",["遇到困難不輕易放棄，很有毅力","有恆心，能堅持到最後"]],
+  ["富有創意",["想像力豐富，作品常有令人驚喜的創意","點子多，充滿創造力"]],
+  ["勇於嘗試",["勇於嘗試新事物，不怕挑戰","樂於接受挑戰，願意跨出舒適圈"]],
+  ["按部就班",["做事按部就班，穩紮穩打","能依照步驟把事情一件一件完成"]],
+  ["專注投入",["做事專注投入，不容易分心","一旦開始就能全心投入"]],
+  ["有條有理",["做事有條有理，分得清輕重緩急","思緒清楚，事情安排得很有條理"]],
+  ["追求完美",["對自己要求高，凡事力求做到最好","做事講究，願意多花時間把作品做好"]],
+  ["獨立完成",["能獨立完成工作，不依賴別人","遇到問題會先自己想辦法解決"]],
+  ["靈活應變",["遇到狀況能靈活應變","懂得變通，會想不同的方法解決問題"]],
+  ["善用時間",["懂得善用時間，做事不拖拉","能把握時間，在期限內完成工作"]]]},
+ {name:"品格情緒",items:[
+  ["誠實正直",["誠實正直，是非觀念清楚","為人誠實，有正義感"]],
+  ["情緒穩定",["情緒穩定，能心平氣和地處理事情","遇事不急躁，懂得好好表達自己"]],
+  ["樂觀正向",["樂觀正向，總是用笑容面對每一天","凡事往好處想，充滿正能量"]],
+  ["謙虛受教",["謙虛受教，能虛心接受師長的建議","虛心學習，樂於接受指導"]],
+  ["懂得感恩",["懂得感恩，常把謝謝掛在嘴邊","有禮貌又知感恩，讓人感到窩心"]],
+  ["勇於認錯",["做錯事能勇於承認並改進","能反省自己，知錯能改"]],
+  ["有榮譽心",["有榮譽心，重視班級的團體表現","很在乎團隊榮譽，願意為班級努力"]],
+  ["有正義感",["富有正義感，看到不對的事會勇敢說出來","明辨是非，會為同學打抱不平"]],
+  ["有耐心",["很有耐心，能靜下心把事情做完","不急不躁，願意慢慢把事情做好"]],
+  ["自信大方",["充滿自信，上臺表現落落大方","對自己有信心，樂於展現自己"]],
+  ["不怕挫折",["遇到挫折能很快調整心情，再接再厲","失敗了也不氣餒，願意再試一次"]],
+  ["知足惜福",["知足惜福，懂得珍惜身邊的人事物","容易滿足，常能看見別人的好"]]]},
+ {name:"還在學習中",soft:true,hint:"委婉的說法，每一項會自成一句",items:[
+  ["活潑好動",["活潑好動，上課時若能更專注，學習會更有收穫","精力充沛，若能把這份活力用在學習上會更棒"]],
+  ["愛說話",["很喜歡和同學聊天，正在學習分辨說話的時機","樂於表達，上課時若能先舉手再發言會更好"]],
+  ["步調較慢",["做事步調較慢，在提醒下能完成分內的工作","做事需要多一點時間，正在練習加快速度"]],
+  ["作業需提醒",["作業繳交還需要提醒，正在培養按時完成的習慣","作業有時會遺漏，在叮嚀下能補齊"]],
+  ["較為粗心",["做事求快，若能多一分細心會更好","寫作業時偶爾粗心，養成檢查的習慣就能改善"]],
+  ["學習需時間",["學習上需要多一點時間，只要肯努力就會進步","學習的腳步雖然慢一些，但一直在往前走"]],
+  ["個性直率",["個性直率，正在學習用合適的方式表達情緒","情緒表達比較直接，生氣時正在練習先冷靜下來"]],
+  ["堅持己見",["很有自己的想法，與同學相處時可多聽聽別人的意見","很有主見，正在學習與同學互相禮讓"]],
+  ["常規需提醒",["個性隨興，常規方面還需要多加提醒","有時會忘記班級約定，在提醒後能馬上改進"]],
+  ["較為被動",["習慣安靜觀察，期待能更主動參與","學習上比較被動，在鼓勵下也願意嘗試"]],
+  ["較為迷糊",["有時比較迷糊，正在學習整理和準備自己的物品","偶爾會忘記帶學用品，正在練習睡前檢查書包"]],
+  ["學習負責",["正在學習為自己的行為負責，勇於面對錯誤","做錯事時還需要引導，正在學習誠實面對"]]]}
+];
+var ROLES=["班長","副班長","風紀股長","學藝股長","衛生股長","體育股長","總務股長","圖書股長","小組長","小老師","路隊長","午餐長"];
+var ROLE_TAIL=["盡責又用心，是老師的得力小幫手","認真負責，為班級付出許多","做事負責，深受師長與同學信任"];
+var HOPES=[
+ ["上課更專心","上課時能更專心聆聽"],
+ ["多舉手發言","能更勇敢地舉手表達想法"],
+ ["作業更細心","寫作業時多一分細心"],
+ ["字跡更工整","寫字時能放慢速度，把字寫得更工整"],
+ ["準時交作業","能養成準時繳交作業的習慣"],
+ ["多閱讀","多多閱讀，累積語文能力"],
+ ["整理物品","學習把自己的物品整理好"],
+ ["控制音量","說話時能留意場合與音量"],
+ ["情緒表達","遇到不順心的事能先冷靜，再好好說出來"],
+ ["和睦相處","和同學相處時能多一些包容"],
+ ["更有自信","對自己更有信心"],
+ ["繼續保持","繼續保持這份好表現"]];
+var HOPE_TAIL=["相信會有更亮眼的表現","老師期待看見更多進步","一定能更上一層樓"];
+var KEY="teacher-comment-v1";
+
+function blank(){return {name:"",traits:[],roles:[],special:"",hopes:[],seed:0};}
+var S={n:20,person:"name",cur:0,students:[],custom:[]};
+function load(){
+  try{var raw=localStorage.getItem(KEY); if(raw){var d=JSON.parse(raw); if(d&&d.students){S=d; return;}}}catch(e){}
+  S.students=[]; for(var i=0;i<S.n;i++)S.students.push(blank());
+  S.students[0]={name:"小安",traits:["0-0","1-1","2-0","3-1"],roles:["小組長"],special:"",hopes:["作業更細心"],seed:0};
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function stu(i){while(S.students.length<=i)S.students.push(blank());return S.students[i];}
+function $(id){return document.getElementById(id);}
+
+function subject(s){
+  if(S.person==="you")return "你";
+  if(S.person==="student")return "該生";
+  return s.name.trim()||"孩子";
+}
+function compose(s,anon){
+  var parts=[],clauses=[],soft=[];
+  FACETS.forEach(function(f,fi){f.items.forEach(function(it,ti){
+    if(s.traits.indexOf(fi+"-"+ti)>=0){var v=it[1];(f.soft?soft:clauses).push(v[(s.seed+ti)%v.length]);}
+  });});
+  for(var i=0;i<clauses.length;i+=2){parts.push(clauses.slice(i,i+2).join("，")+"。");}
+  soft.forEach(function(c){parts.push(c+"。");});
+  if(s.roles.length){parts.push("本學期擔任"+s.roles.join("、")+"，"+ROLE_TAIL[(s.seed+s.roles.length)%ROLE_TAIL.length]+"。");}
+  var sp=s.special.trim();
+  if(sp){parts.push(/[。！？!?…」]$/.test(sp)?sp:sp+"。");}
+  var hs=[];HOPES.forEach(function(h){if(s.hopes.indexOf(h[0])>=0)hs.push(h[1]);});
+  if(hs.length){parts.push("期許未來"+hs.join("，")+"，"+HOPE_TAIL[s.seed%HOPE_TAIL.length]+"。");}
+  if(!parts.length)return "";
+  var sub=subject(s);
+  if(anon&&S.person==="name"&&s.name.trim())sub="○○";
+  var text=sub+parts.join("");
+  if(anon&&s.name.trim())text=text.split(s.name.trim()).join("○○");
+  return text;
+}
+function isDone(s){return s.traits.length||s.roles.length||s.special.trim()||s.hopes.length;}
+
+function chip(label,on,fn){
+  var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=label;
+  b.setAttribute("aria-pressed",on?"true":"false");b.addEventListener("click",fn);return b;
+}
+function toggle(arr,v){var i=arr.indexOf(v);if(i>=0)arr.splice(i,1);else arr.push(v);}
+
+function renderSeats(){
+  var box=$("seats");box.textContent="";var done=0;
+  for(var i=0;i<S.n;i++){(function(i){
+    var s=stu(i),b=document.createElement("button");b.type="button";
+    b.className="seat"+(isDone(s)?" done":"")+(i===S.cur?" cur":"");
+    b.textContent=i+1;b.setAttribute("aria-label",(i+1)+"號"+(isDone(s)?"，已填":""));
+    if(i===S.cur)b.setAttribute("aria-current","true");
+    b.addEventListener("click",function(){S.cur=i;save();renderAll();});
+    box.appendChild(b);if(isDone(s))done++;
+  })(i);}
+  $("progress").textContent="已填 "+done+" / "+S.n+" 位";
+}
+function renderEditor(){
+  var s=stu(S.cur);
+  $("curNo").textContent=(S.cur+1)+" 號";
+  if(document.activeElement!==$("stuName"))$("stuName").value=s.name;
+  if(document.activeElement!==$("special"))$("special").value=s.special;
+  var fb=$("facets");fb.textContent="";
+  FACETS.forEach(function(f,fi){
+    var g=document.createElement("div");g.className="group";
+    var h=document.createElement("h2");var d=document.createElement("span");d.className="dot";d.style.background="var(--f"+fi+")";
+    h.appendChild(d);h.appendChild(document.createTextNode(f.name));
+    if(f.hint){var hn=document.createElement("span");hn.className="hint";hn.textContent=f.hint;h.appendChild(hn);}
+    g.appendChild(h);
+    var c=document.createElement("div");c.className="chips";
+    f.items.forEach(function(it,ti){var id=fi+"-"+ti;
+      c.appendChild(chip(it[0],s.traits.indexOf(id)>=0,function(){toggle(s.traits,id);save();renderAll();}));});
+    g.appendChild(c);fb.appendChild(g);
+  });
+  var rb=$("roles");rb.textContent="";
+  ROLES.concat(S.custom||[]).forEach(function(r){
+    rb.appendChild(chip(r,s.roles.indexOf(r)>=0,function(){toggle(s.roles,r);save();renderAll();}));});
+  var hb=$("hopes");hb.textContent="";
+  HOPES.forEach(function(h){
+    hb.appendChild(chip(h[0],s.hopes.indexOf(h[0])>=0,function(){toggle(s.hopes,h[0]);save();renderAll();}));});
+}
+function renderOut(){
+  var s=stu(S.cur),t=compose(s,false),o=$("out");
+  if(t){o.className="slip-body";o.textContent=t;$("count").textContent=t.length+" 字";}
+  else{o.className="slip-body empty";o.textContent="在左邊點選特質，評語會出現在這裡。";$("count").textContent="";}
+  var m=$("mix");m.textContent="";
+  if(s.traits.length){
+    var counts=FACETS.map(function(){return 0;});
+    s.traits.forEach(function(id){counts[+id.split("-")[0]]++;});
+    var cap=document.createElement("span");cap.textContent="特質組成（共 "+s.traits.length+" 項）";m.appendChild(cap);
+    var bar=document.createElement("div");bar.className="mixbar";
+    var lg=document.createElement("div");lg.className="legend";
+    counts.forEach(function(c,fi){if(!c)return;
+      var seg=document.createElement("i");seg.style.width=(c/s.traits.length*100)+"%";seg.style.background="var(--f"+fi+")";bar.appendChild(seg);
+      var l=document.createElement("span");var d=document.createElement("span");d.className="dot";d.style.background="var(--f"+fi+")";
+      l.appendChild(d);l.appendChild(document.createTextNode(FACETS[fi].name+" "+Math.round(c/s.traits.length*100)+"%"));lg.appendChild(l);});
+    m.appendChild(bar);m.appendChild(lg);
+  }
+}
+function renderAll(){renderSeats();renderEditor();renderOut();}
+
+var toastTimer;
+function toast(msg){$("toast").textContent=msg;clearTimeout(toastTimer);toastTimer=setTimeout(function(){$("toast").textContent="";},3500);}
+function copy(text,okMsg){
+  if(!text){toast("還沒有內容可以複製。");return;}
+  var fb=$("fallback");
+  function manual(){fb.hidden=false;fb.value=text;fb.focus();fb.select();toast("這裡不能自動複製，請手動複製下方文字。");}
+  try{navigator.clipboard.writeText(text).then(function(){fb.hidden=true;toast(okMsg);},manual);}catch(e){manual();}
+}
+
+$("classSize").addEventListener("change",function(){
+  var n=Math.max(1,Math.min(45,parseInt(this.value,10)||1));this.value=n;S.n=n;stu(n-1);
+  if(S.cur>=n)S.cur=n-1;save();renderAll();});
+$("person").addEventListener("change",function(){S.person=this.value;save();renderOut();});
+$("stuName").addEventListener("input",function(){stu(S.cur).name=this.value;save();renderOut();});
+$("special").addEventListener("input",function(){stu(S.cur).special=this.value;save();renderOut();renderSeats();});
+$("prev").addEventListener("click",function(){S.cur=(S.cur-1+S.n)%S.n;save();renderAll();});
+$("next").addEventListener("click",function(){S.cur=(S.cur+1)%S.n;save();renderAll();});
+function addRole(){var v=$("newRole").value.trim();if(!v)return;
+  if(!S.custom)S.custom=[];
+  if(ROLES.indexOf(v)<0&&S.custom.indexOf(v)<0)S.custom.push(v);
+  var s=stu(S.cur);if(s.roles.indexOf(v)<0)s.roles.push(v);
+  $("newRole").value="";save();renderAll();}
+$("addRole").addEventListener("click",addRole);
+$("newRole").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();addRole();}});
+$("reword").addEventListener("click",function(){stu(S.cur).seed++;save();renderOut();});
+$("copyOne").addEventListener("click",function(){copy(compose(stu(S.cur),false),"已複製 "+(S.cur+1)+" 號的評語。");});
+$("copyAll").addEventListener("click",function(){
+  var lines=[];for(var i=0;i<S.n;i++){var s=stu(i),t=compose(s,false);if(t)lines.push((i+1)+"號"+(s.name.trim()?" "+s.name.trim():"")+"\n"+t);}
+  copy(lines.join("\n\n"),"已複製全班 "+lines.length+" 則評語。");});
+$("copyAI").addEventListener("click",function(){
+  var t=compose(stu(S.cur),$("anon").checked);if(!t){toast("還沒有內容可以複製。");return;}
+  copy("請幫我潤飾下面這則國小期末成績單的導師評語。請保留原意，語氣溫暖、具體，字數和原文差不多，不要加入我沒有寫的事實。\n\n"+t,"已複製潤飾提示，貼給 AI 前請再檢查個資。");});
+
+var armed=false;
+$("clear").addEventListener("click",function(){
+  if(!armed){armed=true;this.textContent="確定清除，無法復原";$("clearNo").hidden=false;return;}
+  try{localStorage.removeItem(KEY);}catch(e){}
+  S={n:S.n,person:"name",cur:0,students:[],custom:[]};for(var i=0;i<S.n;i++)S.students.push(blank());
+  $("stuName").value="";$("special").value="";disarm();$("person").value="name";renderAll();toast("已清除全部資料。");});
+function disarm(){armed=false;$("clear").textContent="清除全部資料";$("clearNo").hidden=true;}
+$("clearNo").addEventListener("click",disarm);
+
+load();
+$("classSize").value=S.n;$("person").value=S.person;
+if(S.cur>=S.n)S.cur=0;
+renderAll();
+})();
+</script>
+</body>
+</html>
