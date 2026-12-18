@@ -632,22 +632,23 @@ function applyPun(ph){
   const base=old?{kind:old.kind,pimg:old.pimg,psrc:old.psrc,piw:old.piw,pih:old.pih,px:old.px,py:old.py,pz:old.pz,pr:old.pr,cut:old.cut}:{kind:'g_bag'};
   S.items=S.items.filter(i=>!i.pun);
   const col=lightBg()?'#c8281e':'#ffe033',m=ph.match(/^([^羊]+)(羊+)$/);let first=null;
+  const one=(g,x,y,s,i)=>S.items.push({t:'txt',text:g,s,vert:false,font:'round',fx:'outline',color:col,x,y:y+(i%2?1:-1)*s*.03,r:(i%2?1:-1)*.09,pun:1});
   const sheep=(x,y,ch,cw,kind)=>{const kd=kind||base.kind,it=Object.assign({t:'sheep',x,y,r:0,pun:1,cell:ch,cellW:cw},base,{kind:kd,s:sheepSize(kd,ch,cw)});S.items.push(it);first=first||it;};
   if(m){ /* 句尾是羊：字排在上面，小朋友羊放大站在下面 */
     const n=[...m[1]].length,b=[...m[2]].length,fs=Math.min(24,72/n),top=72+fs*1.3,H=217-top,cw=76/b;
-    S.items.push({t:'txt',text:m[1],s:fs,vert:false,font:'round',fun:1,color:col,x:156,y:72+fs*.6,r:0,pun:1});
+    [...m[1]].forEach((g,i)=>one(g,156+(i-(n-1)/2)*fs*1.02,72+fs*.6,fs,i)); /* 一個字一個方框，可以各自移動 */
     for(let i=0;i<b;i++)sheep(118+cw*(i+.5),top+H/2,H,cw);
   }else{ /* 羊在句子中間：直排，羊字換成小朋友羊 */
     const ch=[...ph],b=ch.filter(g=>g==='羊').length,a=ch.length-b,c=Math.min(34,140/(a+1.6*b));
     let y=142-c*(a+1.6*b)/2,run='';
-    const flush=()=>{if(!run)return;const n=[...run].length;S.items.push({t:'txt',text:run,s:c/1.08,vert:true,font:'round',fun:1,color:col,x:156,y:y+c*n/2,r:0,pun:1});y+=c*n;run='';};
+    const flush=()=>{if(!run)return;[...run].forEach((g,i)=>one(g,156,y+c*(i+.5),c/1.08,i));y+=c*[...run].length;run='';};
     ch.forEach(g=>{if(g!=='羊'){run+=g;return;}flush();sheep(156,y+.8*c,1.6*c,76);y+=1.6*c;});
     flush();
   }
   /* 背面＝正面翻過來：字在同樣的位置，每隻小朋友羊換成同樣大小、左右對稱位置的背影，背上別著真正的那個字 */
   const ans=PUN_ANS[ph]?[...PUN_ANS[ph]].filter((g,i)=>[...ph][i]==='羊'):[];let n=0;
   S.items.filter(i=>i.pun).forEach(f=>{
-    if(f.t==='txt')S.items.push(Object.assign({},f,{x:222-f.x}));
+    if(f.t==='txt')S.items.push(Object.assign({},f,{x:f.x-90})); /* 字是平移，不是鏡像，順序才不會顛倒 */
     if(f.t==='sheep'){const fk=kindOf(f),bs=fk.back?f.s*fk.bs:Math.min(f.s*ASP(f.kind)/1.5,(f.cellW||90)/1.02),bx=222-f.x;
       S.items.push({t:'art',art:fk.back||'f_bag_back',s:bs,x:bx,y:f.y,r:0,pun:1});
       if(ans[n])S.items.push({t:'seal',text:ans[n],s:bs*.4,x:bx+bs*.3,y:f.y-bs*.36,r:.2,pun:1});n++;}
