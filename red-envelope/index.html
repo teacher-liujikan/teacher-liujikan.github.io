@@ -95,7 +95,7 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
 .sheepgrid canvas{width:100%;display:block}
 .artgrid button{background:#fbe9e7}
 .artgrid button img{object-fit:contain;padding:3px}
-.grid .seal{font:700 24px var(--display);color:var(--red);background:var(--gold);border-color:#d9a52c}
+.grid .seal{font:700 17px var(--body);color:#b81c14;background:#fbe9e7 url(art/p_diamond.webp) center/92% no-repeat}
 .big{display:block;width:100%;border:2px dashed var(--red);background:#fff;color:var(--red);font-weight:700;padding:14px;border-radius:12px;text-align:center;cursor:pointer}
 .big input{position:absolute;opacity:0;width:1px;height:1px}
 .big:focus-within{outline:3px solid var(--gold)}
@@ -443,13 +443,12 @@ function drawItem(c,it,editor){
     c.font=(it.s*.84)+'px '+EMO;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#000';
     c.fillText(it.text,0,it.s*.04);
   }else if(it.t==='seal'){
-    const d=it.s/2;
-    c.beginPath();c.moveTo(0,-d);c.lineTo(d,0);c.lineTo(0,d);c.lineTo(-d,0);c.closePath();
-    c.fillStyle='#f2c14e';c.fill();
-    const e=d*.86;c.beginPath();c.moveTo(0,-e);c.lineTo(e,0);c.lineTo(0,e);c.lineTo(-e,0);c.closePath();
-    c.strokeStyle='#b81c14';c.lineWidth=it.s*.012;c.stroke();
-    c.font='700 '+(it.s*.5)+'px '+KAI;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#b81c14';
-    c.fillText(it.text,0,it.s*.02);
+    /* 手繪的菱形春聯紙（米白底、金邊、小紅花），字是深紅色 */
+    const A=ARTS.p_diamond,d=it.s/2;
+    if(A&&A.im.complete&&A.im.naturalWidth)c.drawImage(A.im,-d,-d*A.ar,it.s,it.s*A.ar);
+    else{c.beginPath();c.moveTo(0,-d);c.lineTo(d,0);c.lineTo(0,d);c.lineTo(-d,0);c.closePath();c.fillStyle='#fff6e0';c.fill();c.strokeStyle='#f2c14e';c.lineWidth=it.s*.05;c.stroke();}
+    c.font='700 '+(it.s*.36)+'px '+FONTS.round[1];c.textAlign='center';c.textBaseline='middle';c.fillStyle='#b81c14';
+    c.fillText(it.text,0,it.s*.01);
   }else if(it.t==='txt'){
     c.font='700 '+it.s+'px '+fam(it);c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
     const ch=[...it.text],st=it.s*1.08,ws=ch.map(g=>c.measureText(g).width),tw=ws.reduce((a,b)=>a+b,0);let x=-tw/2;
