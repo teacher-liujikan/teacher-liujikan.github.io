@@ -17,7 +17,7 @@
   color-scheme:light;
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
+html,body{height:100%;margin:0;overscroll-behavior:none}
 body{background:var(--paper);color:var(--ink);font:15px/1.5 var(--body);-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -64,7 +64,7 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
 </div>
 
 <style>
-#bar{display:flex;gap:6px;align-items:center;padding:6px 10px;background:#fff;border-block:1px solid var(--line);overflow-x:auto;min-height:48px;white-space:nowrap}
+#bar{overscroll-behavior-x:contain;display:flex;gap:6px;align-items:center;padding:6px 10px;background:#fff;border-block:1px solid var(--line);overflow-x:auto;min-height:48px;white-space:nowrap}
 #bar .hint{color:var(--mute);font-size:14px}
 #bar button{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:5px 10px;font-size:14px;flex:none}
 #bar button.go{background:var(--red);color:#fff;border-color:var(--red);font-weight:700}
@@ -114,20 +114,17 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
   #tabs{order:2;border-bottom:0;border-top:1px solid var(--line)}
   #tabs button{border-bottom:0;border-top:3px solid transparent;padding:9px 2px 11px}
   #tabs button[aria-selected="true"]{border-top-color:var(--red)}
-  .pane{flex:none;flex-direction:row;align-items:center;overflow-x:auto;overflow-y:hidden;height:122px;padding:8px 12px;gap:10px}
-  .pane>*{flex:none}
+  /* 抽屜改成上下捲動、內容自動換行：左右滑容易觸發手機的返回或切換手勢 */
+  .pane{flex:none;height:172px;padding:8px 12px 10px;gap:8px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y}
   .pane .note{display:none}
-  .pane h2{font-size:13px;writing-mode:vertical-rl;letter-spacing:.1em}
+  .pane h2{font-size:12px}
   .pane h2 span{display:none}
   .pane h2::before{content:attr(data-s)}
-  .grid{display:flex;gap:8px}
-  .grid button{width:60px;height:60px;flex:none}
-  .sheepgrid button{width:76px;height:104px}
-  .sheepgrid canvas{height:76px;width:auto;margin:0 auto}
-  .row{flex-wrap:nowrap}
-  .row>*{flex:none;white-space:nowrap}
-  .big{width:auto;padding:14px 18px}
-  #txt{min-width:190px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+  .sheepgrid{grid-template-columns:repeat(4,1fr)}
+  .sheepgrid canvas{height:58px;width:auto;margin:0 auto}
+  .chip{padding:5px 10px;font-size:15px}
+  .big{padding:10px}
 }
 @media (max-width:440px){header h1{display:none}.seg{margin-right:auto}}
 @media (max-width:819px){.wide{display:none}}
