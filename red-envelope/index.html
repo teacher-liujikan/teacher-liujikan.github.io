@@ -290,9 +290,7 @@ function textFx(c,g,it){
 }
 const EMO='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 const BGS=[['大紅','#e0231c'],['朱紅','#ea4a2c'],['桃粉','#f8b9b3'],['深紅','#b3140f']];
-const PATS=[['sparkle','星星小花'],['plum','梅花朵朵'],['cloud','吉祥雲朵'],['coin','金幣亮晶晶'],['party','彩帶派對'],['none','素面']];
-/* 用手繪的點綴素材撒在邊緣的花紋 */
-const PAT_ART={plum:['d_plumpink','d_plumwhite','d_spark','d_plumpink','d_leaf'],cloud:['d_cloudgold','d_cloudwhite','d_stars'],coin:['d_coin','d_spark','d_dots','n_coins'],party:['d_ribbon','d_stars','d_heartgold','d_dots']};
+const PATS=[['sparkle','星星小花'],['plum','梅花朵朵'],['heart','小愛心'],['cloud','小雲朵'],['coin','小金幣'],['party','彩色紙片'],['none','素面']];
 const SEALS=['福','春','吉','旺','羊','滿','祥','安'];
 const EMOS=['🧧','🏮','🧨','🍊','🐑','🐏','🌸','💰','🪙','🎆','✨','❤️','🎋','🐟','🥟','🍬'];
 const PHRASES=['新年快樂','恭喜發財','羊年行大運','平安喜樂','學業進步','大吉大利'];
@@ -468,30 +466,39 @@ function drawItem(c,it,editor){
   }
   c.restore();
 }
+/* 花紋：全部跟「星星小花」同一種畫法——小小的、沒有描邊的平塗圖形，撒在四周 */
+const POS_A=[[9,14,3.4],[80,24,2.4],[70,9,1.6],[7,52,1.8],[84,70,3],[6,104,2.6],[83,128,1.9],[10,150,3],[78,156,2.2],[45,160,1.5]];
+const POS_D=[[17,9,.9],[76,15,.8],[86,34,.7],[5,30,.8],[12,60,.7],[80,84,.9],[8,116,.8],[86,112,.7],[16,142,.9],[72,146,.8],[60,158,.7],[28,156,.8]];
+const POS_B=[[82,48,3],[8,82,2.6],[84,142,2.8],[22,24,2.2]];
+const POS_SQ=[[-78,-38,3.4],[78,-38,2.8],[-80,42,2.8],[80,42,3.4],[0,-100,3],[0,102,3],[-108,2,2.6],[108,2,2.6],[-42,-80,2.4],[42,-80,2.4],[-42,82,2.4],[42,82,2.4],[-60,-62,1.6],[60,62,1.6],[62,-60,1.4],[-62,60,1.4]];
+function flatPattern(c){
+  const light=lightBg(),gold=light?'#e0a100':'#ffd84a',soft=light?'#c8281e':'#ffd3dc',white=light?'#ffffff':'#fff6ec';
+  const dot=(x,y,r,f)=>{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=f;c.fill();};
+  const star=(x,y,r)=>{c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,q=i%2?r*.34:r;c[i?'lineTo':'moveTo'](x+Math.cos(a)*q,y+Math.sin(a)*q);}c.closePath();c.fillStyle=gold;c.fill();};
+  const flower=(x,y,r,f)=>{for(let i=0;i<5;i++){const a=i*Math.PI*2/5-Math.PI/2;dot(x+Math.cos(a)*r*.62,y+Math.sin(a)*r*.62,r*.5,f);}dot(x,y,r*.32,gold);};
+  const heart=(x,y,r,f)=>{c.beginPath();c.moveTo(x,y+r*.95);c.bezierCurveTo(x-r*1.7,y-r*.1,x-r*.7,y-r*1.4,x,y-r*.45);c.bezierCurveTo(x+r*.7,y-r*1.4,x+r*1.7,y-r*.1,x,y+r*.95);c.fillStyle=f;c.fill();};
+  const cloud=(x,y,r,f)=>{[[-.85,.2,.62],[0,-.22,.9],[.85,.2,.62],[0,.28,.7]].forEach(([dx,dy,q])=>dot(x+dx*r,y+dy*r,q*r,f));};
+  const coin=(x,y,r)=>{dot(x,y,r,gold);c.fillStyle=S.bg;c.fillRect(x-r*.28,y-r*.28,r*.56,r*.56);};
+  const conf=(x,y,r,f,i)=>{c.save();c.translate(x,y);c.rotate(i*1.3);c.fillStyle=f;c.fillRect(-r*.9,-r*.32,r*1.8,r*.64);c.restore();};
+  const P={sparkle:[(x,y,r)=>star(x,y,r),(x,y,r)=>flower(x,y,r,soft)],
+    plum:[(x,y,r,i)=>flower(x,y,r*1.05,i%2?white:soft),(x,y,r,i)=>flower(x,y,r*1.3,i%2?soft:white)],
+    heart:[(x,y,r,i)=>heart(x,y,r*.9,i%2?gold:soft),(x,y,r)=>heart(x,y,r*1.1,white)],
+    cloud:[(x,y,r,i)=>cloud(x,y,r*1.15,i%2?white:gold),(x,y,r)=>star(x,y,r)],
+    coin:[(x,y,r,i)=>i%3?coin(x,y,r):star(x,y,r),(x,y,r)=>coin(x,y,r*1.15)],
+    party:[(x,y,r,i)=>conf(x,y,r,[gold,soft,white][i%3],i),(x,y,r)=>star(x,y,r)]}[S.pat];
+  if(!P)return;
+  for(const ox of [21,111]){POS_A.forEach(([x,y,r],i)=>P[0](ox+x,60+y,r,i));POS_D.forEach(([x,y,r],i)=>dot(ox+x,60+y,r,i%2?gold:soft));POS_B.forEach(([x,y,r],i)=>P[1](ox+x,60+y,r,i));}
+  [[52,40,2.4],[80,46,1.6],[66,36,1.2]].forEach(([x,y,r],i)=>P[0](x,y,r,i));
+  POS_SQ.forEach(([x,y,r],i)=>(i%4===3?P[1]:P[0])(SQC[0]+x,SQC[1]+y,r*1.4,i));
+  [[-95,-20],[95,20],[-20,95],[22,-96],[-58,40],[60,-42],[-30,-100],[32,100]].forEach(([x,y],i)=>dot(SQC[0]+x,SQC[1]+y,1,i%2?gold:soft));
+}
 function drawPattern(c){
   const col=lightBg()?'#c8281e':'#f7d774';
   { /* 春聯（菱形）四個角的小星星 */
     const g=lightBg()?'#e0a100':'#ffd84a',[x,y]=SQC;/* 不畫邊框，保持乾淨 */
     if(S.pat!=='none')for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){const px=x+dx*(SQD-22),py=y+dy*(SQD-22);c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,q=i%2?1.5:4.5;c[i?'lineTo':'moveTo'](px+Math.cos(a)*q,py+Math.sin(a)*q);}c.closePath();c.fillStyle=g;c.fill();}
   }
-  if(PAT_ART[S.pat]){const L=PAT_ART[S.pat];let n=0;
-    const put=(x,y,sz,r)=>{const A=ARTS[L[n++%L.length]];if(!A||!A.im.complete||!A.im.naturalWidth)return;c.save();c.translate(x,y);c.rotate(r);c.drawImage(A.im,-sz/2,-sz*A.ar/2,sz,sz*A.ar);c.restore();};
-    for(const ox of [21,111]){n=ox===21?1:0;
-      [[10,13,12,-.2],[79,22,10,.25],[8,56,9,.15],[82,72,12,-.15],[8,106,11,.2],[81,128,9,-.25],[12,151,12,.1],[76,155,10,-.1],[46,160,8,.2]].forEach(([x,y,sz,r])=>put(ox+x,60+y,sz,r));}
-    n=0;[[-78,-38,16,-.2],[78,-38,14,.2],[-80,42,14,.15],[80,42,16,-.15],[0,-98,15,0],[0,100,15,0],[-108,2,12,.1],[108,2,12,-.1],[-40,-78,10,.2],[40,-78,10,-.2],[-40,80,10,-.2],[40,80,10,.2]].forEach(([x,y,sz,r])=>put(SQC[0]+x,SQC[1]+y,sz,r));
-  }
-  if(S.pat==='sparkle'){ /* 手繪感的小星星、小圓點和小花，散在兩面的邊緣 */
-    const light=lightBg(),gold=light?'#e0a100':'#ffd84a',soft=light?'#c8281e':'#ffd3dc';
-    const star=(x,y,r)=>{c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,q=i%2?r*.34:r;c[i?'lineTo':'moveTo'](x+Math.cos(a)*q,y+Math.sin(a)*q);}c.closePath();c.fillStyle=gold;c.fill();};
-    const dot=(x,y,r,f)=>{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=f;c.fill();};
-    const flower=(x,y,r)=>{for(let i=0;i<5;i++){const a=i*Math.PI*2/5-Math.PI/2;dot(x+Math.cos(a)*r*.62,y+Math.sin(a)*r*.62,r*.5,soft);}dot(x,y,r*.32,gold);};
-    for(const ox of [21,111]){
-      [[9,14,3.4],[80,24,2.4],[70,9,1.6],[7,52,1.8],[84,70,3],[6,104,2.6],[83,128,1.9],[10,150,3],[78,156,2.2],[45,160,1.5]].forEach(([x,y,r])=>star(ox+x,60+y,r));
-      [[17,9,.9],[76,15,.8],[86,34,.7],[5,30,.8],[12,60,.7],[80,84,.9],[8,116,.8],[86,112,.7],[16,142,.9],[72,146,.8],[60,158,.7],[28,156,.8]].forEach(([x,y,r],i)=>dot(ox+x,60+y,r,i%2?gold:soft));
-      [[82,48,3],[8,82,2.6],[84,142,2.8],[22,24,2.2]].forEach(([x,y,r])=>flower(ox+x,60+y,r));
-    }
-    [[52,40,2.4],[80,46,1.6],[66,36,1.2]].forEach(([x,y,r])=>star(x,y,r));
-  }
+  flatPattern(c);
   if(S.pat==='dots'){c.fillStyle=col;c.globalAlpha=.55;
     for(let y=30,r=0;y<245;y+=7,r++)for(let x=8+(r%2)*3.5;x<205;x+=7){c.beginPath();c.arc(x,y,.7,0,7);c.fill();}
     c.globalAlpha=1;}
