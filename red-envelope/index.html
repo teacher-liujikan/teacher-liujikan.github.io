@@ -677,7 +677,11 @@ function applyPun(ph){
 }
 PUNS.forEach(t=>$('puns').append(btn(t,()=>applyPun(t),{cls:'chip'})));
 function pickSheep(k){
-  if(sel&&sel.t==='sheep'){const list=sel.pun?punSheep():[sel];list.forEach(i=>{i.kind=k.id;if(i.cell)i.s=sheepSize(k.id,i.cell,i.cellW);});if(sel.pun&&S.ph){applyPun(S.ph);return;}select(sel);return;}
+  /* 沒有先點羊也沒關係：直接換掉這一面的小朋友羊，正面、背面、春聯一起跟著換（背影才會對得上） */
+  const t=sel&&sel.t==='sheep'?sel:punSheep().find(i=>panelOf(i)===S.view)||punSheep()[0];
+  if(t){const v=S.view;(t.pun?punSheep():[t]).forEach(i=>{i.kind=k.id;if(i.cell)i.s=sheepSize(k.id,i.cell,i.cellW);});
+    if(t.pun&&S.ph){sel=t;applyPun(S.ph);if(v!==S.view)setView(v);return;}
+    select(t);return;}
   add({t:'sheep',kind:k.id,s:k.pic?50:k.hood?44:k.body?46:58});}
 function buildSheeps(){const box=$('sheeps');box.textContent='';const grids={};
   [['f','全身造型（紅包袋用）'],['h','頭像造型（春聯用）']].forEach(([key,label])=>{const h=document.createElement('h2');h.dataset.s=label.slice(0,4);const sp=document.createElement('span');sp.textContent=label;h.append(sp);
