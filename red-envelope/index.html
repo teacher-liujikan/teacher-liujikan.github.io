@@ -41,7 +41,6 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
   <div class="seg" role="group" aria-label="檢視範圍">
     <button id="vFront" aria-pressed="true">正面</button>
     <button id="vBack" aria-pressed="false">背面</button>
-    <button id="vAll" aria-pressed="false">整張</button>
   </div>
   <button id="btnOut">完成<span class="wide">，輸出 A4</span></button>
 </header>
@@ -51,8 +50,18 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
   background-image:linear-gradient(var(--mat-line) 1px,transparent 1px),linear-gradient(90deg,var(--mat-line) 1px,transparent 1px);
   background-size:24px 24px}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#minis{position:absolute;top:10px;right:8px;display:flex;flex-direction:column;gap:8px;width:62px}
+#minis button{border:0;background:rgba(0,0,0,.28);border-radius:8px;padding:4px 4px 2px;color:#fff;font-size:12px;line-height:1.5;display:flex;flex-direction:column;align-items:center}
+#minis button[aria-pressed="true"]{background:#fff;color:var(--red);font-weight:700}
+#minis canvas{width:100%;display:block;border-radius:3px}
+@media (min-width:820px){#minis{width:92px;top:14px;right:14px}#minis button{font-size:13px}}
 </style>
-<div id="stage"><canvas id="cv" aria-label="紅包袋編輯畫面，可拖曳圖案"></canvas></div>
+<div id="stage"><canvas id="cv" aria-label="紅包袋編輯畫面，可拖曳圖案"></canvas>
+  <div id="minis" aria-label="成品示意圖，點一下切換正面或背面">
+    <button data-v="front" aria-pressed="true"><canvas width="180" height="330"></canvas><span>正面</span></button>
+    <button data-v="back" aria-pressed="false"><canvas width="180" height="330"></canvas><span>背面</span></button>
+  </div>
+</div>
 
 <style>
 #bar{display:flex;gap:6px;align-items:center;padding:6px 10px;background:#fff;border-block:1px solid var(--line);overflow-x:auto;min-height:48px;white-space:nowrap}
@@ -278,7 +287,7 @@ const SEALS=['福','春','吉','旺','羊','滿','祥','安'];
 const EMOS=['🧧','🏮','🧨','🍊','🐑','🐏','🌸','💰','🪙','🎆','✨','❤️','🎋','🐟','🥟','🍬'];
 const PHRASES=['新年快樂','恭喜發財','羊年行大運','平安喜樂','學業進步','大吉大利'];
 const TCOL=['#ffe033','#f7d774','#ffffff','#ffb7c5','#2a2422','#c8281e'];
-const VIEWS={front:[104,52,104,196],back:[4,26,114,206],all:[2,26,206,222]};
+const VIEWS={front:[107,56,98,173],back:[17,56,98,173]};
 const CENTER={front:[156,142],back:[66,142],all:[156,142]};
 
 let S={bg:'#e0231c',pat:'sparkle',view:'front',items:[]}, sel=null, uploads=[];
@@ -466,27 +475,28 @@ function drawPattern(c){
   if(S.pat==='frame'){c.strokeStyle=col;
     for(const x of [21,111]){c.lineWidth=.9;c.strokeRect(x+5,65,80,155);c.lineWidth=.3;c.strokeRect(x+6.8,66.8,76.4,151.4);}}
 }
-function render(c,k,ox,oy,editor){
+function render(c,k,ox,oy,editor,panel){
   c.setTransform(k,0,0,k,ox,oy);
-  c.fillStyle='#fff';
-  if(editor){c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=3*k;c.shadowOffsetY=k;}
-  c.fillRect(0,0,210,297);c.shadowColor='transparent';
-  c.save();envPath(c);c.clip();
+  /* panel='front'／'back'：只畫那一面（編輯畫面與示意圖用）；不給 panel 就是整張 A4 紙型（輸出用） */
+  const PX=panel==='back'?21:111,panelPath=()=>{c.beginPath();c.roundRect?c.roundRect(PX,60,90,165,2.5):c.rect(PX,60,90,165);};
+  if(panel){panelPath();if(editor){c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=3*k;c.shadowOffsetY=k;}c.fillStyle=S.bg;c.fill();c.shadowColor='transparent';
+    c.save();panelPath();c.clip();}
+  else{c.fillStyle='#fff';c.fillRect(0,0,210,297);c.save();envPath(c);c.clip();}
   c.fillStyle=S.bg;c.fillRect(0,0,210,297);
   drawPattern(c);
   S.items.forEach(it=>drawItem(c,it,editor));
   c.restore();
-  envPath(c);c.strokeStyle='#444';c.lineWidth=.3;c.setLineDash([]);c.stroke();
+  if(!panel){envPath(c);c.strokeStyle='#444';c.lineWidth=.3;c.setLineDash([]);c.stroke();
   c.beginPath();c.moveTo(21,60);c.lineTo(21,225);c.moveTo(111,60);c.lineTo(111,225);
   c.moveTo(21,60);c.lineTo(111,60);c.moveTo(111,225);c.lineTo(201,225);
   c.strokeStyle=lightBg()?'rgba(0,0,0,.5)':'rgba(255,255,255,.75)';c.lineWidth=.3;c.setLineDash([2,1.5]);c.stroke();c.setLineDash([]);
   c.fillStyle=lightBg()?'rgba(0,0,0,.45)':'rgba(255,255,255,.8)';c.font='3.2px '+HEI;c.textAlign='center';c.textBaseline='middle';
   c.fillText('黏貼處',156,232.5);
-  [...'黏貼處'].forEach((g,i)=>c.fillText(g,15,134+i*8));
+  [...'黏貼處'].forEach((g,i)=>c.fillText(g,15,134+i*8));}
   if(editor){
     const tag=(t,x,y)=>{c.font='600 3.4px '+HEI;const w=c.measureText(t).width+4;c.fillStyle='rgba(0,0,0,.45)';
       c.beginPath();c.roundRect?c.roundRect(x,y,w,6,3):c.rect(x,y,w,6);c.fill();c.fillStyle='#fff';c.textAlign='left';c.fillText(t,x+2,y+3.2);};
-    tag('正面',113,62);tag('背面',23,62);tag('封口（摺下來）',50,34);
+
     if(sel){const [w,h]=box(sel),hr=13*DPR/k;
       c.save();c.translate(sel.x,sel.y);c.rotate(sel.r);
       c.lineWidth=2*DPR/k;c.strokeStyle='#fff';c.strokeRect(-w/2,-h/2,w,h);
@@ -496,7 +506,7 @@ function render(c,k,ox,oy,editor){
       for(const [hx,hy,col,g] of [[-w/2,-h/2,'#d7261e','✕'],[w/2,-h/2,'#2a2422','＋']]){c.beginPath();c.arc(hx,hy,hr*.9,0,7);c.fillStyle=col;c.fill();
         c.lineWidth=2*DPR/k;c.strokeStyle='#fff';c.stroke();c.fillStyle='#fff';c.font='700 '+(hr*1.05)+'px '+HEI;c.fillText(g,hx,hy+hr*.06);}
       c.restore();}
-  }else{
+  }else if(!panel){
     c.fillStyle='#555';c.textAlign='left';c.font='3.6px '+HEI;
     ['作法：① 沿外框實線剪下。② 所有虛線都往背面（沒印的那一面）摺。',
      '③ 兩個「黏貼處」在印刷面塗膠水，側邊黏到正面內側、底部黏到背面內側。④ 放入紅包後，把上方封口摺下來。',
@@ -507,9 +517,14 @@ function render(c,k,ox,oy,editor){
 function draw(){
   const [vx,vy,vw,vh]=VIEWS[S.view];
   cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);
-  K=Math.min(cv.width/vw,cv.height/vh);OX=(cv.width-vw*K)/2-vx*K;OY=(cv.height-vh*K)/2-vy*K;
-  render(cx,K,OX,OY,true);
+  const W=cv.width-($('minis').offsetWidth+14)*DPR; /* 右邊留給示意圖 */
+  K=Math.min(W/vw,cv.height/vh);OX=(W-vw*K)/2-vx*K;OY=(cv.height-vh*K)/2-vy*K;
+  render(cx,K,OX,OY,true,S.view);
+  if(!miniT)miniT=setTimeout(drawMinis,120);
 }
+let miniT=0;
+function drawMinis(){miniT=0;document.querySelectorAll('#minis button').forEach(b=>{const v=b.dataset.v,g=b.firstElementChild.getContext('2d');
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,180,330);render(g,2,-(v==='back'?21:111)*2,-120,false,v);});}
 function fit(){const r=$('stage').getBoundingClientRect();DPR=Math.min(window.devicePixelRatio||1,2.5);
   cv.width=Math.max(50,Math.round(r.width*DPR));cv.height=Math.max(50,Math.round(r.height*DPR));draw();}
 new ResizeObserver(fit).observe($('stage'));
@@ -727,8 +742,10 @@ $('btnClear').onclick=()=>{const b=$('btnClear');
   if(clearT){clearTimeout(clearT);clearT=0;b.textContent='清空重來';S.items=[];select(null);return;}
   b.textContent='再按一次，圖案全部清掉';clearT=setTimeout(()=>{clearT=0;b.textContent='清空重來';},3000);};
 
-function setView(v){S.view=v;[['vFront','front'],['vBack','back'],['vAll','all']].forEach(([id,k])=>$(id).setAttribute('aria-pressed',k===v));draw();}
-$('vFront').onclick=()=>setView('front');$('vBack').onclick=()=>setView('back');$('vAll').onclick=()=>setView('all');
+function setView(v){if(!VIEWS[v])v='front';S.view=v;[['vFront','front'],['vBack','back']].forEach(([id,k])=>$(id).setAttribute('aria-pressed',k===v));
+  document.querySelectorAll('#minis button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));if(sel&&((sel.x<111)!==(v==='back')))select(null);else draw();}
+document.querySelectorAll('#minis button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+$('vFront').onclick=()=>setView('front');$('vBack').onclick=()=>setView('back');
 
 /* ---------- 輸出 ---------- */
 let outBlob=null,outUrl='',dl=null;
