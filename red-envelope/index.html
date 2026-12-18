@@ -41,6 +41,7 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
   <div class="seg" role="group" aria-label="檢視範圍">
     <button id="vFront" aria-pressed="true">正面</button>
     <button id="vBack" aria-pressed="false">背面</button>
+    <button id="vSq" aria-pressed="false">春聯</button>
   </div>
   <button id="btnOut">完成<span class="wide">，輸出 A4</span></button>
 </header>
@@ -52,6 +53,7 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #minis{position:absolute;top:10px;right:8px;display:flex;flex-direction:column;gap:8px;width:62px}
 #minis button{border:0;background:rgba(0,0,0,.28);border-radius:8px;padding:4px 4px 2px;color:#fff;font-size:12px;line-height:1.5;display:flex;flex-direction:column;align-items:center}
+#minis canvas{aspect-ratio:auto}
 #minis button[aria-pressed="true"]{background:#fff;color:var(--red);font-weight:700}
 #minis canvas{width:100%;display:block;border-radius:3px}
 @media (min-width:820px){#minis{width:92px;top:14px;right:14px}#minis button{font-size:13px}}
@@ -60,6 +62,7 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
   <div id="minis" aria-label="成品示意圖，點一下切換正面或背面">
     <button data-v="front" aria-pressed="true"><canvas width="180" height="330"></canvas><span>正面</span></button>
     <button data-v="back" aria-pressed="false"><canvas width="180" height="330"></canvas><span>背面</span></button>
+    <button data-v="sq" aria-pressed="false"><canvas width="180" height="180"></canvas><span>春聯</span></button>
   </div>
 </div>
 
@@ -285,8 +288,11 @@ const SEALS=['福','春','吉','旺','羊','滿','祥','安'];
 const EMOS=['🧧','🏮','🧨','🍊','🐑','🐏','🌸','💰','🪙','🎆','✨','❤️','🎋','🐟','🥟','🍬'];
 const PHRASES=['新年快樂','恭喜發財','羊年行大運','平安喜樂','學業進步','大吉大利'];
 const TCOL=['#ffe033','#f7d774','#ffffff','#ffb7c5','#2a2422','#c8281e'];
-const VIEWS={front:[107,56,98,173],back:[17,56,98,173]};
-const CENTER={front:[156,142],back:[66,142],all:[156,142]};
+/* 春聯（19 公分正方形）放在 A4 紙型右邊的另一塊座標區，和紅包袋互不干擾 */
+const SQ=[300,20,190];
+const VIEWS={front:[107,56,98,173],back:[17,56,98,173],sq:[294,14,202,202]};
+const panelOf=it=>it.x>=250?'sq':it.x<111?'back':'front';
+const CENTER={front:[156,142],back:[66,142],sq:[395,115]};
 
 let S={bg:'#e0231c',pat:'sparkle',view:'front',items:[]}, sel=null, uploads=[];
 const cv=$('cv'), cx=cv.getContext('2d');
@@ -446,6 +452,10 @@ function drawItem(c,it,editor){
 }
 function drawPattern(c){
   const col=lightBg()?'#c8281e':'#f7d774';
+  { /* 春聯的金色雙框與四角星星 */
+    const g=lightBg()?'#e0a100':'#ffd84a',[x,y,w]=SQ;c.strokeStyle=g;c.lineWidth=1.6;c.strokeRect(x+5,y+5,w-10,w-10);c.lineWidth=.5;c.strokeRect(x+8,y+8,w-16,w-16);
+    if(S.pat!=='none')for(const [dx,dy] of [[14,14],[w-14,14],[14,w-14],[w-14,w-14]]){c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,q=i%2?1.2:3.6;c[i?'lineTo':'moveTo'](x+dx+Math.cos(a)*q,y+dy+Math.sin(a)*q);}c.closePath();c.fillStyle=g;c.fill();}
+  }
   if(S.pat==='sparkle'){ /* 手繪感的小星星、小圓點和小花，散在兩面的邊緣 */
     const light=lightBg(),gold=light?'#e0a100':'#ffd84a',soft=light?'#c8281e':'#ffd3dc';
     const star=(x,y,r)=>{c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,q=i%2?r*.34:r;c[i?'lineTo':'moveTo'](x+Math.cos(a)*q,y+Math.sin(a)*q);}c.closePath();c.fillStyle=gold;c.fill();};
@@ -469,9 +479,9 @@ function drawPattern(c){
 function render(c,k,ox,oy,editor,panel){
   c.setTransform(k,0,0,k,ox,oy);
   /* panel='front'／'back'：只畫那一面（編輯畫面與示意圖用）；不給 panel 就是整張 A4 紙型（輸出用） */
-  const PX=panel==='back'?21:111,panelPath=()=>{c.beginPath();c.roundRect?c.roundRect(PX,60,90,165,2.5):c.rect(PX,60,90,165);};
+  const PR=panel==='sq'?[SQ[0],SQ[1],SQ[2],SQ[2],0]:[panel==='back'?21:111,60,90,165,2.5],panelPath=()=>{c.beginPath();c.roundRect&&PR[4]?c.roundRect(...PR):c.rect(PR[0],PR[1],PR[2],PR[3]);};
   if(panel){panelPath();if(editor){c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=3*k;c.shadowOffsetY=k;}c.fillStyle=S.bg;c.fill();c.shadowColor='transparent';
-    c.save();panelPath();c.clip();}
+    c.save();panelPath();c.clip();c.fillStyle=S.bg;c.fillRect(0,0,520,297);}
   else{c.fillStyle='#fff';c.fillRect(0,0,210,297);c.save();envPath(c);c.clip();}
   c.fillStyle=S.bg;c.fillRect(0,0,210,297);
   drawPattern(c);
@@ -515,7 +525,7 @@ function draw(){
 }
 let miniT=0;
 function drawMinis(){miniT=0;document.querySelectorAll('#minis button').forEach(b=>{const v=b.dataset.v,g=b.firstElementChild.getContext('2d');
-  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,180,330);render(g,2,-(v==='back'?21:111)*2,-120,false,v);});}
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,180,330);if(v==='sq'){const k=180/SQ[2];render(g,k,-SQ[0]*k,-SQ[1]*k,false,v);}else render(g,2,-(v==='back'?21:111)*2,-120,false,v);});}
 function fit(){const r=$('stage').getBoundingClientRect();DPR=Math.min(window.devicePixelRatio||1,2.5);
   cv.width=Math.max(50,Math.round(r.width*DPR));cv.height=Math.max(50,Math.round(r.height*DPR));draw();}
 new ResizeObserver(fit).observe($('stage'));
@@ -630,6 +640,11 @@ function applyPun(ph){
       S.items.push({t:'art',art:fk.back||'f_bag_back',s:bs,x:bx,y:f.y,r:0,pun:1});
       if(ans[n])S.items.push({t:'seal',text:ans[n],s:bs*.4,x:bx+bs*.3,y:f.y-bs*.36,r:.2,pun:1});n++;}
   });
+  /* 春聯：2×2 排列，「羊」那一格換成小朋友羊；三個字的句子，下排整排給羊 */
+  {const ch=[...ph],cw=85,ox=SQ[0]+10,oy=SQ[1]+10;
+    ch.forEach((g,i)=>{const wide=ch.length===3&&i===2,x=wide?ox+cw:ox+(i%2+.5)*cw,y=oy+(Math.floor(i/2)+.5)*cw;
+      if(g==='羊')sheep(x,y,cw-6,wide?150:cw-6);
+      else S.items.push({t:'txt',text:g,s:60,vert:false,font:'round',fx:'outline',color:col,x,y,r:(i%2?1:-1)*.06,pun:1});});}
   S.ph=ph;loadFont(ph+(PUN_ANS[ph]||''));setView('front');select(first);
 }
 PUNS.forEach(t=>$('puns').append(btn(t,()=>applyPun(t),{cls:'chip'})));
@@ -738,10 +753,10 @@ $('btnClear').onclick=()=>{const b=$('btnClear');
   if(clearT){clearTimeout(clearT);clearT=0;b.textContent='清空重來';S.items=[];select(null);return;}
   b.textContent='再按一次，圖案全部清掉';clearT=setTimeout(()=>{clearT=0;b.textContent='清空重來';},3000);};
 
-function setView(v){if(!VIEWS[v])v='front';S.view=v;[['vFront','front'],['vBack','back']].forEach(([id,k])=>$(id).setAttribute('aria-pressed',k===v));
-  document.querySelectorAll('#minis button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));if(sel&&((sel.x<111)!==(v==='back')))select(null);else draw();}
+function setView(v){if(!VIEWS[v])v='front';S.view=v;[['vFront','front'],['vBack','back'],['vSq','sq']].forEach(([id,k])=>$(id).setAttribute('aria-pressed',k===v));
+  document.querySelectorAll('#minis button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));if(sel&&panelOf(sel)!==v)select(null);else draw();}
 document.querySelectorAll('#minis button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
-$('vFront').onclick=()=>setView('front');$('vBack').onclick=()=>setView('back');
+$('vFront').onclick=()=>setView('front');$('vBack').onclick=()=>setView('back');$('vSq').onclick=()=>setView('sq');
 
 /* ---------- 輸出 ---------- */
 let outBlob=null,outUrl='',dl=null;
@@ -749,9 +764,15 @@ const hosted=!!(self.claude&&self.claude.use);
 if(hosted){$('btnPrint').hidden=true;self.claude.use('downloads').then(d=>dl=d).catch(()=>{});}
 $('btnOut').onclick=()=>{
   const c=document.createElement('canvas');c.width=2480;c.height=3508;
-  const g=c.getContext('2d');const keep=sel;sel=null;render(g,2480/210,0,0,false);sel=keep;
+  const g=c.getContext('2d');const keep=sel;sel=null;
+  if(S.view==='sq'){const k=2480/210;g.fillStyle='#fff';g.fillRect(0,0,2480,3508);render(g,k,(10-SQ[0])*k,(25-SQ[1])*k,false,'sq');
+    g.setTransform(k,0,0,k,0,0);g.strokeStyle='#444';g.lineWidth=.3;g.strokeRect(10,25,190,190);
+    g.fillStyle='#555';g.font='3.6px '+HEI;g.textAlign='left';g.textBaseline='middle';
+    ['作法：沿外框實線剪下，就是一張 19 公分的正方形春聯。','可以正著貼，也可以轉 45 度貼成菱形。列印時請選 A4、實際大小（100%）。'].forEach((t,i)=>g.fillText(t,12,228+i*6.5));
+    g.fillStyle='#999';g.font='3px '+HEI;g.fillText('紅包袋產生器 © 老師媽咪／范范老師',12,246);}
+  else render(g,2480/210,0,0,false);sel=keep;
   c.toBlob(b=>{outBlob=b;if(outUrl)URL.revokeObjectURL(outUrl);outUrl=URL.createObjectURL(b);
-    $('outImg').src=outUrl;$('outMsg').textContent='用 A4 紙、實際大小（100%）列印，沿實線剪下，虛線往背面摺。';$('out').hidden=false;$('btnSave').focus();},'image/png');
+    $('outImg').src=outUrl;$('outMsg').textContent=S.view==='sq'?'用 A4 紙、實際大小（100%）列印，沿外框剪下就是春聯。':'用 A4 紙、實際大小（100%）列印，沿實線剪下，虛線往背面摺。';$('out').hidden=false;$('btnSave').focus();},'image/png');
 };
 $('btnBack').onclick=()=>{$('out').hidden=true;$('btnOut').focus();};
 $('btnPrint').onclick=()=>{try{window.print();}catch(_){}};
