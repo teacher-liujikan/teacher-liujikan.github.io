@@ -850,6 +850,8 @@ function start(d){
 ];
   }
   if(!(d&&Array.isArray(d.items)))applyPun('神采飛羊');
+  /* 從雙關小學堂過來：網址帶著學生選的那一句 */
+  try{const q=new URLSearchParams(location.search).get('p');if(q&&PUNS.includes(q)&&q!==S.ph)applyPun(q);}catch(_){}
   loadFont('福春吉旺羊滿祥安新年快樂行大運喜氣'+S.items.map(i=>i.text||'').join(''));
   syncBg();setView(S.view);select(null);fit();
 }

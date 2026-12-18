@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>羊年雙關小學堂</title>
+<meta name="claude:search" content="羊年雙關小學堂：給國小三年級的諧音雙關教學網頁。學生跟著手繪小綿羊一步一步認識雙關、找出和「羊」讀音一樣的字、把吉祥話裡的羊變回原本的字，最後選一句吉祥話去做自己的紅包袋。紅色新年風格，大按鈕，適合平板。也可稱為諧音雙關練習、羊年吉祥話闖關。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* 版面：上方進度、中間一張大卡片、下方固定的「上一步／下一步」；一次只做一件事 */
+  --red:#e0231c; --deep:#b3140f; --gold:#ffd84a; --paper:#fff8ee; --ink:#3d1f14; --mute:#8a6f62; --line:#f0dccb; --ok:#2f8f5b;
+  --display:"Huninn","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  --body:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;touch-action:manipulation}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+body{background:var(--red);color:var(--ink);font:18px/1.7 var(--body);-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid #1f6fd6;outline-offset:2px}
+rt{font-size:.34em;color:var(--mute);font-family:var(--body);letter-spacing:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<style>
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-width:980px;margin:0 auto}
+header{display:flex;align-items:center;gap:14px;padding:10px 16px;color:#fff}
+header h1{font:400 22px/1.2 var(--display);margin:0;letter-spacing:.04em;white-space:nowrap}
+#dots{display:flex;gap:8px;margin-left:auto;list-style:none;padding:0;margin-block:0}
+#dots li{width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.22);color:#fff;font:400 17px/34px var(--display);text-align:center}
+#dots li[aria-current="step"]{background:var(--gold);color:var(--ink)}
+#dots li.done{background:#fff;color:var(--red)}
+</style>
+<header>
+  <h1>羊年雙關小學堂</h1>
+  <ol id="dots" aria-label="學習進度"><li>1</li><li>2</li><li>3</li><li>4</li></ol>
+</header>
+
+<style>
+main{min-height:0;padding:0 12px}
+.card{height:100%;background:var(--paper);border-radius:22px;padding:22px 26px;overflow-y:auto;display:none;flex-direction:column;gap:16px}
+.card.on{display:flex}
+.card h2{font:400 30px/1.3 var(--display);margin:0;color:var(--deep);text-wrap:balance}
+.card p{margin:0;max-width:34em}
+.big{font:400 54px/1.25 var(--display);letter-spacing:.06em}
+.hl{color:var(--red)}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.mascot{width:150px;flex:none}
+.note{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px 18px}
+.rule{background:var(--gold);border-radius:16px;padding:14px 18px;font:400 22px/1.6 var(--display)}
+img{max-width:100%}
+.sheepch{height:1.15em;vertical-align:-.22em}
+</style>
+<main>
+
+<!-- 封面 -->
+<section class="card on" data-step="0" style="align-items:center;justify-content:center;text-align:center">
+  <img class="mascot" src="art/s_wave.webp" alt="揮手的小綿羊" style="width:200px">
+  <h2 style="font-size:40px">明年是羊年！</h2>
+  <p>過年的時候，大家會說很多吉祥話。<br>有些吉祥話裡，偷偷藏著一隻<strong class="hl">羊</strong>。<br>跟小綿羊一起把牠找出來，再做一個自己的紅包袋吧。</p>
+</section>
+
+<!-- 第 1 關：什麼是雙關 -->
+<style>
+.flip{border:3px solid var(--line);background:#fff;border-radius:20px;padding:14px 18px;min-width:230px;text-align:center;flex:1}
+.flip .big{display:block}
+.flip small{display:block;color:var(--mute);font-size:15px}
+.flip[aria-pressed="true"]{border-color:var(--ok);background:#effaf3}
+.flip .b{display:none}
+.flip[aria-pressed="true"] .a{display:none}
+.flip[aria-pressed="true"] .b{display:block}
+.fish{width:92px;height:56px}
+</style>
+<section class="card" data-step="1">
+  <h2>第 1 關　一句話，兩個意思</h2>
+  <p>過年的餐桌上常常有一條魚，還有一盤橘子。為什麼呢？<strong>點一下卡片</strong>，看看它們真正想說的話。</p>
+  <div class="row">
+    <button class="flip" aria-pressed="false" data-flip>
+      <svg class="fish" viewBox="0 0 92 56" aria-hidden="true"><path d="M8 28c14-22 44-24 60-4l16-14v36L68 32C52 52 22 50 8 28z" fill="#ff8c1a" stroke="#3d1f14" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="24" r="4" fill="#3d1f14"/></svg>
+      <span class="a"><span class="big">年年有<ruby class="hl">魚<rt>ㄩˊ</rt></ruby></span><small>點我看看</small></span>
+      <span class="b"><span class="big">年年有<ruby class="hl">餘<rt>ㄩˊ</rt></ruby></span><small>每一年都有剩下、用不完</small></span>
+    </button>
+    <button class="flip" aria-pressed="false" data-flip>
+      <img src="art/n_orange.webp" alt="" style="height:56px">
+      <span class="a"><span class="big">大<ruby class="hl">橘<rt>ㄐㄩˊ</rt></ruby>大利</span><small>點我看看</small></span>
+      <span class="b"><span class="big">大<ruby class="hl">吉<rt>ㄐㄧˊ</rt></ruby>大利</span><small>非常吉祥、非常順利</small></span>
+    </button>
+  </div>
+  <div class="rule" id="rule1" hidden>「魚」和「餘」讀音一樣，「橘」和「吉」讀音很像。<br>借一個<span class="hl">讀音一樣或很像</span>的字，讓一句話有兩個意思，這就叫<span class="hl">諧音雙關</span>。</div>
+</section>
+
+<!-- 第 2 關：羊的同音字 -->
+<style>
+#tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tile{border:3px solid var(--line);background:#fff;border-radius:18px;padding:8px 4px 10px;text-align:center;min-height:118px}
+.tile .big{display:block;font-size:50px;line-height:1.1}
+.tile small{display:block;font-size:16px;color:var(--mute);min-height:1.7em}
+.tile.yes{border-color:var(--ok);background:#effaf3}
+.tile.yes small{color:var(--ok);font-weight:700}
+.tile.no{border-color:#e9b9b5;background:#fdf1f0;animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (max-width:560px){#tiles{grid-template-columns:repeat(2,1fr)}.big{font-size:44px}}
+</style>
+<section class="card" data-step="2">
+  <div class="row"><img class="mascot" src="art/s_peek.webp" alt="探頭的小綿羊" style="width:110px">
+    <div style="flex:1;min-width:240px"><h2>第 2 關　誰的讀音跟「羊」很像？</h2>
+    <p><ruby class="big hl" style="font-size:40px">羊<rt>ㄧㄤˊ</rt></ruby>　下面有 4 個字讀起來跟「羊」一樣或很像，把它們找出來。</p></div></div>
+  <div id="tiles"></div>
+  <p class="note" id="msg2" aria-live="polite">點一個字試試看。</p>
+</section>
+
+<!-- 第 3 關：把羊變回原來的字 -->
+<style>
+#q{background:var(--red);color:var(--gold);border-radius:20px;padding:18px;text-align:center}
+#q .big{font-size:64px;-webkit-text-stroke:0}
+#opts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+#opts button{border:3px solid var(--line);background:#fff;border-radius:18px;padding:6px 4px 10px;font:400 46px/1.2 var(--display)}
+#opts button.yes{border-color:var(--ok);background:#effaf3}
+#opts button.no{border-color:#e9b9b5;background:#fdf1f0;opacity:.55}
+#qn{color:var(--mute);font-size:16px}
+</style>
+<section class="card" data-step="3">
+  <div class="row" style="justify-content:space-between"><h2>第 3 關　把羊變回原來的字</h2><span id="qn"></span></div>
+  <p>這些吉祥話裡的「羊」是借來的。小綿羊站的地方，原本是哪一個字？</p>
+  <div id="q" aria-live="polite"></div>
+  <div id="opts"></div>
+  <p class="note" id="msg3" aria-live="polite">選一個字。</p>
+</section>
+
+<!-- 第 4 關：選一句 -->
+<style>
+#pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+#pick button{text-align:left;border:3px solid var(--line);background:#fff;border-radius:16px;padding:10px 14px;line-height:1.5}
+#pick button b{display:block;font:400 26px/1.3 var(--display);color:var(--deep)}
+#pick button span{font-size:15px;color:var(--mute)}
+#pick button[aria-pressed="true"]{border-color:var(--red);background:#fff0ee}
+#sent{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:400 22px/1.8 var(--display)}
+#sent input{font:inherit;font-size:20px;border:0;border-bottom:3px solid var(--ink);background:none;padding:2px 6px;min-width:0;color:var(--red)}
+#go{display:inline-block;background:var(--red);color:#fff;font:400 24px/1 var(--display);padding:18px 28px;border-radius:999px;text-decoration:none;align-self:flex-start}
+#go[aria-disabled="true"]{background:#cbb9ae;pointer-events:none}
+</style>
+<section class="card" data-step="4">
+  <div class="row"><img class="mascot" src="art/s_bag.webp" alt="背著福袋的小綿羊" style="width:110px">
+    <div style="flex:1;min-width:240px"><h2>第 4 關　選一句送出去</h2>
+    <p id="stars"></p><p>選一句你最喜歡的羊年吉祥話，它會印在你的紅包袋上，裡面的「羊」就是你。</p></div></div>
+  <div id="pick"></div>
+  <div class="note" id="sentBox" hidden>
+    <div id="sent">我想把「<span id="chosen" class="hl"></span>」送給<input id="to" type="text" maxlength="12" size="8" placeholder="誰" aria-label="想送給誰">，<br>因為<input id="why" type="text" maxlength="40" size="22" placeholder="寫下你的理由" aria-label="理由">。</div>
+  </div>
+  <a id="go" href="#" aria-disabled="true">去做我的紅包袋</a>
+</section>
+</main>
+
+<style>
+footer{display:flex;gap:12px;padding:12px 16px 16px;align-items:center}
+footer button{border:0;border-radius:999px;font:400 22px/1 var(--display);padding:16px 30px}
+#prev{background:rgba(0,0,0,.22);color:#fff}
+#next{background:var(--gold);color:var(--ink);margin-left:auto}
+#next:disabled{background:rgba(255,255,255,.35);color:rgba(255,255,255,.8)}
+footer button[hidden]{display:none}
+#hint{color:#fff;font-size:15px;margin-left:auto}
+</style>
+<footer>
+  <button id="prev">上一步</button>
+  <span id="hint" aria-live="polite"></span>
+  <button id="next">開始</button>
+</footer>
+</div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const MAKER='https://teacher-liujikan.github.io/red-envelope/';
+const SHEEP='<img class="sheepch" src="art/s_wave.webp" alt="羊">';
+/* 每一句：雙關寫法、原本的詞、借走的字、給三年級看的意思 */
+const PH=[
+ ['神采飛羊','神采飛揚','揚','精神很好，臉上發光，充滿自信。'],
+ ['喜氣羊羊','喜氣洋洋','洋','到處都是開心、歡樂的樣子。'],
+ ['羊光小孩','陽光小孩','陽','像太陽一樣開朗、溫暖的孩子。'],
+ ['好榜羊','好榜樣','樣','值得大家學習的人。'],
+ ['羊眉吐氣','揚眉吐氣','揚','努力之後成功了，心情很痛快。'],
+ ['三羊開泰','三陽開泰','陽','冬天過去、春天來了，好運也跟著來。'],
+ ['得意羊羊','得意洋洋','洋','非常滿意、非常開心的樣子。'],
+ ['發羊光大','發揚光大','揚','把好的事情做得更好，讓更多人知道。'],
+ ['羊帆起航','揚帆起航','揚','準備好了，出發去做新的挑戰。'],
+ ['我不一羊','我不一樣','樣','我有自己特別的地方。']];
+const QUIZ=[0,1,2,3,4,5];
+const TILES=[['陽','ㄧㄤˊ',1,'太陽的陽，讀音一樣'],['牛','ㄋㄧㄡˊ',0,'讀音不一樣'],['洋','ㄧㄤˊ',1,'海洋的洋，讀音一樣'],['祥','ㄒㄧㄤˊ',0,'裡面有羊，可是前面多了ㄒ'],
+               ['年','ㄋㄧㄢˊ',0,'讀音不一樣'],['揚','ㄧㄤˊ',1,'飛揚的揚，讀音一樣'],['美','ㄇㄟˇ',0,'上面有羊，可是讀音不一樣'],['樣','ㄧㄤˋ',1,'聲調不同，但是很像，也可以']];
+let S={step:0,flips:[0,0],found:[],tried:[],qi:0,first:0,wrong:[],solved:false,pick:-1,to:'',why:''};
+const withSheep=t=>[...t].map(g=>g==='羊'?SHEEP:g).join('');
+
+/* 第 1 關 */
+document.querySelectorAll('[data-flip]').forEach((b,i)=>b.onclick=()=>{S.flips[i]=S.flips[i]?0:1;S.flipSeen=(S.flipSeen||0)|(1<<i);render();});
+
+/* 第 2 關 */
+TILES.forEach((t,i)=>{const b=document.createElement('button');b.className='tile';b.innerHTML='<span class="big"></span><small></small>';b.firstChild.textContent=t[0];
+  b.onclick=()=>{if(!S.tried.includes(i))S.tried.push(i);if(t[2]&&!S.found.includes(i))S.found.push(i);
+    $('msg2').textContent=t[2]?'答對了！「'+t[0]+'」'+t[3]+'。':'「'+t[0]+'」讀作 '+t[1]+'，'+t[3]+'。';b.classList.remove('no');void b.offsetWidth;render();};
+  $('tiles').append(b);});
+
+/* 第 3 關 */
+['陽','洋','揚','樣'].forEach(g=>{const b=document.createElement('button');b.textContent=g;b.onclick=()=>{
+  if(S.solved)return;const p=PH[QUIZ[S.qi]];
+  if(g===p[2]){S.solved=true;if(!S.wrong.length)S.first++;}
+  else if(!S.wrong.includes(g))S.wrong.push(g);
+  render();};$('opts').append(b);});
+
+/* 第 4 關 */
+PH.forEach((p,i)=>{const b=document.createElement('button');b.innerHTML='<b></b><span></span>';b.firstChild.innerHTML=withSheep(p[0]);b.lastChild.textContent='＝'+p[1]+'：'+p[3];
+  b.setAttribute('aria-label',p[0]+'，等於'+p[1]);b.onclick=()=>{S.pick=i;render();};$('pick').append(b);});
+$('to').oninput=e=>{S.to=e.target.value;};$('why').oninput=e=>{S.why=e.target.value;};
+
+function canNext(){
+  if(S.step===1)return (S.flipSeen||0)===3;
+  if(S.step===2)return S.found.length===4;
+  if(S.step===3)return S.solved;
+  return true;}
+function render(){
+  document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',+c.dataset.step===S.step));
+  document.querySelectorAll('#dots li').forEach((d,i)=>{d.className=i+1<S.step?'done':'';if(i+1===S.step)d.setAttribute('aria-current','step');else d.removeAttribute('aria-current');});
+  document.querySelectorAll('[data-flip]').forEach((b,i)=>b.setAttribute('aria-pressed',!!S.flips[i]));
+  $('rule1').hidden=(S.flipSeen||0)!==3;
+  [...$('tiles').children].forEach((b,i)=>{const t=TILES[i],tr=S.tried.includes(i);b.classList.toggle('yes',tr&&!!t[2]);b.classList.toggle('no',tr&&!t[2]);b.lastChild.textContent=tr?t[1]:'';});
+  if(S.found.length===4&&S.step===2)$('msg2').textContent='四個都找到了：陽、洋、揚、樣。它們都可以跟「羊」互相借用。';
+  const p=PH[QUIZ[S.qi]];
+  $('qn').textContent='第 '+(S.qi+1)+' 題，共 '+QUIZ.length+' 題';
+  $('q').innerHTML='<span class="big">'+(S.solved?[...p[1]].map((g,i)=>[...p[0]][i]==='羊'?'<span style="color:#fff">'+g+'</span>':g).join(''):withSheep(p[0]))+'</span>';
+  [...$('opts').children].forEach(b=>{const g=b.textContent;b.className=S.solved&&g===p[2]?'yes':S.wrong.includes(g)?'no':'';b.disabled=S.solved||S.wrong.includes(g);});
+  $('msg3').textContent=S.solved?'答對了！「'+p[0]+'」就是「'+p[1]+'」：'+p[3]:S.wrong.length?'再想想，這句話是在說：'+p[3]:'選一個字。';
+  $('stars').textContent='第 3 關你一次就答對 '+S.first+' 題，共 '+QUIZ.length+' 題。';
+  [...$('pick').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===S.pick));
+  $('sentBox').hidden=S.pick<0;
+  if(S.pick>=0){$('chosen').innerHTML=withSheep(PH[S.pick][0]);$('go').href=MAKER+'?p='+encodeURIComponent(PH[S.pick][0]);$('go').setAttribute('aria-disabled','false');}
+  else $('go').setAttribute('aria-disabled','true');
+  if($('to').value!==S.to)$('to').value=S.to;if($('why').value!==S.why)$('why').value=S.why;
+  $('prev').hidden=S.step===0;$('next').hidden=S.step===4;
+  $('next').textContent=S.step===0?'開始':S.step===3&&S.qi<QUIZ.length-1?'下一題':'下一關';
+  $('next').disabled=!canNext();
+  $('hint').textContent=canNext()||S.step===4?'':S.step===1?'兩張卡片都點一下':S.step===2?'還有 '+(4-S.found.length)+' 個字沒找到':'先答對這一題';
+}
+$('next').onclick=()=>{if(!canNext())return;
+  if(S.step===3&&S.qi<QUIZ.length-1){S.qi++;S.solved=false;S.wrong=[];}
+  else S.step=Math.min(4,S.step+1);
+  render();document.querySelector('.card.on').scrollTop=0;};
+$('prev').onclick=()=>{S.step=Math.max(0,S.step-1);render();};
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+
+const hot=self.claude&&self.claude.hot;
+function start(d){if(d&&typeof d.step==='number')S=Object.assign(S,d);render();}
+try{hot&&hot.snapshot&&hot.snapshot(()=>S);}catch(_){}
+if(hot&&hot.ready)hot.ready(start);else start({});
+</script>
+</body>
+</html>
