@@ -631,16 +631,19 @@ function applyPun(ph){
     ch.forEach(g=>{if(g!=='羊'){run+=g;return;}flush();sheep(156,y+.8*c,1.6*c,76);y+=1.6*c;});
     flush();
   }
-  /* 背面：同一隻羊的背影、雙關解答、兩條手寫線 */
-  const T=(text,y,s,font)=>S.items.push({t:'txt',text,s,vert:false,font,fx:'none',color:col,x:66,y,r:0,pun:1});
-  S.items.push({t:'art',art:'back',s:54,x:66,y:117,r:0,pun:1});
-  if(PUN_ANS[ph])T(ph+'＝'+PUN_ANS[ph],168,Math.min(7,70/([...ph].length*2+1)),'round');
-  T('給＿＿＿＿＿＿＿',187,6.2,'hand');T('＿＿＿＿＿祝你新年快樂',203,6.2,'hand');
-  loadFont(ph+(PUN_ANS[ph]||'')+'＝給祝你新年快樂＿');setView('front');select(first);
+  /* 背面＝正面翻過來：字在同樣的位置，每隻小朋友羊換成同樣大小、左右對稱位置的背影，背上別著真正的那個字 */
+  const ans=PUN_ANS[ph]?[...PUN_ANS[ph]].filter((g,i)=>[...ph][i]==='羊'):[];let n=0;
+  S.items.filter(i=>i.pun).forEach(f=>{
+    if(f.t==='txt')S.items.push(Object.assign({},f,{x:222-f.x}));
+    if(f.t==='sheep'){const bs=Math.min(f.s*ASP(f.kind)/1.5,(f.cellW||90)/1.02),bx=222-f.x;
+      S.items.push({t:'art',art:'back',s:bs,x:bx,y:f.y,r:0,pun:1});
+      if(ans[n])S.items.push({t:'seal',text:ans[n],s:bs*.4,x:bx+bs*.3,y:f.y-bs*.36,r:.2,pun:1});n++;}
+  });
+  S.ph=ph;loadFont(ph+(PUN_ANS[ph]||''));setView('front');select(first);
 }
 PUNS.forEach(t=>$('puns').append(btn(t,()=>applyPun(t),{cls:'chip'})));
 function pickSheep(k){
-  if(sel&&sel.t==='sheep'){const list=sel.pun?punSheep():[sel];list.forEach(i=>{i.kind=k.id;if(i.cell)i.s=sheepSize(k.id,i.cell,i.cellW);});select(sel);return;}
+  if(sel&&sel.t==='sheep'){const list=sel.pun?punSheep():[sel];list.forEach(i=>{i.kind=k.id;if(i.cell)i.s=sheepSize(k.id,i.cell,i.cellW);});if(sel.pun&&S.ph){applyPun(S.ph);return;}select(sel);return;}
   add({t:'sheep',kind:k.id,s:k.pic?50:k.hood?44:k.body?46:58});}
 function buildSheeps(){$('sheeps').textContent='';SHEEP.forEach(k=>{const b=btn('',()=>pickSheep(k),{aria:k.name});
   const c=document.createElement('canvas');c.width=150;c.height=k.pic?222:k.hood?236:k.body?210:156;const g=c.getContext('2d');
@@ -774,10 +777,10 @@ document.addEventListener('keydown',e=>{
 /* ---------- 開始 ---------- */
 const hot=self.claude&&self.claude.hot;
 /* 重新載入時只還原版面與文字；照片一律不交出去，所以上傳圖片與頭像不會被保存 */
-function ser(){return{bg:S.bg,pat:S.pat,view:S.view,items:S.items.filter(it=>it.t!=='img').map(it=>{const o=Object.assign({},it);delete o.img;delete o.pimg;delete o.psrc;delete o.src;return o;})};}
+function ser(){return{bg:S.bg,pat:S.pat,view:S.view,ph:S.ph,items:S.items.filter(it=>it.t!=='img').map(it=>{const o=Object.assign({},it);delete o.img;delete o.pimg;delete o.psrc;delete o.src;return o;})};}
 function start(d){
   if(d&&Array.isArray(d.items)){
-    S.bg=d.bg||S.bg;S.pat=d.pat||S.pat;S.view=VIEWS[d.view]?d.view:'front';
+    S.bg=d.bg||S.bg;S.pat=d.pat||S.pat;S.ph=d.ph;S.view=VIEWS[d.view]?d.view:'front';
     S.items=d.items.filter(it=>it&&['img','txt','emo','seal','sheep','art'].includes(it.t));
     S.items.forEach(it=>{if(it.t==='img')loadImg(it.src).then(im=>{it.img=im;draw();}).catch(()=>{});
       if(it.t==='sheep'&&it.psrc)loadImg(it.psrc).then(im=>{it.pimg=im;draw();}).catch(()=>{});});
