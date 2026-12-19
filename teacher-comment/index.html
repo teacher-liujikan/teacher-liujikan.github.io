@@ -141,6 +141,11 @@ footer{color:var(--muted);font-size:.85rem;display:flex;flex-wrap:wrap;gap:10px;
       <div id="facets" style="display:flex;flex-direction:column;gap:18px"></div>
 
       <div class="group">
+        <h2>期許 <span class="hint">三明治溝通法：放在優點後面、評語中間</span></h2>
+        <div class="chips" id="hopes"></div>
+      </div>
+
+      <div class="group">
         <h2>擔任職務 <span class="hint">可複選</span></h2>
         <div class="chips" id="roles"></div>
         <div class="addrow">
@@ -154,10 +159,6 @@ footer{color:var(--muted);font-size:.85rem;display:flex;flex-wrap:wrap;gap:10px;
         <textarea id="special" placeholder="例如：代表班上參加校慶大隊接力，表現亮眼。"></textarea>
       </div>
 
-      <div class="group">
-        <h2>期許 <span class="hint">放在評語最後</span></h2>
-        <div class="chips" id="hopes"></div>
-      </div>
     </section>
 
     <aside class="side">
@@ -345,11 +346,12 @@ function compose(s,anon){
   });});
   for(var i=0;i<clauses.length;i+=2){parts.push(clauses.slice(i,i+2).join("，")+"。");}
   soft.forEach(function(c){parts.push(c+"。");});
+  var hs=[];HOPES.forEach(function(h){if(s.hopes.indexOf(h[0])>=0)hs.push(h[1]);});
+  if(hs.length){parts.push("期許未來"+hs.join("，")+"。");}
   if(s.roles.length){parts.push("本學期擔任"+s.roles.join("、")+"，"+ROLE_TAIL[(s.seed+s.roles.length)%ROLE_TAIL.length]+"。");}
   var sp=s.special.trim();
   if(sp){parts.push(/[。！？!?…」]$/.test(sp)?sp:sp+"。");}
-  var hs=[];HOPES.forEach(function(h){if(s.hopes.indexOf(h[0])>=0)hs.push(h[1]);});
-  if(hs.length){parts.push("期許未來"+hs.join("，")+"，"+HOPE_TAIL[s.seed%HOPE_TAIL.length]+"。");}
+  if(hs.length||soft.length){parts.push(HOPE_TAIL[s.seed%HOPE_TAIL.length]+"。");}
   if(!parts.length)return "";
   var sub=subject(s);
   if(anon&&S.person==="name"&&s.name.trim())sub="○○";
