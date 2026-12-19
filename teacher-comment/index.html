@@ -112,6 +112,8 @@ footer{color:var(--muted);font-size:.85rem;display:flex;flex-wrap:wrap;gap:10px;
   <p class="notice"><b>資料不上傳。</b>您填的內容只留在這台裝置的這個瀏覽器，不會傳到任何伺服器。用公用電腦的話，結束前請按最下面的「清除全部資料」。</p>
 
   <div class="bar">
+    <label class="field">學年度 <input type="number" id="year" min="100" max="200" inputmode="numeric"></label>
+    <span class="field">學期 <span class="chips"><button class="chip" id="term1" type="button">上學期</button><button class="chip" id="term2" type="button">下學期</button></span></span>
     <label class="field">班級人數 <input type="number" id="classSize" min="1" max="45" inputmode="numeric"></label>
     <label class="field">評語稱呼
       <select id="person">
@@ -447,7 +449,7 @@ $("reword").addEventListener("click",function(){stu(S.cur).seed++;save();renderO
 $("copyOne").addEventListener("click",function(){copy(compose(stu(S.cur),false),"已複製 "+(S.cur+1)+" 號的評語。");});
 $("copyAll").addEventListener("click",function(){
   var lines=[];for(var i=0;i<S.n;i++){var s=stu(i),t=compose(s,false);if(t)lines.push((i+1)+"號"+(s.name.trim()?" "+s.name.trim():"")+"\n"+t);}
-  copy(lines.join("\n\n"),"已複製全班 "+lines.length+" 則評語。");});
+  copy(termLabel()+" 導師評語\n\n"+lines.join("\n\n"),"已複製全班 "+lines.length+" 則評語。");});
 function allRows(){var r=[];for(var i=0;i<S.n;i++){var s=stu(i),t=compose(s,false);if(t)r.push([i+1,s.name.trim(),t,t.length]);}return r;}
 function esc(x){return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
 function saveBlob(blob,name){var a=document.createElement("a"),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();window.setTimeout(function(){URL.revokeObjectURL(u);},4000);}
@@ -457,13 +459,13 @@ $("dlXlsx").addEventListener("click",function(){
   var ws=XLSX.utils.aoa_to_sheet([["座號","姓名","導師評語","字數"]].concat(r));
   ws["!cols"]=[{wch:6},{wch:10},{wch:90},{wch:6}];
   var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"導師評語");
-  XLSX.writeFile(wb,"導師評語.xlsx");toast("已下載 Excel，共 "+r.length+" 則。檔案裡有學生資料，請妥善保管。");});
+  XLSX.writeFile(wb,termLabel().replace(/ /g,"")+"導師評語.xlsx");toast("已下載 Excel，共 "+r.length+" 則。檔案裡有學生資料，請妥善保管。");});
 $("dlDoc").addEventListener("click",function(){
   var r=allRows();if(!r.length){toast("還沒有評語可以下載。");return;}
-  var h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:"標楷體","DFKai-SB",serif;font-size:12pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:6px;vertical-align:top}th{background:#eee}</style></head><body><h2>導師評語</h2><table><tr><th>座號</th><th>姓名</th><th>導師評語</th></tr>';
+  var h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:"標楷體","DFKai-SB",serif;font-size:12pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:6px;vertical-align:top}th{background:#eee}</style></head><body><h2>'+esc(termLabel())+' 導師評語</h2><table><tr><th>座號</th><th>姓名</th><th>導師評語</th></tr>';
   r.forEach(function(x){h+="<tr><td>"+x[0]+"</td><td>"+esc(x[1])+"</td><td>"+esc(x[2])+"</td></tr>";});
   h+="</table></body></html>";
-  saveBlob(new Blob(["\ufeff",h],{type:"application/msword"}),"導師評語.doc");toast("已下載 Word，共 "+r.length+" 則。檔案裡有學生資料，請妥善保管。");});
+  saveBlob(new Blob(["\ufeff",h],{type:"application/msword"}),termLabel().replace(/ /g,"")+"導師評語.doc");toast("已下載 Word，共 "+r.length+" 則。檔案裡有學生資料，請妥善保管。");});
 $("copyAI").addEventListener("click",function(){
   var t=compose(stu(S.cur),$("anon").checked);if(!t){toast("還沒有內容可以複製。");return;}
   copy("請幫我潤飾下面這則國小期末成績單的導師評語。請保留原意，語氣溫暖、具體，字數和原文差不多，不要加入我沒有寫的事實。\n\n"+t,"已複製潤飾提示，貼給 AI 前請再檢查個資。");});
@@ -472,12 +474,21 @@ var armed=false;
 $("clear").addEventListener("click",function(){
   if(!armed){armed=true;this.textContent="確定清除，無法復原";$("clearNo").hidden=false;return;}
   try{localStorage.removeItem(KEY);}catch(e){}
-  S={n:S.n,person:"name",cur:0,students:[],custom:[]};for(var i=0;i<S.n;i++)S.students.push(blank());
+  S={n:S.n,person:"name",cur:0,students:[],custom:[],year:S.year,term:S.term};for(var i=0;i<S.n;i++)S.students.push(blank());
   $("stuName").value="";$("special").value="";disarm();$("person").value="name";renderAll();toast("已清除全部資料。");});
 function disarm(){armed=false;$("clear").textContent="清除全部資料";$("clearNo").hidden=true;}
 $("clearNo").addEventListener("click",disarm);
 
 load();
+if(!S.year||!S.term){var now=new Date(),m=now.getMonth()+1;
+  if(!S.year)S.year=now.getFullYear()-(m>=8?1911:1912);
+  if(!S.term)S.term=(m>=8||m===1)?1:2;}
+function termLabel(){return S.year+" 學年度"+(S.term===2?"下":"上")+"學期";}
+function showTerm(){$("year").value=S.year;$("term1").setAttribute("aria-pressed",S.term===1?"true":"false");$("term2").setAttribute("aria-pressed",S.term===2?"true":"false");}
+$("year").addEventListener("change",function(){var y=Math.max(100,Math.min(200,parseInt(this.value,10)||S.year));S.year=y;this.value=y;save();});
+$("term1").addEventListener("click",function(){S.term=1;save();showTerm();});
+$("term2").addEventListener("click",function(){S.term=2;save();showTerm();});
+showTerm();
 $("classSize").value=S.n;$("person").value=S.person;
 if(S.cur>=S.n)S.cur=0;
 renderAll();
