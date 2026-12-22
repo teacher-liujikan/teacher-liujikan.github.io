@@ -143,28 +143,59 @@ main{max-width:1040px;margin:0 auto;padding:26px 14px 60px;display:flex;flex-dir
   </div>
 </section>
 
-<!-- 第 2 關：年菜 -->
+<!-- 第 2 關：擺年夜飯遊戲 -->
 <style>
-#foods{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.food{border:2px solid var(--line);background:#fffaf0;border-radius:18px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
-.food img{width:96px;height:84px;object-fit:contain}
-.food b{font:400 24px/1.3 var(--display)}
-.food small{color:var(--mute);font-size:14px}
-.food .slot{font:400 19px/1.4 var(--display);color:var(--mute);border-top:2px dashed var(--line);padding-top:6px;margin-top:4px;width:100%;min-height:2em}
-.food.sel{border-color:var(--red);background:var(--rose)}
-.food.ok{border-color:var(--jade);background:#eef6f1}
-.food.ok .slot{color:var(--jade);border-top-color:#bcd9cb}
-#wishes{display:flex;flex-wrap:wrap;gap:10px}
-@media (max-width:620px){#foods{grid-template-columns:repeat(2,1fr)}}
+#s2{overflow:hidden}
+.feast{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+/* 俯看的紅色圓桌，中間是放剪紙窗花的轉盤 */
+.table{position:relative;aspect-ratio:1;border-radius:50%;margin:8px 4px 26px;
+  background:radial-gradient(circle,#d23a2e 0 60%,#a91f17 60% 61.5%,#e8b65c 61.5% 63.5%,#c3271d 63.5%);box-shadow:0 10px 0 #8f1a13,0 22px 30px -12px rgba(80,20,10,.55)}
+.lazy{position:absolute;left:50%;top:50%;width:30%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#fcf6ea;box-shadow:inset 0 0 0 4px #e8b65c;display:flex;align-items:center;justify-content:center}
+.lazy img{width:82%}
+.plate{position:absolute;width:27%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;padding:0;border-radius:50%;
+  background:radial-gradient(circle,#fff 0 54%,#eef2f6 54% 61%,#9fb8d6 61% 65%,#fff 65% 100%);box-shadow:0 5px 0 rgba(60,10,5,.25);transition:box-shadow .15s,transform .15s}
+.plate>img{position:absolute;left:12%;top:8%;width:76%;height:76%;object-fit:contain}
+.plate .wish{position:absolute;left:50%;bottom:-17%;transform:translateX(-50%);background:#fff6d8;border:2px solid #e8b65c;border-radius:9px;padding:0 .5em;font:400 clamp(14px,2vw,19px)/1.6 var(--display);white-space:nowrap;color:var(--ink)}
+.plate.hot{box-shadow:0 0 0 6px #ffe39a,0 5px 0 rgba(60,10,5,.25);transform:translate(-50%,-50%) scale(1.06)}
+.plate.ok .wish{background:#e9f3ee;border-color:var(--jade);color:var(--jade)}
+.plate.pop>img{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.3)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.side{display:flex;flex-direction:column;gap:14px}
+.host{display:flex;gap:10px;align-items:flex-start}
+.host img{width:104px;flex:none}
+.bubble{position:relative;flex:1;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;font:400 19px/1.6 var(--display);min-height:5em}
+.bubble::before{content:"";position:absolute;left:-14px;top:26px;border:8px solid transparent;border-right:12px solid var(--ink)}
+.bubble.good{border-color:var(--jade)}.bubble.good::before{border-right-color:var(--jade)}
+.bubble.oops{border-color:var(--red)}.bubble.oops::before{border-right-color:var(--red)}
+.tray{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dish{border:2px solid var(--line);background:#fffaf0;border-radius:16px;padding:6px 4px 4px;display:flex;flex-direction:column;align-items:center;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .15s}
+.dish img{width:100%;height:66px;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.dish b{font:400 19px/1.3 var(--display)}
+.dish small{font-size:13px;color:var(--mute);line-height:1.3}
+.dish.sel{border-color:var(--red);background:var(--rose);transform:translateY(-6px) rotate(-3deg)}
+.dish.gone{visibility:hidden}
+.ghost{position:fixed;z-index:50;pointer-events:none;width:92px;height:92px;object-fit:contain;transform:translate(-50%,-50%) scale(1.1);filter:drop-shadow(0 8px 6px rgba(0,0,0,.25))}
+.fstat{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#fstars{font:400 34px/1 var(--display);color:#e0a100;letter-spacing:.1em}
+#confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@media (max-width:760px){.feast{display:flex;flex-direction:column;gap:12px}.side{display:contents}
+  .host{order:0}.host img{width:76px}.bubble{font-size:17px;min-height:0}.table{order:1;max-width:min(400px,86vw);width:100%;margin:4px auto 22px}
+  .tray{order:2;grid-template-columns:repeat(6,1fr);gap:5px}.dish{padding:4px 2px;border-radius:12px}.dish img{height:44px}.dish b{font-size:15px}.dish small{display:none}.fstat{order:3}}
 </style>
 <img class="divider" src="art/pc_border.webp" alt="">
 <section class="card" id="s2">
   <img class="cn tl" src="art/pc_corner.webp" alt=""><img class="cn br" src="art/pc_corner.webp" alt="">
-  <div class="head"><div class="seal">二</div><div><h2>年菜諧音大搜查</h2><p>先點一道年菜，再點它代表的吉祥話</p></div><img class="helper" src="art/p_dish.webp" alt="端著年菜的小綿羊"></div>
-  <p class="lead">除夕的年菜不只好吃，每一道都藏著祝福。有的用國語諧音，有的要用<strong>台語</strong>唸才聽得出來喔！</p>
-  <div id="foods"></div>
-  <div id="wishes"></div>
-  <p class="tip" id="msg2" aria-live="polite"></p>
+  <div class="head"><div class="seal">二</div><div><h2>幫小綿羊擺年夜飯</h2><p>每個盤子上寫著一句祝福，把年菜放到對的盤子上</p></div></div>
+  <p class="lead">除夕的年菜不只好吃，每一道都藏著祝福。有的用國語諧音，有的要用<strong>台語</strong>唸才聽得出來喔！把菜<strong>拖到盤子上</strong>，或先點菜、再點盤子。</p>
+  <div class="feast">
+    <div class="table" id="table"><div class="lazy"><img src="art/pc_medal.webp" alt=""></div></div>
+    <div class="side">
+      <div class="host"><img src="art/p_dish.webp" alt="端著年菜的小綿羊"><div class="bubble" id="bubble" aria-live="polite"></div></div>
+      <div class="tray" id="tray"></div>
+      <div class="fstat"><span id="fstars" aria-live="polite"></span><button id="freplay" class="pill" hidden>再擺一次</button></div>
+    </div>
+  </div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
 </section>
 
 <!-- 第 3 關：分類 -->
@@ -335,16 +366,16 @@ const shake=e=>{e.classList.remove('shake');void e.offsetWidth;e.classList.add('
 
 /* ---------- 教學內容 ---------- */
 const FOOD=[
- ['魚','ㄩˊ','img:f_fish','年年有餘','魚 ㄩˊ 和「餘」同音：每年都有剩下，吃不完、用不完。'],
- ['年糕','ㄋㄧㄢˊ ㄍㄠ','img:f_cake','年年高升','糕 ㄍㄠ 和「高」同音：一年比一年進步、更好。'],
- ['菜頭','白蘿蔔・台語','img:f_radish','好彩頭','白蘿蔔台語叫「菜頭」，和「彩頭」唸起來很像：新的一年有好的開始。'],
- ['鳳梨','台語','img:f_pine','好運旺來','鳳梨台語唸起來像「旺來」：好運旺旺來！'],
- ['橘子','ㄐㄩˊ','img:n_orange','大吉大利','橘 ㄐㄩˊ 和「吉」ㄐㄧˊ 近音：非常吉祥、順利。'],
+ ['魚','ㄩˊ','img:f_fish','年年有餘','魚 ㄩˊ 和「餘」同音：每年都有剩下，吃不完、用不完。','魚 ㄩˊ 跟哪個字一樣？想想「有剩下」的那個字。'],
+ ['年糕','ㄋㄧㄢˊ ㄍㄠ','img:f_cake','年年高升','糕 ㄍㄠ 和「高」同音：一年比一年進步、更好。','糕 ㄍㄠ 唸起來像哪個字？一年比一年……'],
+ ['菜頭','白蘿蔔・台語','img:f_radish','好彩頭','白蘿蔔台語叫「菜頭」，和「彩頭」唸起來很像：新的一年有好的開始。','用台語唸唸看「菜頭」，像不像另一個詞？'],
+ ['鳳梨','台語','img:f_pine','好運旺來','鳳梨台語唸起來像「旺來」：好運旺旺來！','用台語唸唸看「鳳梨」，聽起來像什麼？'],
+ ['橘子','ㄐㄩˊ','img:n_orange','大吉大利','橘 ㄐㄩˊ 和「吉」ㄐㄧˊ 近音：非常吉祥、順利。','橘 ㄐㄩˊ 跟「吉祥」的哪個字很像？'],
  ['蘋果','ㄆㄧㄥˊ','img:n_apple','平平安安','蘋 ㄆㄧㄥˊ 和「平」同音：平平安安、健健康康。']];
-const WISH_ORDER=[3,0,5,2,4,1];
+/* 盤子和菜盤的排列，每次「再擺一次」會重新洗牌 */
 
 const SORT=[
- ['年年有魚',0,'魚 ㄩˊ ＝ 餘 ㄩˊ，注音一模一樣，是同音。'],
+ ['年年有魚',0,'魚 ㄩˊ ＝ 餘 ㄩˊ，注音一模一樣，是同音。','蘋 ㄆㄧㄥˊ 跟哪個字的讀音一樣？'],
  ['喜氣羊羊',0,'羊 ㄧㄤˊ ＝ 洋 ㄧㄤˊ，注音一模一樣，是同音。'],
  ['步步糕升',0,'糕 ㄍㄠ ＝ 高 ㄍㄠ，是同音。'],
  ['大橘大利',1,'橘 ㄐㄩˊ 和 吉 ㄐㄧˊ 只差一個符號，是近音。'],
@@ -378,21 +409,56 @@ const PH=[
 const QUIZ=[0,1,2,3,4,5];
 const BANK={'陽':['陽光','太陽','向陽','夕陽','三陽開泰'],'洋':['海洋','洋娃娃','洋蔥','喜氣洋洋','得意洋洋'],'揚':['飛揚','表揚','揚帆','發揚光大','揚眉吐氣'],'樣':['榜樣','一樣','模樣','花樣','有樣學樣']};
 
-let S={flips:0,seen:0,foodSel:-1,food:[],sortSel:-1,sort:{},signs:{},signTry:{},found:[],tried:[],qi:0,solved:false,wrong:[],first:0,allDone:false,mkChar:'陽',mkText:'',mkMean:'',pick:-1};
-const msg={2:'先點一道年菜。',3:'先點一張句子卡。',5:'點一個字試試看。'};
+let S={flips:0,seen:0,foodSel:-1,food:[],fwrong:0,plates:[1,4,0,3,5,2],tray:[3,0,5,2,4,1],fmsg:null,sortSel:-1,sort:{},signs:{},signTry:{},found:[],tried:[],qi:0,solved:false,wrong:[],first:0,allDone:false,mkChar:'陽',mkText:'',mkMean:'',pick:-1};
+const msg={3:'先點一張句子卡。',5:'點一個字試試看。'};
 
 /* ---------- 建立互動 ---------- */
 document.querySelectorAll('[data-flip]').forEach(b=>b.onclick=()=>{const k=1<<+b.dataset.flip;S.flips^=k;S.seen|=k;render();});
 
-FOOD.forEach((f,i)=>{const b=el('button','food');b.dataset.i=i;
-  {const im=el('img');im.src='art/'+f[2].slice(4)+'.webp';im.alt='';b.append(im);}
-  b.append(el('b','',f[0]),el('small','',f[1]),el('span','slot','？'));
-  b.onclick=()=>{if(S.food.includes(i))return;S.foodSel=i;msg[2]='「'+f[0]+'」代表哪一句吉祥話？點下面的句子。';render();};$('foods').append(b);});
-WISH_ORDER.forEach(j=>{const b=el('button','chip',FOOD[j][3]);b.dataset.j=j;b.onclick=()=>{
-  if(S.foodSel<0){msg[2]='先點上面的一道年菜，再點吉祥話。';shake($('foods'));render();return;}
-  if(S.foodSel===j){S.food.push(j);msg[2]='答對了！'+FOOD[j][4];S.foodSel=-1;}
-  else{msg[2]='不是喔。想想「'+FOOD[S.foodSel][0]+'」唸起來像哪一個字？';shake(b);}
-  render();};$('wishes').append(b);});
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const bubble=(t,mood)=>{const b=$('bubble');b.textContent=t;b.className='bubble'+(mood?' '+mood:'');S.fmsg=[t,mood||''];};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function buildFeast(){
+  $('table').querySelectorAll('.plate').forEach(e=>e.remove());$('tray').textContent='';
+  S.plates.forEach((fi,p)=>{const a=(-90+p*60)*Math.PI/180,b=el('button','plate');b.dataset.p=p;b.style.left=(50+35*Math.cos(a))+'%';b.style.top=(50+35*Math.sin(a))+'%';
+    b.append(el('span','wish',FOOD[fi][3]));b.setAttribute('aria-label','寫著「'+FOOD[fi][3]+'」的盤子');b.onclick=()=>{if(S.foodSel>=0)place(S.foodSel,p,true);else bubble('先點一道菜，再點這個盤子。');};$('table').append(b);});
+  S.tray.forEach(i=>{const f=FOOD[i],d=el('div','dish');d.dataset.i=i;d.tabIndex=0;d.setAttribute('role','button');d.setAttribute('aria-label',f[0]);
+    const im=el('img');im.src='art/'+f[2].slice(4)+'.webp';im.alt='';d.append(im,el('b','',f[0]),el('small','',f[1]));dragify(d,i);$('tray').append(d);});
+}
+/* 拖曳或點選：手指移動超過一點點就算拖曳，否則當作點一下 */
+function dragify(d,i){let st=null,ghost=null,over=-1;
+  const plateAt=(x,y)=>{const e=document.elementFromPoint(x,y);const pl=e&&e.closest('.plate');return pl?+pl.dataset.p:-1;};
+  const hot=p=>{$('table').querySelectorAll('.plate').forEach(e=>e.classList.toggle('hot',+e.dataset.p===p));};
+  d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(i);}};
+  d.onpointerdown=e=>{if(S.food.includes(i))return;st={x:e.clientX,y:e.clientY};try{d.setPointerCapture(e.pointerId);}catch(_){}};
+  d.onpointermove=e=>{if(!st)return;if(!ghost&&Math.hypot(e.clientX-st.x,e.clientY-st.y)>8){ghost=el('img','ghost');ghost.src=d.querySelector('img').src;document.body.append(ghost);d.style.opacity=.35;S.foodSel=i;render();}
+    if(ghost){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';over=plateAt(e.clientX,e.clientY);hot(over);}};
+  const end=e=>{if(!st)return;st=null;d.style.opacity='';hot(-1);
+    if(ghost){const g=ghost;ghost=null;if(over>=0&&place(i,over,false,g))return;
+      const r=d.getBoundingClientRect();if(reduce){g.remove();return;}g.style.transition='left .3s,top .3s';g.style.left=(r.left+r.width/2)+'px';g.style.top=(r.top+r.height/2)+'px';setTimeout(()=>g.remove(),320);}
+    else if(e.type==='pointerup')pick(i);};
+  d.onpointerup=end;d.onpointercancel=end;}
+function pick(i){if(S.food.includes(i))return;S.foodSel=S.foodSel===i?-1:i;if(S.foodSel>=0)bubble('「'+FOOD[i][0]+'」要放在哪個盤子呢？點一個盤子，或直接拖過去。');render();}
+/* 把第 i 道菜放到第 p 個盤子；fly＝從菜盤飛過去的動畫 */
+function place(i,p,fly,ghost){
+  const ok=S.plates[p]===i,pl=$('table').querySelector('.plate[data-p="'+p+'"]');
+  if(S.food.includes(S.plates[p])){bubble('這個盤子已經有菜了，換一個空盤子吧。','oops');if(ghost)ghost.remove();return false;}
+  if(!ok){S.fwrong++;shake(pl);bubble(FOOD[i][5],'oops');if(ghost){ghost.remove();}S.foodSel=i;render();return false;}
+  const done=()=>{if(ghost)ghost.remove();S.food.push(i);S.foodSel=-1;bubble('答對了！'+FOOD[i][4],'good');render();
+    const np=$('table').querySelector('.plate[data-p="'+p+'"]');np.classList.add('pop');setTimeout(()=>np.classList.remove('pop'),600);if(S.food.length===FOOD.length)finish();};
+  if(ghost&&!reduce){const r=pl.getBoundingClientRect();ghost.style.transition='left .25s,top .25s,width .25s,height .25s';ghost.style.left=(r.left+r.width/2)+'px';ghost.style.top=(r.top+r.height/2)+'px';setTimeout(done,260);return true;}
+  if(fly&&!reduce){const d=$('tray').querySelector('.dish[data-i="'+i+'"]'),a=d.getBoundingClientRect(),b=pl.getBoundingClientRect(),g=el('img','ghost');g.src=d.querySelector('img').src;
+    g.style.left=(a.left+a.width/2)+'px';g.style.top=(a.top+a.height/2)+'px';document.body.append(g);d.classList.add('gone');
+    requestAnimationFrame(()=>{g.style.transition='left .45s cubic-bezier(.3,.7,.4,1),top .45s cubic-bezier(.3,-.4,.6,1)';g.style.left=(b.left+b.width/2)+'px';g.style.top=(b.top+b.height/2)+'px';});
+    setTimeout(()=>{g.remove();done();},470);return true;}
+  done();return true;}
+function stars(){return S.fwrong<=1?3:S.fwrong<=3?2:1;}
+function finish(){bubble('年夜飯擺好了！你發現了嗎？魚、糕、蘋、橘是國語諧音，菜頭和鳳梨要用台語唸才聽得出來。','good');confetti();}
+function confetti(){if(reduce)return;const c=$('confetti'),sec=$('s2'),W=c.width=sec.clientWidth,H=c.height=sec.clientHeight,g=c.getContext('2d');
+  const col=['#c3271d','#e0a100','#ffd84a','#f4a3b4','#fcf6ea'],P=Array.from({length:140},()=>({x:Math.random()*W,y:-Math.random()*H*.5,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,r:Math.random()*6,w:6+Math.random()*6,h:4+Math.random()*4,c:col[Math.floor(Math.random()*col.length)],s:(Math.random()-.5)*.2}));
+  const t0=performance.now();(function f(t){g.clearRect(0,0,W,H);P.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.r+=q.s;g.save();g.translate(q.x,q.y);g.rotate(q.r);g.fillStyle=q.c;g.fillRect(-q.w/2,-q.h/2,q.w,q.h);g.restore();});
+    if(t-t0<3200)requestAnimationFrame(f);else g.clearRect(0,0,W,H);})(t0);}
+$('freplay').onclick=()=>{S.food=[];S.foodSel=-1;S.fwrong=0;S.plates=shuffle(FOOD.map((_,i)=>i));S.tray=shuffle(FOOD.map((_,i)=>i));buildFeast();bubble('再擺一次！這次盤子和菜的位置都換過了。');render();};
 
 BINS.forEach((t,k)=>{const b=el('button','bin');b.dataset.k=k;const bk=el('div','basket');const im=el('img');im.src='art/'+t[2]+'.webp';im.alt='';const pl=el('span','plank',t[0]);const P=PLANK[k];
   Object.assign(pl.style,{left:P[0]*100+'%',top:P[1]*100+'%',width:(P[2]-P[0])*100+'%',height:(P[3]-P[1])*100+'%'});bk.append(im,pl);b.append(bk,el('small','hint',t[1]),el('div','row'));
@@ -429,10 +495,10 @@ function render(){
   document.querySelectorAll('[data-flip]').forEach(b=>b.setAttribute('aria-pressed',!!(S.flips&1<<+b.dataset.flip)));
   $('rule1').hidden=S.seen!==3;
 
-  [...$('foods').children].forEach(b=>{const i=+b.dataset.i,ok=S.food.includes(i);b.classList.toggle('ok',ok);b.classList.toggle('sel',S.foodSel===i);b.querySelector('.slot').textContent=ok?FOOD[i][3]:'？';});
-  [...$('wishes').children].forEach(b=>{b.hidden=S.food.includes(+b.dataset.j);});
-  if(S.food.length===6)msg[2]='六道年菜都找到了！有用國語諧音的（魚、糕、蘋、橘），也有用台語諧音的（菜頭、鳳梨）。';
-  $('msg2').textContent=msg[2];
+  $('table').querySelectorAll('.plate').forEach(b=>{const p=+b.dataset.p,fi=S.plates[p],ok=S.food.includes(fi);b.classList.toggle('ok',ok);
+    let im=b.querySelector('img');if(ok&&!im){im=el('img');im.src='art/'+FOOD[fi][2].slice(4)+'.webp';im.alt=FOOD[fi][0];b.prepend(im);}if(!ok&&im)im.remove();});
+  $('tray').querySelectorAll('.dish').forEach(d=>{const i=+d.dataset.i;d.classList.toggle('gone',S.food.includes(i));d.classList.toggle('sel',S.foodSel===i);});
+  const fin=S.food.length===FOOD.length;$('fstars').textContent=fin?'★'.repeat(stars())+'☆'.repeat(3-stars()):'';$('freplay').hidden=!fin;$('tray').hidden=fin;
 
   $('pool').textContent='';SORT_ORDER.forEach(i=>{if(S.sort[i]!=null)return;const b=el('button','chip'+(S.sortSel===i?' sel':''),SORT[i][0]);b.onclick=()=>{S.sortSel=i;msg[3]='「'+SORT[i][0]+'」要放進哪個籃子？';render();};$('pool').append(b);});
   [...$('bins').children].forEach(b=>{const k=+b.dataset.k,box=b.lastChild;box.textContent='';b.classList.toggle('ready',S.sortSel>=0);
@@ -472,7 +538,7 @@ function render(){
 }
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 const hot=self.claude&&self.claude.hot;
-function start(d){if(d&&d.S&&Array.isArray(d.S.food)){S=Object.assign(S,d.S);Object.assign(msg,d.msg||{});}render();}
+function start(d){if(d&&d.S&&Array.isArray(d.S.food)){S=Object.assign(S,d.S);Object.assign(msg,d.msg||{});}buildFeast();if(S.fmsg)bubble(S.fmsg[0],S.fmsg[1]);else bubble('幫我把年菜放到對的盤子上！盤子上寫著這道菜帶來的祝福。');render();}
 try{hot&&hot.snapshot&&hot.snapshot(()=>({S,msg}));}catch(_){}
 if(hot&&hot.ready)hot.ready(start);else start({});
 </script>
