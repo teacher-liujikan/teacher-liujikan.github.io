@@ -181,6 +181,7 @@ body.student #tv{display:none}
         <button class="main" id="bOpen">開班，產生 QR code</button>
         <button id="bDemo">先看示範（不用平板）</button>
         <button id="bBank">看題庫</button>
+        <button id="bHome">回教材包封面</button>
       </div>
       <p class="msg" id="sMsg"></p>
       <p class="note">要點亮的題數由系統算：進班人數 × 分鐘 × 難度。不用註冊，只記座號，不記姓名；資料 30 天後自動刪除。© 老師媽咪／范范老師</p>
@@ -517,6 +518,7 @@ $("bBank").onclick = () => {
   $("bankL").innerHTML = bank.list().map(l => "<h3>第 " + l.lesson + " 課</h3><table>" + l.rows.map(r => "<tr><th>" + esc(r.c) + "</th><td>" + esc(r.words.join("、")) + "</td><td>" + (r.sent ? esc(r.sent).replace(r.c, "<b>" + r.c + "</b>") : "") + r.fix.map(f => "<div class='fx'>改錯字：" + esc(f[0]).replace(f[1], "<s>" + f[1] + "</s>") + "</div>").join("") + "</td></tr>").join("") + "</table>").join("");
   $("bank").hidden = false;
 };
+$("bHome").onclick = () => { location.href = "../"; };
 $("bankX").onclick = () => { $("bank").hidden = true; };
 ["sFrom", "sTo", "sMin", "sRate"].forEach(id => $(id).onchange = setupInfo);
 
