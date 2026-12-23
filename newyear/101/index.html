@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>點亮 101 跨年生字挑戰</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Huninn&family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 /* 版面想法：整個畫面是跨年夜的夜空。電視上是 101 和倒數時間，平板上是一題一題的生字題，像一起看跨年轉播。 */
+/* 楷書用全字庫正楷體（依教育部國字標準字體），只收這個遊戲用得到的字 */
+@font-face{font-family:"TW-Kai";src:url("kai.woff2") format("woff2");font-weight:400 900;font-display:block}
 :root{
   color-scheme: light;
   --ink:#4b3a5e;
@@ -19,8 +21,8 @@
   --good:#2fb584;
   --bad:#e0433f;
   --line:#ecd7e6;
-  --sans:"Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
-  --kai:"LXGW WenKai TC","BiauKai","DFKai-SB","KaiTi",serif;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --kai:"TW-Kai","BiauKai","DFKai-SB",serif;
 }
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
@@ -112,11 +114,11 @@ body.student #tv{display:none}
 .pill b{color:var(--gold)}
 .stem{flex:1;display:grid;place-items:center;text-align:center;background:var(--panel);border:1.5px solid var(--line);border-radius:22px;padding:14px;min-height:150px}
 .stem p{font-size:15px;color:var(--ink-soft);font-weight:700}
-.stem .word{font-family:var(--kai);font-weight:700;font-size:clamp(64px,13vw,128px);line-height:1.15;letter-spacing:.08em}
+.stem .word{font-family:var(--kai);font-weight:400;font-size:clamp(64px,13vw,128px);line-height:1.15;letter-spacing:.08em}
 .stem .word i{font-style:normal;display:inline-grid;place-items:center;width:1.05em;height:1.05em;border:5px dashed var(--gold);border-radius:18px;color:var(--gold);vertical-align:-.08em;font-size:.92em}
 .choices{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 @media (max-width:640px){.choices{grid-template-columns:repeat(2,1fr)}}
-.choices button{border-radius:20px;min-height:104px;font-family:var(--kai);font-size:clamp(44px,8vw,72px);line-height:1;padding:0;border-width:3px}
+.choices button{border-radius:20px;min-height:104px;font-family:var(--kai);font-weight:400;font-size:clamp(44px,8vw,72px);line-height:1;padding:0;border-width:3px}
 .choices button.ok{background:var(--good);border-color:var(--good);color:#fff}
 .choices button.no{background:var(--bad);border-color:var(--bad);color:#fff;animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
@@ -139,6 +141,11 @@ body.student #tv{display:none}
 #bankL td:nth-child(2){width:9em;white-space:nowrap}
 #bankL b{color:#d63e68}
 /* 玩具感的介面 */
+.crowd.play svg{width:clamp(30px,calc(64vw / var(--n,16)),70px);animation:none;transition:transform .25s cubic-bezier(.2,1.6,.4,1)}
+.crowd.play svg.send{transform:translateY(-16px) scale(1.18)}
+.crowd.play{padding-left:min(22vw,300px)}
+.orb{position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;pointer-events:none;z-index:6;background:radial-gradient(circle,#fff 0 28%,#ffe46b 45%,rgba(255,170,40,.55) 62%,rgba(255,170,40,0) 72%);filter:drop-shadow(0 0 10px #ffd34f)}
+.plus{position:fixed;left:0;top:0;z-index:6;pointer-events:none;font-weight:900;font-size:22px;color:#fff;paint-order:stroke fill;-webkit-text-stroke:5px #f0587f;transform:translate(-50%,-100%)}
 #tv:has(.wish.show) .hud{display:none}
 .hud,.clock{border:4px solid #fff;border-radius:24px;box-shadow:0 6px 0 rgba(120,80,150,.22)}
 .hud h1{font-size:22px;color:var(--gold)}
@@ -286,6 +293,11 @@ button.main{box-shadow:0 5px 0 #c23a60;border-color:#f0587f}
       </div>
     </div>
   </div>
+  <div class="wrap" id="stWait" hidden style="justify-content:center;align-items:center;text-align:center;gap:10px">
+    <div class="me" id="waitMe" style="width:min(200px,30vh)"></div>
+    <h2 id="waitT">進來了！等老師按「開始」</h2>
+    <p id="waitP" style="font-size:20px;color:var(--ink-soft)">先抬頭看電視，找找看自己的小人在哪裡。</p>
+  </div>
   <div class="wrap" id="stQuiz" hidden>
     <div class="qhead">
       <span class="pill" id="qWho"></span>
@@ -407,13 +419,15 @@ function makeBank(cfg) {
 /*  學生的平板                                                             */
 /* ====================================================================== */
 const ST = { code: "", size: 0, pub: null, cfg: null, bank: null, seat: 0, look: { h: 0, g: 0, c: 0 }, right: 0, tries: 0, ms: 0, wrong: 0, dirty: false, over: false, q: null, t0: 0, lock: false };
-function stShow(id) { ["stJoin", "stSeat", "stLook", "stQuiz", "stEnd"].forEach(x => $(x).hidden = x !== id); }
+function stShow(id) { ["stJoin", "stSeat", "stLook", "stWait", "stQuiz", "stEnd"].forEach(x => $(x).hidden = x !== id); }
 async function studentStart(code) {
   document.body.className = "student";
+  try { document.fonts.load('40px "TW-Kai"', "永"); } catch (e) {}
   ST.code = code;
   if (!code) { stShow("stJoin"); return; }
   try {
-    const info = await api("/api/class/" + code);
+    let info = await api("/api/class/" + code);
+    for (let i = 0; i < 3 && !info.open; i++) { await new Promise(r => setTimeout(r, 2500)); info = await api("/api/class/" + code); }   // 老師剛好在發「開始」訊號時，多等一下
     ST.cfg = readCfg(info.salt);
     if (!ST.cfg) throw new Error("not_found");
     if (!info.open) { stShow("stEnd"); $("endT").textContent = "這一場已經結束了"; $("endP").textContent = "等老師開下一場喔。"; return; }
@@ -442,7 +456,13 @@ async function push() {
   try {
     const plain = new TextEncoder().encode(JSON.stringify([2, ST.right, ST.tries, ST.ms, ST.wrong, ST.look.h, ST.look.g, ST.look.c]));
     await api("/api/class/" + ST.code + "/entry", { seat: ST.seat, data: b64(await crypto.subtle.encrypt(RSA, ST.pub, plain)) });
-  } catch (e) { if (e.message === "closed" || e.message === "not_found") stuOver(); else ST.dirty = true; }
+    ST.closedAt = 0;
+  } catch (e) {
+    /* 老師讓晚到的同學進來時，班級會關幾秒再開；關超過 8 秒才是真的結束 */
+    if (e.message === "not_found") stuOver();
+    else if (e.message === "closed") { ST.dirty = true; ST.closedAt = ST.closedAt || Date.now(); if (!ST.playing || Date.now() - ST.closedAt > 8000) stuOver(); }
+    else ST.dirty = true;
+  }
   ST.busy = false;
 }
 $("lookGo").onclick = async () => {
@@ -451,10 +471,20 @@ $("lookGo").onclick = async () => {
   $("lookGo").disabled = false;
   if (ST.over) return;
   if (ST.dirty) { $("lookMsg").textContent = "連線失敗，請再按一次。"; return; }
-  $("qWho").innerHTML = "<b>" + ST.seat + "</b> 號";
-  stShow("stQuiz"); nextQ();
-  setInterval(push, 1500);
-  setInterval(() => { if (!ST.over) { ST.dirty = true; } }, 9000);          // 沒在答題時也定期確認挑戰結束了沒
+  $("waitMe").innerHTML = avatar(ST.seat, ST.look, true); stShow("stWait");
+  /* 開始訊號：老師按開始時，班級會先關幾秒再打開。看到「關 → 開」就出發 */
+  let armedAt = 0;
+  const wait = setInterval(async () => {
+    let info; try { info = await api("/api/class/" + ST.code); } catch (e) { if (e.message === "not_found") { clearInterval(wait); stuOver(); } return; }
+    if (ST.playing || ST.over) return;
+    if (!info.open) { if (!armedAt) { armedAt = Date.now(); $("waitT").textContent = "準備好了嗎？要開始囉！"; $("waitP").textContent = "三、二、一……"; } else if (Date.now() - armedAt > 20000) { clearInterval(wait); stuOver(); } return; }
+    if (!armedAt) return;
+    clearInterval(wait); ST.playing = true;
+    $("qWho").innerHTML = "<b>" + ST.seat + "</b> 號";
+    stShow("stQuiz"); nextQ();
+    setInterval(push, 1500);
+    setInterval(() => { if (!ST.over) { ST.dirty = true; } }, 5000);          // 沒在答題時也定期確認挑戰結束了沒
+  }, 1500);
 };
 function nextQ() {
   const q = ST.q = ST.bank.next(); ST.lock = false; ST.t0 = performance.now();
@@ -506,7 +536,7 @@ function answer(ch, btn) {
 function stuOver() {
   if (ST.over) return; ST.over = true;
   stShow("stEnd"); $("endMe").innerHTML = avatar(ST.seat, ST.look, true);
-  $("endT").textContent = "時間到！抬頭看電視"; $("endP").textContent = "你送出了 " + ST.right + " 格能量，謝謝你幫忙點亮 101！";
+  $("endT").textContent = ST.playing ? "時間到！抬頭看電視" : "這一場已經結束了"; $("endP").textContent = !ST.playing ? "等老師開下一場喔。" : "你送出了 " + ST.right + " 格能量，謝謝你幫忙點亮 101！";
 }
 window.__peek = () => ST.q && ST.q.answer;
 window.__peekBad = () => ST.q && ST.q.fix && !ST.q.found ? ST.q.bad : null;
@@ -581,7 +611,7 @@ function enterLobby() {
   $("lCode").textContent = G.code; $("qr").innerHTML = "";
   if (G.demo) $("qr").innerHTML = "<div style='width:200px;height:200px;display:grid;place-items:center;color:#333;font-weight:900;line-height:1.5;text-align:center'>示範模式<br>假裝有 16 位<br>同學進來</div>";
   else if (window.QRCode) new QRCode($("qr"), { text: joinUrl(), width: 460, height: 460 });
-  $("lPlan").textContent = "題庫：" + G.cfg.ed + " " + G.cfg.gr + " 上 第 " + G.cfg.from + "～" + G.cfg.to + " 課｜時間 " + G.cfg.min + " 分鐘｜小朋友進來後可以先暖身答題，按下開始才會算能量。";
+  $("lPlan").textContent = "題庫：" + G.cfg.ed + " " + G.cfg.gr + " 上 第 " + G.cfg.from + "～" + G.cfg.to + " 課｜時間 " + G.cfg.min + " 分鐘｜小朋友進來後會先等著，老師按「開始」才出題。";
   load3D().catch(() => {}); clearInterval(G.poll); G.poll = setInterval(tick, 2000); tick();
 }
 $("bCancel").onclick = () => { clearInterval(G.poll); if (!G.demo && G.code) teacher("delete").catch(() => {}); keep.del("g101"); G.phase = "setup"; $("lobby").hidden = true; $("setup").hidden = false; };
@@ -611,12 +641,13 @@ async function tick() {
   ticking = false;
   const seats = joined();
   if (G.phase === "lobby") {
-    $("lCount").textContent = "已經進來 " + seats.length + " 人";
+    $("lCount").textContent = "已經進來 " + seats.length + " 人" + (seats.length ? "，全班要一起答對 " + targetFor(seats.length) + " 題" : "");
     $("people").innerHTML = seats.map(s => avatar(s, G.stats[s].look, false)).join("");
     $("bStart").disabled = !seats.length;
   } else if (G.phase === "play") {
+    if (!G.demo && G.known && seats.some(s => !G.known.has(s))) { seats.forEach(s => G.known.add(s)); signal(); }   // 晚到的同學：再發一次開始訊號
     G.energy = seats.reduce((n, s) => n + since(s).right, 0);
-    drawHud();
+    sendOrbs(); drawHud();
     if (G.energy >= G.target) finish(true);
   }
 }
@@ -630,14 +661,50 @@ function drawHud() {
   if (G.T) G.T.setProgress(G.energy / G.target);
   for (const [m, text] of MILES) if (f >= m && f < 101 && !G.miles.has(m)) { G.miles.add(m); if (G.T) G.T.announce(text, 4.2); }
 }
+/* 電視下方的全班小人：誰答對，誰就丟一顆能量球給 101 */
+function drawCrowd() {
+  const seats = joined(), c = $("crowd");
+  c.style.setProperty("--n", Math.max(8, seats.length)); c.className = "crowd show play";
+  c.innerHTML = seats.map(s => avatar(s, G.stats[s].look, false)).join("");
+  [...c.children].forEach((el, i) => el.dataset.seat = seats[i]); G.drawn = seats.length;
+}
+function sendOrbs() {
+  const seats = joined(); if (seats.length !== G.drawn) drawCrowd();
+  seats.forEach(s => {
+    const now = since(s).right, n = Math.min(4, now - (G.seen[s] || 0)); G.seen[s] = now;
+    const el = $("crowd").querySelector('[data-seat="' + s + '"]'); if (n <= 0 || !el) return;
+    const r = el.getBoundingClientRect(), x0 = r.left + r.width / 2, y0 = r.top + r.height * .2;
+    el.classList.add("send"); setTimeout(() => el.classList.remove("send"), 420);
+    const p = document.createElement("div"); p.className = "plus"; p.textContent = "+" + (now - (now - n)); document.body.appendChild(p);
+    p.animate([{ transform: "translate(" + x0 + "px," + y0 + "px) translate(-50%,-100%)", opacity: 1 }, { transform: "translate(" + x0 + "px," + (y0 - 46) + "px) translate(-50%,-100%)", opacity: 0 }], { duration: 1100, easing: "ease-out" }).onfinish = () => p.remove();
+    for (let i = 0; i < n; i++) {
+      const to = G.T ? G.T.screenAt(Math.min(1, G.energy / G.target)) : { x: innerWidth / 2, y: innerHeight * .45 };
+      const o = document.createElement("div"); o.className = "orb"; document.body.appendChild(o);
+      const mx = (x0 + to.x) / 2 + (x0 < to.x ? -60 : 60), my = Math.min(y0, to.y) - 90 - i * 24, T = (x, y, k) => "translate(" + x + "px," + y + "px) scale(" + k + ")";
+      o.animate([{ transform: T(x0, y0, .5), opacity: 0 }, { transform: T(x0, y0 - 24, 1.1), opacity: 1, offset: .12 }, { transform: T(mx, my, 1), opacity: 1, offset: .55 }, { transform: T(to.x, to.y, .5), opacity: 1, offset: .95 }, { transform: T(to.x, to.y, 2.2), opacity: 0 }], { duration: 1150, delay: i * 170, easing: "ease-in-out", fill: "both" }).onfinish = () => { o.remove(); if (G.T) G.T.cheer(); };
+    }
+  });
+}
+const targetFor = n => Math.max(8, Math.round(n * G.cfg.min * G.cfg.rate / 10));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+/* 開始訊號：把班級關 4.5 秒再打開。學生的平板看到「關 → 開」就開始出題 */
+async function signal() {
+  if (G.sig) return; G.sig = true;
+  try { await teacher("close"); await sleep(4500); } catch (e) {}
+  for (let i = 0; i < 5 && G.phase !== "finale"; i++) { try { await teacher("open"); break; } catch (e) { await sleep(800); } }
+  G.sig = false;
+}
 $("bStart").onclick = async () => {
+  if (G.phase !== "lobby") return;
   try { await load3D(); } catch (e) {}
-  const seats = joined();
+  if (!joined().length) return;
+  G.phase = "starting"; $("lobby").hidden = true;
+  if (!G.demo) { if (G.T) G.T.announce("準備好了嗎？<b>三、二、一……</b>", 4.4); await signal(); try { await fetchStats(); } catch (e) {} }
+  const seats = joined(); G.known = new Set(seats);
   G.base = {}; seats.forEach(s => G.base[s] = { ...G.stats[s] });
-  G.target = Math.max(8, Math.round(seats.length * G.cfg.min * G.cfg.rate / 10));
-  G.energy = 0; G.miles = new Set(); G.phase = "play"; G.endAt = Date.now() + G.cfg.min * 60000;
-  if (G.T) G.T.reset();
-  $("lobby").hidden = true; $("hud").hidden = false; $("clock").hidden = false; $("dock").innerHTML = "";
+  G.target = targetFor(seats.length);
+  G.energy = 0; G.seen = {}; drawCrowd(); G.miles = new Set(); G.phase = "play"; G.endAt = Date.now() + G.cfg.min * 60000;
+  $("hud").hidden = false; $("clock").hidden = false; $("dock").innerHTML = "";
   drawHud(); clearInterval(G.timer); G.timer = setInterval(clock, 250); clock();
   if (G.T) G.T.announce("全班一起答對 <b>" + G.target + " 題</b>，101 就會放煙火！開始！", 4);
 };
@@ -658,7 +725,7 @@ function finish(full) {
   G.phase = "finale"; G.full = full; clearInterval(G.timer); clearInterval(G.poll); $("clock").hidden = true;
   if (!G.demo) teacher("close").catch(() => {});
   const go = () => {
-    $("crowd").innerHTML = joined().map(s => avatar(s, G.stats[s].look, true)).join(""); $("crowd").classList.add("show");
+    $("crowd").innerHTML = joined().map(s => avatar(s, G.stats[s].look, true)).join(""); $("crowd").className = "crowd show";
     setTimeout(() => { $("dock").innerHTML = ""; const b = document.createElement("button"); b.className = "main"; b.textContent = "看結算"; b.onclick = showResults; $("dock").appendChild(b); }, 9000);
   };
   if (G.T) { G.T.announce(full ? "<b>101 樓</b>全部點亮！一起倒數！" : "大家都很努力！一起倒數！", 3.2); G.T.startFinale(go); } else go();
@@ -1118,7 +1185,9 @@ function start3D() {
     if (gap < 1000 && eased < 2) { frameN++; if (gap > 40) slowN++; if (frameN >= 120) { if (slowN > 72) { eased++; if (eased === 1) { renderer.setPixelRatio(1); resize(); } else renderer.shadowMap.autoUpdate = false; } frameN = slowN = 0; } }
     update(dt); render(); if (!S.hold) requestAnimationFrame(frame); }
   update(0); requestAnimationFrame(frame);
-  return { setProgress, startFinale, reset, announce, state: S, update, render };
+  const pv = new THREE.Vector3();
+  function screenAt(frac) { pv.set(0, MOD_Y0 + Math.min(1, Math.max(0, frac)) * MODULES * MOD_H + 2, 0).project(camera); return { x: (pv.x + 1) / 2 * window.innerWidth, y: (1 - pv.y) / 2 * window.innerHeight }; }
+  return { setProgress, startFinale, reset, announce, state: S, update, render, screenAt, cheer() { hop = Math.max(hop, .5); } };
 }
 
 /* ---------- 啟動 ---------- */
