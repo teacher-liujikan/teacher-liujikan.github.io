@@ -175,7 +175,7 @@ button.main{box-shadow:0 5px 0 #c23a60;border-color:#f0587f}
   <div class="logo">點亮 <b>101</b><small>跨年生字挑戰</small></div>
   <div class="hud" id="hud" hidden>
     <h1>點亮 101 跨年生字挑戰</h1>
-    <p id="hudText">已點亮 0 / 101 樓</p>
+    <p id="hudText">101 還沒亮，大家一起來點燈！</p>
     <div class="bar"><i id="hudBar"></i></div>
   </div>
   <div class="clock" id="clock" hidden>5:00</div>
@@ -624,7 +624,8 @@ const floors = () => Math.min(101, Math.floor(G.energy / G.target * 101));
 const MILES = [[20, "已經點亮 <b>20 樓</b>了！好的開始！"], [50, "<b>50 樓</b>！一半了，大家超棒！"], [70, "<b>70 樓</b>！煙火快要準備好了！"], [90, "<b>90 樓</b>！只差一點點，衝啊！"]];
 function drawHud() {
   const f = floors();
-  $("hudText").textContent = "已點亮 " + f + " / 101 樓　（全班答對 " + G.energy + " / " + G.target + " 題）";
+  const left = Math.max(0, G.target - G.energy);
+  $("hudText").textContent = !left ? "101 全部點亮了！" : (f ? "亮到 " + f + " 樓了！" : "") + "全班再答對 " + left + " 題，就放煙火！";
   $("hudBar").style.width = Math.min(100, G.energy / G.target * 100) + "%";
   if (G.T) G.T.setProgress(G.energy / G.target);
   for (const [m, text] of MILES) if (f >= m && f < 101 && !G.miles.has(m)) { G.miles.add(m); if (G.T) G.T.announce(text, 4.2); }
@@ -638,7 +639,7 @@ $("bStart").onclick = async () => {
   if (G.T) G.T.reset();
   $("lobby").hidden = true; $("hud").hidden = false; $("clock").hidden = false; $("dock").innerHTML = "";
   drawHud(); clearInterval(G.timer); G.timer = setInterval(clock, 250); clock();
-  if (G.T) G.T.announce("目標：全班答對 <b>" + G.target + " 題</b>，點亮 101！開始！", 4);
+  if (G.T) G.T.announce("全班一起答對 <b>" + G.target + " 題</b>，101 就會放煙火！開始！", 4);
 };
 function clock() {
   const left = Math.max(0, Math.ceil((G.endAt - Date.now()) / 1000));
