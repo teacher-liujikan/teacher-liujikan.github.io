@@ -361,7 +361,7 @@ input.txt,select.txt,input.one{border-width:3px;border-radius:14px 11px 15px 10p
   <pattern id="patDots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="#fff" opacity=".6"/><circle cx="6" cy="6" r="1.5" fill="#fff" opacity=".6"/></pattern>
   <pattern id="patStripes" width="8" height="9" patternUnits="userSpaceOnUse"><rect width="8" height="4" fill="#fff" opacity=".55"/></pattern>
 </defs></svg>
-<div id="cover">
+<div id="cover" hidden>
   <div class="in">
     <h1>元旦教材包</h1>
     <p class="q">今天想上哪一個？</p>
@@ -381,7 +381,7 @@ input.txt,select.txt,input.one{border-width:3px;border-radius:14px 11px 15px 10p
 <header class="top">
   <div class="brand"><span class="stamp">字</span>我的年度代表字</div>
   <div class="tabs" role="tablist">
-    <button id="homeBtn">回封面</button>
+    <button id="homeBtn" hidden>回封面</button>
     <button role="tab" id="tabLesson" aria-selected="true">上課</button>
     <button role="tab" id="tabGuide" aria-selected="false">老師看</button>
     <button id="stuBtn" hidden>我是學生</button>
@@ -1406,7 +1406,8 @@ $("#sSend").onclick = async () => {
 };
 $("#sEdit").onclick = () => { $("#stuDone").hidden = true; $("#stuForm").hidden = false; };
 
-/* ---------- 封面：二選一 ---------- */
+/* ---------- 封面：二選一（兩個教材先各自獨立，封面只有網址加 #cover 才出現） ---------- */
+if (location.hash === "#cover") { $("#cover").hidden = false; $("#homeBtn").hidden = false; }
 $("#coverKids").innerHTML = [[3, "樂"], [8, "勇"], [12, "友"]].map(([n, c]) => person(n, "shown", c, true)).join("");
 $("#goWord").onclick = () => { $("#cover").hidden = true; };
 $("#homeBtn").onclick = () => { $("#cover").hidden = false; };
