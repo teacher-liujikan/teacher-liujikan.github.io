@@ -280,6 +280,7 @@ button.main{box-shadow:0 5px 0 #c23a60;border-color:#f0587f}
   <div class="wrap" id="stSeat" hidden>
     <h2>我是幾號？</h2>
     <div class="seats" id="seatGrid"></div>
+    <p class="msg" id="seatMsg" style="font-size:22px;font-weight:900"></p>
   </div>
   <div class="wrap" id="stLook" hidden>
     <h2>選一個造型，10 秒選好就出發！</h2>
@@ -432,11 +433,20 @@ async function studentStart(code) {
     ST.cfg = readCfg(info.salt);
     if (!ST.cfg) throw new Error("not_found");
     if (!info.open) { stShow("stEnd"); $("endT").textContent = "這一場已經結束了"; $("endP").textContent = "等老師開下一場喔。"; return; }
-    ST.size = info.size; ST.pub = await importPub(info.pub); ST.bank = makeBank(ST.cfg);
+    ST.size = info.size; ST.taken = info.taken || []; ST.pub = await importPub(info.pub); ST.bank = makeBank(ST.cfg);
     if (!ST.bank || !ST.bank.size) throw new Error("server");
   } catch (e) { stShow("stJoin"); $("jCode").value = code; $("jMsg").textContent = errText(e); return; }
   const g = $("seatGrid"); g.innerHTML = "";
-  for (let s = 1; s <= ST.size; s++) { const b = document.createElement("button"); b.textContent = s; b.onclick = () => { ST.seat = s; ST.look.c = (s - 1) % SHIRTS.length; drawLook(); stShow("stLook"); }; g.appendChild(b); }
+  for (let s = 1; s <= ST.size; s++) { const b = document.createElement("button"); b.textContent = s; if (ST.taken.includes(s)) b.style.opacity = .5;
+    b.onclick = async () => {
+      /* 這個座號已經有人進來了：先提醒，再按一次才算數 */
+      if (ST.asked !== s) {
+        try { ST.taken = (await api("/api/class/" + ST.code)).taken || ST.taken; } catch (e) {}
+        if (ST.taken.includes(s)) { ST.asked = s; b.style.opacity = .5; $("seatMsg").textContent = s + " 號已經有人進來了。你真的是 " + s + " 號嗎？是的話再按一次 " + s + "；不是的話，請選自己的座號。"; return; }
+      }
+      ST.seat = s; ST.look.c = (s - 1) % SHIRTS.length; drawLook(); stShow("stLook");
+    };
+    g.appendChild(b); }
   stShow("stSeat");
 }
 $("jGo").onclick = () => { const c = $("jCode").value.trim().toUpperCase(); if (!/^[A-Z0-9]{6}$/.test(c)) { $("jMsg").textContent = "班級代碼是 6 個英文字母或數字。"; return; } location.hash = "#join-" + c; };

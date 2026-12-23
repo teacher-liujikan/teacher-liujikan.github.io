@@ -332,6 +332,8 @@ input.txt,select.txt,input.one{border-width:3px;border-radius:14px 11px 15px 10p
 .dl{display:flex;gap:12px;flex-wrap:wrap}
 .dl a{text-decoration:none;display:inline-flex;align-items:center}
 .dl a.pill:not(.red){color:var(--ink)}
+.seats button.taken{opacity:.5}
+#seatMsg{min-height:0;margin-top:8px;font-weight:700}
 /* ===== 封面 ===== */
 #cover{position:fixed;inset:0;z-index:80;overflow:auto;background-color:var(--paper);display:grid;place-items:center;padding:20px}
 #cover[hidden]{display:none}
@@ -561,6 +563,7 @@ input.txt,select.txt,input.one{border-width:3px;border-radius:14px 11px 15px 10p
     <section class="panel">
       <h2>1　我是幾號？</h2>
       <div class="seats" id="seatGrid"></div>
+      <p class="msg" id="seatMsg"></p>
     </section>
     <section class="panel">
       <h2>2　我的年度代表字</h2>
@@ -1350,7 +1353,7 @@ function drawPanel() {
 }
 
 /* ---------- 學生頁 ---------- */
-const stu = { code: "", size: 0, pubKey: null, seat: null };
+const stu = { code: "", size: 0, pubKey: null, seat: null, taken: [], mine: null, asked: null };
 function stuError(t, p) { $("#stuForm").hidden = true; $("#stuDone").hidden = true; $("#stuErr").hidden = false; $("#stuErrT").textContent = t; $("#stuErrP").textContent = p; }
 function stuFig() { $("#sFig").innerHTML = person(stu.seat || 1, stu.seat ? "shown" : "none", firstChar($("#sC").value) || "？"); }
 async function startStudent(code) {
@@ -1360,14 +1363,27 @@ async function startStudent(code) {
   try {
     const info = await api("/api/class/" + code);
     if (!info.open) return stuError("老師已經停止收件", "想修改的話，請舉手告訴老師。");
-    stu.size = info.size; stu.pubKey = await importPub(info.pub);
+    stu.size = info.size; stu.pubKey = await importPub(info.pub); stu.taken = info.taken || [];
   } catch (e) { return stuError(isDown(e) ? "現在連不上，請舉手告訴老師" : "進不去這個班級", errText(e)); }
   $("#stuErr").hidden = true; $("#stuForm").hidden = false;
   const grid = $("#seatGrid"); grid.innerHTML = "";
   for (let s = 1; s <= stu.size; s++) {
     const b = document.createElement("button");
     b.textContent = s; b.setAttribute("aria-pressed", "false");
-    b.onclick = () => { stu.seat = s; $$("#seatGrid button").forEach(x => x.setAttribute("aria-pressed", x === b)); stuFig(); };
+    if (stu.taken.includes(s) && s !== stu.mine) b.classList.add("taken");
+    b.onclick = async () => {
+      /* 這個座號已經有人交過，而且不是這台平板交的：先提醒，再按一次才算數 */
+      if (s !== stu.mine && stu.asked !== s) {
+        try { stu.taken = (await api("/api/class/" + stu.code)).taken || stu.taken; } catch (e) {}
+        if (stu.taken.includes(s)) {
+          stu.asked = s; b.classList.add("taken");
+          $("#seatMsg").textContent = s + " 號已經有人交了。你真的是 " + s + " 號嗎？是的話再按一次 " + s + "；不是的話，請選自己的座號。";
+          return;
+        }
+      }
+      $("#seatMsg").textContent = stu.asked === s && s !== stu.mine ? "好，你是 " + s + " 號。交出去之後，會換成你寫的字。" : "";
+      stu.seat = s; $$("#seatGrid button").forEach(x => x.setAttribute("aria-pressed", x === b)); stuFig();
+    };
     grid.appendChild(b);
   }
   stuFig();
@@ -1382,6 +1398,7 @@ $("#sSend").onclick = async () => {
   try {
     await api("/api/class/" + stu.code + "/entry", { seat: stu.seat, data: await encryptEntry(stu.pubKey, r.entry) });
     msg.textContent = "";
+    stu.mine = stu.seat; $("#seatMsg").textContent = "";
     $("#stuForm").hidden = true; $("#stuDone").hidden = false;
     $("#sDoneFig").innerHTML = person(stu.seat, "shown", r.entry.c, true);
   } catch (e) { msg.className = "msg"; msg.textContent = errText(e); }
