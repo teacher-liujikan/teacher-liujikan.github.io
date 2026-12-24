@@ -213,6 +213,7 @@ button.main{box-shadow:0 5px 0 #c23a60;border-color:#f0587f}
   <div class="crowd" id="crowd"></div>
   <div class="say" id="say"></div>
   <div class="dock" id="dock"></div>
+  <button id="bSound" hidden style="position:fixed;right:16px;top:64px;z-index:4;font-size:15px;padding:6px 14px">聲音：開</button>
 
   <div class="sheet" id="bank" hidden style="z-index:60">
     <div class="card" style="max-height:88vh;overflow:auto">
@@ -233,6 +234,7 @@ button.main{box-shadow:0 5px 0 #c23a60;border-color:#f0587f}
         <label>挑戰時間<select id="sMin"><option value="3">3 分鐘</option><option value="5" selected>5 分鐘</option><option value="8">8 分鐘</option><option value="10">10 分鐘</option></select></label>
         <label>難度<select id="sRate"><option value="10">輕鬆：每人每分鐘 1 題</option><option value="15" selected>標準：每人每分鐘 1.5 題</option><option value="20">挑戰：每人每分鐘 2 題</option></select></label>
         <label>班上最大座號<input class="txt" id="sSize" inputmode="numeric" maxlength="2" value="30"></label>
+        <label>聲音<select id="sSnd"><option value="3">電視和平板都有聲音</option><option value="1">只有電視有聲音</option><option value="0">全部靜音</option></select></label>
       </div>
       <p class="note" id="sInfo"></p>
       <div class="rowb">
@@ -399,11 +401,11 @@ async function api(path, body) {
 const ERR = { not_found: "找不到這個班級代碼，可能打錯或已經過期。", closed: "挑戰已經結束了。", too_many: "今天開的班級太多了，請明天再試。", locked: "請等 10 分鐘再試。", wrong_password: "這個分頁的登入資料失效了，請重新開班。" };
 const errText = e => ERR[e && e.message] || "連線失敗，請檢查網路後再試一次。";
 /* 遊戲設定藏在班級的公開欄位裡，學生的平板才知道要出哪一版、哪幾課的題目 */
-const packCfg = c => [1, EDS.indexOf(c.ed), c.gr, c.from, c.to, c.min, c.rate];
+const packCfg = c => [1, EDS.indexOf(c.ed), c.gr, c.from, c.to, c.min, c.rate, c.snd == null ? 3 : c.snd];
 function readCfg(saltB64) {
   const b = unb64(saltB64);
   if (b.length < 23 || b[16] !== 1 || !EDS[b[17]]) return null;
-  return { ed: EDS[b[17]], gr: b[18], from: b[19], to: b[20], min: b[21], rate: b[22] };
+  return { ed: EDS[b[17]], gr: b[18], from: b[19], to: b[20], min: b[21], rate: b[22], snd: b.length > 23 ? b[23] : 3 };
 }
 
 /* ---------- 題庫：語詞填字 ---------- */
@@ -411,6 +413,98 @@ let ALLWORDS = null;
 const CUR = {"南一3":[[["泥","泥巴 泥土","下雨過後，操場上到處都是泥巴。"],["化","變化 文化","天氣的變化很大，出門要帶外套。"],["輕","輕鬆 年輕","考完試，大家的心情都很輕鬆。"],["衣","毛衣 衣服","天氣變冷了，我穿上厚厚的毛衣。"],["髮","頭髮 理髮","姊姊的頭髮又黑又長。"],["處","好處 到處","早睡早起對身體有很多好處。"],["旅","旅行 旅客","放假時，我們全家一起去旅行。"],["行","舉行 行人","學校今天舉行運動會。"],["平","公平 和平","玩遊戲要遵守規則才公平。"],["男","男生 男女","我們班的男生和女生一樣多。"],["朗","晴朗 開朗","今天天氣晴朗，適合去郊遊。"],["足","足球 滿足","下課時，我們在操場踢足球。"]],[["訂","訂購 預訂","老師上網訂購了一箱故事書。"],["班","班長 班級","同學們選小美當班長。"],["級","年級 班級","我今年讀三年級。"],["約","約定 大約","我和朋友約定星期六一起打球。"],["紛","繽紛 紛飛","花園裡開滿了五彩繽紛的花。"],["持","堅持 保持","只要堅持下去，一定會成功。"],["記","記得 忘記","出門前要記得關燈。"],["錄","記錄 錄音","我把豆子長高的過程記錄下來。"],["言","發言 語言","上課發言前要先舉手。"],["烈","熱烈 強烈","大家用熱烈的掌聲歡迎新同學。"],["些","一些 這些","我帶了一些餅乾和同學分享。"],["提","提醒 提早","謝謝你提醒我帶雨傘。"],["愁","發愁 憂愁","找不到鉛筆盒，他正在發愁。"]],[["短","長短 短暫","這兩條繩子的長短不一樣。"],["鐘","時鐘 分鐘","牆上的時鐘指著八點整。"],["鬧","熱鬧 鬧鐘","過年時，街上非常熱鬧。"],["準","準備 準時","明天要考試，我正在準備功課。"],["朝","朝陽 朝代","早晨的朝陽照在草地上。"],["表","表演 表示","姊姊上臺表演唱歌。"],["暢","流暢 順暢","他把課文念得很流暢。"],["無","無數 無法","夜空中有無數顆星星。"],["總","總是 總共","他總是第一個到學校。"],["響","影響 聲響","下雨會影響我們的戶外活動。"],["忘","難忘 忘記","這次的畢業典禮真是令人難忘。"],["盡","盡力 盡頭","比賽時，每個人都盡力往前跑。"],["責","負責 責任","這個星期由我負責擦黑板。"]],[["悶","悶熱 沉悶","夏天的午後又悶熱又沒有風。"],["煩","煩惱 麻煩","有煩惱的時候，可以找老師聊一聊。"],["惱","苦惱 煩惱","這道數學題讓他很苦惱。"],["強","強大 加強","颱風帶來強大的風雨。"],["耐","耐心 耐力","老師很有耐心的教我們寫字。"],["解","解決 了解","大家一起想辦法解決問題。"],["霧","濃霧 霧氣","早晨的山上起了濃霧。"],["緊","緊張 趕緊","上臺前，我覺得很緊張。"],["尖","尖銳 尖叫","鉛筆削得太尖銳，要小心使用。"]],[["龍","恐龍 龍舟","博物館裡有巨大的恐龍化石。"],["體","身體 體育","多運動，身體才會健康。"],["兄","兄弟 兄長","他們兄弟兩人感情很好。"],["轉","旋轉 轉身","地球儀可以不停的旋轉。"],["防","預防 防止","勤洗手可以預防感冒。"],["警","警察 警告","警察在路口指揮交通。"],["注","注意 專注","過馬路要注意來往的車子。"],["員","隊員 店員","每個隊員都很努力練習。"],["傷","受傷 傷心","他跌倒了，膝蓋受傷流血。"]],[["幕","開幕 螢幕","運動會的開幕典禮很精采。"],["流","河流 流汗","這條河流的水很清澈。"],["溼","淋溼 潮溼","忘了帶傘，我的書包都淋溼了。"],["透","透明 透過","魚缸是透明的，看得見裡面的魚。"],["雙","雙手 一雙","吃飯前要先把雙手洗乾淨。"],["負","欺負 負責","我們不可以欺負同學。"],["逃","逃走 逃跑","小老鼠一看到貓就逃走了。"],["辦","舉辦 辦法","學校要舉辦園遊會。"],["露","露出 露水","他露出開心的笑容。"],["題","題目 問題","這個題目我想了很久才會。"],["部","全部 部分","我把作業全部寫完了。"],["灰","灰塵 灰色","桌上積了一層灰塵。"],["剪","剪刀 剪紙","使用剪刀時要特別小心。"]],[["背","背後 背包","他躲在大樹的背後。"],["斑","斑馬 斑點","斑馬身上有黑白相間的條紋。"],["凡","平凡 凡是","平凡的小事也能帶來快樂。"],["夾","夾子 夾住","我用夾子把圖畫掛起來。"],["藏","收藏 寶藏","哥哥喜歡收藏各種郵票。"],["藝","手藝 藝術","奶奶做菜的手藝很好。"],["術","魔術 美術","他表演的魔術真有趣。"],["創","創作 創造","我們用黏土創作出可愛的動物。"]],[["店","書店 商店","我常到書店看故事書。"],["圍","周圍 包圍","學校周圍種了許多大樹。"],["視","電視 重視","吃飯時不要一邊看電視。"],["誤","誤會 錯誤","把話說清楚，才不會有誤會。"],["數","數學 數字","我最喜歡上數學課。"],["機","飛機 機會","我們搭飛機去澎湖玩。"],["鏡","眼鏡 鏡子","他戴著一副圓圓的眼鏡。"],["齊","整齊 一齊","同學們把鞋子排得很整齊。"]],[["醫","醫生 醫院","生病了要去看醫生。"],["穿","穿越 穿著","我們要走行人穿越道過馬路。"],["備","準備 設備","出發前要把東西準備好。"],["幹","樹幹 能幹","小松鼠沿著樹幹往上爬。"],["敲","敲門 敲打","進辦公室前要先敲門。"],["毒","消毒 中毒","傷口要先消毒再包起來。"],["般","一般 這般","他跑得像風一般快。"],["溫","溫暖 氣溫","冬天的陽光很溫暖。"],["藥","吃藥 藥品","感冒了要按時吃藥。"]],[["極","南極 積極","企鵝住在寒冷的南極。"],["雪","下雪 雪花","冬天的高山上會下雪。"],["腦","電腦 頭腦","我們用電腦查資料。"],["實","誠實 其實","做錯事要誠實的說出來。"],["根","樹根 根本","大樹的樹根牢牢抓住泥土。"],["反","相反 反對","「高」和「矮」的意思相反。"],["射","照射 發射","陽光照射在水面上，閃閃發亮。"],["印","腳印 印象","沙灘上留下一排腳印。"],["象","大象 印象","動物園裡的大象有長長的鼻子。"],["滾","滾動 打滾","皮球在地上不停的滾動。"]],[["額","額頭 金額","他跑得滿頭大汗，額頭都是汗水。"],["臺","舞臺 臺灣","同學們在舞臺上跳舞。"],["獨","獨自 獨立","他獨自一個人走路回家。"],["萬","千萬 萬一","過馬路千萬要小心。"],["祖","祖先 祖母","清明節我們去祭拜祖先。"],["類","分類 種類","垃圾要做好分類再丟。"],["肉","肌肉 牛肉","常運動可以讓肌肉更有力。"],["威","威風 威力","獅子走起路來很威風。"]],[["攻","進攻 攻擊","比賽時，紅隊不停的進攻。"],["擊","攻擊 打擊","蜜蜂受到驚嚇才會攻擊人。"],["演","演出 表演","小朋友的演出得到熱烈的掌聲。"],["保","保護 保持","我們要保護大自然。"],["命","生命 救命","每一個生命都很寶貴。"],["敵","敵人 無敵","刺蝟用尖刺對付敵人。"],["周","四周 周圍","公園四周開滿了花。"],["免","避免 免費","小心走路，避免跌倒。"],["竹","竹子 竹林","貓熊最愛吃竹子。"],["節","節日 季節","中秋是全家團圓的節日。"],["技","技巧 科技","多練習，打球的技巧就會進步。"],["退","後退 退步","火車進站時，請大家後退一步。"]]]};   // 人工挑過的題庫：[生字, "語詞 語詞", 例句]，例句裡用到第一個語詞
 const FIX = {"南一3":{"些":[["桌上有一此水果。","此","柴紫","「一些」的「些」下面是「二」。"]],"保":[["我們要寶護小動物。","寶","堡飽","「保護」的「保」是人字旁。"]],"備":[["出門前要先準背好東西。","背","被倍","「準備」的「備」是人字旁。"],["出門前要先準被好雨具。","被","背倍","「準備」的「備」是人字旁。"]],"傷":[["他的腳受商了。","商","賞殤","「受傷」的「傷」是人字旁。"]],"兄":[["他們是一對好凶弟。","凶","兇克","「兄弟」的「兄」上面是「口」。"]],"免":[["不小心犯錯是難兔的，改過來就好。","兔","勉晚","「免」比「兔」少一點。"],["這裡的試吃是勉費的。","勉","兔晚","「免費」的「免」，沒有「力」。"],["這次活動兔費參加。","兔","晚勉","「免費」的「免」，沒有那一點。"]],"凡":[["今天是很平煩的一天。","煩","帆繁","「平凡」的「凡」只有三筆。"]],"剪":[["媽媽用煎刀做勞作。","煎","箭前","「剪刀」的「剪」下面是「刀」。"]],"創":[["他喜歡槍作故事。","槍","倉搶","「創作」的「創」右邊是立刀旁。"],["老師稱讚我的畫很有倉意。","倉","槍搶","「創意」的「創」右邊有立刀旁。"]],"化":[["天氣的變花很大。","花","華比","「變化」的「化」，沒有草字頭。"]],"印":[["這件事讓我映象深刻。","映","應迎","「印象」的「印」。"]],"反":[["他的返應很快。","返","販飯","「反應」的「反」沒有「辶」。"]],"周":[["學校的四州種了很多樹。","州","洲舟","「四周」的「周」。"]],"命":[["我們要愛惜生明。","明","名鳴","「生命」的「命」。"],["每一個生名都很寶貴。","名","明鳴","「生命」的「命」。"],["醫生救了他一條名。","名","明令","「生命」的「命」。"]],"員":[["消防圓很勇敢。","圓","園損","「消防員」的「員」：口加貝。"]],"圍":[["大家為成一個圓圈坐下來。","為","違偉","「圍」的外面有一個大口，把東西圍起來。"]],"夾":[["我用筷子來起一塊肉。","來","甲峽","「夾」中間是兩個「人」被大大的人夾住；「來」不一樣。"]],"威":[["國王坐在寶座上，好有危嚴。","危","葳偎","「威嚴」的「威」。"],["老虎看起來很微風。","微","危為","「威風」的「威」。"]],"實":[["做人要誠石。","石","識十","「誠實」的「實」是寶蓋頭。"]],"射":[["太陽放謝出光芒。","謝","設麝","「放射」的「射」：身加寸。"],["太陽謝出光芒。","謝","榭設","「射」是「身」加「寸」。"],["鏡子會反設陽光。","設","謝社","「反射」的「射」：身加寸。"]],"尖":[["鉛筆的筆間斷了。","間","肩煎","「筆尖」的「尖」：上小下大。"]],"幕":[["電影院的螢慕好大。","慕","墓暮","「螢幕」的「幕」下面是「巾」。"]],"平":[["這條路很坪。","坪","評萍","「平」，沒有土字旁。"]],"幹":[["小鳥停在樹桿上唱歌。","桿","趕乾","「樹幹」的「幹」。"]],"店":[["巷口新開了一家麵包點。","點","站佔","「麵包店」的「店」是广字頭。"],["放學後，我去便利商點買牛奶。","點","電典","「商店」的「店」是广字頭，裡面是「占」。"],["麵包占的麵包好香。","占","站佔","「麵包店」的「店」是广字頭，裡面是「占」。"]],"忘":[["我望記帶便當了。","望","妄忙","「忘記」的「忘」下面是「心」。"]],"悶":[["天氣很們熱。","們","燜門","「悶熱」的「悶」，門裡面是「心」。"]],"惱":[["不要為小事煩腦。","腦","鬧老","「煩惱」的「惱」。"],["這件事讓他好煩腦。","腦","鬧瑙","「煩惱」的「惱」是豎心旁。"]],"愁":[["她為了這件事發仇。","仇","秋揪","「發愁」的「愁」：秋加心。"]],"技":[["他的球枝很好。","枝","伎肢","「球技」的「技」是提手旁。"],["他踢球的計巧很好。","計","記枝","「技巧」的「技」是提手旁。"]],"持":[["請保特安靜。","特","待侍","「保持」的「持」是提手旁。"]],"提":[["老師題醒我們要帶雨具。","題","堤是","「提醒」的「提」是提手旁。"]],"擊":[["他用力一及，把球打出去。","及","激級","「打擊」的「擊」下面是「手」。"],["他用力一及，把球打得好遠。","及","級激","「打擊」的「擊」，下面是「手」。"],["隕石撞激地球。","激","急級","「撞擊」的「擊」下面是「手」。"]],"攻":[["蜜蜂不會隨便工擊人。","工","功公","「攻擊」的「攻」右邊是「攵」。"],["軍隊開始功擊。","功","工公","「攻擊」的「攻」右邊是「攵」。"]],"敲":[["是誰在外面橋門？","橋","巧喬","「敲門」的「敲」右邊是「攴」。"],["是誰在橋門？","橋","喬蹺","「敲門」的「敲」右邊是「攴」。"]],"敵":[["我們不要把同學當成滴人。","滴","笛摘","「敵人」的「敵」右邊是「攵」。"]],"數":[["弟弟已經會從一樹到一百了。","樹","術束","「數一數」的「數」右邊是「攵」。"]],"斑":[["妹妹的手臂上有一塊紅色的班點。","班","般搬","「斑點」的「斑」中間是「文」；「班級」的「班」中間是一點一撇。"]],"旅":[["暑假我們全家去族行。","族","施派","「旅行」的「旅」。"]],"暢":[["班會時，大家場所欲言。","場","腸唱","「暢所欲言」的「暢」左邊是「申」。"],["這條馬路很順場。","場","腸唱","「順暢」的「暢」左邊是「申」。"]],"朗":[["今天天氣晴郎。","郎","廊狼","「晴朗」的「朗」右邊是「月」。"]],"朝":[["向日葵總是潮著太陽。","潮","嘲廟","「朝著」的「朝」，沒有水字旁。"]],"根":[["大樹的跟扎得很深。","跟","很銀","「樹根」的「根」是木字旁。"],["這顆蘿蔔有長長的鬚跟。","跟","很銀","「樹根」的「根」是木字旁。"]],"極":[["北級熊住在很冷的地方。","級","及急","「北極」的「極」是木字旁。"],["這場比賽精采及了。","及","級急","「極了」的「極」是木字旁。"]],"機":[["我們坐飛雞去旅行。","雞","基肌","「飛機」是機器，木字旁。"],["我家有一臺洗衣雞。","雞","基幾","「機器」的「機」是木字旁。"],["這臺雞器壞了。","雞","幾基","「機器」的「機」是木字旁。"],["飛幾飛過天空。","幾","磯肌","「飛機」的「機」是木字旁。"]],"毒":[["這條蛇有獨。","獨","讀素","「有毒」的「毒」下面是「母」。"],["這種香菇有獨，不可以吃。","獨","讀度","「有毒」的「毒」，下面是「母」。"]],"泥":[["下雨後，地上都是尼巴。","尼","呢妮","「泥巴」的「泥」是水字旁。"]],"注":[["過馬路要住意安全。","住","駐柱","「注意」的「注」是水字旁。"]],"流":[["河水嘩啦嘩啦地留向大海。","留","琉劉","「流水」的「流」是水字旁。"]],"準":[["上學要淮時。","淮","隼焦","「準時」的「準」下面有「十」。"],["上學要淮時，不可以遲到。","淮","准隼","「準時」的「準」下面有「十」。"]],"溫":[["老師說話的聲音很文柔。","文","問穩","「溫柔」的「溫」是水字旁。"]],"溼":[["下雨了，衣服都淋失了。","失","師施","「溼」是水字旁。"],["衣服被雨淋失了。","失","師施","「溼」是水字旁。"]],"滾":[["皮球咕嚕咕嚕地棍下山坡。","棍","混袞","「滾」是水字旁。"]],"演":[["今天學校有表眼活動。","眼","掩沿","「表演」的「演」是水字旁。"]],"灰":[["桌上積了一層恢塵。","恢","炭詼","「灰塵」的「灰」，沒有豎心旁。"]],"烈":[["大家熱列地討論。","列","裂例","「熱烈」的「烈」下面有四點。"],["大家熱列歡迎新同學。","列","裂例","「熱烈」的「烈」下面有四點。"]],"無":[["這個故事很舞聊。","舞","撫蕪","「無聊」的「無」。"]],"煩":[["這件事讓我很凡惱。","凡","繁帆","「煩惱」的「煩」是火字旁。"]],"獨":[["他喜歡一個人讀自看書。","讀","毒濁","「獨自」的「獨」是犬字旁「犭」。"]],"班":[["我們斑有三十個人。","斑","般搬","「班級」的「班」中間是一點一撇。"]],"男":[["我們班有十五個南生。","南","喃楠","「男生」的「男」：田加力。"]],"盡":[["我已經進力了。","進","勁儘","「盡力」的「盡」下面是「皿」。"],["我會畫力完成工作。","畫","書晝","「盡力」的「盡」，下面是「皿」，中間只有一橫。"]],"短":[["這條繩子太段了。","段","端斷","「長短」的「短」左邊是「矢」。"],["這條繩子太段了，綁不起來。","段","端斷","「長短」的「短」左邊是「矢」。"]],"穿":[["天冷了，記得多川一件外套。","川","串船","「穿」上面是「穴」，下面是「牙」。"]],"竹":[["熊貓最喜歡吃足子。","足","住燭","「竹子」的「竹」。"]],"節":[["中秋結是全家團圓的日子。","結","潔傑","「節日」的「節」是竹字頭。"]],"約":[["我和朋友釣好三點見面。","釣","的豹","「約好」的「約」是糸字旁。"]],"級":[["我今年讀三年及。","及","極急","「年級」的「級」是糸字旁。"]],"紛":[["海底的珊瑚色彩繽粉。","粉","份芬","「繽紛」的「紛」是糸字旁。"],["花瓣一片片飄落，五彩繽粉。","粉","份芬","「繽紛」的「紛」是糸字旁。"]],"緊":[["上臺前我好堅張。","堅","腎賢","「緊張」的「緊」下面是「糸」。"]],"總":[["他聰是第一個到學校。","聰","蔥綜","「總是」的「總」是糸字旁。"]],"耐":[["做事要有奈心。","奈","奶乃","「耐心」的「耐」。"],["這雙鞋子很奈穿。","奈","乃奶","「耐穿」的「耐」右邊是「寸」。"]],"肉":[["我最喜歡吃牛內麵。","內","納丙","「肉」裡面有兩個「人」；「內」只有一個。"],["我最愛吃牛內麵。","內","丙納","「肉」裡面有兩個「人」。"]],"背":[["我把這首詩倍起來了。","倍","被輩","「背書」的「背」下面是「月」，和身體有關。"]],"般":[["他跑得像風一搬快。","搬","班盤","「一般」的「般」，沒有提手旁。"],["他跑得像風一班快。","班","搬斑","「一般」的「般」左邊是「舟」。"],["大海像天空一搬寬。","搬","班斑","「一般」的「般」，沒有提手旁。"]],"萬":[["千方不要遲到喔！","方","漫慢","「千萬」的「萬」有草字頭。"],["這座體育館可以坐一方人。","方","厲邁","「一萬」的「萬」有草字頭。"]],"藏":[["小狗把骨頭臧在土裡。","臧","臟莊","「藏」有草字頭。"],["小狗把骨頭臧起來。","臧","臟贓","「藏」有草字頭。"],["弟弟把糖果臟在口袋裡。","臟","髒葬","「藏」有草字頭：躲在草叢裡藏起來。"]],"藝":[["他從小學習才意，會彈琴也會畫畫。","意","義億","「才藝」的「藝」有草字頭。"],["她喜歡畫畫和工意。","意","億憶","「工藝」的「藝」有草字頭。"]],"藥":[["感冒了要按時吃樂。","樂","約要","「藥」比「樂」多了草字頭：以前的藥是草做的。"],["生病了要按時吃樂。","樂","葯爍","「藥」比「樂」多了草字頭。"]],"處":[["公園裡到楚都是花。","楚","觸除","「到處」的「處」。"]],"行":[["比賽正在進形。","形","型刑","「進行」的「行」。"]],"術":[["叔叔表演的魔數真精采。","數","樹述","「魔術」的「術」，中間是「朮」。"]],"衣":[["天冷了，要多穿一件依服。","依","醫伊","「衣服」的「衣」，沒有人字旁。"]],"表":[["他上臺錶演魔術。","錶","裱衰","「表演」的「表」，沒有金字旁。"]],"視":[["我每天晚上看電是。","是","示祝","「電視」的「視」是示字旁。"],["我的④力很好，黑板上的字都看得很清楚。","④","⑩試","「視」是示字旁「礻」，比衣字旁少一點。"],["晚上我們一起看電④。","④","⑩試","「視」是示字旁「礻」，比衣字旁少一點。"]],"解":[["我終於了介這個道理。","介","界戒","「了解」的「解」左邊是「角」。"],["這題好難，我想不出方法來介決。","介","戒借","「解決」的「解」左邊是「角」。"]],"訂":[["寫錯的字要記得釘正。","釘","叮丁","「訂正」的「訂」是言字旁。"],["寫錯的字要釘正。","釘","叮盯","「訂正」的「訂」是言字旁。"]],"記":[["我每天寫日計。","計","紀忌","「日記」的「記」右邊是「己」。"],["我每天寫日紀。","紀","計起","「日記」的「記」是言字旁。"]],"誤":[["對不起，是我悟會你了。","悟","務吳","「誤會」的「誤」是言字旁。"]],"警":[["過馬路要提高驚覺。","驚","敬境","「警覺」的「警」下面是「言」。"],["驚察在路口指揮交通。","驚","敬擎","「警察」的「警」下面是「言」。"]],"象":[["動物園裡有一隻大像。","像","向橡","「大象」的「象」，沒有人字旁。"],["我對這本書的印像很深。","像","向相","「印象」的「象」沒有人字旁。"]],"負":[["不可以欺付同學。","付","附副","「欺負」的「負」下面是「貝」。"]],"責":[["照顧小狗是我的則任。","則","債績","「責任」的「責」下面是「貝」。"]],"足":[["他心滿意族地笑了。","族","促捉","「心滿意足」的「足」。"],["明天我們要去遠族。","族","促捉","「遠足」的「足」。"]],"輕":[["這個箱子很經。","經","徑勁","「輕」是車字旁。"]],"轉":[["地球會自己傳動。","傳","磚專","「轉動」的「轉」是車字旁。"]],"辦":[["學校要舉辨音樂會。","辨","辯瓣","「舉辦」的「辦」中間是「力」。"],["這件事該怎麼辨？","辨","辯瓣","「怎麼辦」的「辦」中間是「力」。"]],"退":[["請大家往後腿一步。","腿","褪推","「後退」的「退」只有「辶」加「艮」，沒有月字旁。"]],"逃":[["小偷一看到警察就桃走了。","桃","挑跳","「逃走」的「逃」是辶。"],["小偷看到警察就桃走了。","桃","挑跳","「逃走」的「逃」是辶。"]],"透":[["陽光從窗戶秀進來。","秀","誘繡","「透」是辶加「秀」。"],["陽光秀過窗戶照進來。","秀","誘繡","「透過」的「透」是辶加「秀」。"]],"部":[["這本書分成三個布分。","布","步簿","「部分」的「部」右邊是「阝」。"]],"醫":[["他是一位仁心的衣生。","衣","依意","「醫生」的「醫」下面是「酉」。"],["我生病了，媽媽帶我去看衣生。","衣","依一","「醫生」的「醫」，下面是「酉」。"]],"錄":[["我把老師說的話綠音下來。","綠","碌祿","「錄音」的「錄」是金字旁。"],["我把這段影片綠下來。","綠","祿碌","「錄影」的「錄」是金字旁。"],["我用手機把這段影片綠下來。","綠","祿碌","「錄影」的「錄」是金字旁。"]],"鏡":[["姐姐出門前都要照境子。","境","競竟","「鏡子」以前是銅做的，所以是金字旁。"],["我在浴室的境子前刷牙。","境","競竟","「鏡子」的「鏡」是金字旁。"],["攝影師把相機的境頭對準我。","境","競竟","「鏡頭」的「鏡」是金字旁。"]],"鐘":[["下課種響了。","種","衝重","「鐘聲」的「鐘」是金字旁。"],["學校的種聲響了。","種","衝重","「鐘聲」的「鐘」是金字旁。"],["牆上的時種敲了十二下。","種","鍾衝","「時鐘」的「鐘」：金加童。"]],"防":[["我們要做好仿火準備。","仿","妨訪","「防火」的「防」左邊是「阝」。"],["我們要做好仿颱準備。","仿","妨訪","「防颱」的「防」左邊是「阝」。"]],"雙":[["媽媽買了一霜新鞋給我。","霜","孀爽","「一雙」的「雙」上面是兩個「隹」。"]],"雪":[["山頂上積了厚厚的白學。","學","雲需","「雪」是雨字頭。"]],"霧":[["清晨的山上起了大務。","務","騖舞","「霧」是雨字頭。"]],"露":[["清晨的草地上有許多路水。","路","霧鷺","「露水」的「露」是雨字頭。"]],"響":[["打雷的聲音好想。","想","嚮鄉","「響」下面是「音」。"]],"題":[["這一提數學好難。","提","堤是","「題目」的「題」右邊是「頁」。"],["老師出了三個提目。","提","堤是","「題目」的「題」，右邊有「頁」。"]],"額":[["他跑得好累，客頭上都是汗水。","客","各格","「額頭」的「額」右邊是「頁」，和頭有關。"]],"類":[["這些玩具可以分成三淚。","淚","累壘","「分類」的「類」：米、犬、頁。"],["這兩本書是同一淚的。","淚","累壘","「同類」的「類」：米、犬、頁。"]],"體":[["多運動可以讓身禮健康。","禮","澧理","「身體」的「體」是骨字旁。"]],"髮":[["她有一頭長長的頭發。","發","法伐","「頭髮」的「髮」上面是「髟」。"],["她的頭發長長的。","發","法伐","「頭髮」的「髮」上面是「髟」。"]],"鬧":[["菜市場好熱鬥。","鬥","鬨閒","「熱鬧」的「鬧」裡面是「市」。"]],"齊":[["大家把書本排得很整其。","其","奇期","「整齊」的「齊」。"],["我們的隊伍很整擠。","擠","濟臍","「整齊」的「齊」。"]],"龍":[["端午節我們去看划籠舟。","籠","聾隴","「龍舟」的「龍」，沒有竹字頭。"]]}};   // 改錯字題，取自「批改作業小遊戲」：生字 → [[句子, 寫錯的字, 干擾字, 小提醒]]
 const BADW = /[殺死屍姦毒賭罪囚匪寇淫妓奸]|自盡|短命|內衣|骨灰|滾蛋|敲詐|橫肉|獨裁|火藥|圍剿|罷免|階級|要命|逃命|打尖|般若|太祖|結髮|封泥/;
+/* ===== 聲音：音樂和音效都是瀏覽器現場合成的，主持人用瀏覽器內建的語音說話，不用下載任何音檔 ===== */
+const SFX = (() => {
+  let ac = null, master, music, fx, noiseBuf, tvOn = true, padOn = true, playing = false, timer = null, step = 0, nextT = 0, level = 0, lastBoom = 0, voice = null, duckT = null;
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  function ctx() {
+    if (!ac) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+      ac = new AC(); master = ac.createGain(); master.gain.value = 1.15;
+      const comp = ac.createDynamicsCompressor(); comp.threshold.value = -20; comp.knee.value = 6; comp.ratio.value = 14; comp.attack.value = .002; comp.release.value = .18; master.connect(comp); comp.connect(ac.destination);
+      music = ac.createGain(); music.gain.value = .6; music.connect(master); fx = ac.createGain(); fx.gain.value = 1.3; fx.connect(master);
+      noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (ac.state === "suspended") ac.resume().catch(() => {});
+    return ac;
+  }
+  function tone(f, t, dur, type, vol, dest, f2) {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(dest || fx); o.start(t); o.stop(t + dur + .03);
+  }
+  function noise(t, dur, vol, type, freq, dest, q) {
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; s.loop = true; f.type = type; f.frequency.value = freq; f.Q.value = q || .7;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(f); f.connect(g); g.connect(dest || fx); s.start(t, Math.random() * .5); s.stop(t + dur + .03);
+  }
+  const ok = tv => (tv ? tvOn : padOn) && ctx();
+  const seq = (notes, gap, dur, type, vol) => { const t = ac.currentTime + .01; notes.forEach((m, i) => tone(hz(m), t + i * gap, dur, type, vol)); };
+
+  /* 背景音樂：四個小節一直循環，101 越亮，加進來的樂器越多、速度越快 */
+  const CH = [[48, 60, 64, 67], [45, 57, 60, 64], [41, 53, 57, 60], [43, 55, 59, 62]];
+  const MEL = [[[0, 76], [4, 79], [8, 84], [12, 79]], [[0, 81], [4, 76], [6, 79], [8, 81], [12, 84]], [[0, 81], [4, 77], [8, 81], [12, 84], [14, 81]], [[0, 83], [4, 79], [8, 86], [12, 83], [14, 79]]];
+  function tick16(t, s) {
+    const bar = Math.floor(s / 16) % 4, k = s % 16, ch = CH[bar], sp = 60 / bpm() / 4;
+    if (k % 4 === 0) tone(hz(ch[0]), t, sp * 3.2, "triangle", .5, music);
+    if (k % 8 === 6) tone(hz(ch[0] + 7), t, sp * 1.6, "triangle", .32, music);
+    if (k % 2 === 0) tone(hz(ch[1 + (k / 2) % 3] + (level > .66 ? 12 : 0)), t, sp * 1.7, "triangle", .2, music);
+    if (level > .12) MEL[bar].forEach(([p, m]) => { if (p === k) tone(hz(m), t, sp * 3.4, "square", .085, music); });
+    if (level > .3 && k % 4 === 0) { tone(150, t, .12, "sine", .55, music, 45); }
+    if (level > .45 && k % 4 === 2) noise(t, .05, .12, "highpass", 7000, music);
+    if (level > .8 && k % 2 === 1) noise(t, .03, .07, "highpass", 9000, music);
+    if (level > .6 && k % 8 === 4) noise(t, .12, .16, "bandpass", 1800, music, 1.2);
+  }
+  const bpm = () => 112 + Math.round(level * 5) * 6;
+  function pump() {
+    if (!playing || !ac) return; const sp = 60 / bpm() / 4, now = ac.currentTime;
+    if (nextT < now + .03) { const n = Math.ceil((now + .06 - nextT) / sp); step += n; nextT += n * sp; }       // 電腦忙不過來時，跳過來不及的音，不讓音樂斷掉
+    while (nextT < now + .7) { tick16(nextT, step++); nextT += sp; }
+  }
+
+  return {
+    setup(tv, pad) { tvOn = !!tv; padOn = !!pad; if (!tvOn) this.stopMusic(); if (master) master.gain.value = tvOn || padOn ? 1.15 : 0; },
+    get tv() { return tvOn; },
+    get info() { return [ac && ac.state, playing, level, ac && ac.currentTime, nextT, step, music && music.gain.value, master && master.gain.value]; },
+    unlock() { ctx(); try { if (window.speechSynthesis) speechSynthesis.getVoices(); } catch (e) {} },
+    startMusic() { if (!ok(true) || playing) return; playing = true; step = 0; nextT = ac.currentTime + .08; timer = setInterval(pump, 40); },
+    stopMusic() { playing = false; clearInterval(timer); },
+    level(v) { level = Math.max(0, Math.min(1, v)); },
+    /* 平板 */
+    tap() { if (ok(false)) tone(700, ac.currentTime, .05, "triangle", .18); },
+    right() { if (ok(false)) seq([84, 88, 91], .07, .16, "triangle", .3); },
+    wrong() { if (ok(false)) { const t = ac.currentTime; tone(220, t, .22, "sawtooth", .1, fx, 150); tone(165, t + .12, .26, "sawtooth", .08, fx, 110); } },
+    go() { if (ok(false)) seq([72, 76, 79, 84], .09, .2, "square", .12); },
+    /* 電視 */
+    orb(frac) { if (!ok(true)) return; const P = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24], m = 72 + P[Math.min(P.length - 1, Math.floor(Math.max(0, Math.min(1, frac)) * P.length))], t = ac.currentTime; tone(hz(m), t, .5, "sine", .22); tone(hz(m + 12), t, .3, "triangle", .07); },
+    lit(i) { if (!ok(true)) return; const b = 60 + [0, 2, 4, 5, 7, 9, 11, 12][i % 8]; seq([b, b + 4, b + 7, b + 12], .075, .34, "triangle", .26); noise(ac.currentTime + .22, .5, .1, "highpass", 6000); },
+    jingle() { if (ok(true)) seq([79, 84, 88, 91, 96], .08, .26, "square", .11); },
+    tick() { if (ok(true)) tone(1100, ac.currentTime, .06, "square", .12); },
+    timeup() { if (ok(true)) seq([76, 72, 67], .16, .32, "triangle", .26); },
+    count(n) { if (!ok(true)) return; const t = ac.currentTime; tone(hz(n > 0 ? 81 : 93), t, n > 0 ? .28 : .9, "square", .2); tone(110, t, .3, "sine", .5, fx, 50); },
+    boom(power) {
+      if (!ok(true)) return; const t = ac.currentTime; if (t - lastBoom < .07) return; lastBoom = t; const p = Math.min(1, (power || 26) / 42), d = Math.random() * .05;
+      noise(t + d, 1 + p * .8, 1.5 + p, "lowpass", 700 + p * 700); noise(t + d, .25, .8, "bandpass", 1600, fx, .6); tone(100, t + d, .6 + p * .3, "sine", 1.1, fx, 32);
+      for (let i = 0; i < 9; i++) noise(t + d + .28 + Math.random() * .9, .04, .2 + Math.random() * .22, "highpass", 4200 + Math.random() * 3500);
+    },
+    whoosh() { if (!ok(true)) return; const t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; s.loop = true; f.type = "bandpass"; f.Q.value = 3; f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(4200, t + .55); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.2, t + .3); g.gain.exponentialRampToValueAtTime(.0001, t + .6); s.connect(f); f.connect(g); g.connect(fx); s.start(t); s.stop(t + .65); },
+    cheer() { if (!ok(true)) return; const t = ac.currentTime; noise(t, 2.6, .22, "bandpass", 1500, fx, .5); [72, 76, 79, 84, 88, 91, 96].forEach((m, i) => tone(hz(m), t + i * .06, .5, "triangle", .2)); },
+    win() { if (ok(true)) { seq([72, 76, 79, 84, 79, 84, 88, 96], .13, .42, "square", .12); seq([48, 55, 60, 64], .26, .6, "triangle", .3); } },
+    /* 主持人說話：用瀏覽器內建的中文語音，說話時音樂會先變小聲 */
+    say(text, opt) {
+      if (!tvOn || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+      try {
+        const vs = speechSynthesis.getVoices(); voice = vs.find(v => /zh[-_]TW/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang)) || null;
+        const u = new SpeechSynthesisUtterance(String(text).replace(/<[^>]+>/g, "").replace(/……/g, "，")); u.lang = "zh-TW"; if (voice) u.voice = voice; u.rate = (opt && opt.rate) || 1.12; u.pitch = 1.35; u.volume = 1;
+        const back = () => { if (music) music.gain.setTargetAtTime(.6, ac.currentTime, .25); };
+        if (ctx() && music) { music.gain.setTargetAtTime(.18, ac.currentTime, .08); clearTimeout(duckT); duckT = setTimeout(back, 6000); u.onend = () => { clearTimeout(duckT); back(); }; }
+        speechSynthesis.cancel(); speechSynthesis.speak(u);
+      } catch (e) {}
+    },
+    hush() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} },
+  };
+})();
+
+
 /* ===== 數學題庫：康軒三上（電腦隨機出基本題，每題都只有一個答案） ===== */
 const MATH = { "康軒數學3": ["10000 以內的數", "四位數的加減", "毫米", "乘法", "角", "面積", "除法", "公升和毫升", "分數"] };
 const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), pick = a => a[Math.floor(Math.random() * a.length)];
@@ -601,6 +695,7 @@ async function push() {
   ST.busy = false;
 }
 $("lookGo").onclick = async () => {
+  SFX.setup(0, (ST.cfg.snd == null ? 3 : ST.cfg.snd) & 2); SFX.unlock(); SFX.tap();
   $("lookGo").disabled = true; $("lookMsg").textContent = "";
   ST.dirty = true; await push();
   $("lookGo").disabled = false;
@@ -614,7 +709,7 @@ $("lookGo").onclick = async () => {
     if (ST.playing || ST.over) return;
     if (!info.open) { if (!armedAt) { armedAt = Date.now(); $("waitT").textContent = "準備好了嗎？要開始囉！"; $("waitP").textContent = "三、二、一……"; } else if (Date.now() - armedAt > 20000) { clearInterval(wait); stuOver(); } return; }
     if (!armedAt) return;
-    clearInterval(wait); ST.playing = true;
+    clearInterval(wait); ST.playing = true; SFX.go();
     $("qWho").innerHTML = "<b>" + ST.seat + "</b> 號";
     stShow("stQuiz"); nextQ();
     setInterval(push, 1500);
@@ -651,11 +746,11 @@ function pickBad(u) {
   const us = [...$("qWord").querySelectorAll("u")], real = us.find(x => x.textContent === q.bad);
   real.classList.add("bad");
   if (u === real) {
-    q.found = true; $("qAsk").textContent = "找到了！「" + q.bad + "」應該改成哪一個字？";
+    SFX.tap(); q.found = true; $("qAsk").textContent = "找到了！「" + q.bad + "」應該改成哪一個字？";
     const box = $("qChoices");
     q.options.forEach(ch => { const b = document.createElement("button"); b.textContent = ch; b.onclick = () => answer(ch, b); box.appendChild(b); });
   } else {
-    ST.lock = true; ST.tries++; ST.wrong++; u.classList.add("miss");
+    SFX.wrong(); ST.lock = true; ST.tries++; ST.wrong++; u.classList.add("miss");
     const fb = $("qFb"); fb.className = "fb no"; fb.textContent = "寫錯的是「" + q.bad + "」，應該是「" + q.answer + "」。" + (q.tip || "");
     ST.dirty = true; setTimeout(nextQ, 2600);
   }
@@ -665,11 +760,11 @@ function answer(ch, btn) {
   ST.lock = true; ST.tries++;
   const q = ST.q, fb = $("qFb");
   if (ch === q.answer) {
-    ST.right++; ST.ms += Math.min(60000, Math.round(performance.now() - ST.t0));
+    SFX.right(); ST.right++; ST.ms += Math.min(60000, Math.round(performance.now() - ST.t0));
     btn.classList.add("ok"); fb.className = "fb ok"; fb.textContent = "答對了！送出一格能量 ⚡";
     $("qRight").textContent = ST.right; ST.dirty = true; setTimeout(nextQ, 550);
   } else {
-    ST.wrong++; btn.classList.add("no");
+    SFX.wrong(); ST.wrong++; btn.classList.add("no");
     [...$("qChoices").children].forEach(b => { if ((b.dataset.v || b.textContent) === q.answer) b.classList.add("ok"); });
     fb.className = "fb no"; fb.textContent = q.math ? "答案是 " + mtext(q.answer) + "。" + q.tip : q.fix ? "應該是「" + q.answer + "」。" + (q.tip || "") : "是「" + q.word + "」的「" + q.answer + "」，記起來，下一題加油！";
     ST.dirty = true; setTimeout(nextQ, q.math ? 2800 : q.fix ? 2600 : 1700);
@@ -710,7 +805,7 @@ function fillLessons() {
 }
 function readSetup() {
   const from = +$("sFrom").value, to = Math.max(from, +$("sTo").value);
-  return { ed: $("sEd").value, gr: +$("sGr").value, from, to, min: +$("sMin").value, rate: +$("sRate").value };
+  return { ed: $("sEd").value, gr: +$("sGr").value, from, to, min: +$("sMin").value, rate: +$("sRate").value, snd: +$("sSnd").value };
 }
 function setupInfo() {
   const c = readSetup(), bank = makeBank(c); setSubject(c);
@@ -731,17 +826,21 @@ $("bBank").onclick = () => {
   $("bank").hidden = false;
 };
 $("bHome").onclick = () => { location.href = "../"; };
+function drawSound() { $("bSound").textContent = "聲音：" + (SFX.tv ? "開" : "關") + "（按 M）"; }
+$("bSound").onclick = () => { const on = !SFX.tv; SFX.setup(on, 0); if (on) { SFX.unlock(); SFX.startMusic(); } else SFX.hush(); drawSound(); };
+addEventListener("keydown", e => { if ((e.key === "m" || e.key === "M") && !$("bSound").hidden && !/INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || "")) $("bSound").click(); });
 $("bankX").onclick = () => { $("bank").hidden = true; };
 ["sFrom", "sTo", "sMin", "sRate"].forEach(id => $(id).onchange = setupInfo);
 
 $("bOpen").onclick = async () => {
+  SFX.setup(+$("sSnd").value & 1, +$("sSnd").value & 2); SFX.unlock();
   const msg = $("sMsg"), size = parseInt($("sSize").value, 10), cfg = readSetup();
   if (!(size >= 2 && size <= 40)) { msg.textContent = "最大座號請填 2 到 40。"; return; }
   if (!makeBank(cfg)) { msg.textContent = "找不到這個版本和年級的題庫。"; return; }
   if (!API_BASE) { msg.textContent = "這個網頁沒有連上後台，請按「先看示範」。"; return; }
   msg.style.color = "var(--gold)"; msg.textContent = "開班中……"; $("bOpen").disabled = true;
   try {
-    const saltBytes = new Uint8Array(23); saltBytes.set(crypto.getRandomValues(new Uint8Array(16))); saltBytes.set(packCfg(cfg), 16);
+    const saltBytes = new Uint8Array(24); saltBytes.set(crypto.getRandomValues(new Uint8Array(16))); saltBytes.set(packCfg(cfg), 16);
     const salt = b64(saltBytes), k = await derive(b64(crypto.getRandomValues(new Uint8Array(18))), salt);
     const kp = await crypto.subtle.generateKey({ ...RSA, modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]) }, true, ["encrypt", "decrypt"]);
     const pkcs8 = await crypto.subtle.exportKey("pkcs8", kp.privateKey), iv = crypto.getRandomValues(new Uint8Array(12));
@@ -755,13 +854,14 @@ $("bOpen").onclick = async () => {
   $("bOpen").disabled = false;
 };
 $("bDemo").onclick = () => {
+  SFX.setup(+$("sSnd").value & 1, +$("sSnd").value & 2); SFX.unlock();
   const cfg = readSetup(); cfg.min = 1;
   Object.assign(G, { demo: true, cfg, size: 16, code: "示範", bots: Array.from({ length: 16 }, (_, i) => ({ seat: i + 1, joinAt: Date.now() + i * 350, speed: rnd(.6, 1.7), acc: rnd(.6, .95), right: 0, tries: 0, ms: 0, wrong: 0, look: { h: Math.floor(rnd(0, 3)), g: Math.random() < .3 ? 1 : 0, c: Math.floor(rnd(0, 6)) } })) });
   enterLobby();
 };
 function joinUrl() { return location.origin + location.pathname + "#join-" + G.code; }
 function enterLobby() {
-  G.phase = "lobby"; G.stats = {}; G.base = {}; G.energy = 0; G.miles = new Set();
+  G.phase = "lobby"; G.stats = {}; G.base = {}; G.energy = 0; G.miles = new Set(); SFX.level(0); SFX.startMusic(); $("bSound").hidden = false; drawSound();
   $("setup").hidden = true; $("lobby").hidden = false; $("lMsg").textContent = "";
   $("lCode").textContent = G.code; $("qr").innerHTML = "";
   if (G.demo) $("qr").innerHTML = "<div style='width:200px;height:200px;display:grid;place-items:center;color:#333;font-weight:900;line-height:1.5;text-align:center'>示範模式<br>假裝有 16 位<br>同學進來</div>";
@@ -807,13 +907,13 @@ async function tick() {
   }
 }
 const floors = () => Math.min(101, Math.floor(G.energy / G.target * 101));
-const MILES = [[20, "已經點亮 <b>20 樓</b>了！好的開始！"], [50, "<b>50 樓</b>！一半了，大家超棒！"], [70, "<b>70 樓</b>！煙火快要準備好了！"], [90, "<b>90 樓</b>！只差一點點，衝啊！"]];
+const MILES = [[20, "各位觀眾！<b>20 樓</b>點亮了！好的開始！"], [50, "現在來到 <b>50 樓</b>！一半了，大家超棒！"], [70, "<b>70 樓</b>！煙火快要準備好了！"], [90, "<b>90 樓</b>！只差一點點，衝啊！"]];
 function drawHud() {
   const f = floors();
   const left = Math.max(0, G.target - G.energy);
   $("hudText").textContent = !left ? "101 全部點亮了！" : (f ? "亮到 " + f + " 樓了！" : "") + "全班再答對 " + left + " 題，就放煙火！";
   $("hudBar").style.width = Math.min(100, G.energy / G.target * 100) + "%";
-  if (G.T) G.T.setProgress(G.energy / G.target);
+  if (G.T) G.T.setProgress(G.energy / G.target); SFX.level(G.energy / G.target);
   for (const [m, text] of MILES) if (f >= m && f < 101 && !G.miles.has(m)) { G.miles.add(m); if (G.T) G.T.announce(text, 4.2); }
 }
 /* 電視下方的全班小人：誰答對，誰就丟一顆能量球給 101 */
@@ -836,7 +936,7 @@ function sendOrbs() {
       const to = G.T ? G.T.screenAt(Math.min(1, G.energy / G.target)) : { x: innerWidth / 2, y: innerHeight * .45 };
       const o = document.createElement("div"); o.className = "orb"; document.body.appendChild(o);
       const mx = (x0 + to.x) / 2 + (x0 < to.x ? -60 : 60), my = Math.min(y0, to.y) - 90 - i * 24, T = (x, y, k) => "translate(" + x + "px," + y + "px) scale(" + k + ")";
-      o.animate([{ transform: T(x0, y0, .5), opacity: 0 }, { transform: T(x0, y0 - 24, 1.1), opacity: 1, offset: .12 }, { transform: T(mx, my, 1), opacity: 1, offset: .55 }, { transform: T(to.x, to.y, .5), opacity: 1, offset: .95 }, { transform: T(to.x, to.y, 2.2), opacity: 0 }], { duration: 1150, delay: i * 170, easing: "ease-in-out", fill: "both" }).onfinish = () => { o.remove(); if (G.T) G.T.cheer(); };
+      o.animate([{ transform: T(x0, y0, .5), opacity: 0 }, { transform: T(x0, y0 - 24, 1.1), opacity: 1, offset: .12 }, { transform: T(mx, my, 1), opacity: 1, offset: .55 }, { transform: T(to.x, to.y, .5), opacity: 1, offset: .95 }, { transform: T(to.x, to.y, 2.2), opacity: 0 }], { duration: 1150, delay: i * 170, easing: "ease-in-out", fill: "both" }).onfinish = () => { o.remove(); if (G.T) G.T.cheer(); SFX.orb(G.energy / G.target); };
     }
   });
 }
@@ -854,23 +954,25 @@ $("bStart").onclick = async () => {
   try { await load3D(); } catch (e) {}
   if (!joined().length) return;
   G.phase = "starting"; $("lobby").hidden = true;
-  if (!G.demo) { if (G.T) G.T.announce("準備好了嗎？<b>三、二、一……</b>", 4.4); await signal(); try { await fetchStats(); } catch (e) {} }
+  if (!G.demo) { SFX.unlock(); SFX.startMusic(); if (G.T) G.T.announce("歡迎收看 101 跨年轉播！準備好了嗎？<b>三、二、一……</b>", 4.4); await signal(); try { await fetchStats(); } catch (e) {} }
   const seats = joined(); G.known = new Set(seats);
   G.base = {}; seats.forEach(s => G.base[s] = { ...G.stats[s] });
   G.target = targetFor(seats.length);
   G.energy = 0; G.seen = {}; drawCrowd(); G.miles = new Set(); G.phase = "play"; G.endAt = Date.now() + G.cfg.min * 60000;
   $("hud").hidden = false; $("clock").hidden = false; $("dock").innerHTML = "";
   drawHud(); clearInterval(G.timer); G.timer = setInterval(clock, 250); clock();
+  SFX.unlock(); SFX.startMusic(); SFX.level(.05);
   if (G.T) G.T.announce("全班一起答對 <b>" + G.target + " 題</b>，101 就會放煙火！開始！", 4);
 };
 function clock() {
   const left = Math.max(0, Math.ceil((G.endAt - Date.now()) / 1000));
   $("clock").textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
   $("clock").classList.toggle("hot", left <= 20);
+  if (left !== G.lastLeft && G.phase === "play") { G.lastLeft = left; if (left <= 10 && left > 0) SFX.tick(); if (left === 30) { if (G.T) G.T.announce("最後 <b>30 秒</b>！大家加油！", 3); } }
   if (left <= 0 && G.phase === "play") {
     clearInterval(G.timer); G.phase = "timeup";
     $("tuText").textContent = "全班已經點亮 " + floors() + " 樓，還差 " + (G.target - G.energy) + " 題就到頂了。";
-    $("timeup").hidden = false;
+    $("timeup").hidden = false; SFX.timeup();
   }
 }
 $("bMore").onclick = () => { $("timeup").hidden = true; G.phase = "play"; G.endAt = Date.now() + 60000; G.timer = setInterval(clock, 250); clock(); };
@@ -887,6 +989,7 @@ function finish(full) {
   setTimeout(() => { if (!G.demo) fetchStats().catch(() => {}); }, 2500);                // 收最後幾筆
 }
 function showResults() {
+  SFX.win(); SFX.say("來看看今天的小英雄！");
   const st = joined().map(since), used = new Set();
   const AW = [
     ["點燈小高手", "幫 101 點亮最多層樓", x => x.right >= 1, (a, b) => b.right - a.right, x => "送出 " + x.right + " 格能量"],
@@ -1136,6 +1239,7 @@ function start3D() {
   }
   const bursts = Array.from({ length: 12 }, () => glow(0xffffff, 60, 0, -999, 0, 0)); let burstI = 0;
   function shell(x, y, z, hue, power) {                                  // 天空中炸開的大煙火
+    SFX.boom(power);
     const n = 190, c1 = new THREE.Color().setHSL(hue, 1, .6), c2 = new THREE.Color().setHSL((hue + rnd(.05, .5)) % 1, 1, .62);
     const two = Math.random() < .45;
     for (let i = 0; i < n; i++) {
@@ -1242,7 +1346,7 @@ function start3D() {
   part(new THREE.CylinderGeometry(.045, .045, .32, 12), dark, 0, .66, .06, 0, 0, 0, armR);   // 麥克風
   part(ball, silver, 0, .86, .06, .12, .12, .12, armR);
   const H = { active: false, t: 0, dur: 4.2 };
-  function announce(html, dur) { H.active = true; H.t = 0; H.dur = dur || 4.2; $("say").innerHTML = html; $("say").classList.add("show"); }
+  function announce(html, dur) { SFX.jingle(); SFX.say(html); H.active = true; H.t = 0; H.dur = dur || 4.2; $("say").innerHTML = html; $("say").classList.add("show"); }
   const backOut = x => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
   function updateHost(dt) {
     if (!H.active) return;
@@ -1266,7 +1370,7 @@ function start3D() {
 
 
   const S = { mode: "play", t: 0, finale: 0, orbit: .6, shellAcc: 0, lastCount: -1, zoom: 0, frac: 0, onFire: null };
-  function light(m) { m.lit = true; m.pop = 1; hop = 1.3; m.mat.emissiveMap = m.mat.userData.glow; }
+  function light(m) { SFX.lit(mods.indexOf(m)); m.lit = true; m.pop = 1; hop = 1.3; m.mat.emissiveMap = m.mat.userData.glow; }
   function setProgress(frac) {
     if (S.mode !== "play") return;
     S.frac = Math.max(0, Math.min(1, frac));
@@ -1291,8 +1395,8 @@ function start3D() {
     if (S.mode === "count") {
       S.finale += dt;
       const n = 3 - Math.floor(S.finale);
-      if (n !== S.lastCount && n >= 1) { S.lastCount = n; const c = $("count"); c.textContent = n; c.className = "count"; void c.offsetWidth; c.className = "count show"; }
-      if (S.finale >= 3) { S.mode = "fire"; S.finale = 0; S.shellAcc = 0; $("count").className = "count"; $("wish").classList.add("show"); flash.intensity = 6; flash.color.set(0xffffff); flash.position.set(0, 120, 60); if (S.onFire) S.onFire(); }
+      if (n !== S.lastCount && n >= 1) { S.lastCount = n; SFX.count(n); SFX.say(["", "一", "二", "三"][n] || String(n), { rate: 1.3 }); const c = $("count"); c.textContent = n; c.className = "count"; void c.offsetWidth; c.className = "count show"; }
+      if (S.finale >= 3) { SFX.count(0); SFX.cheer(); SFX.level(1); SFX.say("二零二七，新年快樂！"); S.mode = "fire"; S.finale = 0; S.shellAcc = 0; $("count").className = "count"; $("wish").classList.add("show"); flash.intensity = 6; flash.color.set(0xffffff); flash.position.set(0, 120, 60); if (S.onFire) S.onFire(); }
     } else if (S.mode === "fire") {
       S.finale += dt; party = 1;
       if (S.finale < 60) {
