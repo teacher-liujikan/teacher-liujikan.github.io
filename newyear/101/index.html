@@ -118,6 +118,19 @@ body.student #tv{display:none}
 @keyframes pillpop{30%{transform:scale(1.25)}}
 .bossbar{text-align:center;font-weight:900;font-size:clamp(17px,2.4vw,24px);color:#fff;background:linear-gradient(90deg,#5b2a86,#c2356a);border:3px solid #ffd84a;border-radius:16px;padding:6px 14px;animation:bossin .5s cubic-bezier(.3,1.6,.5,1)}
 .bossbar b{color:#ffd84a}
+.pad{position:fixed;inset:0;z-index:20;background:#8c1f2b;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6vh;padding:2vh 3vw;text-align:center}
+.pad h2{font-size:clamp(20px,3.6vw,40px);font-weight:900}.pad p{font-size:clamp(17px,2.6vw,28px);font-weight:900;color:#ffd84a;min-height:1.5em}
+.padbar{width:min(700px,80vw);height:12px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}.padbar i{display:block;height:100%;background:#ffd84a;transform-origin:left}
+@keyframes padbar{to{transform:scaleX(0)}}
+.padGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vh 1.6vw;width:min(900px,92vw)}
+.padGrid button{background:#fff6ee;border:5px solid #fff;border-radius:22px;padding:1vh;display:flex;flex-direction:column;align-items:center;color:#3a2226;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.padGrid button svg{width:auto;height:min(19vh,24vw)}.padGrid b{font-size:clamp(16px,2.4vw,26px);font-weight:900}
+.padGrid button.on{background:#ffd84a;border-color:#ff8a3d;transform:translateY(3px)}.padGrid button.no{background:#ffb3a8}
+.padGrid .show{grid-column:1/4;background:#fff6ee;border-radius:30px;border:8px solid #ffd84a;color:#3a2226;padding:1vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.padGrid .show svg{height:min(58vh,70vw);width:auto}.padGrid .show b{font-size:clamp(36px,9vh,90px);line-height:1.1}
+.padGrid .show.two{flex-direction:row;gap:4vw;background:none;border:0}.padGrid .show.two svg{height:min(36vh,36vw);background:#fff6ee;border-radius:30px;border:6px solid #ffd84a;animation:pulse .5s ease-in-out infinite alternate}
+.pad.hold{background:#ffd84a;color:#3a2226}.pad.hold p{color:#8c1f2b}.pad.hold .padbar{display:none}
+.pad.done{background:#1f8a70}
 .bossbar.again{background:linear-gradient(90deg,#1f8a70,#3d8bff);border-color:#fff}
 .tm{display:inline-block;color:#fff;font-weight:900;border-radius:99px;padding:0 12px;margin-left:6px;font-size:.9em}
 .lucky{position:fixed;left:0;right:0;top:34%;margin:0 auto;width:max-content;z-index:9;pointer-events:none;font-weight:900;font-size:clamp(30px,6vw,64px);color:#fff;background:radial-gradient(circle,#ffe46b,#ff9d3c);border:6px solid #fff;border-radius:99px;padding:12px 36px;box-shadow:0 0 60px #ffd84a;opacity:0}
@@ -206,6 +219,9 @@ body.teams .feed{top:186px}
 .ev.nian{background:#8c1f2b;border-color:#fff}
 .nianBox{position:fixed;left:60vw;top:30vh;width:clamp(120px,15vw,190px);z-index:3;pointer-events:none;opacity:0;transform:translateX(60vw);transition:left .8s,top .8s}
 .nianBox svg{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 0 rgba(60,20,40,.25));animation:nbob 1s ease-in-out infinite alternate}
+.nianBox.ouch svg{animation:nouch .35s}
+@keyframes nouch{25%{transform:translateX(-14px) rotate(-12deg) scale(.92)}60%{transform:translateX(12px) rotate(10deg)}}
+.throw{position:fixed;left:0;top:0;width:64px;height:64px;z-index:7;pointer-events:none}.throw svg{width:100%;height:100%;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
 .nianBox.in{opacity:1;transform:none;animation:nin .9s cubic-bezier(.3,1.4,.5,1)}
 .nianBox.away{opacity:0;transform:translate(50vw,-60vh) rotate(540deg) scale(.4);transition:transform 1.4s ease-in,opacity 1.4s ease-in}
 .nianBox.blow{opacity:1;animation:nblow 2.6s ease-in forwards}
@@ -391,6 +407,7 @@ button.main{box-shadow:0 5px 0 #c23a60;border-color:#f0587f}
     <div class="choices" id="qChoices"></div>
     <p class="fb" id="qFb">答對一題，就送一格能量去點亮 101！</p>
   </div>
+  <div class="pad" id="pad" hidden><h2 id="padT"></h2><div class="padbar"><i id="padBar"></i></div><div class="padGrid" id="padGrid"></div><p id="padMsg"></p></div>
   <div class="wrap" id="stEnd" hidden style="justify-content:center;align-items:center;text-align:center">
     <div style="width:min(240px,60vw)" id="endMe"></div>
     <p class="big" id="endT">時間到！抬頭看電視</p>
@@ -545,6 +562,7 @@ const SFX = (() => {
     sprint(on) { const was = rush; rush = !!on; if (rush && !was && ok(true)) { const t = ac.currentTime; [0, .14, .28].forEach(d => tone(880, t + d, .1, "square", .16)); tone(1320, t + .42, .5, "square", .16); } },
     alarm(nian) { if (!ok(true)) return; const t = ac.currentTime; if (nian) { tone(70, t, 1.1, "sawtooth", .5, fx, 45); tone(105, t + .1, 1, "sawtooth", .3, fx, 60); noise(t, 1, .3, "lowpass", 300); [0, .35, .7].forEach(d => tone(196, t + 1.1 + d, .22, "square", .16)); } else for (let i = 0; i < 3; i++) { tone(880, t + i * .36, .16, "square", .16); tone(660, t + i * .36 + .18, .16, "square", .16); } },
     evWin(nian) { if (!ok(true)) return; const t = ac.currentTime; seq([72, 76, 79, 84, 88, 84, 88, 96], .09, .34, "square", .13); if (nian) for (let i = 0; i < 22; i++) { const d = .1 + i * .07 + Math.random() * .04; noise(t + d, .05, .7, "highpass", 2500 + Math.random() * 3000); tone(180, t + d, .05, "square", .25, fx, 60); } else noise(t + .3, 1.2, .16, "bandpass", 1600, fx, .5); },
+    hit() { if (!ok(true)) return; const t = ac.currentTime; if (t - lastBoom < .05) return; lastBoom = t; noise(t, .09, .8, "highpass", 2200 + Math.random() * 2500); tone(240, t, .12, "square", .28, fx, 70); tone(hz(88), t + .05, .12, "triangle", .14); },
     evLose() { if (!ok(true)) return; const t = ac.currentTime; seq([67, 63, 60, 55], .2, .4, "triangle", .26); noise(t, 1.2, .25, "bandpass", 500, fx, .8); },
     jingle() { if (ok(true)) seq([79, 84, 88, 91, 96], .08, .26, "square", .11); },
     tick() { if (ok(true)) tone(1100, ac.currentTime, .06, "square", .12); },
@@ -820,9 +838,9 @@ async function push() {
   if (!ST.dirty || ST.over || ST.busy) return;
   ST.dirty = false; ST.busy = true;
   try {
-    const plain = new TextEncoder().encode(JSON.stringify([2, ST.right, ST.tries, ST.ms, ST.wrong, ST.look.h, ST.look.g, ST.look.c, ST.bonus, ST.best, ST.boss, ST.lucky]));
-    await api("/api/class/" + ST.code + "/entry", { seat: ST.seat, data: b64(await crypto.subtle.encrypt(RSA, ST.pub, plain)) });
-    ST.closedAt = 0;
+    const plain = new TextEncoder().encode(JSON.stringify([2, ST.right, ST.tries, ST.ms, ST.wrong, ST.look.h, ST.look.g, ST.look.c, ST.bonus, ST.best, ST.boss, ST.lucky, ST.nian || 0]));
+    const res = await api("/api/class/" + ST.code + "/entry", { seat: ST.seat, data: b64(await crypto.subtle.encrypt(RSA, ST.pub, plain)) });
+    ST.closedAt = 0; if (ST.playing && res && res.note != null) padNote(res.note);
   } catch (e) {
     /* 老師讓晚到的同學進來時，班級會關幾秒再開；關超過 8 秒才是真的結束 */
     if (e.message === "not_found") stuOver();
@@ -850,7 +868,7 @@ $("lookGo").onclick = async () => {
     $("qWho").innerHTML = "<b>" + ST.seat + "</b> 號" + (ST.cfg.mode === 2 ? teamTag(ST.seat) : "");
     stShow("stQuiz"); nextQ();
     setInterval(push, 1500);
-    setInterval(() => { if (!ST.over) { ST.dirty = true; } }, 5000);          // 沒在答題時也定期確認挑戰結束了沒
+    setInterval(() => { if (!ST.over) { ST.dirty = true; } }, ST.cfg.mode === 1 ? 2500 : 5000);          // 沒在答題時也定期確認挑戰結束了沒
   }, 1500);
 };
 function nextQ() {
@@ -884,8 +902,52 @@ function nextQ() {
   const box = $("qChoices"); box.innerHTML = "";
   q.options.forEach(ch => { const b = document.createElement("button"); b.textContent = ch; b.onclick = () => answer(ch, b); box.appendChild(b); });
 }
+/* ===== 打年獸的道具：年獸怕紅色、火光和很大的聲音 ===== */
+const IT_S = ' stroke="#3a2226" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+const ITEMS = [
+  ["鞭炮", '<path d="M100 22q18-14 30 4" fill="none"' + IT_S + '/><path d="M132 20l10-12M138 30l14-2M126 12l2-12" fill="none" stroke="#ff9d3c" stroke-width="6" stroke-linecap="round"/><g' + IT_S + '><rect x="44" y="40" width="34" height="74" rx="8" fill="#e8483a" transform="rotate(-18 61 77)"/><rect x="84" y="34" width="34" height="74" rx="8" fill="#e8483a"/><rect x="124" y="46" width="34" height="74" rx="8" fill="#e8483a" transform="rotate(18 141 83)"/><rect x="62" y="104" width="34" height="74" rx="8" fill="#e8483a" transform="rotate(-8 79 141)"/><rect x="106" y="106" width="34" height="74" rx="8" fill="#e8483a" transform="rotate(10 123 143)"/></g><path d="M84 52h34M84 90h34" stroke="#ffd84a" stroke-width="7"/>'],
+  ["紅燈籠", '<path d="M100 8v22M100 150v40M88 190h24" fill="none"' + IT_S + '/><g' + IT_S + '><ellipse cx="100" cy="92" rx="66" ry="56" fill="#e8483a"/><rect x="70" y="28" width="60" height="16" rx="5" fill="#ffd84a"/><rect x="70" y="140" width="60" height="16" rx="5" fill="#ffd84a"/></g><path d="M100 44v96M72 50q-22 42 0 86M128 50q22 42 0 86" fill="none" stroke="#b5271e" stroke-width="5"/>'],
+  ["大鼓", '<g' + IT_S + '><path d="M30 76v66q0 30 70 30t70-30V76z" fill="#e8483a"/><ellipse cx="100" cy="76" rx="70" ry="30" fill="#fff3d6"/><path d="M40 20l44 42M160 20l-44 42" fill="none" stroke-width="9"/><circle cx="38" cy="18" r="12" fill="#ffd84a"/><circle cx="162" cy="18" r="12" fill="#ffd84a"/></g><path d="M50 112v40M84 118v44M116 118v44M150 112v40" stroke="#ffd84a" stroke-width="6" stroke-linecap="round"/>'],
+  ["春聯", '<g' + IT_S + '><rect x="40" y="40" width="120" height="120" rx="6" fill="#e8483a" transform="rotate(45 100 100)"/></g><rect x="52" y="52" width="96" height="96" fill="none" stroke="#ffd84a" stroke-width="4" transform="rotate(45 100 100)"/><text x="100" y="128" text-anchor="middle" font-size="78" font-weight="900" fill="#ffd84a" font-family="Noto Sans TC,sans-serif">春</text>'],
+  ["火把", '<g' + IT_S + '><path d="M86 108h28l-6 84h-16z" fill="#a06a3c"/><rect x="76" y="96" width="48" height="18" rx="6" fill="#6b5142"/><path d="M100 6q44 40 26 78q-8 16-26 16t-26-16q-14-30 12-48q0 20 10 22q-6-26 4-52z" fill="#ff8a3d"/></g><path d="M100 52q16 20 8 36q-8 8-16 0q-6-12 8-36z" fill="#ffd84a"/>'],
+  ["鑼", '<path d="M56 30l-8-22M144 30l8-22M48 8h104" fill="none"' + IT_S + '/><g' + IT_S + '><circle cx="100" cy="100" r="72" fill="#ffc23a"/><circle cx="100" cy="100" r="46" fill="#ffd84a"/><circle cx="100" cy="100" r="14" fill="#ffc23a"/><path d="M150 150l34 34" stroke-width="10" fill="none"/><circle cx="186" cy="186" r="12" fill="#e8483a"/></g>'],
+];
+const itemSvg = i => '<svg viewBox="0 0 200 200" role="img" aria-label="' + ITEMS[i][0] + '">' + ITEMS[i][1] + "</svg>";
+const readNote = n => { const p = String(n || "").split("|"); return p[0] === "N" && p.length >= 7 ? { id: +p[1], a: +p[2], b: +p[3], ia: +p[4], ib: +p[5], dur: +p[6] } : null; };
 const TEAMS = [["紅隊", "#f0587f"], ["藍隊", "#3d8bff"]], teamOf = seat => seat % 2 ? 0 : 1;
 const teamTag = seat => { const t = TEAMS[teamOf(seat)]; return ' <span class="tm" style="background:' + t[1] + '">' + t[0] + "</span>"; };
+/* 年獸來襲：兩位同學的平板出現道具，到台前舉高；其他人在自己的平板選出一樣的兩個道具，丟向年獸 */
+function padNote(note) {
+  const ev = readNote(note), pad = $("pad");
+  if (!ev) { if (!pad.hidden) { pad.hidden = true; ST.t0 = performance.now(); } ST.ev = null; return; }
+  if (ST.ev && ST.ev.id === ev.id) return;
+  ST.ev = ev; ST.pick = []; pad.hidden = false; SFX.bossIn();
+  const mine = ev.a === ST.seat ? ev.ia : ev.b === ST.seat ? ev.ib : -1;
+  $("padBar").style.animation = "none"; void $("padBar").offsetWidth; $("padBar").style.animation = "padbar " + Math.max(5, ev.dur - 3) + "s linear forwards";
+  if (mine >= 0) {
+    pad.className = "pad hold"; $("padT").textContent = "年獸來了！快到教室前面，把平板舉高給全班看！"; $("padMsg").textContent = "年獸最怕「" + ITEMS[mine][0] + "」！";
+    $("padGrid").innerHTML = '<div class="show">' + itemSvg(mine) + "<b>" + ITEMS[mine][0] + "</b></div>";
+    padHit(true);
+  } else {
+    pad.className = "pad"; $("padT").textContent = "年獸來了！看台前兩位同學舉的道具，選出一樣的兩個！"; $("padMsg").textContent = "選兩個道具，丟向年獸！";
+    $("padGrid").innerHTML = ITEMS.map((it, i) => '<button data-i="' + i + '">' + itemSvg(i) + "<b>" + it[0] + "</b></button>").join("");
+    [...$("padGrid").children].forEach(b => b.onclick = () => padPick(b));
+  }
+}
+function padPick(b) {
+  const ev = ST.ev; if (!ev || ST.padLock || ST.nian === ev.id) return; const i = +b.dataset.i, k = ST.pick.indexOf(i); SFX.tap();
+  if (k >= 0) { ST.pick.splice(k, 1); b.classList.remove("on"); return; }
+  ST.pick.push(i); b.classList.add("on"); if (ST.pick.length < 2) return;
+  if (ST.pick.includes(ev.ia) && ST.pick.includes(ev.ib)) { padHit(false); return; }
+  SFX.wrong(); ST.padLock = true; $("padMsg").textContent = "年獸不怕這兩個！再看一次台前的同學。"; [...$("padGrid").children].forEach(x => { if (x.classList.contains("on")) x.classList.add("no"); });
+  setTimeout(() => { ST.padLock = false; ST.pick = []; [...$("padGrid").children].forEach(x => x.classList.remove("on", "no")); if (ST.ev) $("padMsg").textContent = "選兩個道具，丟向年獸！"; }, 1300);
+}
+function padHit(holder) {
+  const ev = ST.ev; ST.nian = ev.id; ST.bonus += 2; ST.dirty = true; push(); $("qRight").textContent = ST.right + ST.bonus;
+  if (holder) return;
+  SFX.bossWin(); $("pad").className = "pad done"; $("padT").textContent = "丟出去了！抬頭看電視，年獸被打中了嗎？"; $("padMsg").textContent = "打中年獸！多送 2 格能量 ⚡";
+  $("padGrid").innerHTML = '<div class="show two">' + itemSvg(ev.ia) + itemSvg(ev.ib) + "</div>";
+}
 function redoPush(q) { if (!q.again && ST.redo.length < 3) ST.redo.push({ q, at: ST.n + 3 }); }
 function drawCombo() { const c = $("qCombo"); c.hidden = ST.streak < 2; c.textContent = "🔥 連續答對 " + ST.streak + " 題"; c.classList.toggle("on", ST.streak >= 3); }
 function pickBad(u) {
@@ -922,9 +984,9 @@ function answer(ch, btn) {
   }
 }
 function stuOver() {
-  if (ST.over) return; ST.over = true;
+  if (ST.over) return; ST.over = true; $("pad").hidden = true;
   stShow("stEnd"); $("endMe").innerHTML = avatar(ST.seat, ST.look, true);
-  $("endT").textContent = ST.playing ? "時間到！抬頭看電視" : "這一場已經結束了"; $("endP").textContent = !ST.playing ? "等老師開下一場喔。" : "你送出了 " + ST.right + " 格能量，謝謝你幫忙點亮 101！";
+  $("endT").textContent = ST.playing ? "時間到！抬頭看電視" : "這一場已經結束了"; $("endP").textContent = !ST.playing ? "等老師開下一場喔。" : "你送出了 " + (ST.right + ST.bonus) + " 格能量，謝謝你幫忙點亮 101！";
 }
 window.__peek = () => ST.q && ST.q.answer;
 window.__peekBad = () => ST.q && ST.q.fix && !ST.q.found ? ST.q.bad : null;
@@ -1012,6 +1074,7 @@ $("bDemo").onclick = () => {
 };
 function joinUrl() { return location.origin + location.pathname + "#join-" + G.code; }
 function enterLobby() {
+  G.noteOK = false; if (!G.demo && G.cfg && G.cfg.mode === 1) setNote("").then(() => G.noteOK = true).catch(() => {});   // 後台有沒有「廣播給平板」的功能？沒有的話，年獸改用「全班答對幾題」的打法
   G.phase = "lobby"; G.stats = {}; G.base = {}; G.energy = 0; G.miles = new Set(); SFX.level(0); SFX.startMusic(); $("bSound").hidden = false; drawSound();
   $("setup").hidden = true; $("lobby").hidden = false; $("lMsg").textContent = "";
   $("lCode").textContent = G.code; $("qr").innerHTML = "";
@@ -1028,13 +1091,14 @@ async function fetchStats() {
     for (const b of G.bots) {
       if (now < b.joinAt) continue;
       if (playing) { const lam = b.speed * G.cfg.rate / 10 * 2.4 * (2 / 60) / .78, n = Math.floor(lam) + (Math.random() < lam % 1 ? 1 : 0); for (let i = 0; i < n; i++) { b.tries++; const hard = b.tries % 5 === 0; if (Math.random() < (hard ? b.acc * .7 : b.acc)) { b.right++; b.st = (b.st || 0) + 1; b.best = Math.max(b.best || 0, b.st); b.bonus = (b.bonus || 0) + (hard ? 2 : 0) + (b.st >= 3 ? 1 : 0); if (hard) b.boss = (b.boss || 0) + 1; else if (Math.random() < .07) { b.lucky = (b.lucky || 0) + 1; b.bonus += 4; } b.ms += rnd(3500, 11000) / b.speed; } else { b.wrong++; b.st = 0; } } }
-      G.stats[b.seat] = { right: b.right, tries: b.tries, ms: b.ms, wrong: b.wrong, look: b.look, bonus: b.bonus || 0, best: b.best || 0, boss: b.boss || 0, lucky: b.lucky || 0 };
+      G.stats[b.seat] = { right: b.right, tries: b.tries, ms: b.ms, wrong: b.wrong, look: b.look, bonus: b.bonus || 0, best: b.best || 0, boss: b.boss || 0, lucky: b.lucky || 0, nian: b.nian || 0 };
+      if (playing && G.ev && G.ev.pad && b.nian !== G.ev.id && (G.ev.holders.includes(b.seat) || Math.random() < .22)) { b.nian = G.ev.id; b.bonus = (b.bonus || 0) + 2; }
     }
     return;
   }
   const d = await teacher("list"), out = {};
   for (const [seat, data] of Object.entries(d.entries)) {
-    try { const a = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt(RSA, G.privKey, unb64(data)))); if (a[0] === 2) out[seat] = { right: a[1], tries: a[2], ms: a[3], wrong: a[4], look: { h: a[5], g: a[6], c: a[7] }, bonus: a[8] || 0, best: a[9] || 0, boss: a[10] || 0, lucky: a[11] || 0 }; } catch (e) {}
+    try { const a = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt(RSA, G.privKey, unb64(data)))); if (a[0] === 2) out[seat] = { right: a[1], tries: a[2], ms: a[3], wrong: a[4], look: { h: a[5], g: a[6], c: a[7] }, bonus: a[8] || 0, best: a[9] || 0, boss: a[10] || 0, lucky: a[11] || 0, nian: a[12] || 0 }; } catch (e) {}
   }
   G.stats = out;
 }
@@ -1101,8 +1165,34 @@ const targetFor = n => Math.max(12, Math.round(n * G.cfg.min * G.cfg.rate / 10 *
 /* ===== 突發事件：標準玩法是「全班限時任務」，年獸玩法是「年獸來襲」 ===== */
 const NIAN = '<svg viewBox="0 0 200 200"><g stroke="#3a2226" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M150 150q34 4 30-28q-3-18-20-12" fill="none" stroke-width="12" stroke="#3a2226"/><path d="M150 150q34 4 30-28q-3-18-20-12" fill="none" stroke-width="6" stroke="#35b89b"/>' + [[38, 62], [30, 96], [42, 130], [70, 34], [104, 24], [138, 36], [164, 64], [172, 98], [160, 130]].map(([x, y], i) => '<circle cx="' + x + '" cy="' + y + '" r="24" fill="' + (i % 2 ? "#35b89b" : "#2aa58a") + '"/>').join("") + '<ellipse cx="100" cy="150" rx="52" ry="36" fill="#f2603c"/><ellipse cx="100" cy="160" rx="30" ry="20" fill="#ffe9c9"/><ellipse cx="68" cy="184" rx="16" ry="10" fill="#f2603c"/><ellipse cx="132" cy="184" rx="16" ry="10" fill="#f2603c"/><circle cx="100" cy="92" r="60" fill="#f2603c"/><path d="M92 36l8-26l8 26z" fill="#ffd84a"/><circle cx="76" cy="84" r="17" fill="#fff"/><circle cx="124" cy="84" r="17" fill="#fff"/><circle cx="80" cy="88" r="8" fill="#3a2226" stroke="none"/><circle cx="120" cy="88" r="8" fill="#3a2226" stroke="none"/><path d="M56 62l26 10M144 62l-26 10" fill="none" stroke-width="7"/><path d="M66 112q34 34 68 0q-34 12-68 0z" fill="#8c1f2b"/><path d="M78 116l6 14l7-12zM122 116l-6 14l-7-12z" fill="#fff" stroke-width="3"/><ellipse cx="100" cy="104" rx="9" ry="6" fill="#ffd84a"/></g><circle cx="52" cy="104" r="9" fill="#ff9a9a" opacity=".8"/><circle cx="148" cy="104" r="9" fill="#ff9a9a" opacity=".8"/></svg>';
 const rightSum = seats => seats.reduce((n, s) => n + since(s).right, 0);
+const setNote = note => G.demo ? Promise.resolve() : teacher("note", { note });
+function startPad(seats) {
+  const dur = 45, pool = shuffle(seats.filter(s => !(G.held || []).includes(s))), holders = (pool.length >= 2 ? pool : shuffle(seats.slice())).slice(0, 2), its = shuffle([0, 1, 2, 3, 4, 5]).slice(0, 2);
+  G.held = (G.held || []).concat(holders);
+  const id = 1 + Math.floor(Math.random() * 90000), need = Math.max(2, Math.ceil(seats.length * .7));
+  G.ev = { nian: true, pad: true, id, holders, its, dur, endAt: Date.now() + dur * 1000, need, got: 0, hit: new Set(), reward: Math.max(3, Math.round(G.target * 5 / 101)) }; G.evDone++;
+  setNote(["N", id, holders[0], holders[1], its[0], its[1], dur].join("|")).catch(() => {});
+  $("ev").className = "ev nian"; $("ev").hidden = false; SFX.alarm(true);
+  const n = $("nian"); n.innerHTML = NIAN; n.className = "nianBox in"; placeNian();
+  if (G.T) G.T.announce("年獸來了！<b>" + holders[0] + " 號</b>和 <b>" + holders[1] + " 號</b>，快把平板拿到台前舉高！其他人看他們的道具，在平板選出來丟年獸！", 7);
+  drawEvent();
+}
+function padTick(seats) {
+  const e = G.ev, n = $("nian");
+  seats.forEach((s, k) => {
+    if (e.hit.has(s) || G.stats[s].nian !== e.id) return; e.hit.add(s);
+    const el = $("crowd").querySelector('[data-seat="' + s + '"]'), r = el ? el.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight, width: 0 }, t = n.getBoundingClientRect();
+    e.its.forEach((it, j) => {
+      const o = document.createElement("div"); o.className = "throw"; o.innerHTML = itemSvg(it); document.body.appendChild(o);
+      const x0 = r.left + r.width / 2, y0 = r.top, x1 = t.left + t.width * (.35 + .3 * j), y1 = t.top + t.height * .45, T = (x, y, k2, rot) => "translate(" + x + "px," + y + "px) translate(-50%,-50%) scale(" + k2 + ") rotate(" + rot + "deg)";
+      o.animate([{ transform: T(x0, y0, .4, 0), opacity: 0 }, { transform: T(x0, y0 - 40, 1, 90), opacity: 1, offset: .15 }, { transform: T((x0 + x1) / 2, Math.min(y0, y1) - 120, 1.1, 360), opacity: 1, offset: .6 }, { transform: T(x1, y1, .8, 700), opacity: 1 }], { duration: 900, delay: k % 6 * 90 + j * 140, easing: "ease-in", fill: "both" }).onfinish = () => { o.remove(); SFX.hit(); n.classList.remove("ouch"); void n.offsetWidth; n.classList.add("ouch"); };
+    });
+  });
+  e.got = e.hit.size;
+}
 function startEvent() {
   const seats = joined(), nian = G.mode === 1, dur = nian ? 35 : 40;
+  if (nian && (G.demo || G.noteOK) && seats.length >= 4) return startPad(seats);
   const need = Math.max(3, Math.ceil(seats.length * dur / 60 * G.cfg.rate / 10 * .9)), reward = Math.max(3, Math.round(G.target * 5 / 101));
   G.ev = { nian, dur, endAt: Date.now() + dur * 1000, need, base: rightSum(seats), got: 0, reward }; G.evDone++;
   $("ev").className = "ev" + (nian ? " nian" : ""); $("ev").hidden = false; SFX.alarm(nian);
@@ -1113,12 +1203,13 @@ function startEvent() {
 function placeNian() { const p = G.T ? G.T.screenAt(Math.min(1, G.energy / G.target)) : { x: innerWidth / 2, y: innerHeight * .4 }, n = $("nian"); n.style.left = Math.min(innerWidth - 190, p.x + 70) + "px"; n.style.top = Math.max(70, p.y - 80) + "px"; }
 function drawEvent() {
   const e = G.ev; if (!e) return; const left = Math.max(0, Math.ceil((e.endAt - Date.now()) / 1000)), more = Math.max(0, e.need - e.got);
-  $("evT").innerHTML = (e.nian ? "👹 趕走年獸！" : "⏰ 限時任務！") + "全班再答對 <b>" + more + "</b> 題";
+  $("evT").innerHTML = e.pad ? "👹 打年獸！還要 <b>" + more + "</b> 個人丟中" : (e.nian ? "👹 趕走年獸！" : "⏰ 限時任務！") + "全班再答對 <b>" + more + "</b> 題";
   $("evS").textContent = "剩 " + left + " 秒"; $("evBar").style.width = Math.min(100, e.got / e.need * 100) + "%";
   if (e.nian) placeNian();
 }
 function endEvent(win, quiet) {
   const e = G.ev; if (!e) return; G.ev = null; $("ev").hidden = true; const n = $("nian");
+  if (e.pad) setNote("").catch(() => setTimeout(() => setNote("").catch(() => {}), 1500));
   if (quiet) { n.className = "nianBox"; return; }
   if (win) {
     const gift = e.nian ? Math.max(2, Math.round(e.reward / 2)) : e.reward; G.extra += gift; SFX.evWin(e.nian);
@@ -1127,11 +1218,11 @@ function endEvent(win, quiet) {
   } else {
     SFX.evLose();
     if (e.nian) { G.extra -= e.reward; n.className = "nianBox blow"; setTimeout(() => { if (!G.ev) n.className = "nianBox"; }, 2600); }
-    if (G.T) G.T.announce(e.nian ? "哎呀！年獸吹熄了 <b>5 層樓</b>！大家快把燈點回來！" : "差一點點！只差 <b>" + Math.max(1, e.need - e.got) + " 題</b>，下次再挑戰！", 4.2);
+    if (G.T) G.T.announce(e.pad ? "哎呀！丟中的人不夠多，年獸吹熄了 <b>5 層樓</b>！快把燈點回來！" : e.nian ? "哎呀！年獸吹熄了 <b>5 層樓</b>！大家快把燈點回來！" : "差一點點！只差 <b>" + Math.max(1, e.need - e.got) + " 題</b>，下次再挑戰！", 4.2);
   }
   G.energy = Math.max(0, G.raw + G.extra); drawHud();
 }
-function eventTick(seats) { const e = G.ev; if (!e) return; e.got = rightSum(seats) - e.base; if (e.got >= e.need) endEvent(true); else drawEvent(); }
+function eventTick(seats) { const e = G.ev; if (!e) return; if (e.pad) padTick(seats); else e.got = rightSum(seats) - e.base; if (e.got >= e.need) endEvent(true); else drawEvent(); }
 function eventClock(left) {
   if (G.phase !== "play") return;
   if (G.ev) { if (Date.now() >= G.ev.endAt) endEvent(false); else drawEvent(); return; }
@@ -1176,7 +1267,8 @@ $("bStart").onclick = async () => {
   const seats = joined(); G.known = new Set(seats);
   G.base = {}; seats.forEach(s => G.base[s] = { ...G.stats[s] });
   G.target = targetFor(seats.length);
-  G.mode = G.cfg.mode || 0; G.ev = null; G.evDone = 0; G.keep = {}; G.prevE = {}; G.topSeat = 0; G.lead = null; G.startAt = Date.now(); $("ev").hidden = true; $("nian").className = "nianBox"; $("teams").hidden = G.mode !== 2; document.body.classList.toggle("teams", G.mode === 2);
+  G.mode = G.cfg.mode || 0; G.held = []; if (!G.demo && G.mode === 1 && !G.noteOK) setNote("").then(() => G.noteOK = true).catch(() => {});
+  G.ev = null; G.evDone = 0; G.keep = {}; G.prevE = {}; G.topSeat = 0; G.lead = null; G.startAt = Date.now(); $("ev").hidden = true; $("nian").className = "nianBox"; $("teams").hidden = G.mode !== 2; document.body.classList.toggle("teams", G.mode === 2);
   G.energy = 0; G.raw = 0; G.extra = 0; G.sprint = false; G.fseen = {}; $("feed").innerHTML = ""; document.body.classList.remove("sprint"); G.seen = {}; drawCrowd(); G.miles = new Set(); G.phase = "play"; G.endAt = Date.now() + G.cfg.min * 60000;
   $("hud").hidden = false; $("clock").hidden = false; $("dock").innerHTML = "";
   drawHud(); clearInterval(G.timer); G.timer = setInterval(clock, 250); clock();
