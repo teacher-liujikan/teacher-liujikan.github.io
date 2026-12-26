@@ -118,6 +118,11 @@ body.student #tv{display:none}
 @keyframes pillpop{30%{transform:scale(1.25)}}
 .bossbar{text-align:center;font-weight:900;font-size:clamp(17px,2.4vw,24px);color:#fff;background:linear-gradient(90deg,#5b2a86,#c2356a);border:3px solid #ffd84a;border-radius:16px;padding:6px 14px;animation:bossin .5s cubic-bezier(.3,1.6,.5,1)}
 .bossbar b{color:#ffd84a}
+.bossbar.again{background:linear-gradient(90deg,#1f8a70,#3d8bff);border-color:#fff}
+.tm{display:inline-block;color:#fff;font-weight:900;border-radius:99px;padding:0 12px;margin-left:6px;font-size:.9em}
+.lucky{position:fixed;left:0;right:0;top:34%;margin:0 auto;width:max-content;z-index:9;pointer-events:none;font-weight:900;font-size:clamp(30px,6vw,64px);color:#fff;background:radial-gradient(circle,#ffe46b,#ff9d3c);border:6px solid #fff;border-radius:99px;padding:12px 36px;box-shadow:0 0 60px #ffd84a;opacity:0}
+.lucky.go{animation:luckygo 1.3s ease-out}
+@keyframes luckygo{0%{opacity:0;transform:scale(.3) rotate(-8deg)}18%{opacity:1;transform:scale(1.1)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-60px) scale(1)}}
 @keyframes bossin{from{transform:scale(.4) rotate(-4deg);opacity:0}}
 #stQuiz.boss .stem{background:#2a1740;border-color:#ffd84a;color:#fff;box-shadow:0 0 0 4px rgba(255,216,74,.35),0 6px 0 rgba(60,20,90,.5)}
 #stQuiz.boss .stem p,#stQuiz.boss .stem p.big{color:#ffe9a6}
@@ -189,6 +194,24 @@ body.student #tv{display:none}
 .fi{background:#fff;color:#3a2a55;font-weight:900;font-size:clamp(15px,1.7vw,22px);padding:7px 14px;border-radius:99px;border:3px solid #ffb27a;box-shadow:0 5px 0 rgba(120,80,150,.2);animation:fin .45s cubic-bezier(.3,1.5,.5,1);transition:opacity .5s,transform .5s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:flex-start;max-width:100%}
 .fi.boss{border-color:#ffd84a;background:#3a1d5c;color:#fff}.fi b{color:#f0587f}.fi.boss b{color:#ffd84a}.fi i{font-style:normal;color:#ffd84a;margin-left:6px}
 .fi.out{opacity:0;transform:translateX(-30px)}
+.fi.lucky{border-color:#ffd84a;background:#fff8d6}
+.teams{position:fixed;left:16px;top:128px;z-index:5;width:min(30vw,350px);display:flex;align-items:center;gap:8px;background:#fff;border:4px solid #fff;border-radius:99px;padding:5px 12px;font-weight:900;font-size:clamp(14px,1.5vw,19px);box-shadow:0 6px 0 rgba(120,80,150,.22);white-space:nowrap}
+.teams .r{color:#f0587f}.teams .b{color:#3d8bff}.teams b{font-size:1.25em;font-variant-numeric:tabular-nums}
+.tbar{flex:1;height:14px;border-radius:99px;background:#3d8bff;overflow:hidden}.tbar i{display:block;height:100%;background:#f0587f;transition:width .6s;border-right:3px solid #fff}
+body.teams .feed{top:186px}
+.crowd svg.t0,.crowd svg.t1{border-radius:10px 10px 0 0}.crowd svg.t0{background:linear-gradient(to top,#f0587f 0 12%,rgba(240,88,127,.28) 12% 100%)}.crowd svg.t1{background:linear-gradient(to top,#3d8bff 0 12%,rgba(61,139,255,.28) 12% 100%)}
+.ev{position:fixed;left:0;right:0;top:12px;margin:0 auto;width:min(46vw,620px);z-index:5;display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;background:#27336b;color:#fff;border:4px solid #ffd84a;border-radius:22px;padding:8px 18px;font-weight:900;font-size:clamp(17px,2.1vw,28px);box-shadow:0 6px 0 rgba(30,36,82,.4);animation:bossin .5s cubic-bezier(.3,1.6,.5,1)}
+.ev b{color:#ffd84a;font-size:1.25em}.ev .bar{grid-column:1/3;grid-row:2;height:14px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}.ev .bar i{display:block;height:100%;width:0;background:#ffd84a;transition:width .5s}
+.ev #evS{font-variant-numeric:tabular-nums;color:#ffd84a}
+.ev.nian{background:#8c1f2b;border-color:#fff}
+.nianBox{position:fixed;left:60vw;top:30vh;width:clamp(120px,15vw,190px);z-index:3;pointer-events:none;opacity:0;transform:translateX(60vw);transition:left .8s,top .8s}
+.nianBox svg{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 0 rgba(60,20,40,.25));animation:nbob 1s ease-in-out infinite alternate}
+.nianBox.in{opacity:1;transform:none;animation:nin .9s cubic-bezier(.3,1.4,.5,1)}
+.nianBox.away{opacity:0;transform:translate(50vw,-60vh) rotate(540deg) scale(.4);transition:transform 1.4s ease-in,opacity 1.4s ease-in}
+.nianBox.blow{opacity:1;animation:nblow 2.6s ease-in forwards}
+@keyframes nbob{to{transform:translateY(-10px) rotate(4deg)}}
+@keyframes nin{from{opacity:0;transform:translateX(60vw)}}
+@keyframes nblow{0%{transform:none}20%{transform:scale(1.5)}45%{transform:scale(1.25)}60%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:translateX(60vw)}}
 @keyframes fin{from{transform:translateX(-120%)}}
 .sprintTag{display:none;position:fixed;left:0;right:0;top:14px;margin:0 auto;width:max-content;z-index:5;font-weight:900;font-size:clamp(20px,2.6vw,34px);color:#fff;background:linear-gradient(90deg,#f0587f,#ff8a3d);border:4px solid #fff;border-radius:99px;padding:6px 24px;box-shadow:0 6px 0 rgba(150,40,70,.35);animation:pulse .45s ease-in-out infinite alternate}
 body.sprint .sprintTag{display:block}
@@ -236,6 +259,9 @@ button.main{box-shadow:0 5px 0 #c23a60;border-color:#f0587f}
   <div class="count" id="count"></div>
   <div class="wish" id="wish">2027 新年快樂！</div>
   <div class="crowd" id="crowd"></div>
+  <div class="teams" id="teams" hidden><span class="r">紅隊 <b id="tmR">0</b></span><div class="tbar"><i id="tmBar"></i></div><span class="b"><b id="tmB">0</b> 藍隊</span></div>
+  <div class="ev" id="ev" hidden><span id="evT"></span><div class="bar"><i id="evBar"></i></div><span id="evS"></span></div>
+  <div class="nianBox" id="nian"></div>
   <div class="feed" id="feed"></div>
   <div class="sprintTag">⚡ 最後衝刺　能量加倍 ⚡</div>
   <div class="say" id="say"></div>
@@ -261,6 +287,7 @@ button.main{box-shadow:0 5px 0 #c23a60;border-color:#f0587f}
         <label>挑戰時間<select id="sMin"><option value="3">3 分鐘</option><option value="5" selected>5 分鐘</option><option value="8">8 分鐘</option><option value="10">10 分鐘</option></select></label>
         <label>難度<select id="sRate"><option value="10">輕鬆：每人每分鐘 1 題</option><option value="15" selected>標準：每人每分鐘 1.5 題</option><option value="20">挑戰：每人每分鐘 2 題</option></select></label>
         <label>班上最大座號<input class="txt" id="sSize" inputmode="numeric" maxlength="2" value="30"></label>
+        <label>玩法<select id="sMode"><option value="0">標準闖關（中途有全班限時任務）</option><option value="1">年獸來襲（要把年獸趕走）</option><option value="2">紅藍兩隊（單號紅隊、雙號藍隊）</option></select></label>
         <label>聲音<select id="sSnd"><option value="3">電視和平板都有聲音</option><option value="1">只有電視有聲音</option><option value="0">全部靜音</option></select></label>
         <label>主持人的聲音<select id="sVoice"><option value="0">咩咩羊語（配字幕）</option><option value="4">電腦唸字幕</option><option value="8">不出聲，只有字幕</option></select></label>
       </div>
@@ -312,6 +339,7 @@ button.main{box-shadow:0 5px 0 #c23a60;border-color:#f0587f}
     <div class="card">
       <h2 style="text-align:center" id="resTitle">101 樓全部點亮！</h2>
       <p style="text-align:center;color:var(--gold);font-weight:700;font-size:22px" id="resSum"></p>
+      <p style="text-align:center;font-weight:700" id="resKeep"></p>
       <div class="awards" id="awards"></div>
       <div class="rowb" style="justify-content:center">
         <button id="bBack">回去看煙火</button>
@@ -357,6 +385,7 @@ button.main{box-shadow:0 5px 0 #c23a60;border-color:#f0587f}
       <span class="pill combo" id="qCombo" hidden></span>
       <span class="pill">我送出的能量　<b id="qRight">0</b></span>
     </div>
+    <div class="lucky" id="lucky">🍀 幸運金球！＋5</div>
     <div class="bossbar" id="qBoss" hidden>👑 魔王題出現！答對一次送 <b>3 格</b>能量</div>
     <div class="stem"><div><p id="qAsk">哪一個字可以放進框框裡，變成一個語詞？</p><div class="word" id="qWord"></div></div></div>
     <div class="choices" id="qChoices"></div>
@@ -431,11 +460,11 @@ async function api(path, body) {
 const ERR = { not_found: "找不到這個班級代碼，可能打錯或已經過期。", closed: "挑戰已經結束了。", too_many: "今天開的班級太多了，請明天再試。", locked: "請等 10 分鐘再試。", wrong_password: "這個分頁的登入資料失效了，請重新開班。" };
 const errText = e => ERR[e && e.message] || "連線失敗，請檢查網路後再試一次。";
 /* 遊戲設定藏在班級的公開欄位裡，學生的平板才知道要出哪一版、哪幾課的題目 */
-const packCfg = c => [1, EDS.indexOf(c.ed), c.gr, c.from, c.to, c.min, c.rate, c.snd == null ? 3 : c.snd];
+const packCfg = c => [1, EDS.indexOf(c.ed), c.gr, c.from, c.to, c.min, c.rate, c.snd == null ? 3 : c.snd, c.mode || 0];
 function readCfg(saltB64) {
   const b = unb64(saltB64);
   if (b.length < 23 || b[16] !== 1 || !EDS[b[17]]) return null;
-  return { ed: EDS[b[17]], gr: b[18], from: b[19], to: b[20], min: b[21], rate: b[22], snd: b.length > 23 ? b[23] : 3 };
+  return { ed: EDS[b[17]], gr: b[18], from: b[19], to: b[20], min: b[21], rate: b[22], snd: b.length > 23 ? b[23] : 3, mode: b.length > 24 ? b[24] : 0 };
 }
 
 /* ---------- 題庫：語詞填字 ---------- */
@@ -514,6 +543,9 @@ const SFX = (() => {
     lit(i) { if (!ok(true)) return; const b = 60 + [0, 2, 4, 5, 7, 9, 11, 12][i % 8]; seq([b, b + 4, b + 7, b + 12], .075, .34, "triangle", .26); noise(ac.currentTime + .22, .5, .1, "highpass", 6000); },
     feed(big) { if (!ok(true)) return; const t = ac.currentTime; if (big) { seq([84, 91, 96, 103], .06, .3, "triangle", .2); noise(t + .15, .4, .08, "highpass", 7000); } else seq([88, 93], .07, .18, "triangle", .16); },
     sprint(on) { const was = rush; rush = !!on; if (rush && !was && ok(true)) { const t = ac.currentTime; [0, .14, .28].forEach(d => tone(880, t + d, .1, "square", .16)); tone(1320, t + .42, .5, "square", .16); } },
+    alarm(nian) { if (!ok(true)) return; const t = ac.currentTime; if (nian) { tone(70, t, 1.1, "sawtooth", .5, fx, 45); tone(105, t + .1, 1, "sawtooth", .3, fx, 60); noise(t, 1, .3, "lowpass", 300); [0, .35, .7].forEach(d => tone(196, t + 1.1 + d, .22, "square", .16)); } else for (let i = 0; i < 3; i++) { tone(880, t + i * .36, .16, "square", .16); tone(660, t + i * .36 + .18, .16, "square", .16); } },
+    evWin(nian) { if (!ok(true)) return; const t = ac.currentTime; seq([72, 76, 79, 84, 88, 84, 88, 96], .09, .34, "square", .13); if (nian) for (let i = 0; i < 22; i++) { const d = .1 + i * .07 + Math.random() * .04; noise(t + d, .05, .7, "highpass", 2500 + Math.random() * 3000); tone(180, t + d, .05, "square", .25, fx, 60); } else noise(t + .3, 1.2, .16, "bandpass", 1600, fx, .5); },
+    evLose() { if (!ok(true)) return; const t = ac.currentTime; seq([67, 63, 60, 55], .2, .4, "triangle", .26); noise(t, 1.2, .25, "bandpass", 500, fx, .8); },
     jingle() { if (ok(true)) seq([79, 84, 88, 91, 96], .08, .26, "square", .11); },
     tick() { if (ok(true)) tone(1100, ac.currentTime, .06, "square", .12); },
     timeup() { if (ok(true)) seq([76, 72, 67], .16, .32, "triangle", .26); },
@@ -743,7 +775,7 @@ function makeBank(cfg) {
 /* ====================================================================== */
 /*  學生的平板                                                             */
 /* ====================================================================== */
-const ST = { code: "", size: 0, pub: null, cfg: null, bank: null, seat: 0, look: { h: 0, g: 0, c: 0 }, right: 0, tries: 0, ms: 0, wrong: 0, bonus: 0, streak: 0, best: 0, boss: 0, n: 0, dirty: false, over: false, q: null, t0: 0, lock: false };
+const ST = { code: "", size: 0, pub: null, cfg: null, bank: null, seat: 0, look: { h: 0, g: 0, c: 0 }, right: 0, tries: 0, ms: 0, wrong: 0, bonus: 0, streak: 0, best: 0, boss: 0, lucky: 0, redo: [], n: 0, dirty: false, over: false, q: null, t0: 0, lock: false };
 function stShow(id) { ["stJoin", "stSeat", "stLook", "stWait", "stQuiz", "stEnd"].forEach(x => $(x).hidden = x !== id); }
 async function studentStart(code) {
   document.body.className = "student";
@@ -788,7 +820,7 @@ async function push() {
   if (!ST.dirty || ST.over || ST.busy) return;
   ST.dirty = false; ST.busy = true;
   try {
-    const plain = new TextEncoder().encode(JSON.stringify([2, ST.right, ST.tries, ST.ms, ST.wrong, ST.look.h, ST.look.g, ST.look.c, ST.bonus, ST.best, ST.boss]));
+    const plain = new TextEncoder().encode(JSON.stringify([2, ST.right, ST.tries, ST.ms, ST.wrong, ST.look.h, ST.look.g, ST.look.c, ST.bonus, ST.best, ST.boss, ST.lucky]));
     await api("/api/class/" + ST.code + "/entry", { seat: ST.seat, data: b64(await crypto.subtle.encrypt(RSA, ST.pub, plain)) });
     ST.closedAt = 0;
   } catch (e) {
@@ -815,7 +847,7 @@ $("lookGo").onclick = async () => {
     if (!info.open) { if (!armedAt) { armedAt = Date.now(); $("waitT").textContent = "準備好了嗎？要開始囉！"; $("waitP").textContent = "三、二、一……"; } else if (Date.now() - armedAt > 20000) { clearInterval(wait); stuOver(); } return; }
     if (!armedAt) return;
     clearInterval(wait); ST.playing = true; SFX.go();
-    $("qWho").innerHTML = "<b>" + ST.seat + "</b> 號";
+    $("qWho").innerHTML = "<b>" + ST.seat + "</b> 號" + (ST.cfg.mode === 2 ? teamTag(ST.seat) : "");
     stShow("stQuiz"); nextQ();
     setInterval(push, 1500);
     setInterval(() => { if (!ST.over) { ST.dirty = true; } }, 5000);          // 沒在答題時也定期確認挑戰結束了沒
@@ -823,9 +855,12 @@ $("lookGo").onclick = async () => {
 };
 function nextQ() {
   ST.n++; const hard = ST.n % 5 === 0;                                       // 每五題來一題魔王題
-  const q = ST.q = ST.bank.next(hard); ST.lock = false; ST.t0 = performance.now();
+  const ri = hard ? -1 : ST.redo.findIndex(r => r.at <= ST.n); let q;
+  if (ri >= 0) { q = Object.assign({}, ST.redo.splice(ri, 1)[0].q, { again: true, found: false }); q.options = shuffle(q.options.slice()); }   // 復仇題：剛剛答錯的題目再來一次
+  else q = ST.bank.next(hard);
+  ST.q = q; ST.lock = false; ST.t0 = performance.now();
   const blank = "<i>？</i>";
-  $("stQuiz").classList.toggle("boss", !!q.boss); $("qBoss").hidden = !q.boss; if (q.boss) SFX.bossIn();
+  $("stQuiz").classList.toggle("boss", !!q.boss); $("qBoss").hidden = !q.boss && !q.again; $("qBoss").className = "bossbar" + (q.boss ? "" : " again"); $("qBoss").innerHTML = q.boss ? "👑 魔王題出現！答對一次送 <b>3 格</b>能量" : "🔁 剛剛答錯的題目回來了！這次答對，<b>多送 1 格</b>"; if (q.boss) SFX.bossIn();
   $("qFb").className = "fb"; $("qFb").textContent = q.boss ? "魔王題答錯不扣分，勇敢試試看！" : ST.streak >= 3 ? "連擊中！每答對一題，多送 1 格能量 🔥" : ST.streak === 2 ? "再答對一題，就開始連擊加倍！" : "答對一題，就送一格能量去點亮 101！";
   drawCombo();
   $("qChoices").className = "choices"; $("qAsk").className = "";
@@ -849,6 +884,9 @@ function nextQ() {
   const box = $("qChoices"); box.innerHTML = "";
   q.options.forEach(ch => { const b = document.createElement("button"); b.textContent = ch; b.onclick = () => answer(ch, b); box.appendChild(b); });
 }
+const TEAMS = [["紅隊", "#f0587f"], ["藍隊", "#3d8bff"]], teamOf = seat => seat % 2 ? 0 : 1;
+const teamTag = seat => { const t = TEAMS[teamOf(seat)]; return ' <span class="tm" style="background:' + t[1] + '">' + t[0] + "</span>"; };
+function redoPush(q) { if (!q.again && ST.redo.length < 3) ST.redo.push({ q, at: ST.n + 3 }); }
 function drawCombo() { const c = $("qCombo"); c.hidden = ST.streak < 2; c.textContent = "🔥 連續答對 " + ST.streak + " 題"; c.classList.toggle("on", ST.streak >= 3); }
 function pickBad(u) {
   const q = ST.q; if (ST.lock || ST.over || q.found) return;
@@ -859,7 +897,7 @@ function pickBad(u) {
     const box = $("qChoices");
     q.options.forEach(ch => { const b = document.createElement("button"); b.textContent = ch; b.onclick = () => answer(ch, b); box.appendChild(b); });
   } else {
-    SFX.wrong(); ST.lock = true; ST.tries++; ST.wrong++; ST.streak = 0; drawCombo(); u.classList.add("miss");
+    SFX.wrong(); ST.lock = true; ST.tries++; ST.wrong++; ST.streak = 0; drawCombo(); redoPush(q); u.classList.add("miss");
     const fb = $("qFb"); fb.className = "fb no"; fb.textContent = "寫錯的是「" + q.bad + "」，應該是「" + q.answer + "」。" + (q.tip || "");
     ST.dirty = true; setTimeout(nextQ, 2600);
   }
@@ -870,13 +908,14 @@ function answer(ch, btn) {
   const q = ST.q, fb = $("qFb");
   if (ch === q.answer) {
     ST.right++; ST.streak++; ST.best = Math.max(ST.best, ST.streak); ST.ms += Math.min(60000, Math.round(performance.now() - ST.t0));
-    const combo = ST.streak >= 3, gain = (q.boss ? 3 : 1) + (combo ? 1 : 0); ST.bonus += gain - 1; if (q.boss) ST.boss++;
-    if (q.boss) SFX.bossWin(); else if (combo) SFX.combo(ST.streak); else SFX.right();
-    btn.classList.add("ok"); fb.className = "fb ok"; fb.textContent = (q.boss ? "打敗魔王題！" : combo ? "連續答對 " + ST.streak + " 題！" : "答對了！") + "送出 " + gain + " 格能量 ⚡";
+    const combo = ST.streak >= 3, lucky = !q.boss && Math.random() < (window.__luck == null ? .07 : window.__luck), gain = (q.boss ? 3 : 1) + (combo ? 1 : 0) + (q.again ? 1 : 0) + (lucky ? 4 : 0); ST.bonus += gain - 1; if (q.boss) ST.boss++;
+    if (lucky) { ST.lucky++; const L = $("lucky"); L.classList.remove("go"); void L.offsetWidth; L.classList.add("go"); }
+    if (q.boss || lucky) SFX.bossWin(); else if (combo) SFX.combo(ST.streak); else SFX.right();
+    btn.classList.add("ok"); fb.className = "fb ok"; fb.textContent = (lucky ? "抽到幸運金球！" : q.boss ? "打敗魔王題！" : q.again ? "復仇成功！" : combo ? "連續答對 " + ST.streak + " 題！" : "答對了！") + "送出 " + gain + " 格能量 ⚡";
     $("qRight").textContent = ST.right + ST.bonus; const pr = $("qRight").parentNode; pr.classList.remove("pop"); void pr.offsetWidth; pr.classList.add("pop");
     drawCombo(); ST.dirty = true; setTimeout(nextQ, q.boss ? 1100 : 550);
   } else {
-    SFX.wrong(); ST.wrong++; ST.streak = 0; drawCombo(); btn.classList.add("no");
+    SFX.wrong(); ST.wrong++; ST.streak = 0; drawCombo(); redoPush(q); btn.classList.add("no");
     [...$("qChoices").children].forEach(b => { if ((b.dataset.v || b.textContent) === q.answer) b.classList.add("ok"); });
     fb.className = "fb no"; fb.textContent = q.math ? "答案是 " + mtext(q.answer) + "。" + q.tip : q.fix ? "應該是「" + q.answer + "」。" + (q.tip || "") : "是「" + q.word + "」的「" + q.answer + "」，記起來，下一題加油！";
     ST.dirty = true; setTimeout(nextQ, q.math ? 2800 : q.fix ? 2600 : 1700);
@@ -917,7 +956,7 @@ function fillLessons() {
 }
 function readSetup() {
   const from = +$("sFrom").value, to = Math.max(from, +$("sTo").value);
-  return { ed: $("sEd").value, gr: +$("sGr").value, from, to, min: +$("sMin").value, rate: +$("sRate").value, snd: +$("sSnd").value | +$("sVoice").value };
+  return { ed: $("sEd").value, gr: +$("sGr").value, from, to, min: +$("sMin").value, rate: +$("sRate").value, snd: +$("sSnd").value | +$("sVoice").value, mode: +$("sMode").value };
 }
 function setupInfo() {
   const c = readSetup(), bank = makeBank(c); setSubject(c);
@@ -952,7 +991,7 @@ $("bOpen").onclick = async () => {
   if (!API_BASE) { msg.textContent = "這個網頁沒有連上後台，請按「先看示範」。"; return; }
   msg.style.color = "var(--gold)"; msg.textContent = "開班中……"; $("bOpen").disabled = true;
   try {
-    const saltBytes = new Uint8Array(24); saltBytes.set(crypto.getRandomValues(new Uint8Array(16))); saltBytes.set(packCfg(cfg), 16);
+    const pc = packCfg(cfg), saltBytes = new Uint8Array(16 + pc.length); saltBytes.set(crypto.getRandomValues(new Uint8Array(16))); saltBytes.set(pc, 16);
     const salt = b64(saltBytes), k = await derive(b64(crypto.getRandomValues(new Uint8Array(18))), salt);
     const kp = await crypto.subtle.generateKey({ ...RSA, modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]) }, true, ["encrypt", "decrypt"]);
     const pkcs8 = await crypto.subtle.exportKey("pkcs8", kp.privateKey), iv = crypto.getRandomValues(new Uint8Array(12));
@@ -988,19 +1027,19 @@ async function fetchStats() {
     const now = Date.now(), playing = G.phase === "play";
     for (const b of G.bots) {
       if (now < b.joinAt) continue;
-      if (playing) { const lam = b.speed * G.cfg.rate / 10 * 2.4 * (2 / 60) / .78, n = Math.floor(lam) + (Math.random() < lam % 1 ? 1 : 0); for (let i = 0; i < n; i++) { b.tries++; const hard = b.tries % 5 === 0; if (Math.random() < (hard ? b.acc * .7 : b.acc)) { b.right++; b.st = (b.st || 0) + 1; b.best = Math.max(b.best || 0, b.st); b.bonus = (b.bonus || 0) + (hard ? 2 : 0) + (b.st >= 3 ? 1 : 0); if (hard) b.boss = (b.boss || 0) + 1; b.ms += rnd(3500, 11000) / b.speed; } else { b.wrong++; b.st = 0; } } }
-      G.stats[b.seat] = { right: b.right, tries: b.tries, ms: b.ms, wrong: b.wrong, look: b.look, bonus: b.bonus || 0, best: b.best || 0, boss: b.boss || 0 };
+      if (playing) { const lam = b.speed * G.cfg.rate / 10 * 2.4 * (2 / 60) / .78, n = Math.floor(lam) + (Math.random() < lam % 1 ? 1 : 0); for (let i = 0; i < n; i++) { b.tries++; const hard = b.tries % 5 === 0; if (Math.random() < (hard ? b.acc * .7 : b.acc)) { b.right++; b.st = (b.st || 0) + 1; b.best = Math.max(b.best || 0, b.st); b.bonus = (b.bonus || 0) + (hard ? 2 : 0) + (b.st >= 3 ? 1 : 0); if (hard) b.boss = (b.boss || 0) + 1; else if (Math.random() < .07) { b.lucky = (b.lucky || 0) + 1; b.bonus += 4; } b.ms += rnd(3500, 11000) / b.speed; } else { b.wrong++; b.st = 0; } } }
+      G.stats[b.seat] = { right: b.right, tries: b.tries, ms: b.ms, wrong: b.wrong, look: b.look, bonus: b.bonus || 0, best: b.best || 0, boss: b.boss || 0, lucky: b.lucky || 0 };
     }
     return;
   }
   const d = await teacher("list"), out = {};
   for (const [seat, data] of Object.entries(d.entries)) {
-    try { const a = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt(RSA, G.privKey, unb64(data)))); if (a[0] === 2) out[seat] = { right: a[1], tries: a[2], ms: a[3], wrong: a[4], look: { h: a[5], g: a[6], c: a[7] }, bonus: a[8] || 0, best: a[9] || 0, boss: a[10] || 0 }; } catch (e) {}
+    try { const a = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt(RSA, G.privKey, unb64(data)))); if (a[0] === 2) out[seat] = { right: a[1], tries: a[2], ms: a[3], wrong: a[4], look: { h: a[5], g: a[6], c: a[7] }, bonus: a[8] || 0, best: a[9] || 0, boss: a[10] || 0, lucky: a[11] || 0 }; } catch (e) {}
   }
   G.stats = out;
 }
 const joined = () => Object.keys(G.stats).map(Number).sort((a, b) => a - b);
-const since = seat => { const s = G.stats[seat], b = G.base[seat] || { right: 0, tries: 0, ms: 0, wrong: 0 }, d = k => Math.max(0, (s[k] || 0) - (b[k] || 0)), o = { seat, look: s.look, right: d("right"), tries: d("tries"), ms: d("ms"), wrong: d("wrong"), bonus: d("bonus"), boss: d("boss"), best: s.best || 0 }; o.e = o.right + o.bonus; return o; };
+const since = seat => { const s = G.stats[seat], b = G.base[seat] || { right: 0, tries: 0, ms: 0, wrong: 0 }, d = k => Math.max(0, (s[k] || 0) - (b[k] || 0)), o = { seat, look: s.look, right: d("right"), tries: d("tries"), ms: d("ms"), wrong: d("wrong"), bonus: d("bonus"), boss: d("boss"), lucky: d("lucky"), best: s.best || 0 }; o.e = o.right + o.bonus; return o; };
 let ticking = false;
 async function tick() {
   if (ticking) return; ticking = true;
@@ -1008,14 +1047,16 @@ async function tick() {
   ticking = false;
   const seats = joined();
   if (G.phase === "lobby") {
-    $("lCount").textContent = "已經進來 " + seats.length + " 人" + (seats.length ? "，全班要一起送出 " + targetFor(seats.length) + " 格能量" : "");
+    $("lCount").textContent = "已經進來 " + seats.length + " 人" + (seats.length ? "，全班要一起送出 " + targetFor(seats.length) + " 格能量" : "") + (seats.length && G.cfg.mode === 2 ? "（單號紅隊、雙號藍隊）" : "");
     $("people").innerHTML = seats.map(s => avatar(s, G.stats[s].look, false)).join("");
     $("bStart").disabled = !seats.length;
   } else if (G.phase === "play") {
     if (!G.demo && G.known && seats.some(s => !G.known.has(s))) { seats.forEach(s => G.known.add(s)); signal(); }   // 晚到的同學：再發一次開始訊號
     const raw = seats.reduce((n, s) => n + since(s).e, 0);
     if (G.sprint && raw > G.raw) G.extra += raw - G.raw;                       // 最後衝刺：這段時間送出的能量加倍
-    G.raw = raw; G.energy = raw + G.extra; feed(seats);
+    G.raw = raw; G.energy = Math.max(0, raw + G.extra);
+    let top = 0, topD = 0; seats.forEach(s => { const e = since(s).e, d = e - (G.prevE[s] || 0); G.prevE[s] = e; if (d > topD || (d === topD && d > 0 && Math.random() < .5)) { topD = d; top = s; } }); if (top) G.topSeat = top;   // 這一輪送最多能量的人：樓層守護者用
+    feed(seats); eventTick(seats); teamTick(seats);
     sendOrbs(); drawHud();
     if (G.energy >= G.target) finish(true);
   }
@@ -1029,14 +1070,14 @@ function drawHud() {
   $("hudBar").style.width = Math.min(100, G.energy / G.target * 100) + "%";
   if (G.T) G.T.setProgress(G.energy / G.target); SFX.level(G.energy / G.target);
   if (left > 0 && left <= 10 && G.target > 30 && !G.miles.has("near")) { G.miles.add("near"); if (G.T) G.T.announce("只差 <b>" + left + " 格</b>能量！誰來送最後一擊？", 3.6); }
-  for (const [m, text] of MILES) if (f >= m && f < 101 && !G.miles.has(m)) { G.miles.add(m); if (G.T) G.T.announce(text, 4.2); }
+  for (const [m, text] of MILES) if (f >= m && f < 101 && !G.miles.has(m)) { G.miles.add(m); if (G.topSeat) G.keep[m] = G.topSeat; if (G.T) G.T.announce(text + (G.topSeat ? "這一層由 <b>" + G.topSeat + " 號</b>點亮！" : ""), 4.6); }
 }
 /* 電視下方的全班小人：誰答對，誰就丟一顆能量球給 101 */
 function drawCrowd() {
   const seats = joined(), c = $("crowd");
   c.style.setProperty("--n", Math.max(8, seats.length)); c.className = "crowd show play";
   c.innerHTML = seats.map(s => avatar(s, G.stats[s].look, false)).join("");
-  [...c.children].forEach((el, i) => el.dataset.seat = seats[i]); G.drawn = seats.length;
+  [...c.children].forEach((el, i) => { el.dataset.seat = seats[i]; if (G.mode === 2) el.classList.add("t" + teamOf(seats[i])); }); G.drawn = seats.length;
 }
 function sendOrbs() {
   const seats = joined(); if (seats.length !== G.drawn) drawCrowd();
@@ -1057,11 +1098,61 @@ function sendOrbs() {
 }
 const targetFor = n => Math.max(12, Math.round(n * G.cfg.min * G.cfg.rate / 10 * 1.6));   // 有魔王題和連擊加倍，所以目標比「答對題數」多
 /* 電視上的即時快報：誰打敗魔王題、誰連續答對 */
+/* ===== 突發事件：標準玩法是「全班限時任務」，年獸玩法是「年獸來襲」 ===== */
+const NIAN = '<svg viewBox="0 0 200 200"><g stroke="#3a2226" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M150 150q34 4 30-28q-3-18-20-12" fill="none" stroke-width="12" stroke="#3a2226"/><path d="M150 150q34 4 30-28q-3-18-20-12" fill="none" stroke-width="6" stroke="#35b89b"/>' + [[38, 62], [30, 96], [42, 130], [70, 34], [104, 24], [138, 36], [164, 64], [172, 98], [160, 130]].map(([x, y], i) => '<circle cx="' + x + '" cy="' + y + '" r="24" fill="' + (i % 2 ? "#35b89b" : "#2aa58a") + '"/>').join("") + '<ellipse cx="100" cy="150" rx="52" ry="36" fill="#f2603c"/><ellipse cx="100" cy="160" rx="30" ry="20" fill="#ffe9c9"/><ellipse cx="68" cy="184" rx="16" ry="10" fill="#f2603c"/><ellipse cx="132" cy="184" rx="16" ry="10" fill="#f2603c"/><circle cx="100" cy="92" r="60" fill="#f2603c"/><path d="M92 36l8-26l8 26z" fill="#ffd84a"/><circle cx="76" cy="84" r="17" fill="#fff"/><circle cx="124" cy="84" r="17" fill="#fff"/><circle cx="80" cy="88" r="8" fill="#3a2226" stroke="none"/><circle cx="120" cy="88" r="8" fill="#3a2226" stroke="none"/><path d="M56 62l26 10M144 62l-26 10" fill="none" stroke-width="7"/><path d="M66 112q34 34 68 0q-34 12-68 0z" fill="#8c1f2b"/><path d="M78 116l6 14l7-12zM122 116l-6 14l-7-12z" fill="#fff" stroke-width="3"/><ellipse cx="100" cy="104" rx="9" ry="6" fill="#ffd84a"/></g><circle cx="52" cy="104" r="9" fill="#ff9a9a" opacity=".8"/><circle cx="148" cy="104" r="9" fill="#ff9a9a" opacity=".8"/></svg>';
+const rightSum = seats => seats.reduce((n, s) => n + since(s).right, 0);
+function startEvent() {
+  const seats = joined(), nian = G.mode === 1, dur = nian ? 35 : 40;
+  const need = Math.max(3, Math.ceil(seats.length * dur / 60 * G.cfg.rate / 10 * .9)), reward = Math.max(3, Math.round(G.target * 5 / 101));
+  G.ev = { nian, dur, endAt: Date.now() + dur * 1000, need, base: rightSum(seats), got: 0, reward }; G.evDone++;
+  $("ev").className = "ev" + (nian ? " nian" : ""); $("ev").hidden = false; SFX.alarm(nian);
+  if (nian) { const n = $("nian"); n.innerHTML = NIAN; n.className = "nianBox in"; placeNian(); }
+  if (G.T) G.T.announce(nian ? "糟糕！<b>年獸</b>來了！" + dur + " 秒內全班答對 <b>" + need + " 題</b>把牠趕走，不然牠會吹熄 5 層樓！" : "<b>限時任務</b>！" + dur + " 秒內全班答對 <b>" + need + " 題</b>，101 直接多亮 5 層！", 5.2);
+  drawEvent();
+}
+function placeNian() { const p = G.T ? G.T.screenAt(Math.min(1, G.energy / G.target)) : { x: innerWidth / 2, y: innerHeight * .4 }, n = $("nian"); n.style.left = Math.min(innerWidth - 190, p.x + 70) + "px"; n.style.top = Math.max(70, p.y - 80) + "px"; }
+function drawEvent() {
+  const e = G.ev; if (!e) return; const left = Math.max(0, Math.ceil((e.endAt - Date.now()) / 1000)), more = Math.max(0, e.need - e.got);
+  $("evT").innerHTML = (e.nian ? "👹 趕走年獸！" : "⏰ 限時任務！") + "全班再答對 <b>" + more + "</b> 題";
+  $("evS").textContent = "剩 " + left + " 秒"; $("evBar").style.width = Math.min(100, e.got / e.need * 100) + "%";
+  if (e.nian) placeNian();
+}
+function endEvent(win, quiet) {
+  const e = G.ev; if (!e) return; G.ev = null; $("ev").hidden = true; const n = $("nian");
+  if (quiet) { n.className = "nianBox"; return; }
+  if (win) {
+    const gift = e.nian ? Math.max(2, Math.round(e.reward / 2)) : e.reward; G.extra += gift; SFX.evWin(e.nian);
+    if (e.nian) n.className = "nianBox away";
+    if (G.T) { G.T.cheer(); G.T.announce(e.nian ? "年獸被大家嚇跑了！還掉了 <b>" + gift + " 格</b>能量給我們！" : "<b>任務成功</b>！101 多亮 5 層！太厲害了！", 4.2); }
+  } else {
+    SFX.evLose();
+    if (e.nian) { G.extra -= e.reward; n.className = "nianBox blow"; setTimeout(() => { if (!G.ev) n.className = "nianBox"; }, 2600); }
+    if (G.T) G.T.announce(e.nian ? "哎呀！年獸吹熄了 <b>5 層樓</b>！大家快把燈點回來！" : "差一點點！只差 <b>" + Math.max(1, e.need - e.got) + " 題</b>，下次再挑戰！", 4.2);
+  }
+  G.energy = Math.max(0, G.raw + G.extra); drawHud();
+}
+function eventTick(seats) { const e = G.ev; if (!e) return; e.got = rightSum(seats) - e.base; if (e.got >= e.need) endEvent(true); else drawEvent(); }
+function eventClock(left) {
+  if (G.phase !== "play") return;
+  if (G.ev) { if (Date.now() >= G.ev.endAt) endEvent(false); else drawEvent(); return; }
+  const el = (Date.now() - G.startAt) / 1000, total = G.cfg.min * 60, dur = G.mode === 1 ? 35 : 40;
+  if (G.mode < 2 && G.evDone < 2 && left > dur + 36 && el >= total * [.25, .58][G.evDone] && G.energy < G.target * .93) startEvent();
+}
+/* ===== 紅藍兩隊：單號紅隊、雙號藍隊，101 還是全班一起點亮 ===== */
+function teamScore(seats) { const t = [0, 0]; seats.forEach(s => t[teamOf(s)] += since(s).e); return t; }
+function teamTick(seats) {
+  if (G.mode !== 2) return; const t = teamScore(seats), sum = t[0] + t[1];
+  $("tmR").textContent = t[0]; $("tmB").textContent = t[1]; $("tmBar").style.width = (sum ? t[0] / sum * 100 : 50) + "%";
+  const lead = t[0] === t[1] ? -1 : t[0] > t[1] ? 0 : 1;
+  if (lead >= 0 && lead !== G.lead && Math.abs(t[0] - t[1]) >= 2) { const first = G.lead == null; G.lead = lead;
+    if (G.T && !G.T.hosting() && Date.now() - (G.lastShout || 0) > 15000) { G.lastShout = Date.now(); G.T.announce("<b>" + TEAMS[lead][0] + "</b>" + (first ? "先領先了！" : "超前了！") + TEAMS[1 - lead][0] + "加油！", 3.4); } }
+}
 function feed(seats) {
   const box = $("feed"), add = (cls, html) => { const d = document.createElement("div"); d.className = "fi " + cls; d.innerHTML = html; box.prepend(d); while (box.children.length > 4) box.lastChild.remove(); setTimeout(() => d.classList.add("out"), 5200); setTimeout(() => d.remove(), 5800); };
   let said = false;
   seats.forEach(s => {
-    const x = since(s), o = G.fseen[s] || (G.fseen[s] = { boss: x.boss, best: Math.max(2, G.base[s] ? G.base[s].best || 0 : 0) });
+    const x = since(s), o = G.fseen[s] || (G.fseen[s] = { boss: x.boss, lucky: x.lucky, best: Math.max(2, G.base[s] ? G.base[s].best || 0 : 0) });
+    if (x.lucky > (o.lucky || 0)) { o.lucky = x.lucky; add("lucky", "🍀 <b>" + s + " 號</b>抽到幸運金球！<i>＋5</i>"); SFX.feed(1); }
     if (x.boss > o.boss) { o.boss = x.boss; add("boss", "👑 <b>" + s + " 號</b>打敗魔王題！<i>＋3</i>"); SFX.feed(1); }
     const step = [20, 15, 10, 8, 5, 3].find(k => x.best >= k && o.best < k);
     if (step) { o.best = x.best; add("combo", "🔥 <b>" + s + " 號</b>連續答對 " + step + " 題！"); SFX.feed(0);
@@ -1085,18 +1176,21 @@ $("bStart").onclick = async () => {
   const seats = joined(); G.known = new Set(seats);
   G.base = {}; seats.forEach(s => G.base[s] = { ...G.stats[s] });
   G.target = targetFor(seats.length);
+  G.mode = G.cfg.mode || 0; G.ev = null; G.evDone = 0; G.keep = {}; G.prevE = {}; G.topSeat = 0; G.lead = null; G.startAt = Date.now(); $("ev").hidden = true; $("nian").className = "nianBox"; $("teams").hidden = G.mode !== 2; document.body.classList.toggle("teams", G.mode === 2);
   G.energy = 0; G.raw = 0; G.extra = 0; G.sprint = false; G.fseen = {}; $("feed").innerHTML = ""; document.body.classList.remove("sprint"); G.seen = {}; drawCrowd(); G.miles = new Set(); G.phase = "play"; G.endAt = Date.now() + G.cfg.min * 60000;
   $("hud").hidden = false; $("clock").hidden = false; $("dock").innerHTML = "";
   drawHud(); clearInterval(G.timer); G.timer = setInterval(clock, 250); clock();
   SFX.unlock(); SFX.startMusic(); SFX.level(.05);
-  if (G.T) G.T.announce("全班送出 <b>" + G.target + " 格</b>能量，101 就放煙火！每五題有魔王題，開始！", 4.6);
+  if (G.T) G.T.announce("全班送出 <b>" + G.target + " 格</b>能量，101 就放煙火！" + ["每五題有魔王題，開始！", "小心，年獸會來搗亂喔！開始！", "紅隊、藍隊，看誰送得多！開始！"][G.mode], 4.8);
 };
 function clock() {
   const left = Math.max(0, Math.ceil((G.endAt - Date.now()) / 1000));
   $("clock").textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
   $("clock").classList.toggle("hot", left <= 20);
   if (left !== G.lastLeft && G.phase === "play") { G.lastLeft = left; if (left <= 10 && left > 0) SFX.tick(); if (left <= 30 && left > 0 && !G.sprint) { G.sprint = true; document.body.classList.add("sprint"); SFX.sprint(true); if (G.T) G.T.announce("最後 <b>30 秒</b>！現在送出的能量<b>通通加倍</b>！", 3.6); } }
+  eventClock(left);
   if (left <= 0 && G.phase === "play") {
+    endEvent(false, true);
     clearInterval(G.timer); G.phase = "timeup";
     $("tuText").textContent = "全班已經點亮 " + floors() + " 樓，還差 " + (G.target - G.energy) + " 格能量就到頂了。";
     $("timeup").hidden = false; SFX.timeup(); G.sprint = false; document.body.classList.remove("sprint"); SFX.sprint(false);
@@ -1106,6 +1200,7 @@ $("bMore").onclick = () => { $("timeup").hidden = true; G.phase = "play"; G.endA
 $("bFireAnyway").onclick = () => { $("timeup").hidden = true; G.phase = "play"; finish(false); };
 function finish(full) {
   if (G.phase !== "play") return;
+  endEvent(false, true); if (full && G.topSeat) G.keep[101] = G.topSeat;
   G.phase = "finale"; G.full = full; G.sprint = false; document.body.classList.remove("sprint"); SFX.sprint(false); $("feed").innerHTML = ""; clearInterval(G.timer); clearInterval(G.poll); $("clock").hidden = true;
   if (!G.demo) teacher("close").catch(() => {});
   const go = () => {
@@ -1132,6 +1227,10 @@ function showResults() {
   }).join("");
   $("resTitle").textContent = G.full ? "101 樓全部點亮！" : "點亮了 " + floors() + " 樓！";
   $("resSum").textContent = "全班 " + st.length + " 個人，一共答對 " + st.reduce((n, x) => n + x.right, 0) + " 題，打敗 " + st.reduce((n, x) => n + x.boss, 0) + " 題魔王題！";
+  const ks = Object.keys(G.keep || {}).map(Number).sort((a, b) => a - b);
+  let extra = ks.length ? "樓層守護者：" + ks.map(m => m + " 樓 " + G.keep[m] + " 號").join("、") : "";
+  if (G.mode === 2) { const t = teamScore(joined()); extra = "紅隊送出 " + t[0] + " 格、藍隊送出 " + t[1] + " 格，" + (t[0] === t[1] ? "兩隊平手！" : TEAMS[t[0] > t[1] ? 0 : 1][0] + "送得比較多！") + "101 是兩隊一起點亮的！" + (extra ? "<br>" + extra : ""); }
+  $("resKeep").innerHTML = extra;
   $("res").hidden = false;
 }
 $("bBack").onclick = () => $("res").hidden = true;
