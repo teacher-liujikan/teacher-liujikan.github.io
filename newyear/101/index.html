@@ -112,6 +112,18 @@ body.student #tv{display:none}
 .qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .pill{background:var(--panel);border:1.5px solid var(--line);border-radius:99px;padding:4px 16px;font-weight:900;font-variant-numeric:tabular-nums}
 .pill b{color:var(--gold)}
+.pill.combo{border-color:#ffb27a;color:#c2571a}.pill.combo.on{background:linear-gradient(90deg,#ff8a3d,#f0587f);border-color:#fff;color:#fff;animation:pulse .7s ease-in-out infinite alternate}
+.pill.pop{animation:pillpop .45s}
+@keyframes pulse{to{transform:scale(1.08)}}
+@keyframes pillpop{30%{transform:scale(1.25)}}
+.bossbar{text-align:center;font-weight:900;font-size:clamp(17px,2.4vw,24px);color:#fff;background:linear-gradient(90deg,#5b2a86,#c2356a);border:3px solid #ffd84a;border-radius:16px;padding:6px 14px;animation:bossin .5s cubic-bezier(.3,1.6,.5,1)}
+.bossbar b{color:#ffd84a}
+@keyframes bossin{from{transform:scale(.4) rotate(-4deg);opacity:0}}
+#stQuiz.boss .stem{background:#2a1740;border-color:#ffd84a;color:#fff;box-shadow:0 0 0 4px rgba(255,216,74,.35),0 6px 0 rgba(60,20,90,.5)}
+#stQuiz.boss .stem p,#stQuiz.boss .stem p.big{color:#ffe9a6}
+#stQuiz.boss .stem .word{color:#fff}
+#stQuiz.boss .stem svg{background:#fff;border-radius:12px}
+.stem .word.idiom{font-size:clamp(52px,10.5vw,108px);letter-spacing:.06em}
 .stem{flex:1;display:grid;place-items:center;text-align:center;background:var(--panel);border:1.5px solid var(--line);border-radius:22px;padding:14px;min-height:150px}
 .stem p{font-size:15px;color:var(--ink-soft);font-weight:700}
 .stem .word{font-family:var(--kai);font-weight:400;font-size:clamp(64px,13vw,128px);line-height:1.15;letter-spacing:.08em}
@@ -147,6 +159,8 @@ body.student #tv{display:none}
 .stem .word.mathq.fig{display:flex;gap:4%;justify-content:center;align-items:center;width:100%}
 .mfig{width:clamp(190px,30vw,340px);height:auto;display:block;flex:none}
 .mfig.wide{width:clamp(300px,50vw,540px)}
+#stQuiz .mfig.wide{max-width:62vh}#stQuiz .mfig{max-width:46vh}#stQuiz.boss .mfig.wide{max-width:50vh}#stQuiz.boss .mfig{max-width:38vh}
+@media (max-height:680px){.bossbar{padding:3px 12px;font-size:17px}#stQuiz.boss .stem{min-height:110px;padding:8px 14px}}
 .stem p.big{font-size:clamp(18px,2.6vw,28px);color:var(--ink);margin-bottom:.3em}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.86em}
 .fr b{border-top:.09em solid currentColor;font-weight:inherit;padding:0 .18em}
@@ -169,6 +183,17 @@ body.student #tv{display:none}
 .orb{position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;pointer-events:none;z-index:6;background:radial-gradient(circle,#fff 0 28%,#ffe46b 45%,rgba(255,170,40,.55) 62%,rgba(255,170,40,0) 72%);filter:drop-shadow(0 0 10px #ffd34f)}
 .plus{position:fixed;left:0;top:0;z-index:6;pointer-events:none;font-weight:900;font-size:22px;color:#fff;paint-order:stroke fill;-webkit-text-stroke:5px #f0587f;transform:translate(-50%,-100%)}
 #tv:has(.wish.show) .hud{display:none}
+.orb.gold{width:44px;height:44px;margin:-22px 0 0 -22px;background:radial-gradient(circle,#fff 0 22%,#ffd84a 40%,rgba(240,88,127,.7) 60%,rgba(240,88,127,0) 72%);filter:drop-shadow(0 0 16px #ff9d3c)}
+.plus.big{font-size:32px;-webkit-text-stroke:6px #c2356a;color:#ffe46b}
+.feed{position:fixed;left:16px;top:128px;z-index:5;display:flex;flex-direction:column;gap:8px;pointer-events:none;width:min(30vw,380px)}
+.fi{background:#fff;color:#3a2a55;font-weight:900;font-size:clamp(15px,1.7vw,22px);padding:7px 14px;border-radius:99px;border:3px solid #ffb27a;box-shadow:0 5px 0 rgba(120,80,150,.2);animation:fin .45s cubic-bezier(.3,1.5,.5,1);transition:opacity .5s,transform .5s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:flex-start;max-width:100%}
+.fi.boss{border-color:#ffd84a;background:#3a1d5c;color:#fff}.fi b{color:#f0587f}.fi.boss b{color:#ffd84a}.fi i{font-style:normal;color:#ffd84a;margin-left:6px}
+.fi.out{opacity:0;transform:translateX(-30px)}
+@keyframes fin{from{transform:translateX(-120%)}}
+.sprintTag{display:none;position:fixed;left:0;right:0;top:14px;margin:0 auto;width:max-content;z-index:5;font-weight:900;font-size:clamp(20px,2.6vw,34px);color:#fff;background:linear-gradient(90deg,#f0587f,#ff8a3d);border:4px solid #fff;border-radius:99px;padding:6px 24px;box-shadow:0 6px 0 rgba(150,40,70,.35);animation:pulse .45s ease-in-out infinite alternate}
+body.sprint .sprintTag{display:block}
+body.sprint #tv::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;box-shadow:inset 0 0 0 10px rgba(240,88,127,.8),inset 0 0 90px rgba(240,88,127,.55);animation:pulse2 .6s ease-in-out infinite alternate}
+@keyframes pulse2{to{opacity:.35}}
 .hud,.clock{border:4px solid #fff;border-radius:24px;box-shadow:0 6px 0 rgba(120,80,150,.22)}
 .hud h1{font-size:22px;color:var(--gold)}
 .bar{height:16px}
@@ -211,6 +236,8 @@ button.main{box-shadow:0 5px 0 #c23a60;border-color:#f0587f}
   <div class="count" id="count"></div>
   <div class="wish" id="wish">2027 新年快樂！</div>
   <div class="crowd" id="crowd"></div>
+  <div class="feed" id="feed"></div>
+  <div class="sprintTag">⚡ 最後衝刺　能量加倍 ⚡</div>
   <div class="say" id="say"></div>
   <div class="dock" id="dock"></div>
   <button id="bSound" hidden style="position:fixed;right:16px;top:64px;z-index:4;font-size:15px;padding:6px 14px">聲音：開</button>
@@ -235,6 +262,7 @@ button.main{box-shadow:0 5px 0 #c23a60;border-color:#f0587f}
         <label>難度<select id="sRate"><option value="10">輕鬆：每人每分鐘 1 題</option><option value="15" selected>標準：每人每分鐘 1.5 題</option><option value="20">挑戰：每人每分鐘 2 題</option></select></label>
         <label>班上最大座號<input class="txt" id="sSize" inputmode="numeric" maxlength="2" value="30"></label>
         <label>聲音<select id="sSnd"><option value="3">電視和平板都有聲音</option><option value="1">只有電視有聲音</option><option value="0">全部靜音</option></select></label>
+        <label>主持人的聲音<select id="sVoice"><option value="0">咩咩羊語（配字幕）</option><option value="4">電腦唸字幕</option><option value="8">不出聲，只有字幕</option></select></label>
       </div>
       <p class="note" id="sInfo"></p>
       <div class="rowb">
@@ -326,8 +354,10 @@ button.main{box-shadow:0 5px 0 #c23a60;border-color:#f0587f}
   <div class="wrap" id="stQuiz" hidden>
     <div class="qhead">
       <span class="pill" id="qWho"></span>
+      <span class="pill combo" id="qCombo" hidden></span>
       <span class="pill">我送出的能量　<b id="qRight">0</b></span>
     </div>
+    <div class="bossbar" id="qBoss" hidden>👑 魔王題出現！答對一次送 <b>3 格</b>能量</div>
     <div class="stem"><div><p id="qAsk">哪一個字可以放進框框裡，變成一個語詞？</p><div class="word" id="qWord"></div></div></div>
     <div class="choices" id="qChoices"></div>
     <p class="fb" id="qFb">答對一題，就送一格能量去點亮 101！</p>
@@ -413,9 +443,10 @@ let ALLWORDS = null;
 const CUR = {"南一3":[[["泥","泥巴 泥土","下雨過後，操場上到處都是泥巴。"],["化","變化 文化","天氣的變化很大，出門要帶外套。"],["輕","輕鬆 年輕","考完試，大家的心情都很輕鬆。"],["衣","毛衣 衣服","天氣變冷了，我穿上厚厚的毛衣。"],["髮","頭髮 理髮","姊姊的頭髮又黑又長。"],["處","好處 到處","早睡早起對身體有很多好處。"],["旅","旅行 旅客","放假時，我們全家一起去旅行。"],["行","舉行 行人","學校今天舉行運動會。"],["平","公平 和平","玩遊戲要遵守規則才公平。"],["男","男生 男女","我們班的男生和女生一樣多。"],["朗","晴朗 開朗","今天天氣晴朗，適合去郊遊。"],["足","足球 滿足","下課時，我們在操場踢足球。"]],[["訂","訂購 預訂","老師上網訂購了一箱故事書。"],["班","班長 班級","同學們選小美當班長。"],["級","年級 班級","我今年讀三年級。"],["約","約定 大約","我和朋友約定星期六一起打球。"],["紛","繽紛 紛飛","花園裡開滿了五彩繽紛的花。"],["持","堅持 保持","只要堅持下去，一定會成功。"],["記","記得 忘記","出門前要記得關燈。"],["錄","記錄 錄音","我把豆子長高的過程記錄下來。"],["言","發言 語言","上課發言前要先舉手。"],["烈","熱烈 強烈","大家用熱烈的掌聲歡迎新同學。"],["些","一些 這些","我帶了一些餅乾和同學分享。"],["提","提醒 提早","謝謝你提醒我帶雨傘。"],["愁","發愁 憂愁","找不到鉛筆盒，他正在發愁。"]],[["短","長短 短暫","這兩條繩子的長短不一樣。"],["鐘","時鐘 分鐘","牆上的時鐘指著八點整。"],["鬧","熱鬧 鬧鐘","過年時，街上非常熱鬧。"],["準","準備 準時","明天要考試，我正在準備功課。"],["朝","朝陽 朝代","早晨的朝陽照在草地上。"],["表","表演 表示","姊姊上臺表演唱歌。"],["暢","流暢 順暢","他把課文念得很流暢。"],["無","無數 無法","夜空中有無數顆星星。"],["總","總是 總共","他總是第一個到學校。"],["響","影響 聲響","下雨會影響我們的戶外活動。"],["忘","難忘 忘記","這次的畢業典禮真是令人難忘。"],["盡","盡力 盡頭","比賽時，每個人都盡力往前跑。"],["責","負責 責任","這個星期由我負責擦黑板。"]],[["悶","悶熱 沉悶","夏天的午後又悶熱又沒有風。"],["煩","煩惱 麻煩","有煩惱的時候，可以找老師聊一聊。"],["惱","苦惱 煩惱","這道數學題讓他很苦惱。"],["強","強大 加強","颱風帶來強大的風雨。"],["耐","耐心 耐力","老師很有耐心的教我們寫字。"],["解","解決 了解","大家一起想辦法解決問題。"],["霧","濃霧 霧氣","早晨的山上起了濃霧。"],["緊","緊張 趕緊","上臺前，我覺得很緊張。"],["尖","尖銳 尖叫","鉛筆削得太尖銳，要小心使用。"]],[["龍","恐龍 龍舟","博物館裡有巨大的恐龍化石。"],["體","身體 體育","多運動，身體才會健康。"],["兄","兄弟 兄長","他們兄弟兩人感情很好。"],["轉","旋轉 轉身","地球儀可以不停的旋轉。"],["防","預防 防止","勤洗手可以預防感冒。"],["警","警察 警告","警察在路口指揮交通。"],["注","注意 專注","過馬路要注意來往的車子。"],["員","隊員 店員","每個隊員都很努力練習。"],["傷","受傷 傷心","他跌倒了，膝蓋受傷流血。"]],[["幕","開幕 螢幕","運動會的開幕典禮很精采。"],["流","河流 流汗","這條河流的水很清澈。"],["溼","淋溼 潮溼","忘了帶傘，我的書包都淋溼了。"],["透","透明 透過","魚缸是透明的，看得見裡面的魚。"],["雙","雙手 一雙","吃飯前要先把雙手洗乾淨。"],["負","欺負 負責","我們不可以欺負同學。"],["逃","逃走 逃跑","小老鼠一看到貓就逃走了。"],["辦","舉辦 辦法","學校要舉辦園遊會。"],["露","露出 露水","他露出開心的笑容。"],["題","題目 問題","這個題目我想了很久才會。"],["部","全部 部分","我把作業全部寫完了。"],["灰","灰塵 灰色","桌上積了一層灰塵。"],["剪","剪刀 剪紙","使用剪刀時要特別小心。"]],[["背","背後 背包","他躲在大樹的背後。"],["斑","斑馬 斑點","斑馬身上有黑白相間的條紋。"],["凡","平凡 凡是","平凡的小事也能帶來快樂。"],["夾","夾子 夾住","我用夾子把圖畫掛起來。"],["藏","收藏 寶藏","哥哥喜歡收藏各種郵票。"],["藝","手藝 藝術","奶奶做菜的手藝很好。"],["術","魔術 美術","他表演的魔術真有趣。"],["創","創作 創造","我們用黏土創作出可愛的動物。"]],[["店","書店 商店","我常到書店看故事書。"],["圍","周圍 包圍","學校周圍種了許多大樹。"],["視","電視 重視","吃飯時不要一邊看電視。"],["誤","誤會 錯誤","把話說清楚，才不會有誤會。"],["數","數學 數字","我最喜歡上數學課。"],["機","飛機 機會","我們搭飛機去澎湖玩。"],["鏡","眼鏡 鏡子","他戴著一副圓圓的眼鏡。"],["齊","整齊 一齊","同學們把鞋子排得很整齊。"]],[["醫","醫生 醫院","生病了要去看醫生。"],["穿","穿越 穿著","我們要走行人穿越道過馬路。"],["備","準備 設備","出發前要把東西準備好。"],["幹","樹幹 能幹","小松鼠沿著樹幹往上爬。"],["敲","敲門 敲打","進辦公室前要先敲門。"],["毒","消毒 中毒","傷口要先消毒再包起來。"],["般","一般 這般","他跑得像風一般快。"],["溫","溫暖 氣溫","冬天的陽光很溫暖。"],["藥","吃藥 藥品","感冒了要按時吃藥。"]],[["極","南極 積極","企鵝住在寒冷的南極。"],["雪","下雪 雪花","冬天的高山上會下雪。"],["腦","電腦 頭腦","我們用電腦查資料。"],["實","誠實 其實","做錯事要誠實的說出來。"],["根","樹根 根本","大樹的樹根牢牢抓住泥土。"],["反","相反 反對","「高」和「矮」的意思相反。"],["射","照射 發射","陽光照射在水面上，閃閃發亮。"],["印","腳印 印象","沙灘上留下一排腳印。"],["象","大象 印象","動物園裡的大象有長長的鼻子。"],["滾","滾動 打滾","皮球在地上不停的滾動。"]],[["額","額頭 金額","他跑得滿頭大汗，額頭都是汗水。"],["臺","舞臺 臺灣","同學們在舞臺上跳舞。"],["獨","獨自 獨立","他獨自一個人走路回家。"],["萬","千萬 萬一","過馬路千萬要小心。"],["祖","祖先 祖母","清明節我們去祭拜祖先。"],["類","分類 種類","垃圾要做好分類再丟。"],["肉","肌肉 牛肉","常運動可以讓肌肉更有力。"],["威","威風 威力","獅子走起路來很威風。"]],[["攻","進攻 攻擊","比賽時，紅隊不停的進攻。"],["擊","攻擊 打擊","蜜蜂受到驚嚇才會攻擊人。"],["演","演出 表演","小朋友的演出得到熱烈的掌聲。"],["保","保護 保持","我們要保護大自然。"],["命","生命 救命","每一個生命都很寶貴。"],["敵","敵人 無敵","刺蝟用尖刺對付敵人。"],["周","四周 周圍","公園四周開滿了花。"],["免","避免 免費","小心走路，避免跌倒。"],["竹","竹子 竹林","貓熊最愛吃竹子。"],["節","節日 季節","中秋是全家團圓的節日。"],["技","技巧 科技","多練習，打球的技巧就會進步。"],["退","後退 退步","火車進站時，請大家後退一步。"]]]};   // 人工挑過的題庫：[生字, "語詞 語詞", 例句]，例句裡用到第一個語詞
 const FIX = {"南一3":{"些":[["桌上有一此水果。","此","柴紫","「一些」的「些」下面是「二」。"]],"保":[["我們要寶護小動物。","寶","堡飽","「保護」的「保」是人字旁。"]],"備":[["出門前要先準背好東西。","背","被倍","「準備」的「備」是人字旁。"],["出門前要先準被好雨具。","被","背倍","「準備」的「備」是人字旁。"]],"傷":[["他的腳受商了。","商","賞殤","「受傷」的「傷」是人字旁。"]],"兄":[["他們是一對好凶弟。","凶","兇克","「兄弟」的「兄」上面是「口」。"]],"免":[["不小心犯錯是難兔的，改過來就好。","兔","勉晚","「免」比「兔」少一點。"],["這裡的試吃是勉費的。","勉","兔晚","「免費」的「免」，沒有「力」。"],["這次活動兔費參加。","兔","晚勉","「免費」的「免」，沒有那一點。"]],"凡":[["今天是很平煩的一天。","煩","帆繁","「平凡」的「凡」只有三筆。"]],"剪":[["媽媽用煎刀做勞作。","煎","箭前","「剪刀」的「剪」下面是「刀」。"]],"創":[["他喜歡槍作故事。","槍","倉搶","「創作」的「創」右邊是立刀旁。"],["老師稱讚我的畫很有倉意。","倉","槍搶","「創意」的「創」右邊有立刀旁。"]],"化":[["天氣的變花很大。","花","華比","「變化」的「化」，沒有草字頭。"]],"印":[["這件事讓我映象深刻。","映","應迎","「印象」的「印」。"]],"反":[["他的返應很快。","返","販飯","「反應」的「反」沒有「辶」。"]],"周":[["學校的四州種了很多樹。","州","洲舟","「四周」的「周」。"]],"命":[["我們要愛惜生明。","明","名鳴","「生命」的「命」。"],["每一個生名都很寶貴。","名","明鳴","「生命」的「命」。"],["醫生救了他一條名。","名","明令","「生命」的「命」。"]],"員":[["消防圓很勇敢。","圓","園損","「消防員」的「員」：口加貝。"]],"圍":[["大家為成一個圓圈坐下來。","為","違偉","「圍」的外面有一個大口，把東西圍起來。"]],"夾":[["我用筷子來起一塊肉。","來","甲峽","「夾」中間是兩個「人」被大大的人夾住；「來」不一樣。"]],"威":[["國王坐在寶座上，好有危嚴。","危","葳偎","「威嚴」的「威」。"],["老虎看起來很微風。","微","危為","「威風」的「威」。"]],"實":[["做人要誠石。","石","識十","「誠實」的「實」是寶蓋頭。"]],"射":[["太陽放謝出光芒。","謝","設麝","「放射」的「射」：身加寸。"],["太陽謝出光芒。","謝","榭設","「射」是「身」加「寸」。"],["鏡子會反設陽光。","設","謝社","「反射」的「射」：身加寸。"]],"尖":[["鉛筆的筆間斷了。","間","肩煎","「筆尖」的「尖」：上小下大。"]],"幕":[["電影院的螢慕好大。","慕","墓暮","「螢幕」的「幕」下面是「巾」。"]],"平":[["這條路很坪。","坪","評萍","「平」，沒有土字旁。"]],"幹":[["小鳥停在樹桿上唱歌。","桿","趕乾","「樹幹」的「幹」。"]],"店":[["巷口新開了一家麵包點。","點","站佔","「麵包店」的「店」是广字頭。"],["放學後，我去便利商點買牛奶。","點","電典","「商店」的「店」是广字頭，裡面是「占」。"],["麵包占的麵包好香。","占","站佔","「麵包店」的「店」是广字頭，裡面是「占」。"]],"忘":[["我望記帶便當了。","望","妄忙","「忘記」的「忘」下面是「心」。"]],"悶":[["天氣很們熱。","們","燜門","「悶熱」的「悶」，門裡面是「心」。"]],"惱":[["不要為小事煩腦。","腦","鬧老","「煩惱」的「惱」。"],["這件事讓他好煩腦。","腦","鬧瑙","「煩惱」的「惱」是豎心旁。"]],"愁":[["她為了這件事發仇。","仇","秋揪","「發愁」的「愁」：秋加心。"]],"技":[["他的球枝很好。","枝","伎肢","「球技」的「技」是提手旁。"],["他踢球的計巧很好。","計","記枝","「技巧」的「技」是提手旁。"]],"持":[["請保特安靜。","特","待侍","「保持」的「持」是提手旁。"]],"提":[["老師題醒我們要帶雨具。","題","堤是","「提醒」的「提」是提手旁。"]],"擊":[["他用力一及，把球打出去。","及","激級","「打擊」的「擊」下面是「手」。"],["他用力一及，把球打得好遠。","及","級激","「打擊」的「擊」，下面是「手」。"],["隕石撞激地球。","激","急級","「撞擊」的「擊」下面是「手」。"]],"攻":[["蜜蜂不會隨便工擊人。","工","功公","「攻擊」的「攻」右邊是「攵」。"],["軍隊開始功擊。","功","工公","「攻擊」的「攻」右邊是「攵」。"]],"敲":[["是誰在外面橋門？","橋","巧喬","「敲門」的「敲」右邊是「攴」。"],["是誰在橋門？","橋","喬蹺","「敲門」的「敲」右邊是「攴」。"]],"敵":[["我們不要把同學當成滴人。","滴","笛摘","「敵人」的「敵」右邊是「攵」。"]],"數":[["弟弟已經會從一樹到一百了。","樹","術束","「數一數」的「數」右邊是「攵」。"]],"斑":[["妹妹的手臂上有一塊紅色的班點。","班","般搬","「斑點」的「斑」中間是「文」；「班級」的「班」中間是一點一撇。"]],"旅":[["暑假我們全家去族行。","族","施派","「旅行」的「旅」。"]],"暢":[["班會時，大家場所欲言。","場","腸唱","「暢所欲言」的「暢」左邊是「申」。"],["這條馬路很順場。","場","腸唱","「順暢」的「暢」左邊是「申」。"]],"朗":[["今天天氣晴郎。","郎","廊狼","「晴朗」的「朗」右邊是「月」。"]],"朝":[["向日葵總是潮著太陽。","潮","嘲廟","「朝著」的「朝」，沒有水字旁。"]],"根":[["大樹的跟扎得很深。","跟","很銀","「樹根」的「根」是木字旁。"],["這顆蘿蔔有長長的鬚跟。","跟","很銀","「樹根」的「根」是木字旁。"]],"極":[["北級熊住在很冷的地方。","級","及急","「北極」的「極」是木字旁。"],["這場比賽精采及了。","及","級急","「極了」的「極」是木字旁。"]],"機":[["我們坐飛雞去旅行。","雞","基肌","「飛機」是機器，木字旁。"],["我家有一臺洗衣雞。","雞","基幾","「機器」的「機」是木字旁。"],["這臺雞器壞了。","雞","幾基","「機器」的「機」是木字旁。"],["飛幾飛過天空。","幾","磯肌","「飛機」的「機」是木字旁。"]],"毒":[["這條蛇有獨。","獨","讀素","「有毒」的「毒」下面是「母」。"],["這種香菇有獨，不可以吃。","獨","讀度","「有毒」的「毒」，下面是「母」。"]],"泥":[["下雨後，地上都是尼巴。","尼","呢妮","「泥巴」的「泥」是水字旁。"]],"注":[["過馬路要住意安全。","住","駐柱","「注意」的「注」是水字旁。"]],"流":[["河水嘩啦嘩啦地留向大海。","留","琉劉","「流水」的「流」是水字旁。"]],"準":[["上學要淮時。","淮","隼焦","「準時」的「準」下面有「十」。"],["上學要淮時，不可以遲到。","淮","准隼","「準時」的「準」下面有「十」。"]],"溫":[["老師說話的聲音很文柔。","文","問穩","「溫柔」的「溫」是水字旁。"]],"溼":[["下雨了，衣服都淋失了。","失","師施","「溼」是水字旁。"],["衣服被雨淋失了。","失","師施","「溼」是水字旁。"]],"滾":[["皮球咕嚕咕嚕地棍下山坡。","棍","混袞","「滾」是水字旁。"]],"演":[["今天學校有表眼活動。","眼","掩沿","「表演」的「演」是水字旁。"]],"灰":[["桌上積了一層恢塵。","恢","炭詼","「灰塵」的「灰」，沒有豎心旁。"]],"烈":[["大家熱列地討論。","列","裂例","「熱烈」的「烈」下面有四點。"],["大家熱列歡迎新同學。","列","裂例","「熱烈」的「烈」下面有四點。"]],"無":[["這個故事很舞聊。","舞","撫蕪","「無聊」的「無」。"]],"煩":[["這件事讓我很凡惱。","凡","繁帆","「煩惱」的「煩」是火字旁。"]],"獨":[["他喜歡一個人讀自看書。","讀","毒濁","「獨自」的「獨」是犬字旁「犭」。"]],"班":[["我們斑有三十個人。","斑","般搬","「班級」的「班」中間是一點一撇。"]],"男":[["我們班有十五個南生。","南","喃楠","「男生」的「男」：田加力。"]],"盡":[["我已經進力了。","進","勁儘","「盡力」的「盡」下面是「皿」。"],["我會畫力完成工作。","畫","書晝","「盡力」的「盡」，下面是「皿」，中間只有一橫。"]],"短":[["這條繩子太段了。","段","端斷","「長短」的「短」左邊是「矢」。"],["這條繩子太段了，綁不起來。","段","端斷","「長短」的「短」左邊是「矢」。"]],"穿":[["天冷了，記得多川一件外套。","川","串船","「穿」上面是「穴」，下面是「牙」。"]],"竹":[["熊貓最喜歡吃足子。","足","住燭","「竹子」的「竹」。"]],"節":[["中秋結是全家團圓的日子。","結","潔傑","「節日」的「節」是竹字頭。"]],"約":[["我和朋友釣好三點見面。","釣","的豹","「約好」的「約」是糸字旁。"]],"級":[["我今年讀三年及。","及","極急","「年級」的「級」是糸字旁。"]],"紛":[["海底的珊瑚色彩繽粉。","粉","份芬","「繽紛」的「紛」是糸字旁。"],["花瓣一片片飄落，五彩繽粉。","粉","份芬","「繽紛」的「紛」是糸字旁。"]],"緊":[["上臺前我好堅張。","堅","腎賢","「緊張」的「緊」下面是「糸」。"]],"總":[["他聰是第一個到學校。","聰","蔥綜","「總是」的「總」是糸字旁。"]],"耐":[["做事要有奈心。","奈","奶乃","「耐心」的「耐」。"],["這雙鞋子很奈穿。","奈","乃奶","「耐穿」的「耐」右邊是「寸」。"]],"肉":[["我最喜歡吃牛內麵。","內","納丙","「肉」裡面有兩個「人」；「內」只有一個。"],["我最愛吃牛內麵。","內","丙納","「肉」裡面有兩個「人」。"]],"背":[["我把這首詩倍起來了。","倍","被輩","「背書」的「背」下面是「月」，和身體有關。"]],"般":[["他跑得像風一搬快。","搬","班盤","「一般」的「般」，沒有提手旁。"],["他跑得像風一班快。","班","搬斑","「一般」的「般」左邊是「舟」。"],["大海像天空一搬寬。","搬","班斑","「一般」的「般」，沒有提手旁。"]],"萬":[["千方不要遲到喔！","方","漫慢","「千萬」的「萬」有草字頭。"],["這座體育館可以坐一方人。","方","厲邁","「一萬」的「萬」有草字頭。"]],"藏":[["小狗把骨頭臧在土裡。","臧","臟莊","「藏」有草字頭。"],["小狗把骨頭臧起來。","臧","臟贓","「藏」有草字頭。"],["弟弟把糖果臟在口袋裡。","臟","髒葬","「藏」有草字頭：躲在草叢裡藏起來。"]],"藝":[["他從小學習才意，會彈琴也會畫畫。","意","義億","「才藝」的「藝」有草字頭。"],["她喜歡畫畫和工意。","意","億憶","「工藝」的「藝」有草字頭。"]],"藥":[["感冒了要按時吃樂。","樂","約要","「藥」比「樂」多了草字頭：以前的藥是草做的。"],["生病了要按時吃樂。","樂","葯爍","「藥」比「樂」多了草字頭。"]],"處":[["公園裡到楚都是花。","楚","觸除","「到處」的「處」。"]],"行":[["比賽正在進形。","形","型刑","「進行」的「行」。"]],"術":[["叔叔表演的魔數真精采。","數","樹述","「魔術」的「術」，中間是「朮」。"]],"衣":[["天冷了，要多穿一件依服。","依","醫伊","「衣服」的「衣」，沒有人字旁。"]],"表":[["他上臺錶演魔術。","錶","裱衰","「表演」的「表」，沒有金字旁。"]],"視":[["我每天晚上看電是。","是","示祝","「電視」的「視」是示字旁。"],["我的④力很好，黑板上的字都看得很清楚。","④","⑩試","「視」是示字旁「礻」，比衣字旁少一點。"],["晚上我們一起看電④。","④","⑩試","「視」是示字旁「礻」，比衣字旁少一點。"]],"解":[["我終於了介這個道理。","介","界戒","「了解」的「解」左邊是「角」。"],["這題好難，我想不出方法來介決。","介","戒借","「解決」的「解」左邊是「角」。"]],"訂":[["寫錯的字要記得釘正。","釘","叮丁","「訂正」的「訂」是言字旁。"],["寫錯的字要釘正。","釘","叮盯","「訂正」的「訂」是言字旁。"]],"記":[["我每天寫日計。","計","紀忌","「日記」的「記」右邊是「己」。"],["我每天寫日紀。","紀","計起","「日記」的「記」是言字旁。"]],"誤":[["對不起，是我悟會你了。","悟","務吳","「誤會」的「誤」是言字旁。"]],"警":[["過馬路要提高驚覺。","驚","敬境","「警覺」的「警」下面是「言」。"],["驚察在路口指揮交通。","驚","敬擎","「警察」的「警」下面是「言」。"]],"象":[["動物園裡有一隻大像。","像","向橡","「大象」的「象」，沒有人字旁。"],["我對這本書的印像很深。","像","向相","「印象」的「象」沒有人字旁。"]],"負":[["不可以欺付同學。","付","附副","「欺負」的「負」下面是「貝」。"]],"責":[["照顧小狗是我的則任。","則","債績","「責任」的「責」下面是「貝」。"]],"足":[["他心滿意族地笑了。","族","促捉","「心滿意足」的「足」。"],["明天我們要去遠族。","族","促捉","「遠足」的「足」。"]],"輕":[["這個箱子很經。","經","徑勁","「輕」是車字旁。"]],"轉":[["地球會自己傳動。","傳","磚專","「轉動」的「轉」是車字旁。"]],"辦":[["學校要舉辨音樂會。","辨","辯瓣","「舉辦」的「辦」中間是「力」。"],["這件事該怎麼辨？","辨","辯瓣","「怎麼辦」的「辦」中間是「力」。"]],"退":[["請大家往後腿一步。","腿","褪推","「後退」的「退」只有「辶」加「艮」，沒有月字旁。"]],"逃":[["小偷一看到警察就桃走了。","桃","挑跳","「逃走」的「逃」是辶。"],["小偷看到警察就桃走了。","桃","挑跳","「逃走」的「逃」是辶。"]],"透":[["陽光從窗戶秀進來。","秀","誘繡","「透」是辶加「秀」。"],["陽光秀過窗戶照進來。","秀","誘繡","「透過」的「透」是辶加「秀」。"]],"部":[["這本書分成三個布分。","布","步簿","「部分」的「部」右邊是「阝」。"]],"醫":[["他是一位仁心的衣生。","衣","依意","「醫生」的「醫」下面是「酉」。"],["我生病了，媽媽帶我去看衣生。","衣","依一","「醫生」的「醫」，下面是「酉」。"]],"錄":[["我把老師說的話綠音下來。","綠","碌祿","「錄音」的「錄」是金字旁。"],["我把這段影片綠下來。","綠","祿碌","「錄影」的「錄」是金字旁。"],["我用手機把這段影片綠下來。","綠","祿碌","「錄影」的「錄」是金字旁。"]],"鏡":[["姐姐出門前都要照境子。","境","競竟","「鏡子」以前是銅做的，所以是金字旁。"],["我在浴室的境子前刷牙。","境","競竟","「鏡子」的「鏡」是金字旁。"],["攝影師把相機的境頭對準我。","境","競竟","「鏡頭」的「鏡」是金字旁。"]],"鐘":[["下課種響了。","種","衝重","「鐘聲」的「鐘」是金字旁。"],["學校的種聲響了。","種","衝重","「鐘聲」的「鐘」是金字旁。"],["牆上的時種敲了十二下。","種","鍾衝","「時鐘」的「鐘」：金加童。"]],"防":[["我們要做好仿火準備。","仿","妨訪","「防火」的「防」左邊是「阝」。"],["我們要做好仿颱準備。","仿","妨訪","「防颱」的「防」左邊是「阝」。"]],"雙":[["媽媽買了一霜新鞋給我。","霜","孀爽","「一雙」的「雙」上面是兩個「隹」。"]],"雪":[["山頂上積了厚厚的白學。","學","雲需","「雪」是雨字頭。"]],"霧":[["清晨的山上起了大務。","務","騖舞","「霧」是雨字頭。"]],"露":[["清晨的草地上有許多路水。","路","霧鷺","「露水」的「露」是雨字頭。"]],"響":[["打雷的聲音好想。","想","嚮鄉","「響」下面是「音」。"]],"題":[["這一提數學好難。","提","堤是","「題目」的「題」右邊是「頁」。"],["老師出了三個提目。","提","堤是","「題目」的「題」，右邊有「頁」。"]],"額":[["他跑得好累，客頭上都是汗水。","客","各格","「額頭」的「額」右邊是「頁」，和頭有關。"]],"類":[["這些玩具可以分成三淚。","淚","累壘","「分類」的「類」：米、犬、頁。"],["這兩本書是同一淚的。","淚","累壘","「同類」的「類」：米、犬、頁。"]],"體":[["多運動可以讓身禮健康。","禮","澧理","「身體」的「體」是骨字旁。"]],"髮":[["她有一頭長長的頭發。","發","法伐","「頭髮」的「髮」上面是「髟」。"],["她的頭發長長的。","發","法伐","「頭髮」的「髮」上面是「髟」。"]],"鬧":[["菜市場好熱鬥。","鬥","鬨閒","「熱鬧」的「鬧」裡面是「市」。"]],"齊":[["大家把書本排得很整其。","其","奇期","「整齊」的「齊」。"],["我們的隊伍很整擠。","擠","濟臍","「整齊」的「齊」。"]],"龍":[["端午節我們去看划籠舟。","籠","聾隴","「龍舟」的「龍」，沒有竹字頭。"]]}};   // 改錯字題，取自「批改作業小遊戲」：生字 → [[句子, 寫錯的字, 干擾字, 小提醒]]
 const BADW = /[殺死屍姦毒賭罪囚匪寇淫妓奸]|自盡|短命|內衣|骨灰|滾蛋|敲詐|橫肉|獨裁|火藥|圍剿|罷免|階級|要命|逃命|打尖|般若|太祖|結髮|封泥/;
-/* ===== 聲音：音樂和音效都是瀏覽器現場合成的，主持人用瀏覽器內建的語音說話，不用下載任何音檔 ===== */
+const IDIOMS = "一五一十 一元復始 一寸光陰 一帆風順 一心一意 一擁而上 一日千里 一望無際 一清二楚 一目十行 一石二鳥 一絲不苟 一舉兩得 一見如故 一言為定 一路平安 一路順風 一針見血 一馬當先 一鼓作氣 七上八下 七嘴八舌 七零八落 三心二意 三思而行 三言兩語 三陽開泰 上山下海 不屈不撓 不恥下問 不慌不忙 不相上下 不知不覺 不知所措 不緊不慢 不虛此行 不遠千里 世外桃源 久別重逢 乘勝追擊 乘風破浪 九牛一毛 亂七八糟 事半功倍 互相幫助 五光十色 五湖四海 五福臨門 五顏六色 井底之蛙 井然有序 亡羊補牢 亭亭玉立 人來人往 人多勢眾 人山人海 人才濟濟 人間仙境 以身作則 任重道遠 似曾相識 來去自如 來日方長 依依不捨 健步如飛 兄友弟恭 先見之明 光彩奪目 光明正大 光陰似箭 全力以赴 全心全意 全神貫注 兩小無猜 再接再厲 冰天雪地 冰雪聰明 出口成章 出爾反爾 出類拔萃 分秒必爭 別出心裁 別有洞天 前功盡棄 力爭上游 功虧一簣 助人為樂 勇往直前 勇敢無畏 勢均力敵 勢如破竹 勤儉持家 勤能補拙 化險為夷 十全十美 千奇百怪 千家萬戶 千山萬水 千言萬語 千變萬化 千里迢迢 半信半疑 半途而廢 南來北往 博學多聞 又驚又喜 反敗為勝 口乾舌燥 口是心非 口若懸河 口齒清晰 司空見慣 各式各樣 各有千秋 吉祥如意 同心協力 同舟共濟 名不副實 名列前茅 名副其實 名山大川 否極泰來 和藹可親 咫尺天涯 哈哈大笑 啞口無言 喜上眉梢 喜出望外 喜氣洋洋 嘆為觀止 四分五裂 四面八方 回味無窮 回頭是岸 因禍得福 團團圓圓 團結合作 坐立不安 垂頭喪氣 堅持到底 塞翁失馬 壽比南山 多才多藝 多采多姿 夜以繼日 夜深人靜 夢想成真 大功告成 大吃一驚 大吉大利 大同小異 大名鼎鼎 大器晚成 大搖大擺 大街小巷 大開眼界 大驚小怪 天倫之樂 天南地北 天寒地凍 天涯海角 天真爛漫 奮不顧身 奮發向上 如獲至寶 如詩如畫 如願以償 如魚得水 妙手回春 妙筆生花 字正腔圓 孜孜不倦 孝順父母 學無止境 守望相助 守株待兔 安然無恙 完璧歸趙 家喻戶曉 家家戶戶 寂靜無聲 實事求是 將信將疑 專心一意 專心致志 尊師重道 對牛彈琴 對症下藥 對答如流 小心翼翼 小題大作 少年老成 少見多怪 居安思危 山明水秀 山珍海味 川流不息 左顧右盼 巧奪天工 平分秋色 平安喜樂 平安無事 平易近人 年年有餘 座無虛席 廢寢忘食 引人入勝 張冠李戴 張燈結綵 形形色色 形影不離 彬彬有禮 後來居上 後會有期 得心應手 得意洋洋 從容不迫 循序漸進 心平氣和 心急如焚 心想事成 心曠神怡 心滿意足 心花怒放 心靈手巧 忐忑不安 志同道合 念念不忘 怡然自得 恍然大悟 恭喜發財 悠然自得 悶悶不樂 情同手足 惟妙惟肖 愁眉苦臉 愚公移山 愛不釋手 慢條斯理 應有盡有 懸崖勒馬 戀戀不捨 戰無不勝 所向無敵 手忙腳亂 手舞足蹈 扣人心弦 披星戴月 拍案叫絕 拐彎抹角 拾金不昧 持之以恆 指鹿為馬 按部就班 挺身而出 掌聲雷動 接二連三 提心吊膽 揚眉吐氣 支離破碎 改過自新 整整齊齊 數一數二 文不對題 料事如神 斤斤計較 新年快樂 旗開得勝 旗鼓相當 日以繼夜 日新月異 日積月累 早出晚歸 明明白白 明辨是非 易如反掌 星光燦爛 春暖花開 是非分明 晴空萬里 有備無患 有口皆碑 有名無實 有始有終 有條不紊 有說有笑 有頭有尾 朝氣蓬勃 未卜先知 未雨綢繆 東倒西歪 東張西望 東拉西扯 柳暗花明 栩栩如生 棋逢對手 樂於助人 樂此不疲 樂而忘返 欣喜若狂 欣欣向榮 歡呼雀躍 歡天喜地 歡聚一堂 歡聲雷動 步步高升 歲歲平安 氣喘吁吁 水到渠成 水天一色 水滴石穿 汗流浹背 沉著冷靜 波光粼粼 洋洋得意 洗心革面 津津有味 活潑可愛 活蹦亂跳 活靈活現 流連忘返 浪子回頭 淚流滿面 深思熟慮 清清楚楚 湖光山色 溫故知新 滔滔不絕 滴水穿石 滿載而歸 滿頭大汗 火上加油 無奇不有 無影無蹤 無憂無慮 無聲無息 無邊無際 煥然一新 熟能生巧 熱情好客 熱淚盈眶 熱鬧非凡 爭先恐後 爭分奪秒 物歸原主 物美價廉 狐假虎威 狼吞虎嚥 獨一無二 獨具匠心 理所當然 理直氣壯 琳瑯滿目 生氣勃勃 生龍活虎 男女老少 畫蛇添足 畫龍點睛 異口同聲 當仁不讓 痛改前非 登高望遠 白雪皚皚 白頭偕老 百戰百勝 百折不撓 百發百中 目不轉睛 目瞪口呆 直截了當 相親相愛 省吃儉用 眉清目秀 眉開眼笑 眉飛色舞 眼明手快 眾志成城 眾所周知 眾說紛紜 知恩圖報 知錯能改 神出鬼沒 神機妙算 神清氣爽 神采飛揚 福如東海 禮尚往來 秋高氣爽 積少成多 童叟無欺 笑容滿面 筋疲力盡 答非所問 精打細算 精疲力盡 精益求精 精神抖擻 精衛填海 細嚼慢嚥 絕處逢生 絡繹不絕 綠草如茵 繩鋸木斷 羊入虎口 羊腸小道 美不勝收 義不容辭 習以為常 翻山越嶺 老當益壯 老老少少 耳目一新 耳聰目明 聚沙成塔 聚精會神 聰明伶俐 胸有成竹 能言善道 腰酸背痛 腳踏實地 膽大心細 臥虎藏龍 自以為是 自作聰明 自告奮勇 自由自在 自相矛盾 自言自語 與眾不同 興高采烈 舉一反三 花好月圓 苦盡甘來 茅塞頓開 華而不實 萬事如意 萬人空巷 萬眾一心 萬籟俱寂 萬紫千紅 萬象更新 萬里無雲 落落大方 落葉歸根 蒸蒸日上 藥到病除 虎頭蛇尾 融會貫通 表裡如一 見多識廣 見義勇為 視如珍寶 言不由衷 言簡意賅 言而有信 言行一致 討價還價 詩情畫意 誠實守信 說到做到 議論紛紛 變化多端 豁然開朗 貨真價實 責無旁貸 賓至如歸 走馬看花 起早貪黑 起死回生 足智多謀 跋山涉水 躡手躡腳 身強體壯 身歷其境 車水馬龍 載欣載奔 載歌載舞 輕手輕腳 輕而易舉 轉危為安 轉敗為勝 近在眼前 返老還童 迷途知返 逍遙自在 通宵達旦 逢凶化吉 遊刃有餘 遊山玩水 過目不忘 遠道而來 重新做人 金光閃閃 錦上添花 鐵杵成針 鑼鼓喧天 長命百歲 長江後浪 長話短說 長途跋涉 門庭若市 開門見山 闔家歡樂 防患未然 雜亂無章 離題萬里 難分難捨 雨過天晴 雪上加霜 震耳欲聾 青出於藍 青山綠水 青梅竹馬 響徹雲霄 順手牽羊 順水推舟 顛倒黑白 風和日麗 風平浪靜 風景如畫 風雨無阻 飢腸轆轆 飲水思源 首屈一指 馬到成功 駕輕就熟 驚慌失措 高朋滿座 高樓大廈 高聳入雲 鳥語花香 鴉雀無聲 黑白分明 齊心協力 龍飛鳳舞".split(" ");
+/* ===== 聲音：音樂和音效都是瀏覽器現場合成的，主持人說的「咩咩羊語」也是合成的，不用下載任何音檔 ===== */
 const SFX = (() => {
-  let ac = null, master, music, fx, noiseBuf, tvOn = true, padOn = true, playing = false, timer = null, step = 0, nextT = 0, level = 0, lastBoom = 0, voice = null, duckT = null;
+  let ac = null, master, music, fx, noiseBuf, tvOn = true, padOn = true, playing = false, timer = null, step = 0, nextT = 0, level = 0, lastBoom = 0, voice = null, duckT = null, vmode = 0, rush = false;
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
   function ctx() {
     if (!ac) {
@@ -449,12 +480,13 @@ const SFX = (() => {
     if (k % 8 === 6) tone(hz(ch[0] + 7), t, sp * 1.6, "triangle", .32, music);
     if (k % 2 === 0) tone(hz(ch[1 + (k / 2) % 3] + (level > .66 ? 12 : 0)), t, sp * 1.7, "triangle", .2, music);
     if (level > .12) MEL[bar].forEach(([p, m]) => { if (p === k) tone(hz(m), t, sp * 3.4, "square", .085, music); });
-    if (level > .3 && k % 4 === 0) { tone(150, t, .12, "sine", .55, music, 45); }
+    if ((level > .3 || rush) && k % 4 === 0) { tone(150, t, .12, "sine", .55, music, 45); }
+    if (rush && k % 4 === 2) tone(hz(ch[3] + 12), t, sp * .9, "square", .06, music);
     if (level > .45 && k % 4 === 2) noise(t, .05, .12, "highpass", 7000, music);
     if (level > .8 && k % 2 === 1) noise(t, .03, .07, "highpass", 9000, music);
     if (level > .6 && k % 8 === 4) noise(t, .12, .16, "bandpass", 1800, music, 1.2);
   }
-  const bpm = () => 112 + Math.round(level * 5) * 6;
+  const bpm = () => 112 + Math.round(level * 5) * 6 + (rush ? 26 : 0);
   function pump() {
     if (!playing || !ac) return; const sp = 60 / bpm() / 4, now = ac.currentTime;
     if (nextT < now + .03) { const n = Math.ceil((now + .06 - nextT) / sp); step += n; nextT += n * sp; }       // 電腦忙不過來時，跳過來不及的音，不讓音樂斷掉
@@ -462,7 +494,7 @@ const SFX = (() => {
   }
 
   return {
-    setup(tv, pad) { tvOn = !!tv; padOn = !!pad; if (!tvOn) this.stopMusic(); if (master) master.gain.value = tvOn || padOn ? 1.15 : 0; },
+    setup(tv, pad, vm) { tvOn = !!tv; padOn = !!pad; if (vm != null) vmode = vm; if (!tvOn) this.stopMusic(); if (master) master.gain.value = tvOn || padOn ? 1.15 : 0; },
     get tv() { return tvOn; },
     get info() { return [ac && ac.state, playing, level, ac && ac.currentTime, nextT, step, music && music.gain.value, master && master.gain.value]; },
     unlock() { ctx(); try { if (window.speechSynthesis) speechSynthesis.getVoices(); } catch (e) {} },
@@ -473,10 +505,15 @@ const SFX = (() => {
     tap() { if (ok(false)) tone(700, ac.currentTime, .05, "triangle", .18); },
     right() { if (ok(false)) seq([84, 88, 91], .07, .16, "triangle", .3); },
     wrong() { if (ok(false)) { const t = ac.currentTime; tone(220, t, .22, "sawtooth", .1, fx, 150); tone(165, t + .12, .26, "sawtooth", .08, fx, 110); } },
+    bossIn() { if (!ok(false)) return; const t = ac.currentTime; tone(110, t, .5, "sawtooth", .16, fx, 55); [57, 60, 63, 66].forEach((m, i) => tone(hz(m), t + .05 + i * .09, .2, "square", .1)); },
+    bossWin() { if (!ok(false)) return; seq([72, 76, 79, 84, 88, 91, 96], .06, .3, "triangle", .3); noise(ac.currentTime + .3, .5, .12, "highpass", 6000); },
+    combo(n) { if (!ok(false)) return; const b = 84 + Math.min(12, (n - 3) * 2); seq([b, b + 4, b + 7, b + 12], .055, .16, "triangle", .3); },
     go() { if (ok(false)) seq([72, 76, 79, 84], .09, .2, "square", .12); },
     /* 電視 */
     orb(frac) { if (!ok(true)) return; const P = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24], m = 72 + P[Math.min(P.length - 1, Math.floor(Math.max(0, Math.min(1, frac)) * P.length))], t = ac.currentTime; tone(hz(m), t, .5, "sine", .22); tone(hz(m + 12), t, .3, "triangle", .07); },
     lit(i) { if (!ok(true)) return; const b = 60 + [0, 2, 4, 5, 7, 9, 11, 12][i % 8]; seq([b, b + 4, b + 7, b + 12], .075, .34, "triangle", .26); noise(ac.currentTime + .22, .5, .1, "highpass", 6000); },
+    feed(big) { if (!ok(true)) return; const t = ac.currentTime; if (big) { seq([84, 91, 96, 103], .06, .3, "triangle", .2); noise(t + .15, .4, .08, "highpass", 7000); } else seq([88, 93], .07, .18, "triangle", .16); },
+    sprint(on) { const was = rush; rush = !!on; if (rush && !was && ok(true)) { const t = ac.currentTime; [0, .14, .28].forEach(d => tone(880, t + d, .1, "square", .16)); tone(1320, t + .42, .5, "square", .16); } },
     jingle() { if (ok(true)) seq([79, 84, 88, 91, 96], .08, .26, "square", .11); },
     tick() { if (ok(true)) tone(1100, ac.currentTime, .06, "square", .12); },
     timeup() { if (ok(true)) seq([76, 72, 67], .16, .32, "triangle", .26); },
@@ -489,18 +526,60 @@ const SFX = (() => {
     whoosh() { if (!ok(true)) return; const t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; s.loop = true; f.type = "bandpass"; f.Q.value = 3; f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(4200, t + .55); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.2, t + .3); g.gain.exponentialRampToValueAtTime(.0001, t + .6); s.connect(f); f.connect(g); g.connect(fx); s.start(t); s.stop(t + .65); },
     cheer() { if (!ok(true)) return; const t = ac.currentTime; noise(t, 2.6, .22, "bandpass", 1500, fx, .5); [72, 76, 79, 84, 88, 91, 96].forEach((m, i) => tone(hz(m), t + i * .06, .5, "triangle", .2)); },
     win() { if (ok(true)) { seq([72, 76, 79, 84, 79, 84, 88, 96], .13, .42, "square", .12); seq([48, 55, 60, 64], .26, .6, "triangle", .3); } },
-    /* 主持人說話：用瀏覽器內建的中文語音，說話時音樂會先變小聲 */
+    /* 主持人說話：預設是合成的「咩咩羊語」（配字幕看），也可以改成瀏覽器內建的語音唸字幕 */
     say(text, opt) {
-      if (!tvOn || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+      if (!tvOn || vmode === 8) return;
+      const html = String(text), plain = html.replace(/<[^>]+>/g, "");
+      const back = () => { if (music) music.gain.setTargetAtTime(.6, ac.currentTime, .25); };
+      if (vmode !== 4) {
+        if (!ctx()) return;
+        const out = ac.createGain(); out.gain.value = 1; out.connect(fx);
+        if (this._v) { try { this._v.gain.setTargetAtTime(0, ac.currentTime, .02); } catch (e) {} } this._v = out;
+        let t = ac.currentTime + .03; const t0 = t;
+        /* 一個音節：鋸齒波 + 兩個共振峰，聽起來像小動物在講話 */
+        const syl = (f0, f1, dur, vol, V) => {
+          const o = ac.createOscillator(), g = ac.createGain(), b1 = ac.createBiquadFilter(), b2 = ac.createBiquadFilter(), m = ac.createGain();
+          o.type = "sawtooth"; o.frequency.setValueAtTime(f0, t); o.frequency.linearRampToValueAtTime(f1, t + dur);
+          b1.type = "bandpass"; b1.frequency.value = V[0]; b1.Q.value = 4; b2.type = "bandpass"; b2.frequency.value = V[1]; b2.Q.value = 6; m.gain.value = .55;
+          g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .018); g.gain.setValueAtTime(vol, t + dur * .6); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+          o.connect(b1); o.connect(b2); b1.connect(g); b2.connect(m); m.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .03);
+          return [o, g];
+        };
+        /* 咩～：音高往下滑，加上羊叫特有的抖音 */
+        const baa = (dur, f) => {
+          const [o, g] = syl(f, f * .8, dur, 1.5, [1150, 2300]), l = ac.createOscillator(), lg = ac.createGain(), tr = ac.createGain();
+          l.frequency.value = 13; lg.gain.value = f * .06; l.connect(lg); lg.connect(o.frequency);
+          tr.gain.value = .5; l.connect(tr); tr.connect(g.gain); l.start(t); l.stop(t + dur + .03);
+          t += dur + .07;
+        };
+        const VOW = [[900, 1500], [450, 2300], [520, 1100], [650, 1900], [750, 1250]], SC = [0, 2, 4, 7, 9, 12];
+        if (plain.length <= 2) baa(.22, 660);
+        else {
+          baa(.36, 600);
+          let bold = false, n = 0;
+          for (const part of html.split(/(<b>|<\/b>)/)) {
+            if (part === "<b>") { bold = true; continue; } if (part === "</b>") { bold = false; continue; }
+            for (const c of part) {
+              if (n > 30) break;
+              if (/[，、。：；…]/.test(c)) { t += .11; continue; } if (/[！？]/.test(c)) { t += .16; continue; } if (/\s/.test(c)) continue;
+              const k = c.codePointAt(0), f = 330 * Math.pow(2, (SC[k % 6] + (bold ? 7 : 0) + 12) / 12), d = bold ? .105 : .08;
+              syl(f, f * (k % 3 === 0 ? 1.12 : .94), d, bold ? 1.3 : 1.05, VOW[(k >> 2) % 5]); t += d + .022; n++;
+            }
+          }
+          baa(.2, 760);
+        }
+        if (music) { music.gain.setTargetAtTime(.22, t0, .06); clearTimeout(duckT); duckT = setTimeout(back, (t - t0) * 1000 + 150); }
+        return;
+      }
+      if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
       try {
         const vs = speechSynthesis.getVoices(); voice = vs.find(v => /zh[-_]TW/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang)) || null;
-        const u = new SpeechSynthesisUtterance(String(text).replace(/<[^>]+>/g, "").replace(/……/g, "，")); u.lang = "zh-TW"; if (voice) u.voice = voice; u.rate = (opt && opt.rate) || 1.12; u.pitch = 1.35; u.volume = 1;
-        const back = () => { if (music) music.gain.setTargetAtTime(.6, ac.currentTime, .25); };
+        const u = new SpeechSynthesisUtterance(plain.replace(/……/g, "，")); u.lang = "zh-TW"; if (voice) u.voice = voice; u.rate = (opt && opt.rate) || 1.12; u.pitch = 1.35; u.volume = 1;
         if (ctx() && music) { music.gain.setTargetAtTime(.18, ac.currentTime, .08); clearTimeout(duckT); duckT = setTimeout(back, 6000); u.onend = () => { clearTimeout(duckT); back(); }; }
         speechSynthesis.cancel(); speechSynthesis.speak(u);
       } catch (e) {}
     },
-    hush() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} },
+    hush() { if (this._v && ac) { try { this._v.gain.setTargetAtTime(0, ac.currentTime, .02); } catch (e) {} } try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} },
   };
 })();
 
@@ -532,7 +611,7 @@ function angSvg(deg, len, label) {
 function gridSvg(cells, halves) {
   let s = '<svg class="mfig wide" viewBox="-2 -2 244 164" role="img" aria-label="方格紙上的塗色圖形">';
   cells.forEach(([c, r]) => { s += '<rect x="' + c * 40 + '" y="' + r * 40 + '" width="40" height="40" fill="#ffb3c4"/>'; });
-  (halves || []).forEach(([c, r, up]) => { const x = c * 40, y = r * 40; s += '<path d="' + (up ? "M" + x + " " + y + " L" + x + " " + (y + 40) + " L" + (x + 40) + " " + (y + 40) : "M" + x + " " + y + " L" + (x + 40) + " " + y + " L" + x + " " + (y + 40)) + ' Z" fill="#ffb3c4"/>'; });
+  (halves || []).forEach(([c, r, k]) => { k = +k; const x = c * 40, y = r * 40, X = x + 40, Y = y + 40, P = [[x, y, X, y, x, Y], [x, y, x, Y, X, Y], [X, y, X, Y, x, Y], [x, y, X, y, X, Y]][k]; s += '<path d="M' + P[0] + " " + P[1] + " L" + P[2] + " " + P[3] + " L" + P[4] + " " + P[5] + ' Z" fill="#ffb3c4"/>'; });
   for (let i = 0; i <= 6; i++) s += '<path d="M' + i * 40 + " 0 V160" + '" stroke="#a694bd" stroke-width="2"/>';
   for (let i = 0; i <= 4; i++) s += '<path d="M0 ' + i * 40 + ' H240" stroke="#a694bd" stroke-width="2"/>';
   return s + "</svg>";
@@ -595,6 +674,22 @@ const MQ = [
    ["分數接著數", () => { const n = pick([6, 8, 10, 12]), s = R(1, n - 4), ans = s + 3 + "/" + n; return mq("照規律接著數，框框裡是多少？", fr(s, n) + "、" + fr(s + 1, n) + "、" + fr(s + 2, n) + "、" + BOX, ans, strOpts(ans, shuffle([s + 4 + "/" + n, s + 2 + "/" + n, s + 3 + "/" + (n + 1), 1 + "/" + n])), "每次多 " + n + " 分之 1。"); }],
    ["生活裡的分數", () => { const n = pick([4, 6, 8]), k = R(1, n - 1), ans = k + "/" + n; return mq("吃掉了幾分之幾個披薩？", "1 個披薩平分成 " + n + " 片，<br>吃了 " + k + " 片", ans, strOpts(ans, shuffle([(n - k) + "/" + n, k + "/" + (n + 1), 1 + "/" + n, (k + 1) + "/" + (n + 2), k + "/" + (n + 2)])), "平分成 " + n + " 片，吃了 " + k + " 片。"); }]],
 ];
+/* 魔王題：每個單元一、兩種比較難的題目，答對送 3 格能量 */
+const MQH = [
+  [() => { const d = digits4(), big = Math.random() < .5, s = d.slice().sort((x, y) => big ? y - x : x - y), n = +s.join(""); return mq("用這四張數字卡，排出最" + (big ? "大" : "小") + "的四位數", shuffle(d.slice()).join("、"), n, numOpts(n, [+s.slice().reverse().join(""), +(s[1] + "" + s[0] + s[2] + s[3]), +(s[0] + "" + s[1] + s[3] + s[2]), +(s[0] + "" + s[2] + s[1] + s[3])]), big ? "大的數字放在千位。" : "小的數字放在千位。"); },
+   () => { const a = R(1, 8) * 1000, n = a + 500; return mq("數線上，這兩個數的正中間是多少？", a + "　和　" + (a + 1000), n, numOpts(n, [a + 100, a + 50, a + 1000, a + 5]), "兩個數相差 1000，一半是 500。"); }],
+  [() => { let x, y; do { x = R(1500, 5999); y = R(1200, 3999); } while (carries(x, y) < 2); const n = x + y; return mq("算算看", x + " ＋ " + y + " ＝ " + BOX, n, numOpts(n, [n + 10, n - 10, n + 100, n - 100, n - 1000])); },
+   () => { let x, y; do { x = R(3000, 9000); y = R(1100, x - 500); } while (carries(x, y, 1) < 2); const n = x - y; return mq("算算看", x + " － " + y + " ＝ " + BOX, n, numOpts(n, [n + 10, n - 10, n + 100, n - 100, n + 1000])); }],
+  [() => { const a = R(1, 5), b = R(5, 9), c = R(1, 4), d = R(11 - b, 9), f = (x, y) => x + " 公分 " + y + " 毫米", ans = f(a + c + 1, b + d - 10); return mq("合起來有多長？", f(a, b) + "<br>＋ " + f(c, d), ans, strOpts(ans, [f(a + c, b + d - 10), f(a + c + 1, b + d - 9), f(a + c + 2, b + d - 10), f(a + c, b + d - 9)]), "毫米加起來滿 10，就進 1 公分。"); }],
+  [() => { const a = R(26, 98), b = R(6, 9), n = a * b; return mq("算算看", a + " × " + b + " ＝ " + BOX, n, numOpts(n, [n + 10, n - 10, n + b, n - b, n + 100])); },
+   () => { const a = R(134, 489), b = R(4, 8), n = a * b; return mq("算算看", a + " × " + b + " ＝ " + BOX, n, numOpts(n, [n + 10, n - 10, n + 100, n - 100, n + b])); }],
+  [() => { const h = pick([1, 2, 3, 4, 5, 9]), ans = h === 3 || h === 9 ? "直角" : h < 3 ? "銳角" : "鈍角"; return mq("時針和分針夾成的角，是什麼角？", h + " 點整的時候", ans, ["銳角", "直角", "鈍角"], "3 點整和 9 點整是直角。"); }],
+  [() => { const w = R(2, 3), c0 = R(1, 4 - w), cells = []; for (let c = 0; c < w; c++) for (let r = 0; r < 2; r++) cells.push([c0 + c, 2 + r]); for (let c = 0; c < w - 1; c++) cells.push([c0 + c, 1]); const n = w * 2 + w - 1 + 2; return mq("每一格是 1 平方公分。塗色的部分是幾平方公分？", gridSvg(cells, [[c0 + w, 2, 1], [c0 + w, 3, 0], [c0 - 1, 2, 0], [c0 - 1, 3, 1]].map(([c, r, u]) => c < c0 ? [c, r, u ? 2 : 3] : [c, r, u])), n, numOpts(n, [n - 1, n - 2, n + 1, n + 2]), "半格要兩個拼成 1 格再數。"); }],
+  [() => { const b = R(3, 9), q = R(2, 8), r = R(1, b - 1), N = b * q + r; return mq("至少要幾艘船，才能全部載完？", "有 " + N + " 個人要坐船，<br>每艘船最多坐 " + b + " 人", q + 1, numOpts(q + 1, [q, q + 2, r, q - 1].filter(x => x > 0)), N + " ÷ " + b + " ＝ " + q + " … " + r + "，剩下的 " + r + " 個人還要 1 艘。"); }],
+  [() => { const a = R(1, 4), b = R(5, 9) * 100, c = R((1000 - b) / 100 + 1, 9) * 100, f = (x, y) => x + " 公升 " + y + " 毫升", ans = f(a + 1, b + c - 1000); return mq("合起來是多少？", f(a, b) + "<br>＋ " + c + " 毫升", ans, strOpts(ans, [f(a, b + c - 1000), f(a + 1, b + c - 900), f(a + 2, b + c - 1000), f(a, b + c - 900)]), "毫升加起來滿 1000，就進 1 公升。"); }],
+  [() => { const n = pick([5, 6, 8, 10]), k = R(1, n - 2), ans = (n - k) + "/" + n; return mq("還剩下幾分之幾個蛋糕？", "1 個蛋糕平分成 " + n + " 塊，<br>吃掉了 " + k + " 塊", ans, strOpts(ans, shuffle([k + "/" + n, (n - k) + "/" + (n + 1), 1 + "/" + n, (n - k - 1 || 1) + "/" + n, (n - k + 1) + "/" + (n + 2)])), "全部是 " + n + " 塊，吃掉 " + k + " 塊，剩下 " + (n - k) + " 塊。"); },
+   () => { const n = pick([8, 10, 12]), s = shuffle([1, 2, 3, 4, 5, 6, 7].filter(x => x < n)).slice(0, 3), big = Math.random() < .5, v = big ? Math.max(...s) : Math.min(...s); return mq("哪一個最" + (big ? "大" : "小") + "？", s.map(k => fr(k, n)).join("　"), v + "/" + n, s.map(k => k + "/" + n), "分母一樣，比分子。"); }],
+];
 function mathBank(cfg) {
   const units = MATH[cfg.ed + cfg.gr], kinds = [];
   for (let u = cfg.from; u <= cfg.to; u++) (MQ[u - 1] || []).forEach(k => kinds.push(k));
@@ -602,7 +697,7 @@ function mathBank(cfg) {
   return {
     math: true, size: kinds.length, curated: true,
     units() { return units.slice(cfg.from - 1, cfg.to).map((name, i) => ({ unit: cfg.from + i, name, kinds: MQ[cfg.from + i - 1].map(k => ({ name: k[0], samples: [k[1](), k[1]()] })) })); },
-    next() { if (!bag.length) bag = shuffle(kinds.slice()); return bag.pop()[1](); },
+    next(hard) { if (hard) { const h = []; for (let u = cfg.from; u <= cfg.to; u++) (MQH[u - 1] || []).forEach(f => h.push(f)); if (h.length) return Object.assign(pick(h)(), { boss: true }); } if (!bag.length) bag = shuffle(kinds.slice()); return bag.pop()[1](); },
   };
 }
 
@@ -617,11 +712,21 @@ function makeBank(cfg) {
   const chars = Array.from(list.slice(cfg.from - 1, cfg.to).join("")).filter(c => curMap[c] || two(c).length);
   const pool = Array.from(new Set(Array.from(list.join(""))));
   if (!ALLWORDS) { ALLWORDS = new Set(); for (const k in SZ_WORDS) (SZ_WORDS[k][0] || []).forEach(w => ALLWORDS.add(w)); for (const k in CUR) CUR[k].forEach(ls => ls.forEach(r => r[1].split(" ").forEach(w => ALLWORDS.add(w)))); }
-  let bag = [];
+  const inRange = new Set(Array.from(list.slice(cfg.from - 1, cfg.to).join("")));
+  const once = (w, c) => w.split(c).length === 2, GOODI = IDIOMS.filter(w => !BADW.test(w)), gradeSet = new Set(pool);
+  let idi = GOODI.filter(w => Array.from(w).some(c => inRange.has(c) && once(w, c))), idiSet = inRange;
+  if (idi.length < 6) { idiSet = gradeSet; idi = GOODI.filter(w => Array.from(w).some(c => gradeSet.has(c) && once(w, c))); }   // 這幾課的成語太少時，改用整冊生字的成語
+  let bag = [], ibag = [];
   return {
-    size: chars.length, curated: !!cur,
+    size: chars.length, curated: !!cur, idioms: idi,
     list() { return list.slice(cfg.from - 1, cfg.to).map((s, i) => ({ lesson: cfg.from + i, rows: Array.from(s).map(c => curMap[c] ? { c, words: curMap[c][1].split(" "), sent: curMap[c][2], fix: fixMap[c] || [] } : { c, words: two(c), sent: "", fix: fixMap[c] || [] }) })); },
-    next() {
+    next(hard) {
+      if (hard && idi.length) {                                               // 魔王題：成語少一個字
+        if (!ibag.length) ibag = shuffle(idi.slice());
+        const w = ibag.pop(), cs = Array.from(w), cand = cs.filter(c => idiSet.has(c) && once(w, c)), c = cand[Math.floor(Math.random() * cand.length)];
+        const wrong = shuffle(pool.filter(x => !cs.includes(x) && !IDIOMS.includes(w.replace(c, x)))).slice(0, 3);
+        return { boss: true, idiom: w, answer: c, options: shuffle([c, ...wrong]), word: w };
+      }
       if (!bag.length) bag = shuffle(chars.slice());
       const c = bag.pop(), r = curMap[c], words = r ? r[1].split(" ") : two(c);
       const fx = fixMap[c], roll = Math.random();
@@ -638,7 +743,7 @@ function makeBank(cfg) {
 /* ====================================================================== */
 /*  學生的平板                                                             */
 /* ====================================================================== */
-const ST = { code: "", size: 0, pub: null, cfg: null, bank: null, seat: 0, look: { h: 0, g: 0, c: 0 }, right: 0, tries: 0, ms: 0, wrong: 0, dirty: false, over: false, q: null, t0: 0, lock: false };
+const ST = { code: "", size: 0, pub: null, cfg: null, bank: null, seat: 0, look: { h: 0, g: 0, c: 0 }, right: 0, tries: 0, ms: 0, wrong: 0, bonus: 0, streak: 0, best: 0, boss: 0, n: 0, dirty: false, over: false, q: null, t0: 0, lock: false };
 function stShow(id) { ["stJoin", "stSeat", "stLook", "stWait", "stQuiz", "stEnd"].forEach(x => $(x).hidden = x !== id); }
 async function studentStart(code) {
   document.body.className = "student";
@@ -683,7 +788,7 @@ async function push() {
   if (!ST.dirty || ST.over || ST.busy) return;
   ST.dirty = false; ST.busy = true;
   try {
-    const plain = new TextEncoder().encode(JSON.stringify([2, ST.right, ST.tries, ST.ms, ST.wrong, ST.look.h, ST.look.g, ST.look.c]));
+    const plain = new TextEncoder().encode(JSON.stringify([2, ST.right, ST.tries, ST.ms, ST.wrong, ST.look.h, ST.look.g, ST.look.c, ST.bonus, ST.best, ST.boss]));
     await api("/api/class/" + ST.code + "/entry", { seat: ST.seat, data: b64(await crypto.subtle.encrypt(RSA, ST.pub, plain)) });
     ST.closedAt = 0;
   } catch (e) {
@@ -717,12 +822,15 @@ $("lookGo").onclick = async () => {
   }, 1500);
 };
 function nextQ() {
-  const q = ST.q = ST.bank.next(); ST.lock = false; ST.t0 = performance.now();
+  ST.n++; const hard = ST.n % 5 === 0;                                       // 每五題來一題魔王題
+  const q = ST.q = ST.bank.next(hard); ST.lock = false; ST.t0 = performance.now();
   const blank = "<i>？</i>";
-  $("qFb").className = "fb"; $("qFb").textContent = "答對一題，就送一格能量去點亮 101！";
+  $("stQuiz").classList.toggle("boss", !!q.boss); $("qBoss").hidden = !q.boss; if (q.boss) SFX.bossIn();
+  $("qFb").className = "fb"; $("qFb").textContent = q.boss ? "魔王題答錯不扣分，勇敢試試看！" : ST.streak >= 3 ? "連擊中！每答對一題，多送 1 格能量 🔥" : ST.streak === 2 ? "再答對一題，就開始連擊加倍！" : "答對一題，就送一格能量去點亮 101！";
+  drawCombo();
   $("qChoices").className = "choices"; $("qAsk").className = "";
   if (q.math) {
-    $("qAsk").textContent = q.ask; $("qAsk").className = "big"; $("qWord").className = "word mathq" + (q.html.includes("<svg") ? " fig" : ""); $("qWord").innerHTML = q.html;
+    $("qAsk").textContent = (q.boss ? "魔王題！" : "") + q.ask; $("qAsk").className = "big"; $("qWord").className = "word mathq" + (q.html.includes("<svg") ? " fig" : ""); $("qWord").innerHTML = q.html;
     const box = $("qChoices"); box.innerHTML = ""; box.className = "choices mathc n" + q.options.length + (q.options.some(o => o.length > 5) ? " long" : "");
     q.options.forEach(o => { const b = document.createElement("button"); b.innerHTML = mfmt(o); b.dataset.v = o; b.onclick = () => answer(o, b); box.appendChild(b); });
     return;
@@ -735,12 +843,13 @@ function nextQ() {
     [...$("qWord").querySelectorAll("u")].forEach(u => u.onclick = () => pickBad(u));
     return;
   }
-  $("qAsk").textContent = q.sent ? "哪一個字放進框框裡，句子才通順？" : "哪一個字可以放進框框裡，變成一個語詞？";
-  $("qWord").className = q.sent ? "word sent" : "word";
-  $("qWord").innerHTML = q.sent ? esc(q.sent).replace(q.answer, blank) : q.pos === 0 ? blank + esc(q.other) : esc(q.other) + blank;
+  $("qAsk").textContent = q.idiom ? "魔王題！這個四字語詞少了哪一個字？" : q.sent ? "哪一個字放進框框裡，句子才通順？" : "哪一個字可以放進框框裡，變成一個語詞？";
+  $("qWord").className = q.idiom ? "word idiom" : q.sent ? "word sent" : "word";
+  $("qWord").innerHTML = q.idiom ? esc(q.idiom).replace(q.answer, blank) : q.sent ? esc(q.sent).replace(q.answer, blank) : q.pos === 0 ? blank + esc(q.other) : esc(q.other) + blank;
   const box = $("qChoices"); box.innerHTML = "";
   q.options.forEach(ch => { const b = document.createElement("button"); b.textContent = ch; b.onclick = () => answer(ch, b); box.appendChild(b); });
 }
+function drawCombo() { const c = $("qCombo"); c.hidden = ST.streak < 2; c.textContent = "🔥 連續答對 " + ST.streak + " 題"; c.classList.toggle("on", ST.streak >= 3); }
 function pickBad(u) {
   const q = ST.q; if (ST.lock || ST.over || q.found) return;
   const us = [...$("qWord").querySelectorAll("u")], real = us.find(x => x.textContent === q.bad);
@@ -750,7 +859,7 @@ function pickBad(u) {
     const box = $("qChoices");
     q.options.forEach(ch => { const b = document.createElement("button"); b.textContent = ch; b.onclick = () => answer(ch, b); box.appendChild(b); });
   } else {
-    SFX.wrong(); ST.lock = true; ST.tries++; ST.wrong++; u.classList.add("miss");
+    SFX.wrong(); ST.lock = true; ST.tries++; ST.wrong++; ST.streak = 0; drawCombo(); u.classList.add("miss");
     const fb = $("qFb"); fb.className = "fb no"; fb.textContent = "寫錯的是「" + q.bad + "」，應該是「" + q.answer + "」。" + (q.tip || "");
     ST.dirty = true; setTimeout(nextQ, 2600);
   }
@@ -760,11 +869,14 @@ function answer(ch, btn) {
   ST.lock = true; ST.tries++;
   const q = ST.q, fb = $("qFb");
   if (ch === q.answer) {
-    SFX.right(); ST.right++; ST.ms += Math.min(60000, Math.round(performance.now() - ST.t0));
-    btn.classList.add("ok"); fb.className = "fb ok"; fb.textContent = "答對了！送出一格能量 ⚡";
-    $("qRight").textContent = ST.right; ST.dirty = true; setTimeout(nextQ, 550);
+    ST.right++; ST.streak++; ST.best = Math.max(ST.best, ST.streak); ST.ms += Math.min(60000, Math.round(performance.now() - ST.t0));
+    const combo = ST.streak >= 3, gain = (q.boss ? 3 : 1) + (combo ? 1 : 0); ST.bonus += gain - 1; if (q.boss) ST.boss++;
+    if (q.boss) SFX.bossWin(); else if (combo) SFX.combo(ST.streak); else SFX.right();
+    btn.classList.add("ok"); fb.className = "fb ok"; fb.textContent = (q.boss ? "打敗魔王題！" : combo ? "連續答對 " + ST.streak + " 題！" : "答對了！") + "送出 " + gain + " 格能量 ⚡";
+    $("qRight").textContent = ST.right + ST.bonus; const pr = $("qRight").parentNode; pr.classList.remove("pop"); void pr.offsetWidth; pr.classList.add("pop");
+    drawCombo(); ST.dirty = true; setTimeout(nextQ, q.boss ? 1100 : 550);
   } else {
-    SFX.wrong(); ST.wrong++; btn.classList.add("no");
+    SFX.wrong(); ST.wrong++; ST.streak = 0; drawCombo(); btn.classList.add("no");
     [...$("qChoices").children].forEach(b => { if ((b.dataset.v || b.textContent) === q.answer) b.classList.add("ok"); });
     fb.className = "fb no"; fb.textContent = q.math ? "答案是 " + mtext(q.answer) + "。" + q.tip : q.fix ? "應該是「" + q.answer + "」。" + (q.tip || "") : "是「" + q.word + "」的「" + q.answer + "」，記起來，下一題加油！";
     ST.dirty = true; setTimeout(nextQ, q.math ? 2800 : q.fix ? 2600 : 1700);
@@ -805,7 +917,7 @@ function fillLessons() {
 }
 function readSetup() {
   const from = +$("sFrom").value, to = Math.max(from, +$("sTo").value);
-  return { ed: $("sEd").value, gr: +$("sGr").value, from, to, min: +$("sMin").value, rate: +$("sRate").value, snd: +$("sSnd").value };
+  return { ed: $("sEd").value, gr: +$("sGr").value, from, to, min: +$("sMin").value, rate: +$("sRate").value, snd: +$("sSnd").value | +$("sVoice").value };
 }
 function setupInfo() {
   const c = readSetup(), bank = makeBank(c); setSubject(c);
@@ -833,7 +945,7 @@ $("bankX").onclick = () => { $("bank").hidden = true; };
 ["sFrom", "sTo", "sMin", "sRate"].forEach(id => $(id).onchange = setupInfo);
 
 $("bOpen").onclick = async () => {
-  SFX.setup(+$("sSnd").value & 1, +$("sSnd").value & 2); SFX.unlock();
+  SFX.setup(+$("sSnd").value & 1, +$("sSnd").value & 2, +$("sVoice").value); SFX.unlock();
   const msg = $("sMsg"), size = parseInt($("sSize").value, 10), cfg = readSetup();
   if (!(size >= 2 && size <= 40)) { msg.textContent = "最大座號請填 2 到 40。"; return; }
   if (!makeBank(cfg)) { msg.textContent = "找不到這個版本和年級的題庫。"; return; }
@@ -854,7 +966,7 @@ $("bOpen").onclick = async () => {
   $("bOpen").disabled = false;
 };
 $("bDemo").onclick = () => {
-  SFX.setup(+$("sSnd").value & 1, +$("sSnd").value & 2); SFX.unlock();
+  SFX.setup(+$("sSnd").value & 1, +$("sSnd").value & 2, +$("sVoice").value); SFX.unlock();
   const cfg = readSetup(); cfg.min = 1;
   Object.assign(G, { demo: true, cfg, size: 16, code: "示範", bots: Array.from({ length: 16 }, (_, i) => ({ seat: i + 1, joinAt: Date.now() + i * 350, speed: rnd(.6, 1.7), acc: rnd(.6, .95), right: 0, tries: 0, ms: 0, wrong: 0, look: { h: Math.floor(rnd(0, 3)), g: Math.random() < .3 ? 1 : 0, c: Math.floor(rnd(0, 6)) } })) });
   enterLobby();
@@ -876,19 +988,19 @@ async function fetchStats() {
     const now = Date.now(), playing = G.phase === "play";
     for (const b of G.bots) {
       if (now < b.joinAt) continue;
-      if (playing) { const lam = b.speed * G.cfg.rate / 10 * 2.4 * (2 / 60) / .78, n = Math.floor(lam) + (Math.random() < lam % 1 ? 1 : 0); for (let i = 0; i < n; i++) { b.tries++; if (Math.random() < b.acc) { b.right++; b.ms += rnd(3500, 11000) / b.speed; } else b.wrong++; } }
-      G.stats[b.seat] = { right: b.right, tries: b.tries, ms: b.ms, wrong: b.wrong, look: b.look };
+      if (playing) { const lam = b.speed * G.cfg.rate / 10 * 2.4 * (2 / 60) / .78, n = Math.floor(lam) + (Math.random() < lam % 1 ? 1 : 0); for (let i = 0; i < n; i++) { b.tries++; const hard = b.tries % 5 === 0; if (Math.random() < (hard ? b.acc * .7 : b.acc)) { b.right++; b.st = (b.st || 0) + 1; b.best = Math.max(b.best || 0, b.st); b.bonus = (b.bonus || 0) + (hard ? 2 : 0) + (b.st >= 3 ? 1 : 0); if (hard) b.boss = (b.boss || 0) + 1; b.ms += rnd(3500, 11000) / b.speed; } else { b.wrong++; b.st = 0; } } }
+      G.stats[b.seat] = { right: b.right, tries: b.tries, ms: b.ms, wrong: b.wrong, look: b.look, bonus: b.bonus || 0, best: b.best || 0, boss: b.boss || 0 };
     }
     return;
   }
   const d = await teacher("list"), out = {};
   for (const [seat, data] of Object.entries(d.entries)) {
-    try { const a = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt(RSA, G.privKey, unb64(data)))); if (a[0] === 2) out[seat] = { right: a[1], tries: a[2], ms: a[3], wrong: a[4], look: { h: a[5], g: a[6], c: a[7] } }; } catch (e) {}
+    try { const a = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt(RSA, G.privKey, unb64(data)))); if (a[0] === 2) out[seat] = { right: a[1], tries: a[2], ms: a[3], wrong: a[4], look: { h: a[5], g: a[6], c: a[7] }, bonus: a[8] || 0, best: a[9] || 0, boss: a[10] || 0 }; } catch (e) {}
   }
   G.stats = out;
 }
 const joined = () => Object.keys(G.stats).map(Number).sort((a, b) => a - b);
-const since = seat => { const s = G.stats[seat], b = G.base[seat] || { right: 0, tries: 0, ms: 0, wrong: 0 }; return { seat, look: s.look, right: Math.max(0, s.right - b.right), tries: Math.max(0, s.tries - b.tries), ms: Math.max(0, s.ms - b.ms), wrong: Math.max(0, s.wrong - b.wrong) }; };
+const since = seat => { const s = G.stats[seat], b = G.base[seat] || { right: 0, tries: 0, ms: 0, wrong: 0 }, d = k => Math.max(0, (s[k] || 0) - (b[k] || 0)), o = { seat, look: s.look, right: d("right"), tries: d("tries"), ms: d("ms"), wrong: d("wrong"), bonus: d("bonus"), boss: d("boss"), best: s.best || 0 }; o.e = o.right + o.bonus; return o; };
 let ticking = false;
 async function tick() {
   if (ticking) return; ticking = true;
@@ -896,12 +1008,14 @@ async function tick() {
   ticking = false;
   const seats = joined();
   if (G.phase === "lobby") {
-    $("lCount").textContent = "已經進來 " + seats.length + " 人" + (seats.length ? "，全班要一起答對 " + targetFor(seats.length) + " 題" : "");
+    $("lCount").textContent = "已經進來 " + seats.length + " 人" + (seats.length ? "，全班要一起送出 " + targetFor(seats.length) + " 格能量" : "");
     $("people").innerHTML = seats.map(s => avatar(s, G.stats[s].look, false)).join("");
     $("bStart").disabled = !seats.length;
   } else if (G.phase === "play") {
     if (!G.demo && G.known && seats.some(s => !G.known.has(s))) { seats.forEach(s => G.known.add(s)); signal(); }   // 晚到的同學：再發一次開始訊號
-    G.energy = seats.reduce((n, s) => n + since(s).right, 0);
+    const raw = seats.reduce((n, s) => n + since(s).e, 0);
+    if (G.sprint && raw > G.raw) G.extra += raw - G.raw;                       // 最後衝刺：這段時間送出的能量加倍
+    G.raw = raw; G.energy = raw + G.extra; feed(seats);
     sendOrbs(); drawHud();
     if (G.energy >= G.target) finish(true);
   }
@@ -911,9 +1025,10 @@ const MILES = [[20, "各位觀眾！<b>20 樓</b>點亮了！好的開始！"], 
 function drawHud() {
   const f = floors();
   const left = Math.max(0, G.target - G.energy);
-  $("hudText").textContent = !left ? "101 全部點亮了！" : (f ? "亮到 " + f + " 樓了！" : "") + "全班再答對 " + left + " 題，就放煙火！";
+  $("hudText").textContent = !left ? "101 全部點亮了！" : (f ? "亮到 " + f + " 樓了！" : "") + "再送出 " + left + " 格能量，就放煙火！";
   $("hudBar").style.width = Math.min(100, G.energy / G.target * 100) + "%";
   if (G.T) G.T.setProgress(G.energy / G.target); SFX.level(G.energy / G.target);
+  if (left > 0 && left <= 10 && G.target > 30 && !G.miles.has("near")) { G.miles.add("near"); if (G.T) G.T.announce("只差 <b>" + left + " 格</b>能量！誰來送最後一擊？", 3.6); }
   for (const [m, text] of MILES) if (f >= m && f < 101 && !G.miles.has(m)) { G.miles.add(m); if (G.T) G.T.announce(text, 4.2); }
 }
 /* 電視下方的全班小人：誰答對，誰就丟一顆能量球給 101 */
@@ -926,21 +1041,33 @@ function drawCrowd() {
 function sendOrbs() {
   const seats = joined(); if (seats.length !== G.drawn) drawCrowd();
   seats.forEach(s => {
-    const now = since(s).right, n = Math.min(4, now - (G.seen[s] || 0)); G.seen[s] = now;
+    const now = since(s).e, got = now - (G.seen[s] || 0), n = Math.min(4, got), big = got >= 3; G.seen[s] = now;
     const el = $("crowd").querySelector('[data-seat="' + s + '"]'); if (n <= 0 || !el) return;
     const r = el.getBoundingClientRect(), x0 = r.left + r.width / 2, y0 = r.top + r.height * .2;
     el.classList.add("send"); setTimeout(() => el.classList.remove("send"), 420);
-    const p = document.createElement("div"); p.className = "plus"; p.textContent = "+" + (now - (now - n)); document.body.appendChild(p);
+    const p = document.createElement("div"); p.className = "plus"; p.textContent = "+" + got * (G.sprint ? 2 : 1); if (big || G.sprint) p.classList.add("big"); document.body.appendChild(p);
     p.animate([{ transform: "translate(" + x0 + "px," + y0 + "px) translate(-50%,-100%)", opacity: 1 }, { transform: "translate(" + x0 + "px," + (y0 - 46) + "px) translate(-50%,-100%)", opacity: 0 }], { duration: 1100, easing: "ease-out" }).onfinish = () => p.remove();
     for (let i = 0; i < n; i++) {
       const to = G.T ? G.T.screenAt(Math.min(1, G.energy / G.target)) : { x: innerWidth / 2, y: innerHeight * .45 };
-      const o = document.createElement("div"); o.className = "orb"; document.body.appendChild(o);
+      const o = document.createElement("div"); o.className = "orb" + (big ? " gold" : ""); document.body.appendChild(o);
       const mx = (x0 + to.x) / 2 + (x0 < to.x ? -60 : 60), my = Math.min(y0, to.y) - 90 - i * 24, T = (x, y, k) => "translate(" + x + "px," + y + "px) scale(" + k + ")";
       o.animate([{ transform: T(x0, y0, .5), opacity: 0 }, { transform: T(x0, y0 - 24, 1.1), opacity: 1, offset: .12 }, { transform: T(mx, my, 1), opacity: 1, offset: .55 }, { transform: T(to.x, to.y, .5), opacity: 1, offset: .95 }, { transform: T(to.x, to.y, 2.2), opacity: 0 }], { duration: 1150, delay: i * 170, easing: "ease-in-out", fill: "both" }).onfinish = () => { o.remove(); if (G.T) G.T.cheer(); SFX.orb(G.energy / G.target); };
     }
   });
 }
-const targetFor = n => Math.max(8, Math.round(n * G.cfg.min * G.cfg.rate / 10));
+const targetFor = n => Math.max(12, Math.round(n * G.cfg.min * G.cfg.rate / 10 * 1.6));   // 有魔王題和連擊加倍，所以目標比「答對題數」多
+/* 電視上的即時快報：誰打敗魔王題、誰連續答對 */
+function feed(seats) {
+  const box = $("feed"), add = (cls, html) => { const d = document.createElement("div"); d.className = "fi " + cls; d.innerHTML = html; box.prepend(d); while (box.children.length > 4) box.lastChild.remove(); setTimeout(() => d.classList.add("out"), 5200); setTimeout(() => d.remove(), 5800); };
+  let said = false;
+  seats.forEach(s => {
+    const x = since(s), o = G.fseen[s] || (G.fseen[s] = { boss: x.boss, best: Math.max(2, G.base[s] ? G.base[s].best || 0 : 0) });
+    if (x.boss > o.boss) { o.boss = x.boss; add("boss", "👑 <b>" + s + " 號</b>打敗魔王題！<i>＋3</i>"); SFX.feed(1); }
+    const step = [20, 15, 10, 8, 5, 3].find(k => x.best >= k && o.best < k);
+    if (step) { o.best = x.best; add("combo", "🔥 <b>" + s + " 號</b>連續答對 " + step + " 題！"); SFX.feed(0);
+      if (step >= 5 && !said && G.T && !G.T.hosting() && Date.now() - (G.lastShout || 0) > 20000) { said = true; G.lastShout = Date.now(); G.T.announce("哇！<b>" + s + " 號</b>連續答對 <b>" + step + " 題</b>！太強了！", 3.4); } }
+  });
+}
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 /* 開始訊號：把班級關 4.5 秒再打開。學生的平板看到「關 → 開」就開始出題 */
 async function signal() {
@@ -958,28 +1085,28 @@ $("bStart").onclick = async () => {
   const seats = joined(); G.known = new Set(seats);
   G.base = {}; seats.forEach(s => G.base[s] = { ...G.stats[s] });
   G.target = targetFor(seats.length);
-  G.energy = 0; G.seen = {}; drawCrowd(); G.miles = new Set(); G.phase = "play"; G.endAt = Date.now() + G.cfg.min * 60000;
+  G.energy = 0; G.raw = 0; G.extra = 0; G.sprint = false; G.fseen = {}; $("feed").innerHTML = ""; document.body.classList.remove("sprint"); G.seen = {}; drawCrowd(); G.miles = new Set(); G.phase = "play"; G.endAt = Date.now() + G.cfg.min * 60000;
   $("hud").hidden = false; $("clock").hidden = false; $("dock").innerHTML = "";
   drawHud(); clearInterval(G.timer); G.timer = setInterval(clock, 250); clock();
   SFX.unlock(); SFX.startMusic(); SFX.level(.05);
-  if (G.T) G.T.announce("全班一起答對 <b>" + G.target + " 題</b>，101 就會放煙火！開始！", 4);
+  if (G.T) G.T.announce("全班送出 <b>" + G.target + " 格</b>能量，101 就放煙火！每五題有魔王題，開始！", 4.6);
 };
 function clock() {
   const left = Math.max(0, Math.ceil((G.endAt - Date.now()) / 1000));
   $("clock").textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
   $("clock").classList.toggle("hot", left <= 20);
-  if (left !== G.lastLeft && G.phase === "play") { G.lastLeft = left; if (left <= 10 && left > 0) SFX.tick(); if (left === 30) { if (G.T) G.T.announce("最後 <b>30 秒</b>！大家加油！", 3); } }
+  if (left !== G.lastLeft && G.phase === "play") { G.lastLeft = left; if (left <= 10 && left > 0) SFX.tick(); if (left <= 30 && left > 0 && !G.sprint) { G.sprint = true; document.body.classList.add("sprint"); SFX.sprint(true); if (G.T) G.T.announce("最後 <b>30 秒</b>！現在送出的能量<b>通通加倍</b>！", 3.6); } }
   if (left <= 0 && G.phase === "play") {
     clearInterval(G.timer); G.phase = "timeup";
-    $("tuText").textContent = "全班已經點亮 " + floors() + " 樓，還差 " + (G.target - G.energy) + " 題就到頂了。";
-    $("timeup").hidden = false; SFX.timeup();
+    $("tuText").textContent = "全班已經點亮 " + floors() + " 樓，還差 " + (G.target - G.energy) + " 格能量就到頂了。";
+    $("timeup").hidden = false; SFX.timeup(); G.sprint = false; document.body.classList.remove("sprint"); SFX.sprint(false);
   }
 }
 $("bMore").onclick = () => { $("timeup").hidden = true; G.phase = "play"; G.endAt = Date.now() + 60000; G.timer = setInterval(clock, 250); clock(); };
 $("bFireAnyway").onclick = () => { $("timeup").hidden = true; G.phase = "play"; finish(false); };
 function finish(full) {
   if (G.phase !== "play") return;
-  G.phase = "finale"; G.full = full; clearInterval(G.timer); clearInterval(G.poll); $("clock").hidden = true;
+  G.phase = "finale"; G.full = full; G.sprint = false; document.body.classList.remove("sprint"); SFX.sprint(false); $("feed").innerHTML = ""; clearInterval(G.timer); clearInterval(G.poll); $("clock").hidden = true;
   if (!G.demo) teacher("close").catch(() => {});
   const go = () => {
     $("crowd").innerHTML = joined().map(s => avatar(s, G.stats[s].look, true)).join(""); $("crowd").className = "crowd show";
@@ -992,7 +1119,8 @@ function showResults() {
   SFX.win(); SFX.say("來看看今天的小英雄！");
   const st = joined().map(since), used = new Set();
   const AW = [
-    ["點燈小高手", "幫 101 點亮最多層樓", x => x.right >= 1, (a, b) => b.right - a.right, x => "送出 " + x.right + " 格能量"],
+    ["點燈小高手", "幫 101 點亮最多層樓", x => x.e >= 1, (a, b) => b.e - a.e, x => "送出 " + x.e + " 格能量"],
+    ["魔王剋星", "魔王題和連擊，通通難不倒", x => x.boss >= 1 || x.best >= 3, (a, b) => b.boss * 100 + b.best - a.boss * 100 - a.best, x => x.boss ? "打敗 " + x.boss + " 題魔王題" : "最多連對 " + x.best + " 題"],
     ["閃電手", "看到題目，答得又快又對", x => x.right >= 3, (a, b) => a.ms / a.right - b.ms / b.right, x => "平均 " + (x.ms / x.right / 1000).toFixed(1) + " 秒"],
     ["越挫越勇獎", "答錯了不放棄，繼續挑戰", x => x.wrong >= 1 && x.right >= 1, (a, b) => b.wrong + b.tries / 100 - a.wrong - a.tries / 100, x => "挑戰了 " + x.tries + " 題"],
   ];
@@ -1003,7 +1131,7 @@ function showResults() {
     return '<div class="award"><h3>' + name + "</h3><p>" + desc + "</p><ol>" + (top.map((x, i) => "<li><i>" + (i + 1) + "</i>" + avatar(x.seat, x.look, true) + x.seat + " 號<span>" + show(x) + "</span></li>").join("") || "<li>這次沒有人上榜</li>") + "</ol></div>";
   }).join("");
   $("resTitle").textContent = G.full ? "101 樓全部點亮！" : "點亮了 " + floors() + " 樓！";
-  $("resSum").textContent = "全班 " + st.length + " 個人，一共答對 " + st.reduce((n, x) => n + x.right, 0) + " 題！";
+  $("resSum").textContent = "全班 " + st.length + " 個人，一共答對 " + st.reduce((n, x) => n + x.right, 0) + " 題，打敗 " + st.reduce((n, x) => n + x.boss, 0) + " 題魔王題！";
   $("res").hidden = false;
 }
 $("bBack").onclick = () => $("res").hidden = true;
@@ -1314,32 +1442,39 @@ function start3D() {
   const ball = new THREE.SphereGeometry(1, 32, 24);
   const navy = hm(0x27336b), yellow = hm(0xffd34f, .45), dark = hm(0x1b1630), red = hm(0xe8483a), whiteM = hm(0xffffff), pink = hm(0xff9a9a), goldM = hm(0xffc23a, .3), silver = new THREE.MeshStandardMaterial({ color: 0xcfd6e0, roughness: .25, metalness: .8 });
   const fur = hm(0xffe2b8, .7), furD = hm(0xf2b98a, .7), creamH = hm(0xfff6e6, .7), eyeM = new THREE.MeshStandardMaterial({ color: C(0x3a2226), roughness: .15 }), cheek = new THREE.MeshBasicMaterial({ color: C(0xff8f9c), transparent: true, opacity: .75 }), starM = new THREE.MeshBasicMaterial({ color: 0xfff0a0 });
-  /* 小熊主持人：頭大身體小、圓眼睛、紅領結、歪歪的小禮帽 */
-  part(ball, navy, 0, .52, 0, .5, .5, .46);                                  // 小禮服
-  part(ball, creamH, 0, .5, .3, .27, .32, .2);                                // 白肚肚
-  part(ball, red, -.13, .93, .36, .13, .1, .07); part(ball, red, .13, .93, .36, .13, .1, .07); part(ball, goldM, 0, .93, .4, .06, .06, .06);   // 領結
-  part(ball, furD, -.24, .07, .14, .2, .12, .26); part(ball, furD, .24, .07, .14, .2, .12, .26);   // 腳
-  part(ball, fur, 0, .4, -.44, .14, .14, .12);                               // 小尾巴
+  /* 小羊主持人（2027 是羊年）：蓬蓬的羊毛、垂垂的耳朵、捲捲的小羊角、紅領結和金鈴鐺、歪歪的小禮帽 */
+  const wool = hm(0xfffaf1, .95), woolS = hm(0xf3e7d8, .95), face = hm(0xffe6d2, .7), hoof = hm(0x6b5142, .6), hornM = hm(0xf0c27a, .45);
+  part(ball, wool, 0, .52, 0, .5, .48, .46);                                 // 羊毛身體
+  for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; part(ball, i % 2 ? wool : woolS, Math.cos(a) * .4, .5 + Math.sin(i * 2.4) * .12, Math.sin(a) * .36, .2, .2, .2); }
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + .4; part(ball, wool, Math.cos(a) * .3, .8, Math.sin(a) * .26, .18, .16, .18); part(ball, woolS, Math.cos(a) * .32, .24, Math.sin(a) * .3, .18, .15, .18); }
+  part(ball, red, -.13, .95, .38, .13, .1, .07); part(ball, red, .13, .95, .38, .13, .1, .07); part(ball, goldM, 0, .9, .43, .085, .085, .085);   // 領結和鈴鐺
+  part(ball, hoof, -.22, .07, .14, .17, .11, .22); part(ball, hoof, .22, .07, .14, .17, .11, .22);   // 小蹄子
+  part(ball, wool, 0, .42, -.46, .16, .16, .14);                             // 毛球尾巴
   const headG = new THREE.Group(); headG.position.y = 1.72; host.add(headG);
-  part(ball, fur, 0, 0, 0, .98, .86, .84, headG);                           // 大大的頭
-  [-1, 1].forEach(sd => { part(ball, fur, sd * .68, .66, 0, .3, .3, .2, headG); part(ball, pink, sd * .68, .66, .1, .17, .17, .12, headG); });   // 耳朵
+  part(ball, face, 0, -.04, .04, .86, .8, .78, headG);                       // 臉
+  part(ball, wool, 0, .12, -.22, .96, .86, .74, headG);                      // 後腦勺的羊毛
+  [[0, .72, .3, .34], [-.36, .64, .28, .3], [.36, .64, .28, .3], [-.64, .42, .16, .27], [.64, .42, .16, .27], [-.2, .82, .1, .3], [.2, .82, .1, .3], [0, .56, .5, .24], [-.26, .52, .48, .2], [.26, .52, .48, .2], [-.78, .1, 0, .24], [.78, .1, 0, .24]].forEach(([x, y, z, r], i) => part(ball, i % 3 === 1 ? woolS : wool, x, y, z, r, r * .92, r, headG));
   [-1, 1].forEach(sd => {
-    part(ball, eyeM, sd * .36, .02, .74, .135, .165, .08, headG);           // 大眼睛
-    part(ball, whiteM, sd * .36 + .05, .09, .8, .05, .05, .03, headG); part(ball, whiteM, sd * .36 - .04, -.05, .8, .025, .025, .02, headG);
-    part(ball, cheek, sd * .6, -.2, .62, .15, .09, .04, headG);             // 腮紅
+    const ear = new THREE.Group(); ear.position.set(sd * .8, .1, .18); ear.rotation.z = sd * -.55; headG.add(ear);       // 垂垂的耳朵
+    part(ball, face, sd * .22, 0, 0, .3, .13, .16, ear); part(ball, pink, sd * .24, -.01, .07, .2, .07, .1, ear);
+    const horn = new THREE.Mesh(new THREE.TorusGeometry(.2, .075, 10, 20, Math.PI * 1.45), hornM); horn.position.set(sd * .6, .6, -.08); horn.rotation.set(0, sd * 1.25, sd > 0 ? .5 : Math.PI - .5); horn.castShadow = true; headG.add(horn);   // 捲捲的小羊角
+    part(ball, eyeM, sd * .33, -.02, .76, .135, .165, .08, headG);           // 大眼睛
+    part(ball, whiteM, sd * .33 + .05, .05, .82, .05, .05, .03, headG); part(ball, whiteM, sd * .33 - .04, -.09, .82, .025, .025, .02, headG);
+    part(ball, cheek, sd * .56, -.24, .62, .15, .09, .04, headG);            // 腮紅
   });
-  part(ball, creamH, 0, -.2, .76, .25, .18, .14, headG);                     // 口鼻
-  part(ball, eyeM, 0, -.12, .89, .06, .042, .03, headG);                    // 鼻子
-  const mouth = part(ball, red, 0, -.27, .86, .075, .06, .04, headG);       // 開心張開的嘴
-  const hat = new THREE.Group(); hat.position.set(.3, .78, .05); hat.rotation.z = -.32; hat.scale.setScalar(.72); headG.add(hat);
+  part(ball, creamH, 0, -.25, .74, .24, .17, .14, headG);                     // 口鼻
+  part(ball, pink, 0, -.17, .87, .065, .045, .03, headG);                    // 粉紅小鼻子
+  const mouth = part(ball, red, 0, -.31, .84, .07, .055, .04, headG);        // 開心張開的嘴
+  const hat = new THREE.Group(); hat.position.set(.22, 1.0, .12); hat.rotation.z = -.3; hat.scale.setScalar(.58); headG.add(hat);
   part(new THREE.CylinderGeometry(.6, .6, .06, 32), dark, 0, 0, 0, 0, 0, 0, hat);
   part(new THREE.CylinderGeometry(.38, .4, .52, 32), dark, 0, .28, 0, 0, 0, 0, hat);
   part(new THREE.CylinderGeometry(.41, .41, .12, 32), goldM, 0, .1, 0, 0, 0, 0, hat);
   part(new THREE.OctahedronGeometry(.13), starM, 0, .34, .4, 0, 0, 0, hat);
   function arm(side) {
-    const g = new THREE.Group(); g.position.set(side * .44, .78, .05); host.add(g);
-    part(new THREE.CylinderGeometry(.1, .1, .4, 16), navy, 0, .2, 0, 0, 0, 0, g);
-    part(ball, fur, 0, .46, 0, .15, .15, .15, g);
+    const g = new THREE.Group(); g.position.set(side * .46, .78, .05); host.add(g);
+    part(new THREE.CylinderGeometry(.11, .12, .36, 16), wool, 0, .18, 0, 0, 0, 0, g);
+    part(ball, woolS, 0, .34, 0, .15, .1, .15, g);
+    part(ball, hoof, 0, .46, 0, .13, .13, .13, g);
     return g;
   }
   const armL = arm(-1), armR = arm(1);
@@ -1361,6 +1496,7 @@ function start3D() {
     if (outP >= 1) { H.active = false; host.position.y = -4; $("say").classList.remove("show"); }
     else if (outP > 0) $("say").classList.remove("show");
   }
+  const hosting = () => H.active;
   function hostBox() {
     const w = window.innerWidth, h = window.innerHeight, size = Math.round(Math.min(330, h * .46, w * .5));
     return { x: 6, y: 8, size };
@@ -1446,7 +1582,7 @@ function start3D() {
   update(0); requestAnimationFrame(frame);
   const pv = new THREE.Vector3();
   function screenAt(frac) { pv.set(0, MOD_Y0 + Math.min(1, Math.max(0, frac)) * MODULES * MOD_H + 2, 0).project(camera); return { x: (pv.x + 1) / 2 * window.innerWidth, y: (1 - pv.y) / 2 * window.innerHeight }; }
-  return { setProgress, startFinale, reset, announce, state: S, update, render, screenAt, cheer() { hop = Math.max(hop, .5); } };
+  return { setProgress, startFinale, reset, announce, hosting, state: S, update, render, screenAt, cheer() { hop = Math.max(hop, .5); } };
 }
 
 /* ---------- 啟動 ---------- */
