@@ -1417,6 +1417,7 @@ function start3D() {
   const LN = 26, lanP = []; const lanT = (() => { const t = skyTex([[0, "#ff8a4a"], [.5, "#ffb84f"], [1, "#fff3b0"]]); return t; })();
   const lanI = inst(soft(1.7, 2.5, 6, 4, 28), new THREE.MeshBasicMaterial({ map: lanT, fog: false }), LN, false);
   for (let i = 0; i < LN; i++) { const a = rnd(Math.PI * .5, Math.PI * 1.5), r = rnd(46, 150); lanP.push({ x: Math.sin(a) * r * 1.25, z: Math.cos(a) * r, y: rnd(10, 130), v: rnd(1.6, 3.2), p: rnd(0, 6) }); lanI.setColorAt(i, C([0xffffff, 0xffd9d9, 0xfff0c0][i % 3])); }
+  lanI.visible = false;                                                    // 老師說背景不要天燈：先收起來不畫
 
   let hop = 0;
   function updateToys(dt, t, party) {
