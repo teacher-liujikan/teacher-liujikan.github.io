@@ -510,7 +510,7 @@ const ART_BACKS=[{"id": "f_bag_back", "ar": 1.5}, {"id": "f_apple_back", "ar": 1
 const ARTS={};
 [...ART_LIST,...ART_BACKS].forEach(a=>{const im=new Image();ARTS[a.id]={im,ar:a.ar};im.onload=()=>draw();im.src='art/'+a.id+'.webp';});
 ARTS.back=ARTS.f_bag_back; /* 舊名稱相容 */
-const PUN_ANS={'神采飛羊':'神采飛揚','喜氣羊羊':'喜氣洋洋','好榜羊':'好榜樣','羊光小孩':'陽光小孩','羊眉吐氣':'揚眉吐氣','三羊開泰':'三陽開泰','羊帆起航':'揚帆起航','得意羊羊':'得意洋洋','我不一羊':'我不一樣','發羊光大':'發揚光大'};
+const PUN_ANS={'神采飛羊':'神采飛揚','喜氣羊羊':'喜氣洋洋','好榜羊':'好榜樣','羊光小孩':'陽光小孩','羊眉吐氣':'揚眉吐氣','三羊開泰':'三陽開泰','羊帆起航':'揚帆起航','得意羊羊':'得意洋洋','我不一羊':'我不一樣','發羊光大':'發揚光大','咩夢成真':'美夢成真','十全十咩':'十全十美','咩力四射':'魅力四射'};
 function drawItem(c,it,editor){
   const [w,h]=box(it);
   c.save();c.translate(it.x,it.y);c.rotate(it.r);
@@ -732,7 +732,7 @@ function select(it){sel=it;const bar=$('bar');bar.textContent='';
 }
 
 /* ---------- 複製、刪除、圖層順序（工具列、長按選單、圖層清單共用） ---------- */
-function dupItem(it){const c=Object.assign({},it);delete c.pun;delete c.cell;delete c.cellW; /* 複製出來的是獨立的一份，換吉祥話時不會被收走 */
+function dupItem(it){const c=Object.assign({},it);delete c.pun;delete c.cell;delete c.cellW;delete c.mie; /* 複製出來的是獨立的一份，換吉祥話時不會被收走 */
   const xr=XR[panelOf(it)];c.x=Math.max(xr[0],Math.min(xr[1],it.x+6));c.y=it.y+6;S.items.push(c);select(c);}
 function delItem(it){const i=S.items.indexOf(it);if(i>=0)S.items.splice(i,1);select(null);}
 function moveLayer(it,to){const i=S.items.indexOf(it);if(i<0)return;S.items.splice(i,1);
@@ -787,39 +787,42 @@ const box0=it=>box(it);
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
   document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!==b.dataset.p);renderLayers(true);});
-const PUNS=['神采飛羊','喜氣羊羊','好榜羊','羊光小孩','羊眉吐氣','三羊開泰','羊帆起航','得意羊羊','我不一羊','發羊光大'];
+const PUNS=['神采飛羊','喜氣羊羊','好榜羊','羊光小孩','羊眉吐氣','三羊開泰','羊帆起航','得意羊羊','我不一羊','發羊光大','咩夢成真','十全十咩','咩力四射'];
 const punSheep=()=>S.items.filter(i=>i.t==='sheep'&&i.pun);
 function sheepSize(kind,ch,cw){return Math.min((cw||999)/1.05,ch/ASP(kind))*.95;}
 function applyPun(ph){
   const old=(sel&&sel.t==='sheep'?sel:null)||punSheep()[0]||S.items.find(i=>i.t==='sheep');
   const base=old?{kind:old.kind,pimg:old.pimg,psrc:old.psrc,piw:old.piw,pih:old.pih,px:old.px,py:old.py,pz:old.pz,pr:old.pr,cut:old.cut}:{kind:'g_bag'};
   S.items=S.items.filter(i=>!i.pun);
-  const col=lightBg()?'#c8281e':'#ffe033',m=ph.match(/^([^羊]+)(羊+)$/);let first=null;
+  const col=lightBg()?'#c8281e':'#ffe033',m=ph.match(/^([^羊咩]+)([羊咩]+)$/);let first=null;
+  const slot=g=>g==='羊'||g==='咩';
+  /* 「咩」＝「口」＋羊：在小朋友羊的左邊補一個口字旁 */
+  const kou=(fs)=>{const sh=S.items[S.items.length-1],w=sh.s*1.05;sh.x+=fs*.32;sh.mie=1;S.items.push({t:'txt',text:'口',s:fs,vert:false,font:'round',fx:'outline',color:col,x:sh.x-w/2-fs*.3,y:sh.y+sh.s*ASP(sh.kind)*.08,r:0,pun:1});};
   const one=(g,x,y,s,i)=>S.items.push({t:'txt',text:g,s,vert:false,font:'round',fx:'outline',color:col,x,y:y+(i%2?1:-1)*s*.03,r:(i%2?1:-1)*.09,pun:1});
   const sheep=(x,y,ch,cw,kind)=>{const kd=kind||base.kind,it=Object.assign({t:'sheep',x,y,r:0,pun:1,cell:ch,cellW:cw},base,{kind:kd,s:sheepSize(kd,ch,cw)});S.items.push(it);first=first||it;};
   if(m){ /* 句尾是羊：字排在上面，小朋友羊放大站在下面 */
     const n=[...m[1]].length,b=[...m[2]].length,fs=Math.min(24,72/n),top=72+fs*1.3,H=217-top,cw=76/b;
     [...m[1]].forEach((g,i)=>one(g,156+(i-(n-1)/2)*fs*1.02,72+fs*.6,fs,i)); /* 一個字一個方框，可以各自移動 */
-    for(let i=0;i<b;i++)sheep(118+cw*(i+.5),top+H/2,H,cw);
+    [...m[2]].forEach((g,i)=>{const mie=g==='咩';sheep(118+cw*(i+.5),top+H/2,H,mie?cw*.8:cw);if(mie)kou(Math.min(22,cw*.24));});
   }else{ /* 羊在句子中間：直排，羊字換成小朋友羊 */
-    const ch=[...ph],b=ch.filter(g=>g==='羊').length,a=ch.length-b,c=Math.min(34,140/(a+1.6*b));
+    const ch=[...ph],b=ch.filter(slot).length,a=ch.length-b,c=Math.min(34,140/(a+1.6*b));
     let y=142-c*(a+1.6*b)/2,run='';
     const flush=()=>{if(!run)return;[...run].forEach((g,i)=>one(g,156,y+c*(i+.5),c/1.08,i));y+=c*[...run].length;run='';};
-    ch.forEach(g=>{if(g!=='羊'){run+=g;return;}flush();sheep(156,y+.8*c,1.6*c,76);y+=1.6*c;});
+    ch.forEach(g=>{if(!slot(g)){run+=g;return;}flush();sheep(156,y+.8*c,1.6*c,76);if(g==='咩')kou(c*.62);y+=1.6*c;});
     flush();
   }
   /* 背面＝正面翻過來：字在同樣的位置，每隻小朋友羊換成同樣大小、左右對稱位置的背影，背上別著真正的那個字 */
-  const ans=PUN_ANS[ph]?[...PUN_ANS[ph]].filter((g,i)=>[...ph][i]==='羊'):[];let n=0;
+  const ans=PUN_ANS[ph]?[...PUN_ANS[ph]].filter((g,i)=>slot([...ph][i])):[];let n=0;
   S.items.filter(i=>i.pun).forEach(f=>{
     if(f.t==='txt')S.items.push(Object.assign({},f,{x:f.x-90})); /* 字是平移，不是鏡像，順序才不會顛倒 */
-    if(f.t==='sheep'){const fk=kindOf(f),bs=fk.back?f.s*fk.bs:Math.min(f.s*ASP(f.kind)/1.5,(f.cellW||90)/1.02),bx=222-f.x;
+    if(f.t==='sheep'){const fk=kindOf(f),bs=fk.back?f.s*fk.bs:Math.min(f.s*ASP(f.kind)/1.5,(f.cellW||90)/1.02),bx=f.mie?f.x-90:222-f.x; /* 有口字旁的羊：背面跟著字一起平移，口才會還在左邊 */
       S.items.push({t:'art',art:fk.back||'f_bag_back',s:bs,x:bx,y:f.y,r:0,pun:1});
       if(ans[n])S.items.push({t:'seal',text:ans[n],s:bs*.4,x:bx+bs*.3,y:f.y-bs*.36,r:.2,pun:1});n++;}
   });
   /* 春聯：2×2 排列，「羊」那一格換成小朋友羊；三個字的句子，下排整排給羊 */
   {const ch=[...ph],cw=64,ox=SQC[0]-cw,oy=SQC[1]-cw,hk='h_'+base.kind.slice(2),sqKind=SHEEP.some(k=>k.id===hk)?hk:'h_white'; /* 春聯用頭像款比較大 */
     ch.forEach((g,i)=>{const wide=ch.length===3&&i===2,x=wide?ox+cw:ox+(i%2+.5)*cw,y=oy+(Math.floor(i/2)+.5)*cw;
-      if(g==='羊')sheep(x,y+(wide?4:0),cw+(wide?8:-2),wide?110:cw-2,sqKind);
+      if(slot(g)){sheep(x,y+(wide?4:0),cw+(wide?8:-2),g==='咩'?cw-20:wide?110:cw-2,sqKind);if(g==='咩')kou(20);}
       else S.items.push({t:'txt',text:g,s:46,vert:false,font:'round',fx:'outline',color:col,x,y,r:(i%2?1:-1)*.06,pun:1});});}
   S.ph=ph;loadFont(ph+(PUN_ANS[ph]||''));setView('front');select(first);
 }
