@@ -22,6 +22,14 @@ body{background:var(--paper);color:var(--ink);font:15px/1.5 var(--body);-webkit-
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#nw{position:fixed;inset:0;z-index:60;background:rgba(40,10,5,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+#nw[hidden]{display:none}
+.nwbox{background:#fff;border-radius:22px;padding:22px;max-width:400px;width:100%;display:flex;flex-direction:column;gap:10px}
+.nwbox h2{margin:0;font:700 22px/1.3 var(--display);color:var(--red)}.nwbox p{margin:0 0 6px;font-size:16px;line-height:1.55;color:#5a4636}
+.nwbox button{min-height:52px;border-radius:14px;border:2px solid #e4d3bd;background:#fffaf0;font-size:18px;font-weight:700;color:#3b2a22}
+.nwbox button.solid{background:var(--red);border-color:var(--red);color:#fff}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:70;background:rgba(40,20,10,.88);color:#fff;padding:10px 18px;border-radius:999px;font-size:16px;max-width:90vw;text-align:center;pointer-events:none}
+#toast[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -34,6 +42,8 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
 .seg{display:flex;background:rgba(0,0,0,.22);border-radius:999px;padding:3px}
 .seg button{border:0;background:none;color:#fff;padding:5px 12px;border-radius:999px;font-size:14px}
 .seg button[aria-pressed="true"]{background:#fff;color:var(--red);font-weight:700}
+.hist button{font-size:16px;padding:5px 12px}.hist button:disabled{opacity:.4}
+#btnNew{border:2px solid rgba(255,255,255,.7);background:none;color:#fff;font-weight:700;padding:5px 14px;border-radius:999px}
 #btnOut{border:0;background:var(--gold);color:#4a2a00;font-weight:700;padding:7px 16px;border-radius:999px}
 </style>
 <header>
@@ -43,6 +53,11 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
     <button id="vBack" aria-pressed="false">背面</button>
     <button id="vSq" aria-pressed="false">春聯</button>
   </div>
+  <div class="seg hist" role="group" aria-label="復原與重做">
+    <button id="btnUndo" aria-label="復原上一步" disabled>↶<span class="wide"> 復原</span></button>
+    <button id="btnRedo" aria-label="重做" disabled>↷<span class="wide"> 重做</span></button>
+  </div>
+  <button id="btnNew" aria-label="做新的紅包">新紅包</button>
   <button id="btnOut">完成<span class="wide">，輸出 A4</span></button>
 </header>
 
@@ -118,7 +133,7 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
   #app{grid-template-rows:auto minmax(0,1fr) auto auto}
   header{flex-wrap:nowrap;padding:6px 10px}
   header h1{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-  .seg,#btnOut{flex:none}
+  .seg,#btnOut,#btnNew{flex:none}
   #bar{height:64px;min-height:0;padding:8px 10px} /* 固定高度：選不選圖案，設計畫面都一樣大 */
   #bar button{font-size:16px;padding:8px 13px;min-height:46px}
   #bar .sw,#bar .pick{width:42px;height:42px}
@@ -138,7 +153,7 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
   .chip{padding:5px 10px;font-size:15px}
   .big{padding:10px}
 }
-@media (max-width:440px){header h1{display:none}.seg{margin-right:auto}}
+@media (max-width:440px){header h1{display:none}.seg{margin-right:auto}header{gap:5px;padding:6px 6px}.seg button{padding:5px 8px;font-size:13px}.hist{margin-right:0}.hist button{padding:4px 8px;font-size:15px}#btnNew{padding:4px 8px;font-size:14px}#btnOut{padding:6px 10px;font-size:14px}}
 @media (max-width:999px){.wide{display:none}}
 @media (min-width:1000px){
   /* 橫放的平板與電腦：左邊是調整工具、中間是紅包袋、右邊是素材。工具欄固定寬度，設計畫面不會忽大忽小 */
@@ -243,6 +258,13 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
 #fd button:disabled{opacity:.4}
 @media print{#fd{display:none!important}}
 </style>
+<div id="nw" hidden role="dialog" aria-label="做新的紅包">
+  <div class="nwbox"><h2>做一個新的紅包？</h2><p>現在這個會清掉，加上去的字和貼圖也會一起拿掉。按錯了可以再按「復原」拿回來。</p>
+    <button id="nwKeep" class="solid">留著照片，其他重來</button>
+    <button id="nwAll">全部重來（換下一位小朋友）</button>
+    <button id="nwNo">先不要</button></div>
+</div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
 <div id="fd" hidden role="dialog" aria-label="對準頭像">
   <p id="fdMsg"></p>
   <div id="fdBox"><video id="fdVid" playsinline muted hidden></video><canvas id="fdCv" width="600" height="600"></canvas></div>
@@ -263,7 +285,7 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
   </div>
   <div class="row">
     <button id="fdOK" class="solid">完成</button>
-    <button id="fdCancel">取消</button>
+    <button id="fdCancel">關閉</button>
   </div>
   <input id="face" type="file" accept="image/*" hidden>
 </div>
@@ -596,7 +618,9 @@ cv.addEventListener('pointermove',e=>{
 const up=e=>{pts.delete(e.pointerId);drag=null;
   /* 沒有拖動、只是點一下羊的臉：直接打開拍照／換照片 */
   if(e.type==='pointerup'&&tap&&tap.it.t==='sheep'&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<8){
-    const g=faceGeom(tap.it),l=local(tap.it,tap.p);if(Math.hypot(l.x-g.x,l.y-g.y)<=g.r){const it=tap.it;tap=null;fdOpen(it);return;}}
+    const g=faceGeom(tap.it),l=local(tap.it,tap.p);if(Math.hypot(l.x-g.x,l.y-g.y)<=g.r){const it=tap.it;tap=null;
+      /* 已經放好照片：點臉只是選取，方便直接拖、轉；要換照片按「調整頭像」 */
+      if(it.pimg)toast('要換照片或調整位置，請按左邊的「調整頭像」');else fdOpen(it);return;}}
   tap=null;};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 
@@ -704,7 +728,9 @@ SHEEP.filter(k=>k.pic).forEach(k=>{k.im=new Image();k.im.onload=()=>{buildSheeps
 const fcv=$('fdCv'),fx=fcv.getContext('2d'),vid=$('fdVid');
 let fdIt=null,fdP=null,fdStream=null,camOn=false,facing='environment';
 const camOK=()=>!(self.claude&&self.claude.use)&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
-function fdDraw(){const B=600,R=B*.36;fx.clearRect(0,0,B,B);
+function fdApply(){if(!fdIt||!fdP)return;const v={pimg:fdP.img,psrc:fdP.src,piw:fdP.iw,pih:fdP.ih,px:fdP.px,py:fdP.py,pz:fdP.pz,pr:fdP.pr||0};
+  (fdIt.pun?punSheep():[fdIt]).forEach(i=>Object.assign(i,v));draw();}
+function fdDraw(){fdApply();const B=600,R=B*.36;fx.clearRect(0,0,B,B);
   if(fdP&&!camOn){fx.fillStyle='#222';fx.fillRect(0,0,B,B);const z=2*R/Math.min(fdP.iw,fdP.ih)*fdP.pz;
     fx.save();fx.translate(B/2+fdP.px*R,B/2+fdP.py*R);fx.rotate(fdP.pr||0);fx.drawImage(fdP.img,-fdP.iw*z/2,-fdP.ih*z/2,fdP.iw*z,fdP.ih*z);fx.restore();}
   fx.beginPath();fx.rect(0,0,B,B);fx.moveTo(B/2+R,B/2);fx.arc(B/2,B/2,R,0,Math.PI*2,true);fx.closePath();fx.fillStyle='rgba(0,0,0,.55)';fx.fill('evenodd');
@@ -727,7 +753,7 @@ async function camStart(){camStop();
     /* 自拍鏡頭的預覽要像照鏡子一樣左右鏡像，拍下來的照片維持正常方向 */
     const fm=(fdStream.getVideoTracks()[0].getSettings()||{}).facingMode;vid.style.transform=fm==='environment'?'':'scaleX(-1)';await vid.play();camOn=true;fdSync();}
   catch(_){camStop();fdSync('相機打不開（可能沒有允許使用相機）。請改按「選照片」。');}}
-function fdClose(){camStop();$('fd').hidden=true;fdIt=null;fdP=null;}
+function fdClose(){if(fdIt&&fdP)fdApply();camStop();$('fd').hidden=true;fdIt=null;fdP=null;}
 $('fdCam').onclick=camStart;
 $('fdFlip').onclick=()=>{facing=facing==='user'?'environment':'user';camStart();};
 $('fdShoot').onclick=()=>{const m=Math.min(vid.videoWidth,vid.videoHeight);if(!m)return;
@@ -741,9 +767,9 @@ $('face').addEventListener('change',async e=>{const f=e.target.files[0];e.target
   catch(_){fdSync('這張照片讀不出來，請改用 JPG 或 PNG。');}});
 const fdZoom=k=>{if(fdP){fdP.pz=Math.max(.6,Math.min(6,fdP.pz*k));fdDraw();}};
 $('fdMinus').onclick=()=>fdZoom(1/1.12);$('fdPlus').onclick=()=>fdZoom(1.12);
-$('fdCancel').onclick=fdClose;
-$('fdOK').onclick=()=>{if(fdIt&&fdP){Object.assign(fdIt,{pimg:fdP.img,psrc:fdP.src,piw:fdP.iw,pih:fdP.ih,px:fdP.px,py:fdP.py,pz:fdP.pz,pr:fdP.pr||0});const it=fdIt;
-  if(it.pun)punSheep().forEach(i=>Object.assign(i,{pimg:it.pimg,psrc:it.psrc,piw:it.piw,pih:it.pih,px:it.px,py:it.py,pz:it.pz,pr:it.pr}));fdClose();select(it);}};
+$('fdCancel').onclick=()=>{const it=fdIt;fdClose();if(it)select(it);};
+/* 照片一拍好、一選好就已經放進羊臉了；關掉視窗不會不見 */
+$('fdOK').onclick=()=>{const it=fdIt;fdApply();fdClose();if(it)select(it);};
 const fpts=new Map();let fd0=null,fa0=0;
 const fpos=e=>{const r=fcv.getBoundingClientRect();return{x:(e.clientX-r.left)*600/r.width,y:(e.clientY-r.top)*600/r.height};};
 fcv.addEventListener('pointerdown',e=>{try{fcv.setPointerCapture(e.pointerId);}catch(_){}fpts.set(e.pointerId,fpos(e));fd0=null;});
@@ -835,6 +861,33 @@ document.addEventListener('keydown',e=>{
   if((e.key==='Delete'||e.key==='Backspace')&&sel&&$('fd').hidden&&document.activeElement.tagName!=='INPUT'){S.items.splice(S.items.indexOf(sel),1);select(null);e.preventDefault();}
 });
 
+/* ---------- 復原／重做（像修圖 App 一樣，按錯了可以退回上一步） ---------- */
+const hist={u:[],r:[]};
+function snapNow(){return{bg:S.bg,pat:S.pat,ph:S.ph,items:S.items.map(i=>Object.assign({},i))};}
+const sig=x=>JSON.stringify([x.bg,x.pat,x.ph,x.items.map(i=>{const o=Object.assign({},i);delete o.img;delete o.pimg;delete o.psrc;delete o.src;o._p=i.pimg?(i.psrc||'').length:0;o._i=i.img?(i.src||'').length:0;return o;})]);
+function remember(){const now=snapNow();const last=hist.u[hist.u.length-1];if(last&&sig(last)===sig(now))return;hist.u.push(now);if(hist.u.length>60)hist.u.shift();hist.r=[];histUI();}
+function restore(x){S.bg=x.bg;S.pat=x.pat;S.ph=x.ph;S.items=x.items.map(i=>Object.assign({},i));syncBg();select(null);draw();}
+function histStep(from,to){const cur=snapNow(),cs=sig(cur);while(from.length&&sig(from[from.length-1])===cs)from.pop();if(!from.length){histUI();return;}
+  to.push(cur);restore(from.pop());histUI();}
+function histUI(){const cs=sig(snapNow());$('btnUndo').disabled=!hist.u.some(x=>sig(x)!==cs);$('btnRedo').disabled=!hist.r.length;}
+$('btnUndo').onclick=()=>histStep(hist.u,hist.r);
+$('btnRedo').onclick=()=>histStep(hist.r,hist.u);
+/* 每次動手之前先記一下：點畫面、按工具列、選吉祥話／造型／貼圖／底色、改顏色、打字 */
+['pointerdown','focusin'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;
+  if(t.closest&&(t.closest('.hist')||t.closest('#nw')))return;
+  if(t===cv||t.closest&&(t.closest('button')||t.closest('input')||t.closest('textarea')||t.closest('select')))remember();},true));
+document.addEventListener('pointerup',()=>setTimeout(histUI,30),true);
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();histStep(e.shiftKey?hist.r:hist.u,e.shiftKey?hist.u:hist.r);}});
+let toastT=0;function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2600);}
+/* 新紅包：清掉上一個加的字、貼圖、圖片，重新從「神采飛羊」開始 */
+$('btnNew').onclick=()=>{$('nw').hidden=false;};
+$('nwNo').onclick=()=>{$('nw').hidden=true;};
+function fresh(keep){remember();const ph=punSheep()[0],k=keep&&ph&&ph.pimg?ph:null;
+  S.items=k?[Object.assign({},k,{kind:'g_bag'})]:[];S.bg=BGS[0][1];S.pat='sparkle';S.ph=null;sel=null;applyPun('神采飛羊');syncBg();setView('front');select(null);$('nw').hidden=true;histUI();
+  toast(keep&&k?'已經換成新紅包，照片留著':'已經換成新紅包');}
+$('nwKeep').onclick=()=>fresh(true);$('nwAll').onclick=()=>fresh(false);
+$('nw').addEventListener('pointerdown',e=>{if(e.target.id==='nw')$('nw').hidden=true;});
+
 /* ---------- 開始 ---------- */
 const hot=self.claude&&self.claude.hot;
 /* 重新載入時只還原版面與文字；照片一律不交出去，所以上傳圖片與頭像不會被保存 */
@@ -853,7 +906,7 @@ function start(d){
   /* 從雙關小學堂過來：網址帶著學生選的那一句 */
   try{const q=new URLSearchParams(location.search).get('p');if(q&&PUNS.includes(q)&&q!==S.ph)applyPun(q);}catch(_){}
   loadFont('福春吉旺羊滿祥安新年快樂行大運喜氣'+S.items.map(i=>i.text||'').join(''));
-  syncBg();setView(S.view);select(null);fit();
+  syncBg();setView(S.view);select(null);fit();hist.u=[];hist.r=[];histUI();
 }
 try{hot&&hot.snapshot&&hot.snapshot(ser);}catch(_){}
 if(hot&&hot.ready)hot.ready(start);else start({});
