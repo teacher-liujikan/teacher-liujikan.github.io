@@ -28,6 +28,24 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .nwbox h2{margin:0;font:700 22px/1.3 var(--display);color:var(--red)}.nwbox p{margin:0 0 6px;font-size:16px;line-height:1.55;color:#5a4636}
 .nwbox button{min-height:52px;border-radius:14px;border:2px solid #e4d3bd;background:#fffaf0;font-size:18px;font-weight:700;color:#3b2a22}
 .nwbox button.solid{background:var(--red);border-color:var(--red);color:#fff}
+#ed{position:fixed;inset:0;z-index:60;background:rgba(40,10,5,.55);display:flex;align-items:flex-start;justify-content:center;padding:12vh 20px 20px}
+#ed[hidden]{display:none}
+#edIn{font-size:22px;padding:12px 14px;border:2px solid #e4d3bd;border-radius:14px;width:100%;min-width:0}
+#cm{position:fixed;z-index:55;background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(40,10,5,.35);padding:6px;display:flex;flex-direction:column;min-width:170px}
+#cm[hidden]{display:none}
+#cm button{border:0;background:none;text-align:left;font-size:18px;padding:12px 16px;border-radius:10px;min-height:48px;color:#3b2a22}
+#cm button:active,#cm button:hover{background:#f6ead8}
+#cm button.warn{color:var(--red)}
+#layers{display:flex;flex-direction:column;gap:6px}
+.lay{display:flex;align-items:center;gap:6px}
+.lay .pickrow{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:2px solid var(--line);background:var(--paper);border-radius:12px;padding:4px 10px 4px 4px;min-height:52px;font-size:16px;text-align:left}
+.lay .pickrow[aria-pressed="true"]{border-color:var(--red);background:#fdeceb}
+.lay .pickrow canvas{width:44px;height:44px;flex:none;border-radius:8px;background:#c9d6cf}
+.lay .pickrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lay .mini{flex:none;width:44px;height:44px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:18px;padding:0}
+.lay .mini:disabled{opacity:.3}
+.lay .mini.warn{color:var(--red)}
+#cv{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:70;background:rgba(40,20,10,.88);color:#fff;padding:10px 18px;border-radius:999px;font-size:16px;max-width:90vw;text-align:center;pointer-events:none}
 #toast[hidden]{display:none}
 </style>
@@ -66,6 +84,7 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
   background-image:linear-gradient(var(--mat-line) 1px,transparent 1px),linear-gradient(90deg,var(--mat-line) 1px,transparent 1px);
   background-size:24px 24px}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#stage{overflow:hidden}
 #minis{position:absolute;top:10px;right:8px;display:flex;flex-direction:column;gap:8px;width:62px}
 #minis button{border:0;background:rgba(0,0,0,.28);border-radius:8px;padding:4px 4px 2px;color:#fff;font-size:12px;line-height:1.5;display:flex;flex-direction:column;align-items:center}
 #minis canvas{aspect-ratio:auto}
@@ -155,6 +174,20 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
 }
 @media (max-width:440px){header h1{display:none}.seg{margin-right:auto}header{gap:5px;padding:6px 6px}.seg button{padding:5px 8px;font-size:13px}.hist{margin-right:0}.hist button{padding:4px 8px;font-size:15px}#btnNew{padding:4px 8px;font-size:14px}#btnOut{padding:6px 10px;font-size:14px}}
 @media (max-width:999px){.wide{display:none}}
+/* 手機橫著拿：畫面很矮，改成左邊紅包袋、右邊工具和素材 */
+@media (orientation:landscape) and (max-height:560px) and (max-width:999px){
+  #app{grid-template-columns:minmax(0,1fr) min(48%,380px);grid-template-rows:auto auto minmax(0,1fr)}
+  header{grid-column:1/3;padding:4px 10px}
+  #stage{grid-column:1;grid-row:2/4}
+  #bar{grid-column:2;grid-row:2;border-left:1px solid var(--line);height:58px}
+  #panel{grid-column:2;grid-row:3;border-left:1px solid var(--line)}
+  #tabs{order:0;border-top:0;border-bottom:1px solid var(--line)}
+  #tabs button{padding:7px 2px}
+  .pane{height:auto;flex:1}
+  #tabs button{border-top:0;border-bottom:3px solid transparent}
+  #tabs button[aria-selected="true"]{border-bottom-color:var(--red)}
+  #minis{width:46px;gap:4px;top:6px}#minis button{font-size:10px;padding:3px 3px 1px}
+}
 @media (min-width:1000px){
   /* 橫放的平板與電腦：左邊是調整工具、中間是紅包袋、右邊是素材。工具欄固定寬度，設計畫面不會忽大忽小 */
   #app{grid-template-columns:232px minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr)}
@@ -172,14 +205,15 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
 </style>
 <div id="panel">
   <div id="tabs" role="tablist">
-    <button role="tab" data-p="pSheep" aria-selected="true">小羊頭像</button>
+    <button role="tab" data-p="pSheep" aria-selected="true">小羊</button>
     <button role="tab" data-p="pImg" aria-selected="false">圖片</button>
     <button role="tab" data-p="pStk" aria-selected="false">貼圖</button>
     <button role="tab" data-p="pTxt" aria-selected="false">文字</button>
     <button role="tab" data-p="pBg" aria-selected="false">底色</button>
+    <button role="tab" data-p="pLay" aria-selected="false">圖層</button>
   </div>
   <div class="pane" id="pSheep">
-    <p class="note">點一下羊的臉就能拍照或選照片。照片先去背的話，放入後按「照片已去背」。</p>
+    <p class="note">點一下羊的臉就能拍照或選照片；放好以後，點兩下羊可以換照片。照片先去背的話，放入後按「照片已去背」。</p>
     <h2 data-s="雙關語"><span>雙關吉祥話：點一句，字裡的「羊」會變成小朋友羊，印在正面</span></h2>
     <div class="row" id="puns"></div>
         <div id="sheeps" style="display:contents"></div>
@@ -194,6 +228,10 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
     <div id="arts" style="display:contents"></div>
     <h2 data-s="吉祥字"><span>吉祥字</span></h2>
     <div class="grid" id="seals"></div>
+  </div>
+  <div class="pane" id="pLay" hidden>
+    <p class="note">這一面放了哪些東西，都列在這裡，最上面的蓋在最前面。點一下就選到它，疊在一起也不怕點不到。</p>
+    <div id="layers"></div>
   </div>
   <div class="pane" id="pTxt" hidden>
     <div class="row">
@@ -241,6 +279,8 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
 <style>
 #fd{position:fixed;inset:0;background:#1b1412;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;z-index:11}
 #fd[hidden]{display:none}
+#fd{overflow-y:auto;justify-content:safe center}
+@media (orientation:landscape) and (max-height:560px){#fd{flex-direction:row;flex-wrap:wrap;align-content:safe center;gap:8px 14px;padding:8px}#fdMsg{width:100%;font-size:13px}#fdBox{width:min(56vh,300px)}#fd .row,#fd .cambar{width:auto}}
 #fdMsg{color:#fff;margin:0;text-align:center;max-width:30em}
 #fdBox{position:relative;width:min(88vw,56vh,440px);aspect-ratio:1;background:#333;border-radius:12px;overflow:hidden}
 #fdVid,#fdCv{position:absolute;inset:0;width:100%;height:100%}
@@ -263,6 +303,13 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
     <button id="nwKeep" class="solid">留著照片，其他重來</button>
     <button id="nwAll">全部重來（換下一位小朋友）</button>
     <button id="nwNo">先不要</button></div>
+</div>
+<div id="cm" hidden role="menu" aria-label="更多選項"></div>
+<div id="ed" hidden role="dialog" aria-label="改字">
+  <div class="nwbox"><h2>改成什麼字？</h2>
+    <input id="edIn" type="text" maxlength="20" aria-label="新的文字">
+    <button id="edOK" class="solid">確定</button>
+    <button id="edNo">取消</button></div>
 </div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <div id="fd" hidden role="dialog" aria-label="對準頭像">
@@ -577,7 +624,7 @@ function draw(){
   if(!miniT)miniT=setTimeout(drawMinis,120);
 }
 let miniT=0;
-function drawMinis(){miniT=0;document.querySelectorAll('#minis button').forEach(b=>{const v=b.dataset.v,g=b.firstElementChild.getContext('2d');
+function drawMinis(){miniT=0;renderLayers();document.querySelectorAll('#minis button').forEach(b=>{const v=b.dataset.v,g=b.firstElementChild.getContext('2d');
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,180,330);if(v==='sq'){const k=180/VIEWS.sq[2];render(g,k,-VIEWS.sq[0]*k,-VIEWS.sq[1]*k,false,v);}else render(g,2,-(v==='back'?21:111)*2,-120,false,v);});}
 function fit(){const r=$('stage').getBoundingClientRect();DPR=Math.min(window.devicePixelRatio||1,2.5);
   cv.width=Math.max(50,Math.round(r.width*DPR));cv.height=Math.max(50,Math.round(r.height*DPR));draw();}
@@ -592,35 +639,45 @@ function handleAt(it,p){const [w,h]=box(it),l=local(it,p),near=(x,y)=>Math.hypot
   return near(w/2,h/2)?'xf':near(-w/2,-h/2)?'del':near(w/2,-h/2)?'copy':null;}
 const snap=r=>{const q=Math.PI/2,n=Math.round(r/q)*q;return Math.abs(r-n)<.05?n:r;};
 const clampS=s=>Math.max(4,Math.min(260,s));
-const pts=new Map();let drag=null,tap=null;
+const pts=new Map();let drag=null,tap=null,lpT=0,lastTap={it:null,t:0},faceTips=0;
+const XR={front:[111,205],back:[17,110.9],sq:[255,535]};
 function faceGeom(it){const k=kindOf(it),s=it.s;return k.pic?{x:k.hx*s,y:k.hy*s,r:k.hr*s}:k.hood?{x:0,y:-.27*s,r:.36*s}:{x:0,y:(k.body?-.27:.03)*s,r:.27*s};}
 cv.addEventListener('pointerdown',e=>{
   try{cv.setPointerCapture(e.pointerId);}catch(_){}
   const p=mm(e);pts.set(e.pointerId,p);tap=null;
   if(pts.size===2){if(sel){const [a,b]=[...pts.values()];
-    drag={m:'pinch',d0:Math.hypot(a.x-b.x,a.y-b.y)||1,a0:Math.atan2(b.y-a.y,b.x-a.x),s0:sel.s,r0:sel.r};}return;}
+    drag={m:'pinch',d0:Math.hypot(a.x-b.x,a.y-b.y)||1,a0:Math.atan2(b.y-a.y,b.x-a.x),s0:sel.s,r0:sel.r};}clearTimeout(lpT);tap=null;return;}
   const hd=sel&&handleAt(sel,p);
-  if(hd==='del'){S.items.splice(S.items.indexOf(sel),1);pts.delete(e.pointerId);select(null);return;}
-  if(hd==='copy'){const c2=Object.assign({},sel,{x:sel.x+6,y:sel.y+6});delete c2.pun;S.items.push(c2);pts.delete(e.pointerId);select(c2);return;}
+  if(hd==='del'){pts.delete(e.pointerId);delItem(sel);return;}
+  if(hd==='copy'){pts.delete(e.pointerId);dupItem(sel);return;}
   if(hd==='xf'){drag={m:'xf',d0:Math.hypot(p.x-sel.x,p.y-sel.y)||1,a0:Math.atan2(p.y-sel.y,p.x-sel.x),s0:sel.s,r0:sel.r};return;}
   const h=hit(p);select(h);drag=h?{m:'mv',dx:p.x-h.x,dy:p.y-h.y}:null;tap=h?{x:e.clientX,y:e.clientY,it:h,p}:null;
+  /* 長按不動：跳出小選單（像修圖 App） */
+  clearTimeout(lpT);if(h&&e.button!==2)lpT=setTimeout(()=>{if(tap&&tap.it===h&&pts.size===1){drag=null;const t=tap;tap=null;menuOpen(h,t.x,t.y);}},550);
 });
+cv.addEventListener('contextmenu',e=>{e.preventDefault();clearTimeout(lpT);const h=hit(mm(e));if(h){drag=null;tap=null;pts.clear();select(h);menuOpen(h,e.clientX,e.clientY);}});
 cv.addEventListener('pointermove',e=>{
   if(!pts.has(e.pointerId))return;const p=mm(e);pts.set(e.pointerId,p);
+  if(tap&&!tap.mv&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>=8){tap.mv=1;clearTimeout(lpT);}
   if(!drag||!sel)return;
-  if(drag.m==='mv'&&pts.size===1){sel.x=p.x-drag.dx;sel.y=p.y-drag.dy;}
+  if(drag.m==='mv'&&pts.size===1){if(tap&&!tap.mv)return; /* 手指只是微微抖動，不算拖動 */
+    /* 圖案的中心不能拖出這一面，才不會不見找不回來 */
+    const [vx,vy,vw,vh]=VIEWS[S.view],xr=XR[S.view];sel.x=Math.max(xr[0],Math.min(xr[1],p.x-drag.dx));sel.y=Math.max(vy,Math.min(vy+vh,p.y-drag.dy));}
   else if(drag.m==='xf'){sel.s=clampS(drag.s0*Math.hypot(p.x-sel.x,p.y-sel.y)/drag.d0);
     sel.r=snap(drag.r0+Math.atan2(p.y-sel.y,p.x-sel.x)-drag.a0);}
   else if(drag.m==='pinch'&&pts.size>=2){const [a,b]=[...pts.values()];
     sel.s=clampS(drag.s0*Math.hypot(a.x-b.x,a.y-b.y)/drag.d0);sel.r=snap(drag.r0+Math.atan2(b.y-a.y,b.x-a.x)-drag.a0);}
   draw();
 });
-const up=e=>{pts.delete(e.pointerId);drag=null;
-  /* 沒有拖動、只是點一下羊的臉：直接打開拍照／換照片 */
-  if(e.type==='pointerup'&&tap&&tap.it.t==='sheep'&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<8){
-    const g=faceGeom(tap.it),l=local(tap.it,tap.p);if(Math.hypot(l.x-g.x,l.y-g.y)<=g.r){const it=tap.it;tap=null;
-      /* 已經放好照片：點臉只是選取，方便直接拖、轉；要換照片按「調整頭像」 */
-      if(it.pimg)toast('要換照片或調整位置，請按左邊的「調整頭像」');else fdOpen(it);return;}}
+const up=e=>{pts.delete(e.pointerId);drag=null;clearTimeout(lpT);
+  if(e.type==='pointerup'&&tap&&!tap.mv){const it=tap.it,now=Date.now();
+    /* 點兩下：文字直接改字，小羊直接換照片 */
+    if(lastTap.it===it&&now-lastTap.t<420){lastTap={it:null,t:0};tap=null;
+      if(it.t==='txt'||it.t==='seal')editText(it);else if(it.t==='sheep')fdOpen(it);return;}
+    lastTap={it,t:now};
+    /* 還沒放照片的羊：點一下臉就打開拍照。已經放好的只是選取，方便直接拖、轉 */
+    if(it.t==='sheep'){const g=faceGeom(it),l=local(it,tap.p);if(Math.hypot(l.x-g.x,l.y-g.y)<=g.r){tap=null;
+      if(!it.pimg){lastTap={it:null,t:0};fdOpen(it);}else if(faceTips++<2)toast('要換照片：點兩下小羊');return;}}}
   tap=null;};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 
@@ -633,7 +690,7 @@ function loadFont(t){if(document.fonts&&document.fonts.load)['"LXGW WenKai TC"',
 function btn(label,fn,o={}){const b=document.createElement('button');b.textContent=label;b.onclick=fn;
   if(o.cls)b.className=o.cls;if(o.pressed!=null)b.setAttribute('aria-pressed',o.pressed);if(o.aria)b.setAttribute('aria-label',o.aria);return b;}
 function select(it){sel=it;const bar=$('bar');bar.textContent='';
-  if(!it){const s=document.createElement('span');s.className='hint';s.textContent='點一下圖案就能調整：左上 ✕ 刪除、右上 ＋ 複製、右下藍鈕拖曳可放大和旋轉。';bar.append(s);draw();return;}
+  if(!it){const s=document.createElement('span');s.className='hint';s.textContent='點一下選取，點兩下改字或換照片，長按看更多。右下藍鈕拖曳可放大和旋轉。';bar.append(s);draw();return;}
   const re=f=>()=>{f();draw();};
   const gap=()=>{const d=document.createElement('span');d.className='gap';return d;};
   bar.append(
@@ -641,10 +698,11 @@ function select(it){sel=it;const bar=$('bar');bar.textContent='';
     btn('左轉',re(()=>it.r-=Math.PI/12)),btn('右轉',re(()=>it.r+=Math.PI/12)),gap());
   if(it.t==='sheep'){const b=btn(it.pimg?'調整頭像':'放入頭像',()=>fdOpen(it));b.className='go';bar.append(b);
     if(it.pimg)bar.append(btn('照片已去背',()=>{const v=!it.cut;(it.pun?punSheep():[it]).forEach(i=>i.cut=v);select(it);},{pressed:!!it.cut,aria:'照片已經去背，不要裁成圓形'}),
-      btn('拿掉頭像',()=>{delete it.pimg;delete it.psrc;select(it);}));bar.append(gap());}
+      btn('拿掉頭像',()=>{(it.pun?punSheep():[it]).forEach(i=>{delete i.pimg;delete i.psrc;});select(it);}));bar.append(gap());}
+  if(it.t==='txt'||it.t==='seal')bar.append(Object.assign(btn('改字',()=>editText(it)),{className:'go'}),gap());
   if(it.t==='img')bar.append(btn('圓形',()=>{it.circle=!it.circle;select(it);},{pressed:!!it.circle}),gap());
   if(it.t==='txt'){
-    bar.append(btn(it.vert?'直書':'橫書',()=>{it.vert=!it.vert;select(it);},{aria:'切換直書或橫書'}),
+    bar.append(btn(it.vert?'直書':'橫書',()=>{it.vert=!it.vert;fitTxt(it);select(it);},{aria:'切換直書或橫書'}),
       btn('字體：'+(FONTS[it.font]||FONTS.kai)[0],()=>{const k=Object.keys(FONTS);it.font=k[(k.indexOf(it.font)+1)%k.length];loadFont(it.text);select(it);},{aria:'換下一種字體'}),
       btn('跳跳字',()=>{if(it.fx==null)it.fx=fxOf(it);it.fun=!it.fun;select(it);},{pressed:!!it.fun,aria:'每個字歪歪跳跳的可愛效果'}));
     const lab=t=>{const e=document.createElement('span');e.className='hint';e.textContent=t;return e;};
@@ -661,15 +719,67 @@ function select(it){sel=it;const bar=$('bar');bar.textContent='';
   bar.append(
     btn('往上一層',re(()=>{const i=S.items.indexOf(it);if(i<S.items.length-1){S.items.splice(i,1);S.items.splice(i+1,0,it);}})),
     btn('往下一層',re(()=>{const i=S.items.indexOf(it);if(i>0){S.items.splice(i,1);S.items.splice(i-1,0,it);}})),
-    btn('複製',()=>{const c=Object.assign({},it,{x:it.x+6,y:it.y+6});S.items.push(c);select(c);}),
-    btn('刪除',()=>{S.items.splice(S.items.indexOf(it),1);select(null);},{cls:'warn'}));
+    btn('複製',()=>dupItem(it)),
+    btn('刪除',()=>delItem(it),{cls:'warn'}));
   draw();
 }
+
+/* ---------- 複製、刪除、圖層順序（工具列、長按選單、圖層清單共用） ---------- */
+function dupItem(it){const c=Object.assign({},it);delete c.pun;delete c.cell;delete c.cellW; /* 複製出來的是獨立的一份，換吉祥話時不會被收走 */
+  const xr=XR[panelOf(it)];c.x=Math.max(xr[0],Math.min(xr[1],it.x+6));c.y=it.y+6;S.items.push(c);select(c);}
+function delItem(it){const i=S.items.indexOf(it);if(i>=0)S.items.splice(i,1);select(null);}
+function moveLayer(it,to){const i=S.items.indexOf(it);if(i<0)return;S.items.splice(i,1);
+  S.items.splice(to==='top'?S.items.length:to==='bottom'?0:Math.max(0,Math.min(S.items.length,i+to)),0,it);select(it);}
+
+/* ---------- 長按／右鍵小選單 ---------- */
+let cmAt=0;
+function menuOpen(it,x,y){const m=$('cm');m.textContent='';
+  const add=(label,fn,cls)=>{const b=btn(label,()=>{if(Date.now()-cmAt<350)return;menuClose();fn();},{cls});b.setAttribute('role','menuitem');m.append(b);};
+  if(it.t==='txt'||it.t==='seal')add('改字',()=>editText(it));
+  if(it.t==='sheep')add(it.pimg?'換照片／調整頭像':'放入頭像',()=>fdOpen(it));
+  add('複製一個',()=>dupItem(it));add('移到最上面',()=>moveLayer(it,'top'));add('移到最下面',()=>moveLayer(it,'bottom'));add('刪除',()=>delItem(it),'warn');
+  m.hidden=false;cmAt=Date.now();const r=m.getBoundingClientRect();
+  m.style.left=Math.max(8,Math.min(innerWidth-r.width-8,x+10))+'px';m.style.top=Math.max(8,Math.min(innerHeight-r.height-8,y+10))+'px';}
+function menuClose(){$('cm').hidden=true;}
+document.addEventListener('pointerdown',e=>{if(!$('cm').hidden&&!e.target.closest('#cm')&&Date.now()-cmAt>350)menuClose();},true);
+addEventListener('resize',menuClose);
+
+/* ---------- 改字 ---------- */
+let edIt=null;
+function editText(it){edIt=it;const i=$('edIn');i.value=it.text||'';i.maxLength=it.t==='seal'?2:20;$('ed').hidden=false;setTimeout(()=>{i.focus();i.select();},30);}
+function edDone(ok){const it=edIt;edIt=null;$('ed').hidden=true;if(!ok||!it||!S.items.includes(it))return;
+  const v=[...$('edIn').value.trim()].slice(0,it.t==='seal'?2:20).join('');if(!v){toast('沒有輸入字，保留原本的');return;}
+  if(v!==it.text){it.text=v;loadFont(v);fitTxt(it);}select(it);}
+/* 字太多就自動縮小，才不會長到紅包外面 */
+function fitTxt(it){if(it.t!=='txt')return;const [w,h]=box(it);if(it.vert&&h>160)it.s=Math.max(4,it.s*160/h);if(!it.vert&&w>92)it.s=Math.max(4,it.s*92/w);}
+$('edOK').onclick=()=>edDone(true);$('edNo').onclick=()=>edDone(false);
+$('edIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();remember();edDone(true);}});
+$('ed').addEventListener('pointerdown',e=>{if(e.target.id==='ed')edDone(false);});
+
+/* ---------- 圖層清單 ---------- */
+let laySig='';
+function layName(it){if(it.t==='sheep')return'小羊・'+kindOf(it).name.replace('（頭）','').replace('綿羊裝','');
+  if(it.t==='txt')return'文字「'+it.text+'」';if(it.t==='seal')return'吉祥字「'+it.text+'」';
+  if(it.t==='art'){const a=ART_LIST.find(a=>a.id===it.art);return a?a.name:'小羊背影';}
+  return it.t==='img'?'圖片':(it.text||'圖案');}
+function renderLayers(force){if($('pLay').hidden)return;
+  const list=S.items.filter(i=>panelOf(i)===S.view).reverse();
+  const sg=S.view+'|'+S.bg+'|'+list.map(i=>{const o=Object.assign({},i);delete o.img;delete o.pimg;delete o.psrc;delete o.src;delete o.x;delete o.y;return JSON.stringify(o)+(i===sel)+(i.pimg?1:0);}).join('~');
+  if(!force&&sg===laySig)return;laySig=sg;const box=$('layers');box.textContent='';
+  if(!list.length){const e=document.createElement('p');e.className='note';e.style.display='block';e.textContent='這一面還沒有放東西。';box.append(e);return;}
+  list.forEach((it,n)=>{const row=document.createElement('div');row.className='lay';
+    const b=btn('',()=>select(it),{cls:'pickrow',pressed:it===sel,aria:'選取 '+layName(it)});
+    const c=document.createElement('canvas');c.width=c.height=88;const g=c.getContext('2d'),[w,h]=box0(it),k=80/Math.max(w,h,1);
+    g.translate(44,44);g.scale(k,k);try{drawItem(g,Object.assign({},it,{x:0,y:0,r:0}),false);}catch(_){}
+    const sp=document.createElement('span');sp.textContent=layName(it);b.append(c,sp);
+    const up=btn('↑',()=>moveLayer(it,1),{cls:'mini',aria:'往上一層'}),dn=btn('↓',()=>moveLayer(it,-1),{cls:'mini',aria:'往下一層'}),del=btn('✕',()=>delItem(it),{cls:'mini warn',aria:'刪除 '+layName(it)});
+    up.disabled=S.items.indexOf(it)===S.items.length-1;dn.disabled=S.items.indexOf(it)===0;row.append(b,up,dn,del);box.append(row);});}
+const box0=it=>box(it);
 
 /* ---------- 素材抽屜 ---------- */
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
-  document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!==b.dataset.p);});
+  document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!==b.dataset.p);renderLayers(true);});
 const PUNS=['神采飛羊','喜氣羊羊','好榜羊','羊光小孩','羊眉吐氣','三羊開泰','羊帆起航','得意羊羊','我不一羊','發羊光大'];
 const punSheep=()=>S.items.filter(i=>i.t==='sheep'&&i.pun);
 function sheepSize(kind,ch,cw){return Math.min((cw||999)/1.05,ch/ASP(kind))*.95;}
@@ -746,13 +856,16 @@ function fdSync(m){
     camOK()?'開相機會出現虛線圓圈，對準臉再拍；也可以選現成的照片。':'這裡是預覽，不能開相機。先選照片，下一步把臉拖進虛線圓圈；放到 GitHub Pages 後會多一顆「開相機對框拍」。');
   fdDraw();}
 function fdOpen(it){fdIt=it;fdP=it.pimg?{img:it.pimg,src:it.psrc,iw:it.piw,ih:it.pih,px:it.px||0,py:it.py||0,pz:it.pz||1,pr:it.pr||0}:null;$('fd').hidden=false;fdSync();if(!fdP&&camOK())camStart();}
-function camStop(){if(fdStream)fdStream.getTracks().forEach(t=>t.stop());fdStream=null;camOn=false;vid.hidden=true;vid.srcObject=null;}
-async function camStart(){camStop();
-  try{fdStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:1280}},audio:false});
-    vid.srcObject=fdStream;vid.hidden=false;
+let camGen=0;
+function camStop(){camGen++;if(fdStream)fdStream.getTracks().forEach(t=>t.stop());fdStream=null;camOn=false;vid.hidden=true;vid.srcObject=null;}
+async function camStart(){camStop();const g=camGen;
+  try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:1280}},audio:false});
+    /* 等相機打開的這段時間，如果已經改選照片或關掉視窗，就把相機關掉，不要蓋掉剛選的照片 */
+    if(g!==camGen||$('fd').hidden){st.getTracks().forEach(t=>t.stop());return;}
+    fdStream=st;vid.srcObject=fdStream;vid.hidden=false;
     /* 自拍鏡頭的預覽要像照鏡子一樣左右鏡像，拍下來的照片維持正常方向 */
     const fm=(fdStream.getVideoTracks()[0].getSettings()||{}).facingMode;vid.style.transform=fm==='environment'?'':'scaleX(-1)';await vid.play();camOn=true;fdSync();}
-  catch(_){camStop();fdSync('相機打不開（可能沒有允許使用相機）。請改按「選照片」。');}}
+  catch(_){if(g!==camGen||$('fd').hidden)return;camStop();fdSync('相機打不開（可能沒有允許使用相機）。請改按「選照片」。');}}
 function fdClose(){if(fdIt&&fdP)fdApply();camStop();$('fd').hidden=true;fdIt=null;fdP=null;}
 $('fdCam').onclick=camStart;
 $('fdFlip').onclick=()=>{facing=facing==='user'?'environment':'user';camStart();};
@@ -764,7 +877,7 @@ $('fdPick').onclick=$('fdPickC').onclick=()=>$('face').click();
 const fdRot=a=>{if(fdP){fdP.pr=(fdP.pr||0)+a;fdDraw();}};$('fdRotL').onclick=()=>fdRot(-Math.PI/18);$('fdRotR').onclick=()=>fdRot(Math.PI/18);
 $('face').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const u=await readFile(f);camStop();fdP={img:u.img,src:u.src,iw:u.iw,ih:u.ih,px:0,py:0,pz:1};fdSync();}
-  catch(_){fdSync('這張照片讀不出來，請改用 JPG 或 PNG。');}});
+  catch(_){camStop();fdSync('這張照片讀不出來，請改用 JPG 或 PNG。');}});
 const fdZoom=k=>{if(fdP){fdP.pz=Math.max(.6,Math.min(6,fdP.pz*k));fdDraw();}};
 $('fdMinus').onclick=()=>fdZoom(1/1.12);$('fdPlus').onclick=()=>fdZoom(1.12);
 $('fdCancel').onclick=()=>{const it=fdIt;fdClose();if(it)select(it);};
@@ -787,7 +900,7 @@ SEALS.forEach(t=>{const b=btn(t,()=>add({t:'seal',text:t,s:46}),{cls:'seal',aria
     ART_LIST.filter(a=>a.group===g).forEach(a=>{const b=btn('',()=>add({t:'art',art:a.id,s:SIZE[g]||24}),{aria:'加入'+a.name});const i=document.createElement('img');i.src='art/'+a.id+'.webp';i.alt='';i.loading='lazy';b.append(i);grid.append(b);});
     box.append(h,grid);});}
 PHRASES.forEach(t=>$('phrases').append(btn(t,()=>addText(t),{cls:'chip'})));
-function addText(t){t=(t||'').trim();if(!t)return;add({t:'txt',text:t,s:11,vert:true,font:'round',fun:1,color:lightBg()?'#c8281e':'#ffe033'});}
+function addText(t){t=(t||'').trim();if(!t)return;add({t:'txt',text:t,s:Math.min(11,Math.max(5,150/[...t].length)),vert:true,font:'round',fun:1,color:lightBg()?'#c8281e':'#ffe033'});}
 $('btnTxt').onclick=()=>{addText($('txt').value);$('txt').value='';};
 $('txt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)$('btnTxt').click();});
 
@@ -856,9 +969,12 @@ $('btnSave').onclick=async()=>{
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!$('cm').hidden){menuClose();return;}
+  if(e.key==='Escape'&&!$('ed').hidden){edDone(false);return;}
+  if(e.key==='Escape'&&!$('nw').hidden){$('nw').hidden=true;return;}
   if(e.key==='Escape'&&!$('fd').hidden){fdClose();return;}
   if(e.key==='Escape'&&!$('out').hidden)$('btnBack').click();
-  if((e.key==='Delete'||e.key==='Backspace')&&sel&&$('fd').hidden&&document.activeElement.tagName!=='INPUT'){S.items.splice(S.items.indexOf(sel),1);select(null);e.preventDefault();}
+  if((e.key==='Delete'||e.key==='Backspace')&&sel&&$('fd').hidden&&$('ed').hidden&&$('nw').hidden&&$('out').hidden&&document.activeElement.tagName!=='INPUT'){remember();delItem(sel);histUI();e.preventDefault();}
 });
 
 /* ---------- 復原／重做（像修圖 App 一樣，按錯了可以退回上一步） ---------- */
@@ -874,7 +990,7 @@ $('btnUndo').onclick=()=>histStep(hist.u,hist.r);
 $('btnRedo').onclick=()=>histStep(hist.r,hist.u);
 /* 每次動手之前先記一下：點畫面、按工具列、選吉祥話／造型／貼圖／底色、改顏色、打字 */
 ['pointerdown','focusin'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;
-  if(t.closest&&(t.closest('.hist')||t.closest('#nw')))return;
+  if(t.closest&&(t.closest('.hist')||t.closest('#nw')||t.closest('#tabs')||t.closest('#edNo')))return;
   if(t===cv||t.closest&&(t.closest('button')||t.closest('input')||t.closest('textarea')||t.closest('select')))remember();},true));
 document.addEventListener('pointerup',()=>setTimeout(histUI,30),true);
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();histStep(e.shiftKey?hist.r:hist.u,e.shiftKey?hist.u:hist.r);}});
