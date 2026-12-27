@@ -311,7 +311,7 @@ button.main{box-shadow:0 5px 0 #c23a60;border-color:#f0587f}
         <label>年級（上學期）<select id="sGr"><option value="3">三年級</option><option value="4">四年級</option><option value="5">五年級</option><option value="6">六年級</option></select></label>
         <label><span id="lbFrom">從第幾課</span><select id="sFrom"></select></label>
         <label><span id="lbTo">到第幾課</span><select id="sTo"></select></label>
-        <label>挑戰時間<select id="sMin"><option value="3">3 分鐘</option><option value="5" selected>5 分鐘</option><option value="8">8 分鐘</option><option value="10">10 分鐘</option></select></label>
+        <label>挑戰時間<select id="sMin"><option value="5" selected>5 分鐘</option><option value="8">8 分鐘</option><option value="10">10 分鐘</option><option value="15">15 分鐘</option><option value="20">20 分鐘</option></select></label>
         <label>難度<select id="sRate"><option value="10">輕鬆：每人每分鐘 1 題</option><option value="15" selected>標準：每人每分鐘 1.5 題</option><option value="20">挑戰：每人每分鐘 2 題</option></select></label>
         <label>班上最大座號<input class="txt" id="sSize" inputmode="numeric" maxlength="2" value="30"></label>
         <label>玩法<select id="sMode"><option value="0">標準闖關（中途有全班限時任務）</option><option value="1">年獸來襲（要把年獸趕走）</option><option value="2">紅藍兩隊（單號紅隊、雙號藍隊）</option></select></label>
@@ -1251,7 +1251,8 @@ function eventClock(left) {
   if (G.phase !== "play") return;
   if (G.ev) { if (Date.now() >= G.ev.endAt) endEvent(false); else drawEvent(); return; }
   const el = (Date.now() - G.startAt) / 1000, total = G.cfg.min * 60, dur = G.mode === 1 ? 35 : 40;
-  if (G.mode < 2 && G.evDone < 2 && left > dur + 36 && el >= total * [.25, .58][G.evDone] && G.energy < G.target * .93) startEvent();
+  const evN = Math.min(8, Math.max(2, Math.round(G.cfg.min / 2.5)));              // 玩越久，突發事件越多次：大約每兩分半一次
+  if (G.mode < 2 && G.evDone < evN && left > dur + 36 && el >= total * (.2 + G.evDone * .65 / (evN - 1)) && G.energy < G.target * .93) startEvent();
 }
 /* ===== 紅藍兩隊：單號紅隊、雙號藍隊，101 還是全班一起點亮 ===== */
 function teamScore(seats) { const t = [0, 0]; seats.forEach(s => t[teamOf(s)] += since(s).e); return t; }
