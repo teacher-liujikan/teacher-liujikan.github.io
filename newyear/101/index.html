@@ -1427,7 +1427,7 @@ function start3D() {
     const h = new THREE.Group(), coin = add(new THREE.CylinderGeometry(3, 3, 1, 32), gold, 0, 14, 12.6, h); coin.rotation.x = Math.PI / 2 - .2;
     const hole = add(new THREE.BoxGeometry(1.7, 1.2, 1.7), cream, 0, 14, 12.7, h); hole.rotation.x = Math.PI / 2 - .2; h.rotation.y = i * Math.PI / 2; tower.add(h);
   }
-  const MOD_H = 7, MOD_Y0 = 21, COLORS = [0xff5d6c, 0xff8b4a, 0xffc02e, 0x8fd24a, 0x2fc6a0, 0x35b0f2, 0x6d83f5, 0xc06bee];
+  const MOD_H = 7, MOD_Y0 = 21, COLORS = [0xe8384f, 0xf04a45, 0xf6603c, 0xfa7a35, 0xfd9530, 0xffae2e, 0xffc533, 0xffd94a], RAINBOW = [0xff5d6c, 0xff8b4a, 0xffc02e, 0x8fd24a, 0x2fc6a0, 0x35b0f2, 0x6d83f5, 0xc06bee];   // 101 八節：同一個暖色系，從下面的紅一路亮到上面的金
   const mods = [], ballG = new THREE.SphereGeometry(1, 20, 14), discG = new THREE.CylinderGeometry(1.35, 1.35, .7, 24);
   for (let i = 0; i < MODULES; i++) {
     const y = MOD_Y0 + i * MOD_H, k = 1 - i * .022, mat = wall(4, 1), mesh = piece(9 * k, 11.6 * k, MOD_H - 1, y, mat);
@@ -1510,7 +1510,7 @@ function start3D() {
   for (let i = 0, g = 0; i < CROWD && g < 6000; g++) {
     const a = rnd(-Math.PI, Math.PI), r = rnd(32, 58), x = Math.sin(a) * r, z = Math.cos(a) * r; if ((Math.abs(x) < 29 && z > 20 && z < 50) || z < -24 || crowdP.some(q => Math.hypot(q.x - x, q.z - z) < 5)) continue;
     const s = rnd(.85, 1.15), f = C([0xf6d2a2, 0xd9a273, 0xfff3e2, 0xb98a6a, 0xf3b9c6][i % 5]); crowdP.push({ x, z, s, p: rnd(0, 6), ry: Math.atan2(-x, -z) });
-    bodyI.setColorAt(i, C(COLORS[Math.floor(rnd(0, 8))])); headI.setColorAt(i, f); earI.setColorAt(i * 2, f); earI.setColorAt(i * 2 + 1, f); stickI.setColorAt(i, C([0xfff27a, 0xff9ad0, 0x8df5ff][i % 3])); i++;
+    bodyI.setColorAt(i, C(RAINBOW[Math.floor(rnd(0, 8))])); headI.setColorAt(i, f); earI.setColorAt(i * 2, f); earI.setColorAt(i * 2 + 1, f); stickI.setColorAt(i, C([0xfff27a, 0xff9ad0, 0x8df5ff][i % 3])); i++;
   }
   /* 天燈 */
   const LN = 26, lanP = []; const lanT = (() => { const t = skyTex([[0, "#ff8a4a"], [.5, "#ffb84f"], [1, "#fff3b0"]]); return t; })();
