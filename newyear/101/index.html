@@ -655,7 +655,7 @@ const SFX = (() => {
       const back = () => { if (music) music.gain.setTargetAtTime(.6, ac.currentTime, .25); };
       if (vmode !== 4) {
         if (!ctx()) return;
-        const out = ac.createGain(); out.gain.value = 1; out.connect(fx);
+        const out = ac.createGain(), soft = ac.createBiquadFilter(); out.gain.value = .4; soft.type = "lowpass"; soft.frequency.value = 2600; out.connect(soft); soft.connect(fx);   // 小聲、柔一點，不要蓋過老師說話
         if (this._v) { try { this._v.gain.setTargetAtTime(0, ac.currentTime, .02); } catch (e) {} } this._v = out;
         let t = ac.currentTime + .03; const t0 = t;
         /* 一個音節：鋸齒波 + 兩個共振峰，聽起來像小動物在講話 */
@@ -677,20 +677,19 @@ const SFX = (() => {
         const VOW = [[900, 1500], [450, 2300], [520, 1100], [650, 1900], [750, 1250]], SC = [0, 2, 4, 7, 9, 12];
         if (plain.length <= 2) baa(.22, 660);
         else {
-          baa(.36, 600);
+          baa(.3, 520);
           let bold = false, n = 0;
           for (const part of html.split(/(<b>|<\/b>)/)) {
             if (part === "<b>") { bold = true; continue; } if (part === "</b>") { bold = false; continue; }
             for (const c of part) {
-              if (n > 30) break;
+              if (n > 10) break;
               if (/[，、。：；…]/.test(c)) { t += .11; continue; } if (/[！？]/.test(c)) { t += .16; continue; } if (/\s/.test(c)) continue;
-              const k = c.codePointAt(0), f = 330 * Math.pow(2, (SC[k % 6] + (bold ? 7 : 0) + 12) / 12), d = bold ? .105 : .08;
+              const k = c.codePointAt(0), f = 330 * Math.pow(2, (SC[k % 6] + (bold ? 4 : 0) + 5) / 12), d = bold ? .105 : .08;
               syl(f, f * (k % 3 === 0 ? 1.12 : .94), d, bold ? 1.3 : 1.05, VOW[(k >> 2) % 5]); t += d + .022; n++;
             }
           }
-          baa(.2, 760);
-        }
-        if (music) { music.gain.setTargetAtTime(.22, t0, .06); clearTimeout(duckT); duckT = setTimeout(back, (t - t0) * 1000 + 150); }
+                  }
+        if (music) { music.gain.setTargetAtTime(.4, t0, .06); clearTimeout(duckT); duckT = setTimeout(back, (t - t0) * 1000 + 150); }
         return;
       }
       if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
