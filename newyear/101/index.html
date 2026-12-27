@@ -229,6 +229,16 @@ body.teams .feed{top:186px}
 @keyframes nin{from{opacity:0;transform:translateX(60vw)}}
 @keyframes nblow{0%{transform:none}20%{transform:scale(1.5)}45%{transform:scale(1.25)}60%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:translateX(60vw)}}
 @keyframes fin{from{transform:translateX(-120%)}}
+.story{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;padding:0 3vw 4vh;background:linear-gradient(180deg,rgba(40,24,70,.15) 0,rgba(40,24,70,.55) 100%)}
+.stCard{width:min(1180px,100%);display:flex;align-items:flex-end;gap:2vw}
+.stCard.in .stBody{animation:bossin .45s cubic-bezier(.3,1.4,.5,1)}.stCard.in .stFace img{animation:stHop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes stHop{from{transform:translateY(30px) scale(.9)}}
+.stFace{flex:none;width:clamp(150px,22vw,300px);display:flex;flex-direction:column;align-items:center;gap:6px}
+.stFace img{width:100%;height:auto;filter:drop-shadow(0 10px 0 rgba(40,24,70,.25))}
+.stFace span{background:#ffd23f;color:#9a5600;font-weight:900;border-radius:99px;padding:2px 18px;font-size:clamp(15px,1.6vw,22px);box-shadow:0 4px 0 #dd9f14;white-space:nowrap}
+.stBody{flex:1;background:#fff;border-radius:32px;padding:clamp(16px,2.6vw,34px);box-shadow:0 8px 0 rgba(120,80,150,.3);display:flex;flex-direction:column;gap:14px;min-height:30vh;justify-content:space-between}
+.stBody p{font-size:clamp(22px,3.1vw,44px);font-weight:900;line-height:1.5;color:var(--ink)}.stBody p b{color:#f0587f}
+.stFoot{display:flex;align-items:center;gap:12px}.stDots{flex:1;display:flex;gap:8px}.stDots i{width:14px;height:14px;border-radius:50%;background:#eadff0}.stDots i.on{background:#f0587f}
 .ic{width:1.2em;height:1.2em;vertical-align:-.22em;display:inline-block}
 .sprintTag{display:none;position:fixed;left:0;right:0;top:14px;margin:0 auto;width:max-content;z-index:5;font-weight:900;font-size:clamp(20px,2.6vw,34px);color:#fff;background:linear-gradient(90deg,#f0587f,#ff8a3d);border:4px solid #fff;border-radius:99px;padding:6px 24px;box-shadow:0 6px 0 rgba(150,40,70,.35);animation:pulse .45s ease-in-out infinite alternate}
 body.sprint .sprintTag{display:block}
@@ -341,6 +351,12 @@ button.main{box-shadow:0 5px 0 #c23a60;border-color:#f0587f}
     </div>
   </div>
 
+  <div class="story" id="story" hidden>
+    <div class="stCard" id="stCard">
+      <div class="stFace"><img id="stWho" alt="" onerror="this.style.visibility='hidden'" onload="this.style.visibility='visible'"><span id="stName"></span></div>
+      <div class="stBody"><p id="stT"></p><div class="stFoot"><div class="stDots" id="stDots"></div><button id="stSkip">跳過故事</button><button class="main" id="stNext">下一頁</button></div></div>
+    </div>
+  </div>
   <div class="sheet" id="timeup" hidden>
     <div class="card" style="text-align:center;align-items:center">
       <h2 id="tuTitle">時間到！</h2>
@@ -1266,11 +1282,42 @@ async function signal() {
   for (let i = 0; i < 5 && G.phase !== "finale"; i++) { try { await teacher("open"); break; } catch (e) { await sleep(800); } }
   G.sig = false;
 }
+/* ===== 開場小故事：老師按「開始」後、題目出現前，在電視上播給全班看 ===== */
+function storyPages() {
+  const n = joined().length, math = /數學/.test(G.cfg.ed), mode = G.cfg.mode || 0, pad = mode === 1 && (G.demo || G.noteOK) && n >= 4;
+  const P = [
+    ["今天是 <b>2026 年的最後一天</b>。每年這個晚上，101 都會亮起來，放出最漂亮的跨年煙火。", "host"],
+    ["可是今年……101 的燈，<b>一盞都不亮</b>！原來點亮 101 要用的「知識能量」，已經用光了。", "host"],
+    ["我是主持人小羊。我聽說這一班的小朋友，這學期學會了好多" + (math ? "數學本領" : "國字") + "！你們每<b>答對一題</b>，就能送出一格能量，讓 101 亮高一點。", "host"],
+  ];
+  if (mode === 1) P.push(["不過要小心！<b>年獸</b>最討厭亮光，牠會偷偷爬上 101，把燈吹熄。年獸最怕紅色、火光和很大的聲音" + (pad ? "——牠一出現，會有兩位同學被點名到台前舉道具，其他人看清楚，在平板選出一樣的道具<b>丟向年獸</b>！" : "——牠一出現，全班趕快多答對幾題，把牠<b>嚇跑</b>！"), "nian"]);
+  else if (mode === 2) P.push(["今天分成<b>紅隊</b>和<b>藍隊</b>，單號是紅隊，雙號是藍隊，看哪一隊送出的能量多。不過要記得：101 要<b>兩隊一起</b>才點得亮！", "host"]);
+  else P.push(["路上會遇到比較難的<b>魔王題</b>，還有全班一起闖的<b>限時任務</b>。別怕，答錯不扣分，勇敢試就對了！", "host"]);
+  P.push(["時間只有 <b>" + G.cfg.min + " 分鐘</b>。全班一起送出 <b>" + targetFor(n) + " 格</b>能量，101 就會放出 2027 年的第一場煙火。準備好了嗎？", "host"]);
+  return P;
+}
+function playStory() {
+  return new Promise(done => {
+    const P = storyPages(), box = $("story"); let i = -1, timer = 0, over = false;
+    const end = () => { if (over) return; over = true; clearTimeout(timer); SFX.hush(); box.hidden = true; document.removeEventListener("keydown", key); done(); };
+    const show = () => {
+      i++; if (i >= P.length) return end();
+      const [html, who] = P[i]; $("stT").innerHTML = html; $("stWho").src = who === "nian" ? "nian.webp" : "host.webp"; $("stName").textContent = who === "nian" ? "年獸" : "主持人小羊";
+      $("stDots").innerHTML = P.map((_, k) => "<i" + (k === i ? ' class="on"' : "") + "></i>").join(""); $("stNext").textContent = i === P.length - 1 ? "開始遊戲！" : "下一頁";
+      const card = $("stCard"); card.classList.remove("in"); void card.offsetWidth; card.classList.add("in");
+      SFX.say(html);                                                            // 不自動翻頁：讓老師照自己的速度唸、自己按下一頁
+    };
+    const key = e => { if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") { e.preventDefault(); show(); } else if (e.key === "Escape") end(); };
+    $("stNext").onclick = show; $("stSkip").onclick = end; document.addEventListener("keydown", key);
+    box.hidden = false; SFX.jingle(); show();
+  });
+}
 $("bStart").onclick = async () => {
   if (G.phase !== "lobby") return;
   try { await load3D(); } catch (e) {}
   if (!joined().length) return;
   G.phase = "starting"; $("lobby").hidden = true;
+  if (!G.storySeen) { G.storySeen = true; await playStory(); }                 // 第一次開始前，先用小故事帶全班進入情境
   if (!G.demo) { SFX.unlock(); SFX.startMusic(); if (G.T) G.T.announce("歡迎收看 101 跨年轉播！準備好了嗎？<b>三、二、一……</b>", 4.4); await signal(); try { await fetchStats(); } catch (e) {} }
   const seats = joined(); G.known = new Set(seats);
   G.base = {}; seats.forEach(s => G.base[s] = { ...G.stats[s] });
