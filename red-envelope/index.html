@@ -66,6 +66,7 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
 </style>
 <header>
   <h1>紅包袋產生器</h1>
+  <a class="by" href="https://teacher-liujikan.github.io/" target="_blank" rel="noopener" aria-label="老師媽咪／范范老師製作，點一下看作品集">老師媽咪／范范老師 製作・作品集 ›</a>
   <div class="seg" role="group" aria-label="檢視範圍">
     <button id="vFront" aria-pressed="true">正面</button>
     <button id="vBack" aria-pressed="false">背面</button>
@@ -113,17 +114,13 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
 #bar .pick::-webkit-color-swatch-wrapper{padding:0}
 #bar .pick::-webkit-color-swatch{border:0;opacity:0}
 #bar .pick::-moz-color-swatch{border:0;opacity:0}
-.credit{display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.5;color:var(--mute)}
-.credit b{color:var(--ink)}
-.credit a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:12px;background:var(--red);color:#fff;font-weight:700;font-size:16px;text-decoration:none}
-#credit{display:none}
-.pane .credit{margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+.credit{margin:auto 0 0;padding-top:8px;font-size:12px;color:var(--mute);text-align:center}
+.credit a{color:inherit}
+header .by{display:none;margin-right:auto;color:rgba(255,255,255,.8);font-size:13px;text-decoration:none;white-space:nowrap}
+header .by:hover{color:#fff;text-decoration:underline}
 #bar .gap{width:1px;height:36px;background:var(--line);flex:none}
 </style>
 <div id="bar" aria-live="polite"></div>
-<div class="credit" id="credit"><span>這個產生器由 <b>老師媽咪／范范老師</b> 製作</span>
-  <a href="https://teacher-liujikan.github.io/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>看我的作品集</a></div>
-
 <style>
 #panel{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--paper)}
 #tabs{display:flex;border-bottom:1px solid var(--line);background:#fff}
@@ -208,9 +205,7 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
   #bar .hint:only-child{font-size:15px;line-height:1.7;padding:8px 4px}
   #stage{grid-column:2;grid-row:2}
   #panel{grid-column:3;grid-row:2;border-left:1px solid var(--line)}
-  /* 左邊操作說明的最下面：作者和作品集連結 */
-  #credit{display:flex;grid-column:1;grid-row:2;align-self:end;z-index:1;background:#fff;border-top:1px solid var(--line);border-right:1px solid var(--line);padding:10px 12px 12px}
-  #bar{padding-bottom:112px}
+  header h1{margin-right:0}header .by{display:block;align-self:center;padding-top:3px}
   .pane .credit{display:none}
 }
 </style>
@@ -228,8 +223,7 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
     <h2 data-s="雙關語"><span>雙關吉祥話：點一句，字裡的「羊」會變成小朋友羊，印在正面</span></h2>
     <div class="row" id="puns"></div>
         <div id="sheeps" style="display:contents"></div>
-  <div class="credit"><span>這個產生器由 <b>老師媽咪／范范老師</b> 製作</span>
-  <a href="https://teacher-liujikan.github.io/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>看我的作品集</a></div>
+  <p class="credit">老師媽咪／范范老師 製作・<a href="https://teacher-liujikan.github.io/" target="_blank" rel="noopener">作品集</a></p>
   </div>
   <div class="pane" id="pImg" hidden>
     <label class="big">＋ 上傳圖片（可一次選多張）<input id="file" type="file" accept="image/*" multiple></label>
