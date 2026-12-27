@@ -24,25 +24,20 @@ button:focus-visible{outline:4px solid #1f6fd6;outline-offset:2px}
 .hp{flex:1;height:3vh;border-radius:99px;background:rgba(0,0,0,.3);overflow:hidden;border:2px solid rgba(255,255,255,.7)}
 .hp i{display:block;height:100%;width:100%;background:linear-gradient(#ffe39a,#ffb629);transition:width .35s}
 .top span{font-size:2.6vh;white-space:nowrap}
-.scene{position:relative;overflow:hidden;background:linear-gradient(#23173f 0,#4a2a5c 46%,#8a4a52 60%,#3d2a35 60%,#57403f 100%)}
-.scene::before{content:"";position:absolute;left:0;right:0;top:0;height:60%;background:
-  radial-gradient(circle at 20% 22%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 68% 12%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 86% 34%,#fff 0 1px,transparent 2px),radial-gradient(circle at 42% 30%,#fff 0 1px,transparent 2px),radial-gradient(circle at 8% 44%,#fff 0 1px,transparent 2px);opacity:.8}
-.road{position:absolute;left:50%;top:60%;bottom:0;width:140%;transform:translateX(-50%);background:linear-gradient(#6b5348,#8a6d5d);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%)}
-.lan{position:absolute;top:0;font-size:5vh;animation:sway 2.4s ease-in-out infinite alternate;transform-origin:50% 0}
-@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
-.beast{position:absolute;left:50%;top:60%;width:26vh;transform:translate(-50%,-78%) scale(var(--s,.3));transform-origin:50% 78%;will-change:transform;filter:drop-shadow(0 1.2vh .6vh rgba(0,0,0,.4))}
-.beast svg{display:block;width:100%;animation:run .32s ease-in-out infinite alternate}
+.scene{position:relative;overflow:hidden;background:#2a1a3a url(art/bg.webp) 50% 55%/cover no-repeat}
+.beast{position:absolute;left:50%;top:40%;width:30vh;transform:translate(-50%,-88%) scale(var(--s,.3));transform-origin:50% 88%;will-change:transform;filter:drop-shadow(0 1.4vh .8vh rgba(30,10,40,.45))}
+.beast img{display:block;width:100%;animation:run .32s ease-in-out infinite alternate;-webkit-user-drag:none}
 @keyframes run{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-5%) rotate(3deg)}}
-.beast.hit svg{animation:hit .5s}
-@keyframes hit{0%{transform:scale(1)}30%{transform:scale(1.15) rotate(-14deg);filter:brightness(2)}100%{transform:scale(1)}}
-.beast.flee{transition:transform 1.4s ease-in,opacity 1.4s;opacity:0;transform:translate(-50%,-78%) scale(.05) rotate(40deg)!important}
+.beast.hit img{animation:hit .6s}
+@keyframes hit{0%{transform:scale(1)}25%{transform:scale(1.18) rotate(-10deg);filter:brightness(1.6)}60%{transform:scale(1.05) rotate(6deg)}100%{transform:scale(1)}}
+.beast.flee{transition:transform 1.6s ease-in,opacity 1.6s ease-in,top 1.6s ease-in;opacity:0;transform:translate(-50%,-88%) scale(.06)!important}.beast.flee img{animation-duration:.14s}
 .danger{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 0 rgba(255,40,20,0);transition:box-shadow .3s}
 .danger.on{box-shadow:inset 0 0 9vh 2vh rgba(255,40,20,.55);animation:pulse .5s infinite alternate}
 @keyframes pulse{to{box-shadow:inset 0 0 12vh 3.5vh rgba(255,40,20,.8)}}
 .side.shake{animation:shake .5s}
 @keyframes shake{20%{transform:translate(-1.2vh,.6vh)}40%{transform:translate(1.2vh,-.6vh)}60%{transform:translate(-.8vh,.4vh)}80%{transform:translate(.8vh,0)}}
-.fx{position:absolute;font-size:7vh;pointer-events:none;z-index:3;transition:left .38s linear,top .38s cubic-bezier(.2,-.6,.6,1),transform .38s}
-.boom{position:absolute;z-index:3;font-size:13vh;pointer-events:none;transform:translate(-50%,-50%);animation:boom .6s forwards}
+.fx{position:absolute;width:9vh;margin:-4.5vh 0 0 -4.5vh;pointer-events:none;z-index:3;transition:left .38s linear,top .38s cubic-bezier(.2,-.6,.6,1),transform .38s}
+.boom{position:absolute;z-index:3;width:24vh;pointer-events:none;transform:translate(-50%,-50%);animation:boom .6s forwards}
 @keyframes boom{from{transform:translate(-50%,-50%) scale(.3)}60%{transform:translate(-50%,-50%) scale(1.3)}to{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
 .note{position:absolute;left:50%;top:6%;transform:translateX(-50%);z-index:4;background:rgba(0,0,0,.7);color:#fff;border-radius:99px;padding:.6vh 2.4vh;font-size:3vh;white-space:nowrap;animation:fade 1.8s forwards}
 @keyframes fade{0%{opacity:0}12%,75%{opacity:1}100%{opacity:0}}
@@ -77,8 +72,8 @@ button:focus-visible{outline:4px solid #1f6fd6;outline-offset:2px}
 .res b{display:block;font-weight:400;font-size:4.4vh}
 #count{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;font-size:40vh;color:#fff;background:rgba(27,16,38,.6);text-shadow:0 1vh 0 var(--red)}
 #mute{position:fixed;left:50%;bottom:.6vh;opacity:.75;transform:translateX(-50%);z-index:10;border:0;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;font-size:2.4vh;padding:.5vh 1.6vh;min-height:5vh}
-@media (orientation:portrait){#game{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.top img{height:4vh}.top b{font-size:2.4vh}.q{font-size:2.5vh}.opts button{min-height:6vh;font-size:3vh}.opts button.long{font-size:2.3vh}.beast{width:17vh}.why{font-size:1.8vh}}
-@media (prefers-reduced-motion:reduce){.beast svg,.lan,.danger.on{animation:none!important}}
+@media (orientation:portrait){#game{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.top img{height:4vh}.top b{font-size:2.4vh}.q{font-size:2.5vh}.opts button{min-height:6vh;font-size:3vh}.opts button.long{font-size:2.3vh}.beast{width:19vh}.why{font-size:1.8vh}}
+@media (prefers-reduced-motion:reduce){.beast img,.danger.on{animation:none!important}}
 </style>
 </head>
 <body>
@@ -88,11 +83,11 @@ button:focus-visible{outline:4px solid #1f6fd6;outline-offset:2px}
 
 <div class="ov" id="start">
   <div class="box">
-    <h1>全班打年獸</h1>
+    <h1><img src="art/b0_run.webp" alt="" style="height:11vh;vertical-align:middle"> 全班打年獸 <img src="art/b1_run.webp" alt="" style="height:11vh;vertical-align:middle;transform:scaleX(-1)"></h1>
     <p>年獸衝過來了！答對雙關題，丟鞭炮把牠嚇跑</p>
     <div class="rules">
-      <div><i>🧨</i><span>全班分成<b style="color:#c3271d">紅隊</b>和<b style="color:#b8860b">金隊</b>，各守螢幕的一半，每隊派人輪流上來點答案。</span></div>
-      <div><i>👹</i><span>年獸會一直朝螢幕跑過來。<b>答對</b>就丟出鞭炮，年獸被炸退、扣一格血；<b>答得越慢，年獸跑得越近</b>。</span></div>
+      <div><i><img src="art/cracker.webp" alt="" style="height:1.3em;vertical-align:middle"></i><span>全班分成<b style="color:#c3271d">紅隊</b>和<b style="color:#b8860b">金隊</b>，各守螢幕的一半，每隊派人輪流上來點答案。</span></div>
+      <div><i><img src="art/b0_roar.webp" alt="" style="height:1.3em;vertical-align:middle"></i><span>年獸會一直朝螢幕跑過來。<b>答對</b>就丟出鞭炮，年獸被炸退、扣一格血；<b>答得越慢，年獸跑得越近</b>。</span></div>
       <div><i>⚠️</i><span>答錯要等 3 秒才能再答。年獸衝到面前會大吼一聲，還會補回一格血。</span></div>
       <div><i>🏆</i><span>先把自己那隻年獸的血打完，年獸就被嚇跑，那一隊獲勝！</span></div>
     </div>
@@ -107,7 +102,7 @@ button:focus-visible{outline:4px solid #1f6fd6;outline-offset:2px}
 
 <div class="ov" id="end" hidden>
   <div class="box">
-    <h1 id="endT"></h1>
+    <img src="art/trophy.webp" alt="" style="height:16vh"><h1 id="endT"></h1>
     <p id="endP"></p>
     <div class="res" id="res"></div>
     <button class="go" id="btnAgain">再玩一次</button>
@@ -138,20 +133,10 @@ function bank(){const Q=[];
   ['陽','洋','揚'].forEach(c=>Q.push({q:`哪個字和「<em>羊</em>」的注音一模一樣？`,o:[c,...pickN(['牛','年','祥','美','養','央'],3)],a:c,why:`${c} ㄧㄤˊ ＝ 羊 ㄧㄤˊ`}));
   return Q;}
 
-/* ---------- 年獸（暫時用程式畫的，之後可以換成手繪圖） ---------- */
-function beastSVG(c1,c2){return `<svg viewBox="0 0 200 200" aria-hidden="true">
-  <g stroke="#3b2418" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M100 22 L118 44 L142 30 L146 58 L174 58 L164 84 L188 100 L164 116 L174 142 L146 142 L142 170 L118 156 L100 178 L82 156 L58 170 L54 142 L26 142 L36 116 L12 100 L36 84 L26 58 L54 58 L58 30 L82 44Z" fill="${c2}"/>
-    <path d="M62 42 Q48 10 70 14 Q76 30 80 44Z M138 42 Q152 10 130 14 Q124 30 120 44Z" fill="#ffe39a"/>
-    <circle cx="100" cy="102" r="56" fill="${c1}"/>
-    <ellipse class="eye" cx="78" cy="92" rx="13" ry="15" fill="#fff"/><ellipse class="eye" cx="122" cy="92" rx="13" ry="15" fill="#fff"/>
-    <path d="M62 72 L90 80 M138 72 L110 80" fill="none" stroke-width="7"/>
-    <path d="M68 122 Q100 150 132 122 Q100 132 68 122Z" fill="#7a1a12"/>
-    <path d="M80 126 L86 140 L92 128Z M108 128 L114 140 L120 126Z" fill="#fff" stroke-width="3"/>
-    <ellipse cx="100" cy="112" rx="9" ry="6" fill="#3b2418"/>
-  </g>
-  <circle cx="80" cy="95" r="6" fill="#3b2418"/><circle cx="124" cy="95" r="6" fill="#3b2418"/>
-</svg>`;}
+/* ---------- 年獸圖：run 跑過來、roar 衝到面前大吼、hit 被鞭炮炸到、flee 逃跑 ---------- */
+const POSE=['run','roar','hit','flee'];
+[0,1].forEach(k=>POSE.forEach(p=>{new Image().src=`art/b${k}_${p}.webp`;}));['cracker','boom'].forEach(n=>{new Image().src=`art/${n}.webp`;});
+function pose(t,p){if(t.pose===p)return;t.pose=p;t.bimg.src=`art/b${t.i}_${p}.webp`;}
 
 /* ---------- 聲音：用 WebAudio 合成，不需要音檔 ---------- */
 let AC=null,muted=false;
@@ -161,30 +146,34 @@ const sfx={pop:()=>{[0,70,140,230].forEach((t,i)=>setTimeout(()=>tone(180+Math.r
 $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇 聲音關':'🔊 聲音開';$('mute').setAttribute('aria-pressed',muted);};
 
 /* ---------- 遊戲 ---------- */
-const TEAMS=[{name:'紅隊',tc:'#c3271d',c1:'#5fb7a6',c2:'#2f7a62',img:'../art/s_wave.webp'},{name:'金隊',tc:'#b8860b',c1:'#a98be0',c2:'#6a4bb3',img:'../art/p_detective.webp'}];
+const TEAMS=[{name:'紅隊',tc:'#c3271d',img:'../art/s_wave.webp'},{name:'金隊',tc:'#b8860b',img:'../art/p_detective.webp'}];
 const CFG={hp:8,secs:30,lock:3000,push:.3,far:1};
 let T=[],running=false,last=0,raf=0;
 function build(){const g=$('game');g.textContent='';T=TEAMS.map((tm,i)=>{
   const side=el('section','side');side.style.setProperty('--tc',tm.tc);side.setAttribute('aria-label',tm.name);
   const top=el('div','top'),im=el('img');im.src=tm.img;im.alt='';const hp=el('div','hp'),bar=el('i');hp.append(bar);const sc=el('span','', '答對 0 題');top.append(im,el('b','',tm.name),hp,sc);
-  const scene=el('div','scene');scene.append(el('div','road'));[12,82].forEach((x,k)=>{const l=el('span','lan','🏮');l.style.left=x+'%';l.style.animationDelay=(-k*.9)+'s';scene.append(l);});
-  const beast=el('div','beast');beast.innerHTML=beastSVG(tm.c1,tm.c2);const danger=el('div','danger');scene.append(beast,danger);
+  const scene=el('div','scene');
+  const beast=el('div','beast'),bimg=el('img');bimg.alt=tm.name+'的年獸';bimg.src=`art/b${i}_run.webp`;bimg.draggable=false;beast.append(bimg);const danger=el('div','danger');scene.append(beast,danger);
   const qa=el('div','qa'),q=el('div','q'),opts=el('div','opts'),why=el('div','why');qa.append(q,opts,why);
   side.append(top,scene,qa);g.append(side);
-  return{i,tm,side,scene,beast,danger,bar,sc,q,opts,why,d:CFG.far,hp:CFG.hp,right:0,wrong:0,lock:0,deck:[],cur:null,near:0,done:false};});}
+  return{i,tm,side,scene,beast,bimg,pose:'run',hitUntil:0,danger,bar,sc,q,opts,why,d:CFG.far,hp:CFG.hp,right:0,wrong:0,lock:0,deck:[],cur:null,near:0,done:false};});}
 function nextQ(t){if(!t.deck.length)t.deck=shuffle(bank());let c=t.deck.pop();if(t.cur&&c.q===t.cur.q&&t.deck.length)c=t.deck.pop();t.cur=c;
   t.q.innerHTML=c.q;t.why.textContent='';t.opts.className='opts';t.opts.textContent='';
   (c.keep?c.o:shuffle(c.o)).forEach(o=>{const b=el('button',o.length>3?'long':'',o);b.onclick=()=>answer(t,o,b);t.opts.append(b);});
   if(c.o.length===3)t.opts.lastChild.style.gridColumn='1/3';}
 function hud(t){t.bar.style.width=(100*t.hp/CFG.hp)+'%';t.sc.textContent='答對 '+t.right+' 題';}
 function place(t){ /* d：1 最遠、0 衝到面前。越近越大、越往下 */
-  const k=1-Math.max(0,Math.min(1,t.d)),s=.28+k*k*1.55;t.beast.style.setProperty('--s',s.toFixed(3));t.beast.style.top=(60+k*34)+'%';t.danger.classList.toggle('on',t.d<.28&&!t.done);}
+  const k=1-Math.max(0,Math.min(1,t.d)),s=.2+k*k*1.5;t.beast.style.setProperty('--s',s.toFixed(3));
+  /* 背景圖的路在圖高 47% 的地方消失，換算成這一格畫面裡的位置 */
+  const w=t.scene.clientWidth,h=t.scene.clientHeight,im=Math.max(w,h),hz=((h-im)*.55+.5*im)/h*100;
+  t.beast.style.top=(hz+k*k*(104-hz))+'%';const near=t.d<.28&&!t.done;t.danger.classList.toggle('on',near);
+  if(!t.done)pose(t,performance.now()<t.hitUntil?'hit':near?'roar':'run');}
 function note(t,text){const n=el('div','note',text);t.scene.append(n);setTimeout(()=>n.remove(),1800);}
-function throwCracker(t){const sr=t.scene.getBoundingClientRect(),br=t.beast.getBoundingClientRect(),f=el('div','fx','🧨');
-  f.style.left=(sr.width/2-20)+'px';f.style.top=(sr.height)+'px';t.scene.append(f);
+function throwCracker(t){const sr=t.scene.getBoundingClientRect(),br=t.beast.getBoundingClientRect(),f=el('img','fx');f.src='art/cracker.webp';f.alt='';
+  f.style.left=(sr.width/2)+'px';f.style.top=(sr.height)+'px';t.scene.append(f);
   const bx=br.left-sr.left+br.width/2,by=br.top-sr.top+br.height/2;
-  requestAnimationFrame(()=>{f.style.left=(bx-20)+'px';f.style.top=(by-30)+'px';f.style.transform='rotate(300deg) scale(.7)';});
-  setTimeout(()=>{f.remove();const b=el('div','boom','💥');b.style.left=bx+'px';b.style.top=by+'px';t.scene.append(b);setTimeout(()=>b.remove(),600);
+  requestAnimationFrame(()=>{f.style.left=bx+'px';f.style.top=by+'px';f.style.transform='rotate(300deg) scale(.6)';});
+  setTimeout(()=>{f.remove();const b=el('img','boom');b.src='art/boom.webp';b.alt='';t.hitUntil=performance.now()+900;if(!t.done)pose(t,'hit');b.style.left=bx+'px';b.style.top=by+'px';t.scene.append(b);setTimeout(()=>b.remove(),600);
     t.beast.classList.remove('hit');void t.beast.offsetWidth;t.beast.classList.add('hit');sfx.pop();},380);}
 function answer(t,o,b){if(!running||t.done||performance.now()<t.lock||t.opts.classList.contains('lock'))return;const c=t.cur;t.opts.classList.add('lock');
   [...t.opts.children].forEach(x=>{if(x.textContent===c.a)x.classList.add('ok');});
@@ -198,7 +187,7 @@ function tick(now){if(!running)return;const dt=Math.min(.1,(now-last)/1000);last
       t.near++;t.hp=Math.min(CFG.hp,t.hp+1);t.d=.55;hud(t);sfx.roar();note(t,'年獸衝到面前了！補回一格血');t.side.classList.remove('shake');void t.side.offsetWidth;t.side.classList.add('shake');}
     place(t);});
   raf=requestAnimationFrame(tick);}
-function win(w){running=false;cancelAnimationFrame(raf);w.done=true;w.danger.classList.remove('on');w.beast.classList.add('flee');note(w,'年獸被嚇跑了！');sfx.win();
+function win(w){running=false;cancelAnimationFrame(raf);w.done=true;w.danger.classList.remove('on');pose(w,'flee');w.beast.style.top='38%';w.beast.classList.add('flee');note(w,'年獸被嚇跑了！');sfx.win();
   T.forEach(t=>{t.opts.classList.add('lock');t.danger.classList.remove('on');});
   setTimeout(()=>{$('endT').textContent=w.tm.name+'把年獸嚇跑了！';
     const l=T[1-w.i];$('endP').textContent=l.hp<=2?l.tm.name+'也只差 '+l.hp+' 格血，好精彩的比賽！':'兩隊都很努力，換人再挑戰一次吧！';
