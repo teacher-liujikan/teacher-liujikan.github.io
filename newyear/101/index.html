@@ -204,6 +204,13 @@ body.student #tv{display:none}
 .stem .word.customq{font-size:clamp(30px,4.8vw,56px);line-height:1.45;letter-spacing:.02em;max-width:none;text-wrap:balance}.stem .word.customq.long{font-size:clamp(22px,3.2vw,38px)}
 #sCustomBox textarea{width:100%;min-height:150px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;line-height:1.6;resize:vertical}
 .choices.mathc button{font-family:var(--sans);font-weight:900;font-size:clamp(28px,5vw,50px)}
+.stem .word.xq{font-family:var(--sans);font-weight:700;letter-spacing:0;text-align:left;text-wrap:pretty}.stem .word.xq.short{text-align:center;font-weight:900}
+.stem .word.xq.xl{font-size:clamp(18px,2.5vw,29px);line-height:1.5}
+.xq em,.choices em{font-style:italic}.xq .bx,.choices .bx{display:inline-block;border:2px solid currentColor;padding:0 .3em;margin:0 .12em;line-height:1.3;border-radius:4px}
+.xq table,.mb table{border-collapse:collapse;margin:.3em auto;font-size:.82em}.xq td,.mb table td{border:1.5px solid currentColor;padding:.1em .55em;text-align:center}
+.choices.xc button{font-family:var(--sans);font-weight:700}.choices.xc.w2{grid-template-columns:repeat(2,1fr)}.xq.xl table{font-size:.7em}.choices.xc.long button{font-size:clamp(17px,2.3vw,26px);line-height:1.3}
+.xlist td{font-size:15px;line-height:1.6;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}.xlist td:last-child{white-space:nowrap;color:var(--pink);font-weight:700}.xlist small{color:var(--ink-soft)}
+
 .choices.mathc.n3{grid-template-columns:repeat(3,1fr)}
 .choices.mathc.n2{grid-template-columns:repeat(2,1fr)}
 .choices.mathc.long{grid-template-columns:repeat(2,1fr)}
@@ -341,12 +348,13 @@ button.main{box-shadow:0 5px 0 #c23a60;border-color:#f0587f}
     <div class="card">
       <h2><small class="subj">跨年生字挑戰</small>全班一起答題，點亮 101 放煙火</h2>
       <div class="grid">
-        <label>科目和版本<select id="sEd"><option value="南一">國語 南一</option><option value="康軒">國語 康軒</option><option value="翰林">國語 翰林</option><option value="康軒數學">數學 康軒</option><option value="自訂">老師自己出題</option></select></label>
-        <label>年級（上學期）<select id="sGr"><option value="3">三年級</option><option value="4">四年級</option><option value="5">五年級</option><option value="6">六年級</option></select></label>
+        <label>科目和版本<select id="sEd"><option value="南一">國語 南一</option><option value="康軒">國語 康軒</option><option value="翰林">國語 翰林</option><option value="南一數學">數學 南一</option><option value="康軒數學">數學 康軒</option><option value="翰林數學">數學 翰林</option><option value="英語">英語單字</option><option value="自訂">老師自己出題</option></select></label>
+        <label><span id="lbGr">年級（上學期）</span><select id="sGr"><option value="1">一年級</option><option value="2">二年級</option><option value="3" selected>三年級</option><option value="4">四年級</option><option value="5">五年級</option><option value="6">六年級</option></select></label>
         <label><span id="lbFrom">從第幾課</span><select id="sFrom"></select></label>
         <label><span id="lbTo">到第幾課</span><select id="sTo"></select></label>
+        <label hidden>學期<select id="sSem"><option value="0">上學期</option><option value="1">下學期</option></select></label>
         <label>挑戰時間<select id="sMin"><option value="5" selected>5 分鐘</option><option value="8">8 分鐘</option><option value="10">10 分鐘</option><option value="15">15 分鐘</option><option value="20">20 分鐘</option></select></label>
-        <label>難度（年獸也會爬比較快）<select id="sRate"><option value="10">輕鬆：每人每分鐘 1 題</option><option value="15" selected>標準：每人每分鐘 1.5 題</option><option value="20">挑戰：每人每分鐘 2 題</option></select></label>
+        <label>難度（年獸也會爬比較快）<select id="sRate"><option value="6">慢慢想：每人每分鐘 0.6 題（數學應用題）</option><option value="10">輕鬆：每人每分鐘 1 題</option><option value="15" selected>標準：每人每分鐘 1.5 題</option><option value="20">挑戰：每人每分鐘 2 題</option></select></label>
         <label>班上最大座號<input class="txt" id="sSize" inputmode="numeric" maxlength="2" value="30"></label>
         <label>玩法<select id="sMode"><option value="0">標準闖關（中途有全班限時任務）</option><option value="1">年獸來襲（要把年獸趕走）</option><option value="2">紅藍兩隊（單號紅隊、雙號藍隊）</option></select></label>
         <label>聲音<select id="sSnd"><option value="3">電視和平板都有聲音</option><option value="1">只有電視有聲音</option><option value="0">全部靜音</option></select></label>
@@ -476,6 +484,7 @@ button.main{box-shadow:0 5px 0 #c23a60;border-color:#f0587f}
 var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this.parsedData=[];for(var b=[],d=0,e=this.data.length;e>d;d++){var f=this.data.charCodeAt(d);f>65536?(b[0]=240|(1835008&f)>>>18,b[1]=128|(258048&f)>>>12,b[2]=128|(4032&f)>>>6,b[3]=128|63&f):f>2048?(b[0]=224|(61440&f)>>>12,b[1]=128|(4032&f)>>>6,b[2]=128|63&f):f>128?(b[0]=192|(1984&f)>>>6,b[1]=128|63&f):b[0]=f,this.parsedData=this.parsedData.concat(b)}this.parsedData.length!=this.data.length&&(this.parsedData.unshift(191),this.parsedData.unshift(187),this.parsedData.unshift(239))}function b(a,b){this.typeNumber=a,this.errorCorrectLevel=b,this.modules=null,this.moduleCount=0,this.dataCache=null,this.dataList=[]}function i(a,b){if(void 0==a.length)throw new Error(a.length+"/"+b);for(var c=0;c<a.length&&0==a[c];)c++;this.num=new Array(a.length-c+b);for(var d=0;d<a.length-c;d++)this.num[d]=a[d+c]}function j(a,b){this.totalCount=a,this.dataCount=b}function k(){this.buffer=[],this.length=0}function m(){return"undefined"!=typeof CanvasRenderingContext2D}function n(){var a=!1,b=navigator.userAgent;return/android/i.test(b)&&(a=!0,aMat=b.toString().match(/android ([0-9]\.[0-9])/i),aMat&&aMat[1]&&(a=parseFloat(aMat[1]))),a}function r(a,b){for(var c=1,e=s(a),f=0,g=l.length;g>=f;f++){var h=0;switch(b){case d.L:h=l[f][0];break;case d.M:h=l[f][1];break;case d.Q:h=l[f][2];break;case d.H:h=l[f][3]}if(h>=e)break;c++}if(c>l.length)throw new Error("Too long data");return c}function s(a){var b=encodeURI(a).toString().replace(/\%[0-9a-fA-F]{2}/g,"a");return b.length+(b.length!=a?3:0)}a.prototype={getLength:function(){return this.parsedData.length},write:function(a){for(var b=0,c=this.parsedData.length;c>b;b++)a.put(this.parsedData[b],8)}},b.prototype={addData:function(b){var c=new a(b);this.dataList.push(c),this.dataCache=null},isDark:function(a,b){if(0>a||this.moduleCount<=a||0>b||this.moduleCount<=b)throw new Error(a+","+b);return this.modules[a][b]},getModuleCount:function(){return this.moduleCount},make:function(){this.makeImpl(!1,this.getBestMaskPattern())},makeImpl:function(a,c){this.moduleCount=4*this.typeNumber+17,this.modules=new Array(this.moduleCount);for(var d=0;d<this.moduleCount;d++){this.modules[d]=new Array(this.moduleCount);for(var e=0;e<this.moduleCount;e++)this.modules[d][e]=null}this.setupPositionProbePattern(0,0),this.setupPositionProbePattern(this.moduleCount-7,0),this.setupPositionProbePattern(0,this.moduleCount-7),this.setupPositionAdjustPattern(),this.setupTimingPattern(),this.setupTypeInfo(a,c),this.typeNumber>=7&&this.setupTypeNumber(a),null==this.dataCache&&(this.dataCache=b.createData(this.typeNumber,this.errorCorrectLevel,this.dataList)),this.mapData(this.dataCache,c)},setupPositionProbePattern:function(a,b){for(var c=-1;7>=c;c++)if(!(-1>=a+c||this.moduleCount<=a+c))for(var d=-1;7>=d;d++)-1>=b+d||this.moduleCount<=b+d||(this.modules[a+c][b+d]=c>=0&&6>=c&&(0==d||6==d)||d>=0&&6>=d&&(0==c||6==c)||c>=2&&4>=c&&d>=2&&4>=d?!0:!1)},getBestMaskPattern:function(){for(var a=0,b=0,c=0;8>c;c++){this.makeImpl(!0,c);var d=f.getLostPoint(this);(0==c||a>d)&&(a=d,b=c)}return b},createMovieClip:function(a,b,c){var d=a.createEmptyMovieClip(b,c),e=1;this.make();for(var f=0;f<this.modules.length;f++)for(var g=f*e,h=0;h<this.modules[f].length;h++){var i=h*e,j=this.modules[f][h];j&&(d.beginFill(0,100),d.moveTo(i,g),d.lineTo(i+e,g),d.lineTo(i+e,g+e),d.lineTo(i,g+e),d.endFill())}return d},setupTimingPattern:function(){for(var a=8;a<this.moduleCount-8;a++)null==this.modules[a][6]&&(this.modules[a][6]=0==a%2);for(var b=8;b<this.moduleCount-8;b++)null==this.modules[6][b]&&(this.modules[6][b]=0==b%2)},setupPositionAdjustPattern:function(){for(var a=f.getPatternPosition(this.typeNumber),b=0;b<a.length;b++)for(var c=0;c<a.length;c++){var d=a[b],e=a[c];if(null==this.modules[d][e])for(var g=-2;2>=g;g++)for(var h=-2;2>=h;h++)this.modules[d+g][e+h]=-2==g||2==g||-2==h||2==h||0==g&&0==h?!0:!1}},setupTypeNumber:function(a){for(var b=f.getBCHTypeNumber(this.typeNumber),c=0;18>c;c++){var d=!a&&1==(1&b>>c);this.modules[Math.floor(c/3)][c%3+this.moduleCount-8-3]=d}for(var c=0;18>c;c++){var d=!a&&1==(1&b>>c);this.modules[c%3+this.moduleCount-8-3][Math.floor(c/3)]=d}},setupTypeInfo:function(a,b){for(var c=this.errorCorrectLevel<<3|b,d=f.getBCHTypeInfo(c),e=0;15>e;e++){var g=!a&&1==(1&d>>e);6>e?this.modules[e][8]=g:8>e?this.modules[e+1][8]=g:this.modules[this.moduleCount-15+e][8]=g}for(var e=0;15>e;e++){var g=!a&&1==(1&d>>e);8>e?this.modules[8][this.moduleCount-e-1]=g:9>e?this.modules[8][15-e-1+1]=g:this.modules[8][15-e-1]=g}this.modules[this.moduleCount-8][8]=!a},mapData:function(a,b){for(var c=-1,d=this.moduleCount-1,e=7,g=0,h=this.moduleCount-1;h>0;h-=2)for(6==h&&h--;;){for(var i=0;2>i;i++)if(null==this.modules[d][h-i]){var j=!1;g<a.length&&(j=1==(1&a[g]>>>e));var k=f.getMask(b,d,h-i);k&&(j=!j),this.modules[d][h-i]=j,e--,-1==e&&(g++,e=7)}if(d+=c,0>d||this.moduleCount<=d){d-=c,c=-c;break}}}},b.PAD0=236,b.PAD1=17,b.createData=function(a,c,d){for(var e=j.getRSBlocks(a,c),g=new k,h=0;h<d.length;h++){var i=d[h];g.put(i.mode,4),g.put(i.getLength(),f.getLengthInBits(i.mode,a)),i.write(g)}for(var l=0,h=0;h<e.length;h++)l+=e[h].dataCount;if(g.getLengthInBits()>8*l)throw new Error("code length overflow. ("+g.getLengthInBits()+">"+8*l+")");for(g.getLengthInBits()+4<=8*l&&g.put(0,4);0!=g.getLengthInBits()%8;)g.putBit(!1);for(;;){if(g.getLengthInBits()>=8*l)break;if(g.put(b.PAD0,8),g.getLengthInBits()>=8*l)break;g.put(b.PAD1,8)}return b.createBytes(g,e)},b.createBytes=function(a,b){for(var c=0,d=0,e=0,g=new Array(b.length),h=new Array(b.length),j=0;j<b.length;j++){var k=b[j].dataCount,l=b[j].totalCount-k;d=Math.max(d,k),e=Math.max(e,l),g[j]=new Array(k);for(var m=0;m<g[j].length;m++)g[j][m]=255&a.buffer[m+c];c+=k;var n=f.getErrorCorrectPolynomial(l),o=new i(g[j],n.getLength()-1),p=o.mod(n);h[j]=new Array(n.getLength()-1);for(var m=0;m<h[j].length;m++){var q=m+p.getLength()-h[j].length;h[j][m]=q>=0?p.get(q):0}}for(var r=0,m=0;m<b.length;m++)r+=b[m].totalCount;for(var s=new Array(r),t=0,m=0;d>m;m++)for(var j=0;j<b.length;j++)m<g[j].length&&(s[t++]=g[j][m]);for(var m=0;e>m;m++)for(var j=0;j<b.length;j++)m<h[j].length&&(s[t++]=h[j][m]);return s};for(var c={MODE_NUMBER:1,MODE_ALPHA_NUM:2,MODE_8BIT_BYTE:4,MODE_KANJI:8},d={L:1,M:0,Q:3,H:2},e={PATTERN000:0,PATTERN001:1,PATTERN010:2,PATTERN011:3,PATTERN100:4,PATTERN101:5,PATTERN110:6,PATTERN111:7},f={PATTERN_POSITION_TABLE:[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],G15:1335,G18:7973,G15_MASK:21522,getBCHTypeInfo:function(a){for(var b=a<<10;f.getBCHDigit(b)-f.getBCHDigit(f.G15)>=0;)b^=f.G15<<f.getBCHDigit(b)-f.getBCHDigit(f.G15);return(a<<10|b)^f.G15_MASK},getBCHTypeNumber:function(a){for(var b=a<<12;f.getBCHDigit(b)-f.getBCHDigit(f.G18)>=0;)b^=f.G18<<f.getBCHDigit(b)-f.getBCHDigit(f.G18);return a<<12|b},getBCHDigit:function(a){for(var b=0;0!=a;)b++,a>>>=1;return b},getPatternPosition:function(a){return f.PATTERN_POSITION_TABLE[a-1]},getMask:function(a,b,c){switch(a){case e.PATTERN000:return 0==(b+c)%2;case e.PATTERN001:return 0==b%2;case e.PATTERN010:return 0==c%3;case e.PATTERN011:return 0==(b+c)%3;case e.PATTERN100:return 0==(Math.floor(b/2)+Math.floor(c/3))%2;case e.PATTERN101:return 0==b*c%2+b*c%3;case e.PATTERN110:return 0==(b*c%2+b*c%3)%2;case e.PATTERN111:return 0==(b*c%3+(b+c)%2)%2;default:throw new Error("bad maskPattern:"+a)}},getErrorCorrectPolynomial:function(a){for(var b=new i([1],0),c=0;a>c;c++)b=b.multiply(new i([1,g.gexp(c)],0));return b},getLengthInBits:function(a,b){if(b>=1&&10>b)switch(a){case c.MODE_NUMBER:return 10;case c.MODE_ALPHA_NUM:return 9;case c.MODE_8BIT_BYTE:return 8;case c.MODE_KANJI:return 8;default:throw new Error("mode:"+a)}else if(27>b)switch(a){case c.MODE_NUMBER:return 12;case c.MODE_ALPHA_NUM:return 11;case c.MODE_8BIT_BYTE:return 16;case c.MODE_KANJI:return 10;default:throw new Error("mode:"+a)}else{if(!(41>b))throw new Error("type:"+b);switch(a){case c.MODE_NUMBER:return 14;case c.MODE_ALPHA_NUM:return 13;case c.MODE_8BIT_BYTE:return 16;case c.MODE_KANJI:return 12;default:throw new Error("mode:"+a)}}},getLostPoint:function(a){for(var b=a.getModuleCount(),c=0,d=0;b>d;d++)for(var e=0;b>e;e++){for(var f=0,g=a.isDark(d,e),h=-1;1>=h;h++)if(!(0>d+h||d+h>=b))for(var i=-1;1>=i;i++)0>e+i||e+i>=b||(0!=h||0!=i)&&g==a.isDark(d+h,e+i)&&f++;f>5&&(c+=3+f-5)}for(var d=0;b-1>d;d++)for(var e=0;b-1>e;e++){var j=0;a.isDark(d,e)&&j++,a.isDark(d+1,e)&&j++,a.isDark(d,e+1)&&j++,a.isDark(d+1,e+1)&&j++,(0==j||4==j)&&(c+=3)}for(var d=0;b>d;d++)for(var e=0;b-6>e;e++)a.isDark(d,e)&&!a.isDark(d,e+1)&&a.isDark(d,e+2)&&a.isDark(d,e+3)&&a.isDark(d,e+4)&&!a.isDark(d,e+5)&&a.isDark(d,e+6)&&(c+=40);for(var e=0;b>e;e++)for(var d=0;b-6>d;d++)a.isDark(d,e)&&!a.isDark(d+1,e)&&a.isDark(d+2,e)&&a.isDark(d+3,e)&&a.isDark(d+4,e)&&!a.isDark(d+5,e)&&a.isDark(d+6,e)&&(c+=40);for(var k=0,e=0;b>e;e++)for(var d=0;b>d;d++)a.isDark(d,e)&&k++;var l=Math.abs(100*k/b/b-50)/5;return c+=10*l}},g={glog:function(a){if(1>a)throw new Error("glog("+a+")");return g.LOG_TABLE[a]},gexp:function(a){for(;0>a;)a+=255;for(;a>=256;)a-=255;return g.EXP_TABLE[a]},EXP_TABLE:new Array(256),LOG_TABLE:new Array(256)},h=0;8>h;h++)g.EXP_TABLE[h]=1<<h;for(var h=8;256>h;h++)g.EXP_TABLE[h]=g.EXP_TABLE[h-4]^g.EXP_TABLE[h-5]^g.EXP_TABLE[h-6]^g.EXP_TABLE[h-8];for(var h=0;255>h;h++)g.LOG_TABLE[g.EXP_TABLE[h]]=h;i.prototype={get:function(a){return this.num[a]},getLength:function(){return this.num.length},multiply:function(a){for(var b=new Array(this.getLength()+a.getLength()-1),c=0;c<this.getLength();c++)for(var d=0;d<a.getLength();d++)b[c+d]^=g.gexp(g.glog(this.get(c))+g.glog(a.get(d)));return new i(b,0)},mod:function(a){if(this.getLength()-a.getLength()<0)return this;for(var b=g.glog(this.get(0))-g.glog(a.get(0)),c=new Array(this.getLength()),d=0;d<this.getLength();d++)c[d]=this.get(d);for(var d=0;d<a.getLength();d++)c[d]^=g.gexp(g.glog(a.get(d))+b);return new i(c,0).mod(a)}},j.RS_BLOCK_TABLE=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],j.getRSBlocks=function(a,b){var c=j.getRsBlockTable(a,b);if(void 0==c)throw new Error("bad rs block @ typeNumber:"+a+"/errorCorrectLevel:"+b);for(var d=c.length/3,e=[],f=0;d>f;f++)for(var g=c[3*f+0],h=c[3*f+1],i=c[3*f+2],k=0;g>k;k++)e.push(new j(h,i));return e},j.getRsBlockTable=function(a,b){switch(b){case d.L:return j.RS_BLOCK_TABLE[4*(a-1)+0];case d.M:return j.RS_BLOCK_TABLE[4*(a-1)+1];case d.Q:return j.RS_BLOCK_TABLE[4*(a-1)+2];case d.H:return j.RS_BLOCK_TABLE[4*(a-1)+3];default:return void 0}},k.prototype={get:function(a){var b=Math.floor(a/8);return 1==(1&this.buffer[b]>>>7-a%8)},put:function(a,b){for(var c=0;b>c;c++)this.putBit(1==(1&a>>>b-c-1))},getLengthInBits:function(){return this.length},putBit:function(a){var b=Math.floor(this.length/8);this.buffer.length<=b&&this.buffer.push(0),a&&(this.buffer[b]|=128>>>this.length%8),this.length++}};var l=[[17,14,11,7],[32,26,20,14],[53,42,32,24],[78,62,46,34],[106,84,60,44],[134,106,74,58],[154,122,86,64],[192,152,108,84],[230,180,130,98],[271,213,151,119],[321,251,177,137],[367,287,203,155],[425,331,241,177],[458,362,258,194],[520,412,292,220],[586,450,322,250],[644,504,364,280],[718,560,394,310],[792,624,442,338],[858,666,482,382],[929,711,509,403],[1003,779,565,439],[1091,857,611,461],[1171,911,661,511],[1273,997,715,535],[1367,1059,751,593],[1465,1125,805,625],[1528,1190,868,658],[1628,1264,908,698],[1732,1370,982,742],[1840,1452,1030,790],[1952,1538,1112,842],[2068,1628,1168,898],[2188,1722,1228,958],[2303,1809,1283,983],[2431,1911,1351,1051],[2563,1989,1423,1093],[2699,2099,1499,1139],[2809,2213,1579,1219],[2953,2331,1663,1273]],o=function(){var a=function(a,b){this._el=a,this._htOption=b};return a.prototype.draw=function(a){function g(a,b){var c=document.createElementNS("http://www.w3.org/2000/svg",a);for(var d in b)b.hasOwnProperty(d)&&c.setAttribute(d,b[d]);return c}var b=this._htOption,c=this._el,d=a.getModuleCount();Math.floor(b.width/d),Math.floor(b.height/d),this.clear();var h=g("svg",{viewBox:"0 0 "+String(d)+" "+String(d),width:"100%",height:"100%",fill:b.colorLight});h.setAttributeNS("http://www.w3.org/2000/xmlns/","xmlns:xlink","http://www.w3.org/1999/xlink"),c.appendChild(h),h.appendChild(g("rect",{fill:b.colorDark,width:"1",height:"1",id:"template"}));for(var i=0;d>i;i++)for(var j=0;d>j;j++)if(a.isDark(i,j)){var k=g("use",{x:String(i),y:String(j)});k.setAttributeNS("http://www.w3.org/1999/xlink","href","#template"),h.appendChild(k)}},a.prototype.clear=function(){for(;this._el.hasChildNodes();)this._el.removeChild(this._el.lastChild)},a}(),p="svg"===document.documentElement.tagName.toLowerCase(),q=p?o:m()?function(){function a(){this._elImage.src=this._elCanvas.toDataURL("image/png"),this._elImage.style.display="block",this._elCanvas.style.display="none"}function d(a,b){var c=this;if(c._fFail=b,c._fSuccess=a,null===c._bSupportDataURI){var d=document.createElement("img"),e=function(){c._bSupportDataURI=!1,c._fFail&&_fFail.call(c)},f=function(){c._bSupportDataURI=!0,c._fSuccess&&c._fSuccess.call(c)};return d.onabort=e,d.onerror=e,d.onload=f,d.src="data:image/gif;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg==",void 0}c._bSupportDataURI===!0&&c._fSuccess?c._fSuccess.call(c):c._bSupportDataURI===!1&&c._fFail&&c._fFail.call(c)}if(this._android&&this._android<=2.1){var b=1/window.devicePixelRatio,c=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(a,d,e,f,g,h,i,j){if("nodeName"in a&&/img/i.test(a.nodeName))for(var l=arguments.length-1;l>=1;l--)arguments[l]=arguments[l]*b;else"undefined"==typeof j&&(arguments[1]*=b,arguments[2]*=b,arguments[3]*=b,arguments[4]*=b);c.apply(this,arguments)}}var e=function(a,b){this._bIsPainted=!1,this._android=n(),this._htOption=b,this._elCanvas=document.createElement("canvas"),this._elCanvas.width=b.width,this._elCanvas.height=b.height,a.appendChild(this._elCanvas),this._el=a,this._oContext=this._elCanvas.getContext("2d"),this._bIsPainted=!1,this._elImage=document.createElement("img"),this._elImage.style.display="none",this._el.appendChild(this._elImage),this._bSupportDataURI=null};return e.prototype.draw=function(a){var b=this._elImage,c=this._oContext,d=this._htOption,e=a.getModuleCount(),f=d.width/e,g=d.height/e,h=Math.round(f),i=Math.round(g);b.style.display="none",this.clear();for(var j=0;e>j;j++)for(var k=0;e>k;k++){var l=a.isDark(j,k),m=k*f,n=j*g;c.strokeStyle=l?d.colorDark:d.colorLight,c.lineWidth=1,c.fillStyle=l?d.colorDark:d.colorLight,c.fillRect(m,n,f,g),c.strokeRect(Math.floor(m)+.5,Math.floor(n)+.5,h,i),c.strokeRect(Math.ceil(m)-.5,Math.ceil(n)-.5,h,i)}this._bIsPainted=!0},e.prototype.makeImage=function(){this._bIsPainted&&d.call(this,a)},e.prototype.isPainted=function(){return this._bIsPainted},e.prototype.clear=function(){this._oContext.clearRect(0,0,this._elCanvas.width,this._elCanvas.height),this._bIsPainted=!1},e.prototype.round=function(a){return a?Math.floor(1e3*a)/1e3:a},e}():function(){var a=function(a,b){this._el=a,this._htOption=b};return a.prototype.draw=function(a){for(var b=this._htOption,c=this._el,d=a.getModuleCount(),e=Math.floor(b.width/d),f=Math.floor(b.height/d),g=['<table style="border:0;border-collapse:collapse;">'],h=0;d>h;h++){g.push("<tr>");for(var i=0;d>i;i++)g.push('<td style="border:0;border-collapse:collapse;padding:0;margin:0;width:'+e+"px;height:"+f+"px;background-color:"+(a.isDark(h,i)?b.colorDark:b.colorLight)+';"></td>');g.push("</tr>")}g.push("</table>"),c.innerHTML=g.join("");var j=c.childNodes[0],k=(b.width-j.offsetWidth)/2,l=(b.height-j.offsetHeight)/2;k>0&&l>0&&(j.style.margin=l+"px "+k+"px")},a.prototype.clear=function(){this._el.innerHTML=""},a}();QRCode=function(a,b){if(this._htOption={width:256,height:256,typeNumber:4,colorDark:"#000000",colorLight:"#ffffff",correctLevel:d.H},"string"==typeof b&&(b={text:b}),b)for(var c in b)this._htOption[c]=b[c];"string"==typeof a&&(a=document.getElementById(a)),this._android=n(),this._el=a,this._oQRCode=null,this._oDrawing=new q(this._el,this._htOption),this._htOption.text&&this.makeCode(this._htOption.text)},QRCode.prototype.makeCode=function(a){this._oQRCode=new b(r(a,this._htOption.correctLevel),this._htOption.correctLevel),this._oQRCode.addData(a),this._oQRCode.make(),this._el.title=a,this._oDrawing.draw(this._oQRCode),this.makeImage()},QRCode.prototype.makeImage=function(){"function"==typeof this._oDrawing.makeImage&&(!this._android||this._android>=3)&&this._oDrawing.makeImage()},QRCode.prototype.clear=function(){this._oDrawing.clear()},QRCode.CorrectLevel=d}();
 </script>
 <script src="shengzi.js"></script>
+<script src="xmbank.js"></script>
 <script>
 "use strict";
 /* ====== 後台網址（和「我的年度代表字」共用同一個）。留空就只能看示範。 ====== */
@@ -486,7 +495,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const rnd = (a, b) => a + Math.random() * (b - a);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const EDS = ["南一", "康軒", "翰林", "康軒數學", "自訂"];
+const EDS = ["南一", "康軒", "翰林", "康軒數學", "自訂", "南一數學", "翰林數學", "英語"];
 let sess = null; try { sess = window.sessionStorage; } catch (e) {}
 const keep = { get(k) { try { return JSON.parse(sess.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { sess.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { sess.removeItem(k); } catch (e) {} } };
 
@@ -538,11 +547,11 @@ async function api(path, body) {
 const ERR = { not_found: "找不到這個班級代碼，可能打錯或已經過期。", closed: "挑戰已經結束了。", too_many: "今天開的班級太多了，請明天再試。", locked: "請等 10 分鐘再試。", wrong_password: "這個分頁的登入資料失效了，請重新開班。" };
 const errText = e => ERR[e && e.message] || "連線失敗，請檢查網路後再試一次。";
 /* 遊戲設定藏在班級的公開欄位裡，學生的平板才知道要出哪一版、哪幾課的題目 */
-const packCfg = c => [1, EDS.indexOf(c.ed), c.gr, c.from, c.to, c.min, c.rate, c.snd == null ? 3 : c.snd, c.mode || 0];
+const packCfg = c => [1, EDS.indexOf(c.ed), c.gr, c.from, c.to, c.min, c.rate, c.snd == null ? 3 : c.snd, c.mode || 0, c.sem || 0];
 function readCfg(saltB64) {
   const b = unb64(saltB64);
   if (b.length < 23 || b[16] !== 1 || !EDS[b[17]]) return null;
-  return { ed: EDS[b[17]], gr: b[18], from: b[19], to: b[20], min: b[21], rate: b[22], snd: b.length > 23 ? b[23] : 3, mode: b.length > 24 ? b[24] : 0 };
+  return { ed: EDS[b[17]], gr: b[18], from: b[19], to: b[20], min: b[21], rate: b[22], snd: b.length > 23 ? b[23] : 3, mode: b.length > 24 ? b[24] : 0, sem: b.length > 25 ? b[25] : 0 };
 }
 
 /* ---------- 題庫：語詞填字 ---------- */
@@ -832,10 +841,48 @@ function customBank() {
     next() { if (!bag.length) bag = shuffle(Q.slice()); const r = bag.pop(); return { custom: true, text: r[0], answer: r[1], options: shuffle(r.slice(1)), word: "" }; },
     list() { return []; } };
 }
+/* ===== 數學考古題、英語單字（和聖誕大富翁共用的題庫 xmbank.js） ===== */
+const GRZH = "一二三四五六", semKey = c => GRZH[c.gr - 1] + (c.sem ? "下" : "上"), plain = h => String(h).replace(/<[^>]+>/g, "");
+const xmUnits = c => { const X = window.XM; if (!X) return null; if (c.ed === "英語") return X.H.map(h => [h[1], h[2]]); return (X.E[c.ed.replace("數學", "")] || {})[semKey(c)] || null; };
+function xmBank(cfg) {
+  const X = window.XM, gen = cfg.ed === "康軒數學" && cfg.gr === 3 && !cfg.sem && MATH["康軒數學3"] ? mathBank(cfg) : null;   // 康軒三上另外有電腦隨機出的基本題，兩種混著出
+  const all = xmUnits(cfg); if (!all) return gen;
+  const units = all.slice(cfg.from - 1, cfg.to);
+  if (cfg.ed === "英語") {
+    const words = []; units.forEach(u => u[1].forEach(w => words.push({ en: w[0], zh: w[1], th: u[1] })));
+    const others = (w, key) => { const same = shuffle(w.th.filter(x => x[0] !== w.en && x[1] !== w.zh)), far = shuffle(words.filter(x => x.en !== w.en && x.zh !== w.zh && !same.some(y => y[0] === x.en)).map(x => [x.en, x.zh])); const out = []; [...same, ...far].forEach(x => { if (out.length < 3 && x[key] !== (key ? w.zh : w.en) && !out.includes(x[key])) out.push(x[key]); }); return out; };
+    const spell = words.filter(w => /^[a-z]{5,}$/.test(w.en)); let bag = [], sbag = [];
+    return { xm: true, en: true, size: words.length, curated: true, idioms: [], unitsList: units,
+      list() { return units.map((u, i) => ({ unit: cfg.from + i, name: u[0], rows: u[1].map(w => [esc(w[0]), esc(w[1])]) })); },
+      next(hard) {
+        if (hard && spell.length) {                                           // 魔王題：單字少一個字母
+          if (!sbag.length) sbag = shuffle(spell.slice());
+          const w = sbag.pop(), i = 1 + Math.floor(Math.random() * (w.en.length - 1)), c = w.en[i];
+          const wrong = shuffle(Array.from("abcdefghijklmnopqrstuvwxyz").filter(x => x !== c)).slice(0, 3);
+          return { custom: true, sans: true, boss: true, html: true, ask: "這個單字少了哪一個字母？", text: esc(w.en.slice(0, i)) + "<i>？</i>" + esc(w.en.slice(i + 1)) + "<small>（" + esc(w.zh) + "）</small>", answer: c, options: shuffle([c, ...wrong]), word: "" };
+        }
+        if (!bag.length) bag = shuffle(words.slice());
+        const w = bag.pop(), toZh = Math.random() < .5;
+        return toZh ? { custom: true, sans: true, ask: "選出正確的意思", text: w.en, answer: w.zh, options: shuffle([w.zh, ...others(w, 1)]), word: "" }
+                    : { custom: true, sans: true, ask: "選出正確的英文單字", text: w.zh, answer: w.en, options: shuffle([w.en, ...others(w, 0)]), word: "" };
+      } };
+  }
+  const ids = []; units.forEach(u => u[1].forEach(i => { if (!ids.includes(i) && X.D[i]) ids.push(i); }));
+  const hardIds = ids.filter(i => /學力檢測/.test(X.D[i][3])); let bag = [], hbag = [];
+  const make = (i, boss) => { const d = X.D[i]; return { custom: true, sans: true, html: true, exam: true, boss: !!boss, ask: "選出正確的答案", text: d[0], answer: d[1][d[2]], options: shuffle(d[1].slice()), src: d[3], word: "" }; };
+  return { xm: true, size: ids.length, gen, curated: true, idioms: [], enough: !!gen || ids.length >= 5,
+    list() { return units.map((u, i) => ({ unit: cfg.from + i, name: u[0], rows: u[1].filter(k => X.D[k]).map(k => [X.D[k][0] + (X.D[k][3] ? " <small>（" + esc(X.D[k][3]) + "）</small>" : ""), X.D[k][1][X.D[k][2]]]) })); },
+    next(hard) {
+      if (gen && (!ids.length || Math.random() < .5)) return gen.next(hard);
+      if (hard) { const src = hardIds.length >= 3 ? hardIds : ids; if (!hbag.length) hbag = shuffle(src.slice()); return make(hbag.pop(), true); }
+      if (!bag.length) bag = shuffle(ids.slice());
+      return make(bag.pop());
+    } };
+}
 for (const k in CUR_X) CUR[k] = CUR_X[k];
 function makeBank(cfg) {
   if (cfg.ed === "自訂") return customBank();
-  if (MATH[cfg.ed + cfg.gr]) return mathBank(cfg);
+  if (cfg.ed === "英語" || /數學$/.test(cfg.ed)) return xmBank(cfg);
   const list = (window.SZ_LISTS || {})[cfg.ed + cfg.gr];
   if (!list || !window.SZ_WORDS) return null;
   const cur = CUR[cfg.ed + cfg.gr], curMap = {}, fixMap = FIX[cfg.ed + cfg.gr] || {};
@@ -963,7 +1010,7 @@ function nextQ() {
   else q = ST.bank.next(hard);
   ST.q = q; ST.lock = false; ST.t0 = performance.now();
   const blank = "<i>？</i>";
-  $("stQuiz").classList.toggle("mathmode", !!q.math); $("stQuiz").classList.toggle("boss", !!q.boss); $("qBoss").hidden = !q.boss && !q.again; $("qBoss").className = "bossbar" + (q.boss ? "" : " again"); $("qBoss").innerHTML = q.boss ? "" + IC.crown + " 魔王題出現！答對一次送 <b>3 格</b>能量" : "" + IC.again + " 剛剛答錯的題目回來了！這次答對，<b>多送 1 格</b>"; if (q.boss) SFX.bossIn();
+  $("stQuiz").classList.toggle("mathmode", !!q.math || !!q.sans); $("stQuiz").classList.toggle("boss", !!q.boss); $("qBoss").hidden = !q.boss && !q.again; $("qBoss").className = "bossbar" + (q.boss ? "" : " again"); $("qBoss").innerHTML = q.boss ? "" + IC.crown + " 魔王題出現！答對一次送 <b>3 格</b>能量" : "" + IC.again + " 剛剛答錯的題目回來了！這次答對，<b>多送 1 格</b>"; if (q.boss) SFX.bossIn();
   $("qFb").className = "fb"; $("qFb").innerHTML = q.boss ? "魔王題答錯不扣分，勇敢試試看！" : ST.streak >= 3 ? "連擊中！每答對一題，多送 1 格能量 " + IC.flame + "" : ST.streak === 2 ? "再答對一題，就開始連擊加倍！" : "答對一題，就送一格能量去點亮 101！";
   drawCombo();
   $("qChoices").className = "choices"; $("qAsk").className = "";
@@ -974,9 +1021,11 @@ function nextQ() {
     return;
   }
   if (q.custom) {
-    $("qAsk").textContent = "選出正確的答案"; $("qWord").className = "word sent customq" + (q.text.length > 34 ? " long" : ""); $("qWord").textContent = q.text;
-    const box = $("qChoices"), len = Math.max(...q.options.map(o => o.length)); box.innerHTML = ""; box.className = "choices n" + q.options.length + (len > 8 ? " textc long" : len > 2 ? " textc" : "");
-    q.options.forEach(o => { const b = document.createElement("button"); b.textContent = o; b.dataset.v = o; b.onclick = () => answer(o, b); box.appendChild(b); });
+    const tl = plain(q.text).length;
+    $("qAsk").textContent = (q.boss ? "魔王題！" : "") + (q.ask || "選出正確的答案"); if (q.sans) $("qAsk").className = "big";
+    $("qWord").className = "word sent customq" + (tl > 34 ? " long" : "") + (q.sans ? " xq" + (tl <= 16 ? " short" : "") + (tl > 62 || /<table/.test(q.text) ? " xl" : "") : ""); if (q.html) $("qWord").innerHTML = q.text; else $("qWord").textContent = q.text;
+    const box = $("qChoices"), len = Math.max(...q.options.map(o => plain(o).length)); box.innerHTML = ""; box.className = "choices n" + q.options.length + (len > 8 ? " textc long" : len > 2 ? " textc" : "") + (q.sans ? " xc" + (len > 22 ? " w2" : "") : "");
+    q.options.forEach(o => { const b = document.createElement("button"); if (q.html) b.innerHTML = o; else b.textContent = o; b.dataset.v = o; b.onclick = () => answer(o, b); box.appendChild(b); });
     return;
   }
   if (q.fix) {
@@ -1098,8 +1147,8 @@ function answer(ch, btn) {
   } else {
     SFX.wrong(); ST.wrong++; ST.streak = 0; drawCombo(); redoPush(q); btn.classList.add("no");
     [...$("qChoices").children].forEach(b => { if ((b.dataset.v || b.textContent) === q.answer) b.classList.add("ok"); });
-    fb.className = "fb no"; fb.textContent = q.custom ? "答案是「" + q.answer + "」。" : q.math ? "答案是 " + mtext(q.answer) + "。" + q.tip : q.fix ? "應該是「" + q.answer + "」。" + (q.tip || "") : "是「" + q.word + "」的「" + q.answer + "」，記起來，下一題加油！";
-    ST.dirty = true; setTimeout(nextQ, q.math ? 2800 : q.fix ? 2600 : 1700);
+    fb.className = "fb no"; fb.innerHTML = q.custom ? "答案是「" + (q.html ? q.answer : esc(q.answer)) + "」。" : esc( q.math ? "答案是 " + mtext(q.answer) + "。" + q.tip : q.fix ? "應該是「" + q.answer + "」。" + (q.tip || "") : "是「" + q.word + "」的「" + q.answer + "」，記起來，下一題加油！");
+    ST.dirty = true; setTimeout(nextQ, q.math || q.exam ? 2800 : q.fix ? 2600 : 1700);
   }
 }
 function stuOver() {
@@ -1125,34 +1174,49 @@ async function load3D() {
   if (!G.T) $("err").style.display = "grid";
   return G.T;
 }
-const isMath = c => !!MATH[c.ed + c.gr] || /數學$/.test(c.ed);
-const rangeText = c => isMath(c) ? "康軒版數學 " + c.gr + " 年級上學期 第 " + c.from + "～" + c.to + " 單元" : c.ed + "版國語 " + c.gr + " 年級上學期 第 " + c.from + "～" + c.to + " 課";
-function setSubject(c) { const t = c.ed === "自訂" ? "跨年知識挑戰" : isMath(c) ? "跨年數學挑戰" : "跨年生字挑戰"; document.querySelectorAll(".subj").forEach(e => e.textContent = t); document.title = "點亮 101 " + t; }
+const isMath = c => /數學$/.test(c.ed), isEn = c => c.ed === "英語";
+const rangeText = c => isEn(c) ? "英語單字 第 " + c.from + "～" + c.to + " 個主題" : isMath(c) ? c.ed.replace("數學", "") + "版數學 " + c.gr + " 年級" + (c.sem ? "下" : "上") + "學期 第 " + c.from + "～" + c.to + " 單元" : c.ed + "版國語 " + c.gr + " 年級上學期 第 " + c.from + "～" + c.to + " 課";
+function setSubject(c) { const t = c.ed === "自訂" ? "跨年知識挑戰" : isEn(c) ? "跨年英語挑戰" : isMath(c) ? "跨年數學挑戰" : "跨年生字挑戰"; document.querySelectorAll(".subj").forEach(e => e.textContent = t); document.title = "點亮 101 " + t; }
 function fillLessons() {
-  const math = /數學$/.test($("sEd").value);
-  [...$("sGr").options].forEach(o => o.disabled = math && o.value !== "3"); if (math) $("sGr").value = "3";
-  const units = MATH[$("sEd").value + $("sGr").value], list = units || (window.SZ_LISTS || {})[$("sEd").value + $("sGr").value] || [], n = list.length || 12;
-  $("lbFrom").textContent = units ? "從第幾單元" : "從第幾課"; $("lbTo").textContent = units ? "到第幾單元" : "到第幾課";
+  const ed = $("sEd").value, math = /數學$/.test(ed), en = ed === "英語";
+  [...$("sGr").options].forEach(o => o.disabled = !math && +o.value < 3); if (!math && +$("sGr").value < 3) $("sGr").value = "3";
+  if (!math) $("sSem").value = "0";
+  $("lbGr").textContent = math ? "年級" : "年級（上學期）";
+  const c = { ed, gr: +$("sGr").value, sem: +$("sSem").value }, xu = math || en ? xmUnits(c) : null;
+  const units = xu ? xu.map(u => u[0] + (math ? "（" + u[1].filter(i => XM.D[i]).length + " 題）" : "")) : null, list = units || (window.SZ_LISTS || {})[ed + c.gr] || [], n = list.length || 12;
+  const what = en ? "個主題" : units ? "單元" : "課";
+  $("lbFrom").textContent = "從第幾" + what; $("lbTo").textContent = "到第幾" + what;
   const opt = sel => Array.from({ length: n }, (_, i) => "<option value='" + (i + 1) + "'" + (i + 1 === sel ? " selected" : "") + ">" + (units ? (i + 1) + " " + esc(units[i]) : "第 " + (i + 1) + " 課") + "</option>").join("");
   $("sFrom").innerHTML = opt(1); $("sTo").innerHTML = opt(n); setupInfo();
 }
 function readSetup() {
   const from = +$("sFrom").value, to = Math.max(from, +$("sTo").value);
-  return { ed: $("sEd").value, gr: +$("sGr").value, from, to, min: +$("sMin").value, rate: +$("sRate").value, snd: +$("sSnd").value | +$("sVoice").value, mode: +$("sMode").value };
+  return { ed: $("sEd").value, gr: +$("sGr").value, from, to, min: +$("sMin").value, rate: +$("sRate").value, snd: +$("sSnd").value | +$("sVoice").value, mode: +$("sMode").value, sem: +$("sSem").value };
 }
 function setupInfo() {
-  const c = readSetup(), own = c.ed === "自訂"; $("sCustomBox").hidden = !own; ["sGr", "sFrom", "sTo"].forEach(id => $(id).closest("label").hidden = own); $("bBank").hidden = own;
+  const c = readSetup(), own = c.ed === "自訂"; $("sCustomBox").hidden = !own; ["sFrom", "sTo"].forEach(id => $(id).closest("label").hidden = own); $("sGr").closest("label").hidden = own || isEn(c); $("sSem").closest("label").hidden = !isMath(c); $("bBank").hidden = own;
   if (own) { const r = parseCustom($("sCustom").value); CUSTOM = r.ok; try { localStorage.setItem("g101custom", $("sCustom").value); } catch (e) {}
     setSubject(c); $("sInfo").textContent = "讀到 " + r.ok.length + " 題。" + (r.bad.length ? "第 " + r.bad.slice(0, 8).join("、") + " 行看不懂（要有題目、正確答案、至少一個錯的選項），先跳過。" : "") + (r.ok.length < 5 ? "至少要 5 題才能開始。" : "題目會打亂輪流出，答完一輪會再出一次。"); return; }
   const bank = makeBank(c); setSubject(c);
+  if (bank && bank.xm) {
+    const need = "以 16 人來算，要答對 " + Math.round(16 * c.min * c.rate / 10) + " 題才能點亮。";
+    $("sInfo").textContent = bank.en ? "題庫：" + rangeText(c) + "，共 " + bank.size + " 個單字。題目有看英文選意思、看中文選英文，魔王題是補上少掉的字母。" + need
+      : "題庫：" + rangeText(c) + "，共 " + bank.size + " 題，來自學習扶助、學力檢測的考古題和自編題。" + (bank.gen ? "另外混著出電腦隨機出的基本題。" : bank.size < 5 ? "這個範圍的題目不到 5 題，請多選幾個單元。" : bank.size < 20 ? "題目不多，答完一輪會再出一次，建議多選幾個單元。" : "") + (bank.enough ? need : "");
+    return; }
   if (bank && bank.math) { $("sInfo").textContent = "題庫：" + rangeText(c) + "，共 " + bank.size + " 種基本題，數字由電腦隨機出，每一題都不一樣。以 16 人來算，要答對 " + Math.round(16 * c.min * c.rate / 10) + " 題才能點亮。"; return; }
   $("sInfo").textContent = bank ? "題庫：" + c.ed + "版 " + c.gr + " 年級上學期 第 " + c.from + "～" + c.to + " 課，共 " + bank.size + " 個生字，" + (bank.curated ? (FIX[c.ed + c.gr] ? "題目有看意思選字、句子填字、改錯字三種。" : "題目有看意思選字、句子填字兩種。") : "題型是語詞填字，語詞是電腦從詞庫挑的，建議先按「看題庫」檢查。") + "以 16 人來算，要答對 " + Math.round(16 * c.min * c.rate / 10) + " 題才能點亮。" : "找不到這個版本和年級的生字資料。";
 }
 $("sCustom").oninput = setupInfo; try { $("sCustom").value = localStorage.getItem("g101custom") || ""; } catch (e) {}
-$("sEd").onchange = () => { $("sRate").value = /數學$/.test($("sEd").value) ? "10" : "15"; fillLessons(); setupInfo(); }; $("sGr").onchange = fillLessons;
+$("sEd").onchange = () => { $("sRate").value = $("sEd").value === "康軒數學" ? "10" : /數學$/.test($("sEd").value) ? "6" : "15"; $("sSem").value = "0"; fillLessons(); setupInfo(); }; $("sGr").onchange = fillLessons; $("sSem").onchange = fillLessons;
 $("bBank").onclick = () => {
   const c = readSetup(), bank = makeBank(c); if (!bank) return;
   $("bankNote").textContent = bank.math ? "數學題的數字是電腦隨機出的，下面每一種題型各列兩題當例子，實際出的題目數字會不一樣。" : "題目有三種：語詞填字、句子填字（粗體是被挖掉的字）、改錯字（劃線的是寫錯的字，取自批改作業小遊戲）。";
+  if (bank.xm) {
+    $("bankT").textContent = rangeText(c) + " 題庫";
+    $("bankNote").textContent = bank.en ? "每個單字會出兩種題目：看英文選意思、看中文選英文。" : "下面是這個範圍會出的考古題和答案" + (bank.gen ? "；另外還會混著出電腦隨機出的基本題（數字每次不同）。" : "。");
+    $("bankL").innerHTML = bank.list().map(u => "<h3>第 " + u.unit + (bank.en ? " 個主題　" : " 單元　") + esc(u.name) + "</h3>" + (u.rows.length ? "<table class='xlist mb'>" + u.rows.map(r => "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>").join("") + "</table>" : "<p>這個單元目前沒有題目。</p>")).join("");
+    $("bank").hidden = false; return;
+  }
   if (bank.math) {
     $("bankT").textContent = rangeText(c) + " 題庫";
     $("bankL").innerHTML = bank.units().map(u => "<h3>第 " + u.unit + " 單元　" + esc(u.name) + "</h3><table class='mb'>" + u.kinds.map(k => "<tr><th>" + esc(k.name) + "</th>" + k.samples.map(q => "<td><div class='ms'>" + (q.html.includes("<svg") || q.ask.length > 6 ? "<small>" + esc(q.ask) + "</small>" : "") + q.html + "</div><div class='ma'>答案：" + mfmt(q.answer) + "</div></td>").join("") + "</tr>").join("") + "</table>").join("");
@@ -1174,7 +1238,8 @@ $("bOpen").onclick = async () => {
   const msg = $("sMsg"), size = parseInt($("sSize").value, 10), cfg = readSetup();
   if (!(size >= 2 && size <= 40)) { msg.textContent = "最大座號請填 2 到 40。"; return; }
   if (cfg.ed === "自訂" && CUSTOM.length < 5) { msg.textContent = "自己出題至少要 5 題。"; return; }
-  if (!makeBank(cfg)) { msg.textContent = "找不到這個版本和年級的題庫。"; return; }
+  const bk0 = makeBank(cfg); if (!bk0) { msg.textContent = "找不到這個版本和年級的題庫。"; return; }
+  if (bk0.xm && !bk0.en && !bk0.enough) { msg.textContent = "這個範圍的題目不到 5 題，請多選幾個單元。"; return; }
   if (!API_BASE) { msg.textContent = "這個網頁沒有連上後台，請按「先看示範」。"; return; }
   msg.style.color = "var(--gold)"; msg.textContent = "開班中……"; $("bOpen").disabled = true;
   try {
@@ -1199,6 +1264,7 @@ $("bDemo").onclick = () => {
   SFX.setup(+$("sSnd").value & 1, +$("sSnd").value & 2, +$("sVoice").value); SFX.unlock();
   const cfg = readSetup(); cfg.min = 1;
   if (cfg.ed === "自訂" && CUSTOM.length < 5) { $("sMsg").textContent = "自己出題至少要 5 題。"; return; }
+  { const bk0 = makeBank(cfg); if (bk0 && bk0.xm && !bk0.en && !bk0.enough) { $("sMsg").textContent = "這個範圍的題目不到 5 題，請多選幾個單元。"; return; } }
   Object.assign(G, { demo: true, cfg, size: 16, code: "示範", bots: Array.from({ length: 16 }, (_, i) => ({ seat: i + 1, joinAt: Date.now() + i * 350, speed: rnd(.6, 1.7), acc: rnd(.6, .95), right: 0, tries: 0, ms: 0, wrong: 0, look: { h: Math.floor(rnd(0, 3)), g: Math.random() < .3 ? 1 : 0, c: Math.floor(rnd(0, 6)) } })) });
   enterLobby();
 };
@@ -1446,7 +1512,7 @@ function storyPages() {
   const P = [
     ["今天是 <b>2026 年的最後一天</b>。每年這個晚上，101 都會亮起來，放出最漂亮的跨年煙火。", "host"],
     ["可是今年……101 的燈，<b>一盞都不亮</b>！原來點亮 101 要用的「知識能量」，已經用光了。", "host"],
-    ["我是主持人小羊。我聽說這一班的小朋友，這學期學會了好多" + (G.cfg.ed === "自訂" ? "新知識" : math ? "數學本領" : "國字") + "！你們每<b>答對一題</b>，就能送出一格能量，讓 101 亮高一點。", "host"],
+    ["我是主持人小羊。我聽說這一班的小朋友，這學期學會了好多" + (G.cfg.ed === "自訂" ? "新知識" : G.cfg.ed === "英語" ? "英語單字" : math ? "數學本領" : "國字") + "！你們每<b>答對一題</b>，就能送出一格能量，讓 101 亮高一點。", "host"],
   ];
   if (mode === 1) P.push(["不過要小心！<b>年獸</b>最討厭亮光，牠會從 101 底下<b>一路追上來</b>。被牠追到，最上面 5 層的燈就會被吹熄！", "nian"], ["年獸最怕紅色、火光和很大的聲音。" + (pad ? "聽到「打年獸時間」，會有兩位同學被點名到台前舉道具，其他人看清楚，在平板選出一樣的道具<b>丟向年獸</b>，把牠打退！" : "聽到「趕走年獸」，全班趕快多答對幾題，把牠<b>打退</b>！"), "nian"]);
   else if (mode === 2) P.push(["今天分成<b>紅隊</b>和<b>藍隊</b>，單號是紅隊，雙號是藍隊，看哪一隊送出的能量多。不過要記得：101 要<b>兩隊一起</b>才點得亮！", "host"]);
