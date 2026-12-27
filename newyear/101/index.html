@@ -1427,7 +1427,7 @@ function start3D() {
     const h = new THREE.Group(), coin = add(new THREE.CylinderGeometry(3, 3, 1, 32), gold, 0, 14, 12.6, h); coin.rotation.x = Math.PI / 2 - .2;
     const hole = add(new THREE.BoxGeometry(1.7, 1.2, 1.7), cream, 0, 14, 12.7, h); hole.rotation.x = Math.PI / 2 - .2; h.rotation.y = i * Math.PI / 2; tower.add(h);
   }
-  const MOD_H = 7, MOD_Y0 = 21, COLORS = [0xe8384f, 0xf04a45, 0xf6603c, 0xfa7a35, 0xfd9530, 0xffae2e, 0xffc533, 0xffd94a], RAINBOW = [0xff5d6c, 0xff8b4a, 0xffc02e, 0x8fd24a, 0x2fc6a0, 0x35b0f2, 0x6d83f5, 0xc06bee];   // 101 八節：同一個暖色系，從下面的紅一路亮到上面的金
+  const MOD_H = 7, MOD_Y0 = 21, COLORS = [0xff5d6c, 0xff8b4a, 0xffc02e, 0x8fd24a, 0x2fc6a0, 0x35b0f2, 0x6d83f5, 0xc06bee], RAINBOW = COLORS;   // 101 八節：一層一個顏色的彩虹
   const mods = [], ballG = new THREE.SphereGeometry(1, 20, 14), discG = new THREE.CylinderGeometry(1.35, 1.35, .7, 24);
   for (let i = 0; i < MODULES; i++) {
     const y = MOD_Y0 + i * MOD_H, k = 1 - i * .022, mat = wall(4, 1), mesh = piece(9 * k, 11.6 * k, MOD_H - 1, y, mat);
