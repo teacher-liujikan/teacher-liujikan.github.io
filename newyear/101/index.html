@@ -358,7 +358,7 @@ button.main{box-shadow:0 5px 0 #c23a60;border-color:#f0587f}
         <label>班上最大座號<input class="txt" id="sSize" inputmode="numeric" maxlength="2" value="30"></label>
         <label>玩法<select id="sMode"><option value="0">標準闖關（中途有全班限時任務）</option><option value="1">年獸來襲（要把年獸趕走）</option><option value="2">紅藍兩隊（單號紅隊、雙號藍隊）</option></select></label>
         <label>聲音<select id="sSnd"><option value="3">電視和平板都有聲音</option><option value="1">只有電視有聲音</option><option value="0">全部靜音</option></select></label>
-        <label>主持人的聲音<select id="sVoice"><option value="0">咩咩羊語（配字幕）</option><option value="4">電腦唸字幕</option><option value="8">不出聲，只有字幕</option></select></label>
+        <label>主持人的聲音<select id="sVoice"><option value="0">一句話「咩」一聲（配字幕）</option><option value="4">電腦唸字幕</option><option value="8">不出聲，只有字幕</option></select></label>
       </div>
       <div id="sCustomBox" hidden>
         <p class="note" style="margin-bottom:6px">一行一題，用「｜」分開：<b>題目｜正確答案｜錯的選項｜錯的選項｜錯的選項</b>（錯的選項 1～3 個；也可以從 Excel 或 Google 試算表整塊貼上）。題目只會傳給這一班的平板，30 天後自動刪除，請不要放學生的個人資料。</p>
@@ -675,20 +675,7 @@ const SFX = (() => {
           t += dur + .07;
         };
         const VOW = [[900, 1500], [450, 2300], [520, 1100], [650, 1900], [750, 1250]], SC = [0, 2, 4, 7, 9, 12];
-        if (plain.length <= 2) baa(.22, 660);
-        else {
-          baa(.3, 520);
-          let bold = false, n = 0;
-          for (const part of html.split(/(<b>|<\/b>)/)) {
-            if (part === "<b>") { bold = true; continue; } if (part === "</b>") { bold = false; continue; }
-            for (const c of part) {
-              if (n > 10) break;
-              if (/[，、。：；…]/.test(c)) { t += .11; continue; } if (/[！？]/.test(c)) { t += .16; continue; } if (/\s/.test(c)) continue;
-              const k = c.codePointAt(0), f = 330 * Math.pow(2, (SC[k % 6] + (bold ? 4 : 0) + 5) / 12), d = bold ? .105 : .08;
-              syl(f, f * (k % 3 === 0 ? 1.12 : .94), d, bold ? 1.3 : 1.05, VOW[(k >> 2) % 5]); t += d + .022; n++;
-            }
-          }
-                  }
+        baa(plain.length <= 2 ? .22 : .32, 560);                              // 一句話只叫一聲「咩」，其他看字幕
         if (music) { music.gain.setTargetAtTime(.4, t0, .06); clearTimeout(duckT); duckT = setTimeout(back, (t - t0) * 1000 + 150); }
         return;
       }
