@@ -89,8 +89,8 @@ rep('''  const chars = Array.from(list.slice(cfg.from - 1, cfg.to).join("")).fil
   const rangeChars = Array.from(new Set(Array.from(list.slice(cfg.from - 1, cfg.to).join(""))));
   const chars = rangeChars.filter(c => cands(c, K).length);
   const kn = {}; rangeChars.forEach(c => cands(c, 255).forEach(k => kn[k] = (kn[k] || 0) + 1));''')
-rep('''  const B1 = cfg.ed + cfg.gr === "南一1" ? G1.boss.filter(b => inRange.has(b[1]) || "山水".includes(b[1])) : [];
-  if (B1.length) idi = B1.map(b => b[0]);''','''  const B1all = cfg.ed + cfg.gr === "南一1" ? G1.boss.filter(b => inRange.has(b[1]) || "山水".includes(b[1])) : [], B1 = (K & 16) ? B1all : [];
+rep('''  const B1 = (BOSS1[cfg.ed + cfg.gr] || []).filter(b => inRange.has(b[1]) || "山水".includes(b[1]));
+  if (B1.length) idi = B1.map(b => b[0]);''','''  const B1all = (BOSS1[cfg.ed + cfg.gr] || []).filter(b => inRange.has(b[1]) || "山水".includes(b[1])), B1 = (K & 16) ? B1all : [];
   if (B1all.length) idi = B1all.map(b => b[0]);''')
 rep('''  let bag = [], ibag = [];
   return {
