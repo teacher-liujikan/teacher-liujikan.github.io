@@ -1,0 +1,331 @@
+<!-- ===== 熱氣球搶地盤（兒童節）：蓋在「點亮 101」上面的一層。題庫、開班、手寫板都用 101 的，這裡只換玩法和畫面。 ===== -->
+<style>
+#c,.logo,#hud,#clock,#count,#wish,#crowd,#teams,#lead,#blow,#ev,#nian,#say,.sprintTag,#err,#story,#lamp,#pad,#fin{display:none!important}
+#tv{background:linear-gradient(#8fd3ff 0%,#c9ecff 55%,#fff4d6 100%)}
+#tv::before,#tv::after{content:"";position:fixed;border-radius:99px;background:#fff;opacity:.85;box-shadow:120px 30px 0 -8px #fff,-90px 40px 0 -14px #fff;pointer-events:none}
+#tv::before{width:220px;height:70px;left:9%;top:13%;animation:balCloud 60s linear infinite alternate}
+#tv::after{width:170px;height:56px;right:12%;top:30%;animation:balCloud 80s linear infinite alternate-reverse}
+@keyframes balCloud{from{transform:translateX(-40px)}to{transform:translateX(60px)}}
+.balLogo{position:fixed;left:22px;top:14px;z-index:2;font-weight:900;font-size:clamp(26px,3.2vw,44px);color:#fff;-webkit-text-stroke:0;text-shadow:0 3px 0 #2a7fc0,0 6px 14px #1b5c9066;line-height:1.05}
+.balLogo b{color:#ffe05a}.balLogo small{display:block;font-size:.42em;letter-spacing:.2em;color:#fff;background:#f0587f;border-radius:8px;padding:3px 10px;margin-top:6px;text-shadow:none;width:max-content}
+#balTV{position:fixed;inset:0;z-index:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:2vw;padding:11vh 3vw 3vh;align-items:center}
+#balTV[hidden]{display:none}
+#balTV .bw{display:grid;place-items:center;animation:balBob 5s ease-in-out infinite}
+#balTV.up .bw{animation:balUp 7s ease-in forwards}
+@keyframes balBob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-14px) rotate(1deg)}}
+@keyframes balUp{0%{transform:translateY(0)}30%{transform:translateY(10px)}100%{transform:translateY(-70vh) scale(.82)}}
+.balSvg{width:min(100%,calc(84vh*600/760));height:auto;aspect-ratio:600/760;display:block;overflow:visible}
+#balPick .balSvg{width:min(100%,calc(90vh*600/760))}
+body.student .balLogo{display:none}
+#bSound{top:10px!important;right:12px!important}
+.balSvg .t{stroke:#fff;stroke-width:3;stroke-linejoin:round;transition:fill .3s}
+.balSvg .t.e{fill:#f6f1e7}.balSvg .t.pop{animation:balPop .7s ease-out}
+@keyframes balPop{0%{filter:brightness(2.2)}100%{filter:none}}
+.balSide{display:flex;flex-direction:column;gap:14px;font-family:var(--sans)}
+.balClock{align-self:flex-end;margin-top:26px;font-weight:900;font-size:clamp(44px,6vw,84px);color:#fff;background:#3d2f4d;border-radius:22px;padding:2px 26px;line-height:1.15;font-variant-numeric:tabular-nums}
+.balClock.hot{background:#e5484d;animation:balBeat .5s infinite alternate}@keyframes balBeat{to{transform:scale(1.06)}}
+.balTeam{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;background:#ffffffd9;border-radius:20px;padding:10px 18px;font-weight:900;font-size:clamp(22px,2.4vw,34px);color:#3d2f4d;border:4px solid transparent}
+.balTeam.lead{border-color:#ffd23f;box-shadow:0 0 0 4px #ffd23f55}
+.balTeam .dot{width:1.3em;height:1.3em;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px #0003}
+.balTeam .bar{height:.7em;background:#e9e4ee;border-radius:99px;overflow:hidden}.balTeam .bar i{display:block;height:100%;border-radius:99px;transition:width .5s}
+.balTeam b{font-size:1.25em;min-width:1.6em;text-align:right;font-variant-numeric:tabular-nums}
+.balTeam small{font-size:.55em;color:#7a6c8a;font-weight:700;margin-left:6px}
+#balFeed{display:flex;flex-direction:column;gap:6px;min-height:9.5em;font-weight:700;font-size:clamp(17px,1.7vw,24px);color:#3d2f4d}
+#balFeed p{background:#ffffffc9;border-radius:14px;padding:6px 14px;animation:balIn .4s ease-out}#balFeed p.hl{background:#fff3c4;font-weight:900}
+@keyframes balIn{from{opacity:0;transform:translateX(30px)}}
+#balBanner{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:3;background:#fff;border:8px solid #ffd23f;border-radius:36px;padding:22px 54px;font-weight:900;font-size:clamp(40px,6vw,92px);color:#3d2f4d;text-align:center;box-shadow:0 20px 60px #0004;animation:balBan .6s cubic-bezier(.2,1.6,.4,1)}
+#balBanner[hidden]{display:none}#balBanner small{display:block;font-size:.4em;color:#7a6c8a;margin-top:4px}
+@keyframes balBan{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}
+.balDock{display:flex;gap:10px;flex-wrap:wrap}
+.confetti{position:fixed;top:-20px;width:14px;height:20px;z-index:2;pointer-events:none;animation:balConf linear forwards}
+@keyframes balConf{to{transform:translateY(110vh) rotate(720deg)}}
+/* 平板：選一塊來塗 */
+#balPick{position:fixed;inset:0;z-index:30;background:linear-gradient(#bfe6ff,#fff4d6);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:2vw;align-items:center;padding:3vh 4vw}
+#balPick[hidden]{display:none}
+#balPick .bw{display:grid;place-items:center}
+#balPick .t{cursor:pointer}#balPick .t.no{opacity:.45;cursor:default}
+#balPick .t.can{animation:balCan 1.2s ease-in-out infinite alternate}@keyframes balCan{to{filter:brightness(.9)}}
+#balPick h2{font-size:clamp(30px,4.4vw,52px);font-weight:900;color:#3d2f4d;line-height:1.3}
+#balPick p{font-size:clamp(20px,2.6vw,30px);font-weight:700;color:#5b4b6e;margin-top:10px;line-height:1.5}
+#balPick .tm{display:inline-block;color:#fff;border-radius:12px;padding:0 12px}
+#balPick .tbar{height:14px;border-radius:99px;background:#fff;overflow:hidden;margin-top:18px}#balPick .tbar i{display:block;height:100%;background:#f0587f;width:100%}
+@media (max-aspect-ratio:1/1){#balPick{grid-template-columns:1fr;grid-template-rows:auto 1fr}#balPick .balSvg{width:min(100%,calc(60vh*600/760))}#balTV{grid-template-columns:1fr}}
+.pill .tm{color:#fff;border-radius:99px;padding:0 10px;margin-left:6px}
+</style>
+<div class="balLogo" id="balLogo">熱氣球<b>搶地盤</b><small>兒童節複習挑戰</small></div>
+<div id="balTV" hidden>
+  <div class="bw" id="balBig"></div>
+  <div class="balSide">
+    <div class="balClock" id="balClock">5:00</div>
+    <div id="balTeams"></div>
+    <div id="balFeed"></div>
+    <div class="balDock" id="balDock"></div>
+  </div>
+</div>
+<div id="balBanner" hidden></div>
+<div id="balPick" hidden>
+  <div><h2 id="bpT"></h2><p id="bpP"></p><div class="tbar"><i id="bpBar"></i></div></div>
+  <div class="bw" id="bpBoard"></div>
+</div>
+<script>
+"use strict";
+/* ====================================================================== */
+/*  熱氣球搶地盤：規則                                                      */
+/*  ・全班分 2 或 3 隊（照座號輪流分）。每答對 3 題集滿顏料，就能在熱氣球上塗一塊。 */
+/*  ・只能塗還沒有顏色的格子；整顆氣球塗滿以後，才可以蓋掉別隊的格子。          */
+/*  ・別隊的一小片格子（最多 6 格）如果被你們圍住（旁邊沒有空格，外圍全是你們的顏色，氣球邊緣也算牆），整片變成你們的。 */
+/*  ・時間到，格子最多的隊伍獲勝，熱氣球升空。                               */
+/* ====================================================================== */
+const BAL = (() => {
+  const C = 8, R = 7, N = C * R, A64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+  const TEAM = [["紅隊", "#f0587f"], ["藍隊", "#3b9bf5"], ["黃隊", "#f5a800"]];
+  const teamOf = (seat, n) => (seat - 1) % n;
+  /* 氣球的形狀：上面圓、下面收口；一格是「第 c 條布 × 第 r 圈」 */
+  const V0 = .13, W = 283, TH = 62 * Math.PI / 180, cx = 300, wOf = v => W * Math.sin(Math.PI * Math.pow(v, .75) * .93), yOf = (v, th) => 28 + 520 * v + 16 * (1 - Math.cos(th)) * (.45 - v);
+  const pt = (c, v) => { const th = -TH + 2 * TH * c / C; return [cx + wOf(v) * Math.sin(th), yOf(v, th)]; };
+  function tilePath(i) {
+    const c = i % C, r = Math.floor(i / C), v0 = V0 + (1 - V0) * r / R, v1 = V0 + (1 - V0) * (r + 1) / R, p = [], S = 6;
+    for (let k = 0; k <= S; k++) p.push(pt(c, v0 + (v1 - v0) * k / S));
+    for (let k = 0; k <= 3; k++) p.push(pt(c + k / 3, v1));
+    for (let k = S; k >= 0; k--) p.push(pt(c + 1, v0 + (v1 - v0) * k / S));
+    for (let k = 3; k >= 0; k--) p.push(pt(c + k / 3, v0));
+    return "M" + p.map(q => q[0].toFixed(1) + " " + q[1].toFixed(1)).join("L") + "Z";
+  }
+  const PATHS = Array.from({ length: N }, (_, i) => tilePath(i));
+  const nb = i => { const c = i % C, r = Math.floor(i / C), o = []; if (c > 0) o.push(i - 1); if (c < C - 1) o.push(i + 1); if (r > 0) o.push(i - C); if (r < R - 1) o.push(i + C); return o; };
+  const fill = t => t ? "url(#balP" + t + ")" : "";
+  function svg(board, id) {
+    const mouthL = pt(0, 1), mouthR = pt(C, 1);
+    return '<svg class="balSvg" id="' + id + '" viewBox="0 0 600 760" role="img" aria-label="熱氣球"><defs>'
+      + '<pattern id="balP1" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="' + TEAM[0][1] + '"/></pattern>'
+      + '<pattern id="balP2" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="16" height="16" fill="' + TEAM[1][1] + '"/><rect width="5" height="16" fill="#ffffff55"/></pattern>'
+      + '<pattern id="balP3" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="' + TEAM[2][1] + '"/><circle cx="9" cy="9" r="3.4" fill="#ffffff77"/></pattern></defs>'
+      + '<path d="M' + mouthL[0] + " " + mouthL[1] + "L262 668M" + mouthR[0] + " " + mouthR[1] + 'L338 668M300 ' + mouthL[1] + 'V668" stroke="#8a6a3b" stroke-width="5" stroke-linecap="round"/>'
+      + '<rect x="250" y="664" width="100" height="78" rx="14" fill="#c98a4b" stroke="#8a5a2b" stroke-width="5"/><path d="M252 690H348M252 716H348M283 666V740M317 666V740" stroke="#8a5a2b" stroke-width="3"/>'
+      + '<path d="M' + Array.from({ length: C * 3 + 1 }, (_, k) => pt(k / 3, V0).map(x => x.toFixed(1)).join(" ")).join("L") + "Q" + (cx + 150) + " 10 " + cx + " 6Q" + (cx - 150) + ' 10 ' + pt(0, V0).map(x => x.toFixed(1)).join(" ") + 'Z" fill="#ffd23f" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><circle cx="' + cx + '" cy="8" r="9" fill="#f0587f" stroke="#fff" stroke-width="3"/>'
+      + PATHS.map((d, i) => '<path class="t' + (board[i] ? "" : " e") + '" data-i="' + i + '" d="' + d + '"' + (board[i] ? ' style="fill:' + fill(board[i]) + '"' : "") + "/>").join("") + "</svg>";
+  }
+  function paint(root, board, old) { root.querySelectorAll(".t").forEach(el => { const i = +el.dataset.i, t = board[i]; el.classList.toggle("e", !t); el.style.fill = fill(t); if (old && old[i] !== t) { el.classList.remove("pop"); void el.getBoundingClientRect(); el.classList.add("pop"); } }); }
+  /* 塗一格之後，檢查旁邊別隊的格子有沒有被圍住。回傳被吃掉的格子 */
+  const MAXEAT = 6;                                         // 一次最多吃掉 6 格，免得整顆氣球一下子翻盤
+  function capture(board, i, wasFull) {
+    const T = board[i], eaten = [], seen = new Set(); if (wasFull) return eaten;   // 塗滿以後只能一格一格蓋，不再整片吃
+    for (const s of nb(i)) {
+      const U = board[s]; if (!U || U === T || seen.has(s)) continue;
+      const grp = [s], q = [s]; let closed = true; seen.add(s);
+      while (q.length) { const x = q.pop(); for (const y of nb(x)) { if (board[y] === U) { if (!seen.has(y)) { seen.add(y); grp.push(y); q.push(y); } } else if (board[y] !== T) closed = false; } }
+      if (closed && grp.length <= MAXEAT) grp.forEach(x => { board[x] = T; eaten.push(x); });
+    }
+    return eaten;
+  }
+  const full = b => !b.includes(0);
+  const canPaint = (b, i, T) => i >= 0 && i < N && (b[i] === 0 || (full(b) && b[i] !== T));
+  const dist = (a, b) => Math.abs(a % C - b % C) + Math.abs(Math.floor(a / C) - Math.floor(b / C));
+  /* 想塗的那一格已經不能塗了（被別人先塗走）：換成最近的一格 */
+  function nearest(b, i, T) { let best = -1, bd = 1e9; for (let k = 0; k < N; k++) if (canPaint(b, k, T)) { const d = dist(i, k) + Math.random() * .5; if (d < bd) { bd = d; best = k; } } return best; }
+  function auto(b, T) { const ok = []; for (let k = 0; k < N; k++) if (canPaint(b, k, T)) ok.push(k); if (!ok.length) return -1; const near = ok.filter(k => nb(k).some(y => b[y] === T)); const pool = near.length && Math.random() < .75 ? near : ok; return pool[Math.floor(Math.random() * pool.length)]; }
+  const enc = b => { let s = ""; for (let i = 0; i < N; i += 3) s += A64[(b[i] || 0) + 4 * (b[i + 1] || 0) + 16 * (b[i + 2] || 0)]; return s; };
+  const dec = s => { const b = new Array(N).fill(0); for (let k = 0; k < s.length; k++) { const v = A64.indexOf(s[k]); if (v < 0) return null; for (let j = 0; j < 3; j++) if (k * 3 + j < N) b[k * 3 + j] = (v >> (2 * j)) & 3; } return b; };
+  const count = (b, n) => { const o = new Array(n).fill(0); b.forEach(t => { if (t) o[t - 1]++; }); return o; };
+  return { C, R, N, TEAM, teamOf, svg, paint, capture, canPaint, nearest, auto, enc, dec, count, full, nb };
+})();
+const balTeams = c => (c && c.mode === 2) ? 2 : 3;
+const balTag = (seat, n) => { const t = BAL.TEAM[BAL.teamOf(seat, n)]; return '<span class="tm" style="background:' + t[1] + '">' + t[0] + "</span>"; };
+
+/* ---------- 設定畫面換成熱氣球的說法 ---------- */
+(() => {
+  document.title = "熱氣球搶地盤｜兒童節複習挑戰";
+  $("setup").querySelector("h2").innerHTML = '<small>兒童節複習挑戰</small>全班分隊答題，把熱氣球塗上自己隊的顏色';
+  $("sMin").innerHTML = '<option value="3">3 分鐘</option><option value="5" selected>5 分鐘（建議）</option><option value="10">10 分鐘（建議）</option><option value="15">15 分鐘</option>';
+  $("sMode").innerHTML = '<option value="2">分 2 隊（紅隊、藍隊）</option><option value="3" selected>分 3 隊（紅隊、藍隊、黃隊）</option>';
+  $("sMode").closest("label").firstChild.nodeValue = "分幾隊（照座號輪流分）";
+  $("sRate").closest("label").hidden = true; $("sVoice").closest("label").hidden = true;
+  const notes = $("setup").querySelectorAll("p.note"); notes[notes.length - 1].textContent = "照座號輪流分隊，每答對 3 題可以塗一塊。不用註冊，只記座號，不記姓名；資料 30 天後自動刪除。筆順資料來源：教育部常用國字標準字體筆順學習網。© 老師媽咪／范范老師";
+  $("lobby").querySelector("h2").innerHTML = "<small>第一步</small>用平板掃 QR code，選座號、選造型";
+  $("bStart").textContent = "全班到齊，開始搶地盤！";
+  $("qBatP").firstChild.nodeValue = "顏料 "; $("qRight").previousSibling.nodeValue = "我塗的格子　";
+  $("qFb").textContent = "答對 3 題集滿顏料，就能幫自己這一隊塗一塊！";
+  $("waitP").textContent = "先抬頭看電視，等一下要幫自己這一隊塗顏色喔。";
+  $("bBack").textContent = "回去看熱氣球";
+})();
+const BAL_TXT = "學生每答對 3 題集滿顏料，就能在熱氣球上塗一塊自己隊的顏色；別隊的一小片格子被圍住會整片變色。時間到，格子最多的隊伍獲勝。";
+{ const _si = setupInfo; setupInfo = function (k) { _si(k); const el = $("sInfo"); if (el.textContent.includes(NEEDTXT)) el.textContent = el.textContent.replace(NEEDTXT, BAL_TXT); else if (/題|字/.test(el.textContent) && !el.textContent.includes(BAL_TXT) && !/請至少|找不到|至少要/.test(el.textContent)) el.textContent += BAL_TXT; }; }
+if (!/^#join/.test(location.hash)) fillLessons();
+
+/* ====================================================================== */
+/*  學生的平板                                                             */
+/* ====================================================================== */
+ST.board = new Array(BAL.N).fill(0); ST.cseq = 0; ST.mine = 0;
+function padNote(note) {                                   // 電視廣播過來的：現在氣球長什麼樣子
+  if (typeof note !== "string" || note[0] !== "B") return;
+  const b = BAL.dec(note.slice(2)); if (b && Date.now() > (ST.holdUntil || 0)) { ST.board = b; if (!$("balPick").hidden) balPickDraw(); }
+  if (note[1] === "E") stuOver();
+}
+{ const _nq = nextQ; nextQ = function () { $("qWho").innerHTML = "<b>" + ST.seat + "</b> 號" + balTag(ST.seat, balTeams(ST.cfg)); $("qRight").textContent = ST.mine; return _nq(); }; }
+function rightDone(q, btn) {
+  const fb = $("qFb");
+  ST.right++; ST.streak++; ST.best = Math.max(ST.best, ST.streak); ST.ms += Math.min(60000, Math.round(performance.now() - ST.t0));
+  const combo = ST.streak >= 3, lucky = !q.boss && Math.random() < (window.__luck == null ? .07 : window.__luck), gain = (q.boss ? 3 : 1) + (combo ? 1 : 0) + (q.again ? 1 : 0) + (lucky ? 4 : 0); ST.bonus += gain - 1; if (q.boss) ST.boss++;
+  if (lucky) { ST.lucky++; const L = $("lucky"); L.innerHTML = IC.clover + " 幸運金球！顏料＋5"; L.classList.remove("bad"); L.classList.remove("go"); void L.offsetWidth; L.classList.add("go"); }
+  if (q.boss || lucky) SFX.bossWin(); else if (combo) SFX.combo(ST.streak); else SFX.right();
+  if (btn) btn.classList.add("ok"); fb.className = "fb ok"; fb.innerHTML = (lucky ? "抽到幸運金球！" : q.boss ? "打敗魔王題！" : q.again ? "復仇成功！" : combo ? "連續答對 " + ST.streak + " 題！" : "答對了！") + "顏料 ＋" + gain;
+  drawBat(); const pr = $("qBatP"); pr.classList.remove("pop"); void pr.offsetWidth; pr.classList.add("pop");
+  drawCombo(); ST.dirty = true; setTimeout(() => lampOpen(nextQ), q.boss ? 1100 : 550);
+}
+const BP = { left: 0, picks: [], then: null, timer: null, t0: 0 };
+const BP_MS = 12000;
+function balPickDraw() {
+  const T = BAL.teamOf(ST.seat, balTeams(ST.cfg)) + 1, box = $("bpBoard");
+  if (!box.firstChild) { box.innerHTML = BAL.svg(ST.board, "bpSvg"); box.firstChild.addEventListener("click", e => { const el = e.target.closest(".t"); if (el) balPickTap(+el.dataset.i); }); }
+  BAL.paint(box, ST.board);
+  box.querySelectorAll(".t").forEach(el => { const ok = BAL.canPaint(ST.board, +el.dataset.i, T); el.classList.toggle("can", ok); el.classList.toggle("no", !ok && !ST.board[+el.dataset.i]); });
+  const t = BAL.TEAM[T - 1];
+  $("bpT").innerHTML = '你是<span class="tm" style="background:' + t[1] + '">' + t[0] + "</span>！";
+  $("bpP").textContent = (BAL.full(ST.board) ? "氣球塗滿了！現在可以蓋掉別隊的格子。" : "選一塊還沒有顏色的格子，塗上你們的顏色。") + (BP.left > 1 ? "還可以塗 " + BP.left + " 塊。" : "") + (BAL.full(ST.board) ? "" : "把別隊的一小片圍起來，可以整片吃掉！");
+}
+function lampOpen(then) {                                   // 顏料滿了：選格子來塗（一次最多 3 塊）
+  const n = Math.min(3, Math.floor(charge() / 3));
+  if (n < 1 || ST.over) return then();
+  BP.left = n; BP.picks = []; BP.then = then; BP.t0 = Date.now();
+  if (navigator.webdriver && !window.__ritual) { while (BP.left > 0) { const i = BAL.auto(ST.board, BAL.teamOf(ST.seat, balTeams(ST.cfg)) + 1); if (i < 0) break; balPickTap(i, true); } return balPickEnd(); }
+  $("balPick").hidden = false; balPickDraw(); SFX.go();
+  clearInterval(BP.timer); BP.timer = setInterval(() => {
+    const f = 1 - (Date.now() - BP.t0) / BP_MS; $("bpBar").style.width = Math.max(0, f * 100) + "%";
+    if (f <= 0 || ST.over) { while (BP.left > 0 && !ST.over) { const i = BAL.auto(ST.board, BAL.teamOf(ST.seat, balTeams(ST.cfg)) + 1); if (i < 0) break; balPickTap(i, true); } balPickEnd(); }   // 太久沒選：幫他選，不要卡住
+  }, 200);
+}
+function balPickTap(i, quiet) {
+  const T = BAL.teamOf(ST.seat, balTeams(ST.cfg)) + 1;
+  if (BP.left < 1 || !BAL.canPaint(ST.board, i, T)) return;
+  const wf = BAL.full(ST.board); ST.board[i] = T; BAL.capture(ST.board, i, wf); BP.picks.push(i); BP.left--; ST.mine++; ST.holdUntil = Date.now() + 5000;
+  if (!quiet) { SFX.right(); BP.t0 = Date.now(); balPickDraw(); if (BP.left < 1) setTimeout(balPickEnd, 650); }
+}
+function balPickEnd() {
+  clearInterval(BP.timer); $("balPick").hidden = true;
+  const then = BP.then; BP.then = null; if (!then) return;
+  if (BP.picks.length) {                                    // 告訴電視：我塗了哪幾格（跟著成績一起送出去）
+    ST.sent = (ST.sent || 0) + BP.picks.length; ST.cseq++;
+    ST.nian = ST.cseq * 1e6 + (BP.picks[0] + 1) * 1e4 + ((BP.picks[1] == null ? -1 : BP.picks[1]) + 1) * 100 + ((BP.picks[2] == null ? -1 : BP.picks[2]) + 1);
+    ST.dirty = true; push();
+  }
+  drawBat(); $("qRight").textContent = ST.mine; then();
+}
+function stuOver() {
+  if (ST.over) return; ST.over = true; clearInterval(BP.timer); $("balPick").hidden = true;
+  stShow("stEnd"); $("endMe").innerHTML = avatar(ST.seat, ST.look, true);
+  $("endT").textContent = ST.playing ? "時間到！抬頭看電視" : "這一場已經結束了";
+  $("endP").textContent = !ST.playing ? "等老師開下一場喔。" : "你幫" + BAL.TEAM[BAL.teamOf(ST.seat, balTeams(ST.cfg))][0] + "塗了 " + ST.mine + " 塊，謝謝你！";
+}
+window.__bal = () => ({ board: ST.board.join(""), mine: ST.mine, pick: !$("balPick").hidden, left: BP.left });
+
+/* ====================================================================== */
+/*  老師的電視                                                             */
+/* ====================================================================== */
+const BT = { board: new Array(BAL.N).fill(0), seq: {}, used: {}, n: 3, lead: -1, note: "" };
+function balFeed(html, big) { const f = $("balFeed"), p = document.createElement("p"); if (big) p.className = "hl"; p.innerHTML = html; f.insertBefore(p, f.firstChild); while (f.children.length > 5) f.lastChild.remove(); }
+function balDrawTV(old) {
+  const box = $("balBig"); if (!box.firstChild) box.innerHTML = BAL.svg(BT.board, "balSvgTV");
+  BAL.paint(box, BT.board, old);
+  const cnt = BAL.count(BT.board, BT.n), mx = Math.max(...cnt), seats = joined();
+  $("balTeams").innerHTML = cnt.map((c, t) => '<div class="balTeam' + (c === mx && mx > 0 && cnt.filter(x => x === mx).length === 1 ? " lead" : "") + '" style="margin-bottom:10px"><span class="dot" style="background:' + BAL.TEAM[t][1] + '"></span><span>' + BAL.TEAM[t][0] + "<small>" + seats.filter(s => BAL.teamOf(s, BT.n) === t).length + ' 人</small><div class="bar"><i style="width:' + (c / BAL.N * 100) + "%;background:" + BAL.TEAM[t][1] + '"></i></div></span><b>' + c + "</b></div>").join("");
+}
+function balApply(seat, want) {                              // 這個座號要塗這一格
+  const T = BAL.teamOf(seat, BT.n) + 1; let i = want;
+  if (!BAL.canPaint(BT.board, i, T)) i = BAL.nearest(BT.board, want < 0 ? 0 : want, T);
+  if (i < 0) return;
+  const wf = BAL.full(BT.board); BT.board[i] = T; const eaten = BAL.capture(BT.board, i, wf), tm = '<b style="color:' + BAL.TEAM[T - 1][1] + '">' + BAL.TEAM[T - 1][0] + "</b>";
+  if (eaten.length) { SFX.bossWin(); balFeed(seat + " 號幫" + tm + "圍住了別隊，一口氣吃掉 <b>" + eaten.length + " 塊</b>！", true); }
+  else if (Math.random() < .5) balFeed(seat + " 號幫" + tm + "塗了一塊");
+}
+async function tick() {
+  if (ticking) return; ticking = true;
+  try { await fetchStats(); $("lMsg").textContent = ""; } catch (e) { if (G.phase === "lobby") $("lMsg").textContent = errText(e); }
+  ticking = false;
+  const seats = joined();
+  if (G.phase === "lobby") {
+    const n = balTeams(G.cfg), c = new Array(n).fill(0); seats.forEach(s => c[BAL.teamOf(s, n)]++);
+    $("lCount").innerHTML = "已經進來 " + seats.length + " 人" + (seats.length ? "（" + c.map((x, t) => BAL.TEAM[t][0] + " " + x + " 人").join("、") + "）" : "");
+    $("people").innerHTML = seats.map(s => avatar(s, G.stats[s].look, false)).join("");
+    $("bStart").disabled = !seats.length;
+  } else if (G.phase === "play") {
+    if (!G.demo && G.known && seats.some(s => !G.known.has(s))) { seats.forEach(s => G.known.add(s)); signal(); }   // 晚到的同學：再發一次開始訊號
+    const old = BT.board.slice();
+    for (const s of seats) {
+      const e = since(s).e, used = BT.used[s] || 0;
+      if (G.demo) { for (let k = used; k < e; k++) balApply(s, BAL.auto(BT.board, BAL.teamOf(s, BT.n) + 1)); BT.used[s] = Math.max(used, e); continue; }
+      const v = G.stats[s].nian || 0, seq = Math.floor(v / 1e6);
+      if (seq > (BT.seq[s] || 0)) {
+        BT.seq[s] = seq;
+        const picks = [Math.floor(v / 1e4) % 100, Math.floor(v / 100) % 100, v % 100].filter(x => x > 0).map(x => x - 1);
+        for (const i of picks) { if ((BT.used[s] || 0) >= e) break; BT.used[s] = (BT.used[s] || 0) + 1; balApply(s, i); }   // 塗的塊數不能比集滿的顏料多
+      }
+    }
+    if (old.join("") !== BT.board.join("")) SFX.right();
+    balDrawTV(old);
+    const cnt = BAL.count(BT.board, BT.n), mx = Math.max(...cnt), lead = cnt.filter(x => x === mx).length === 1 ? cnt.indexOf(mx) : -1;
+    if (lead >= 0 && lead !== BT.lead && mx >= 3) { balFeed('<b style="color:' + BAL.TEAM[lead][1] + '">' + BAL.TEAM[lead][0] + "</b>" + (BT.lead < 0 ? "先領先了！" : "超前了！"), true); } if (mx >= 3) BT.lead = lead;
+    if (BAL.full(BT.board) && !BT.fullSaid) { BT.fullSaid = true; SFX.cheer(); balFeed("熱氣球<b>塗滿了</b>！現在可以蓋掉別隊的格子，繼續搶！", true); }
+    const note = "BP" + BAL.enc(BT.board); if (note !== BT.note && !G.demo) { BT.note = note; setNote(note).catch(() => { BT.note = ""; }); }
+  }
+}
+$("bStart").onclick = async () => {
+  if (G.phase !== "lobby") return;
+  if (!joined().length) return;
+  G.phase = "starting"; $("lobby").hidden = true; $("balTV").hidden = false; $("balTV").classList.remove("up"); $("balBanner").hidden = true;
+  Object.assign(BT, { board: new Array(BAL.N).fill(0), seq: {}, used: {}, n: balTeams(G.cfg), lead: -1, note: "", fullSaid: false });
+  $("balFeed").innerHTML = ""; $("balDock").innerHTML = ""; $("balBig").innerHTML = ""; balDrawTV();
+  $("balClock").textContent = G.cfg.min + ":00"; $("balClock").classList.remove("hot");
+  balFeed("準備好了嗎？<b>三、二、一……</b>", true);
+  if (!G.demo) { SFX.unlock(); SFX.startMusic(); await setNote("").catch(() => {}); await signal(); try { await fetchStats(); } catch (e) {} }
+  const seats = joined(); G.known = new Set(seats);
+  G.base = {}; seats.forEach(s => { G.base[s] = { ...G.stats[s] }; BT.seq[s] = Math.floor((G.stats[s].nian || 0) / 1e6); });
+  G.mode = G.cfg.mode; G.startAt = Date.now(); G.phase = "play"; G.endAt = Date.now() + G.cfg.min * 60000; G.lastLeft = -1;
+  clearInterval(G.timer); G.timer = setInterval(clock, 250); clock();
+  clearInterval(G.poll); G.poll = setInterval(tick, 1600);
+  SFX.unlock(); SFX.startMusic(); SFX.level(.3);
+  balFeed("答對 <b>3 題</b>集滿顏料，就能塗一塊！把別隊的一小片<b>圍起來</b>可以整片吃掉。開始！", true);
+};
+function clock() {
+  const left = Math.max(0, Math.ceil((G.endAt - Date.now()) / 1000));
+  $("balClock").textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+  $("balClock").classList.toggle("hot", left <= 20);
+  if (left !== G.lastLeft && G.phase === "play") { G.lastLeft = left; if (left <= 10 && left > 0) SFX.tick(); if (left === 30) balFeed("最後 <b>30 秒</b>！", true); }
+  if (left <= 0 && G.phase === "play") { SFX.timeup(); finish(); }
+}
+function balWinner() { const cnt = BAL.count(BT.board, BT.n), mx = Math.max(...cnt), top = cnt.map((c, t) => c === mx ? t : -1).filter(t => t >= 0); return { cnt, mx, top }; }
+function finish() {
+  if (G.phase !== "play") return;
+  G.phase = "finale"; clearInterval(G.timer); clearInterval(G.poll); $("balClock").textContent = "0:00"; $("balClock").classList.remove("hot");
+  if (!G.demo) { setNote("BE" + BAL.enc(BT.board)).catch(() => {}); setTimeout(() => teacher("close").catch(() => {}), 6000); setTimeout(() => fetchStats().catch(() => {}), 2500); }
+  const w = balWinner(), ban = $("balBanner");
+  ban.innerHTML = "時間到！<small>數一數，哪一隊的格子最多？</small>"; ban.hidden = false;
+  setTimeout(() => {
+    SFX.win(); SFX.cheer();
+    ban.innerHTML = (w.mx === 0 ? "這次沒有人塗到格子" : w.top.length > 1 ? w.top.map(t => '<span style="color:' + BAL.TEAM[t][1] + '">' + BAL.TEAM[t][0] + "</span>").join("、") + " 平手！" : '<span style="color:' + BAL.TEAM[w.top[0]][1] + '">' + BAL.TEAM[w.top[0]][0] + "</span> 獲勝！") + "<small>" + w.cnt.map((c, t) => BAL.TEAM[t][0] + " " + c + " 塊").join("　") + "</small>";
+    for (let i = 0; i < 70; i++) { const c = document.createElement("i"); c.className = "confetti"; c.style.left = Math.random() * 100 + "vw"; c.style.background = BAL.TEAM[i % BT.n][1]; c.style.animationDuration = 2.5 + Math.random() * 3 + "s"; c.style.animationDelay = Math.random() * 1.5 + "s"; document.body.appendChild(c); setTimeout(() => c.remove(), 8000); }
+  }, 2600);
+  setTimeout(() => { ban.hidden = true; $("balTV").classList.add("up"); balFeed("全班一起完成的熱氣球，<b>升空囉！</b>兒童節快樂！", true); }, 7000);
+  setTimeout(() => { const b = document.createElement("button"); b.className = "main"; b.textContent = "看結算"; b.onclick = showResults; $("balDock").appendChild(b); showResults(); }, 13500);
+}
+function showResults() {
+  const st = joined().map(since), used = new Set(), w = balWinner();
+  const AW = [
+    ["塗色小高手", "幫隊伍塗了最多格子", x => x.e >= 1, (a, b) => b.e - a.e, x => "塗了 " + x.e + " 塊"],
+    ["魔王剋星", "魔王題和連擊，通通難不倒", x => x.boss >= 1 || x.best >= 3, (a, b) => b.boss * 100 + b.best - a.boss * 100 - a.best, x => x.boss ? "打敗 " + x.boss + " 題魔王題" : "最多連對 " + x.best + " 題"],
+    ["閃電手", "看到題目，答得又快又對", x => x.right >= 3, (a, b) => a.ms / a.right - b.ms / b.right, x => "平均 " + (x.ms / x.right / 1000).toFixed(1) + " 秒"],
+    ["越挫越勇獎", "答錯了不放棄，繼續挑戰", x => x.wrong >= 1 && x.right >= 1, (a, b) => b.wrong + b.tries / 100 - a.wrong - a.tries / 100, x => "挑戰了 " + x.tries + " 題"],
+  ];
+  $("awards").innerHTML = AW.map(([name, desc, ok, sort, show]) => {
+    let top = st.filter(x => !used.has(x.seat) && ok(x)).sort(sort).slice(0, 3);
+    if (!top.length) top = st.filter(ok).sort(sort).slice(0, 3);
+    top.forEach(x => used.add(x.seat));
+    return '<div class="award"><h3>' + name + "</h3><p>" + desc + "</p><ol>" + (top.map((x, i) => "<li><i>" + (i + 1) + "</i>" + avatar(x.seat, x.look, true) + x.seat + " 號<span>" + show(x) + "</span></li>").join("") || "<li>這次沒有人上榜</li>") + "</ol></div>";
+  }).join("");
+  $("resTitle").textContent = w.mx === 0 ? "時間到！" : w.top.length > 1 ? w.top.map(t => BAL.TEAM[t][0]).join("、") + "平手！" : BAL.TEAM[w.top[0]][0] + "獲勝！";
+  $("bAgain").textContent = "再玩一次"; $("bBack").hidden = false;
+  $("resSum").textContent = "全班 " + st.length + " 個人，一共答對 " + st.reduce((n, x) => n + x.right, 0) + " 題，一起把熱氣球塗上顏色！";
+  $("resKeep").innerHTML = w.cnt.map((c, t) => '<b style="color:' + BAL.TEAM[t][1] + '">' + BAL.TEAM[t][0] + "</b> " + c + " 塊").join("　｜　");
+  $("res").hidden = false;
+}
+window.__balTV = () => ({ board: BT.board.join(""), cnt: BAL.count(BT.board, BT.n), phase: G.phase });
+</script>
