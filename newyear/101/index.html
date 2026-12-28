@@ -71,6 +71,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .revt td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:19px;line-height:1.6;font-weight:700}.revt td.n{white-space:nowrap;color:var(--pink);font-weight:900}.revt td.a{color:#1f8a5b}.revt td.w span{display:block;color:#c2352a}.revt td.w small{color:var(--ink-soft)}.revt u{text-decoration-color:#f0587f;text-decoration-thickness:3px}.revt td small{color:var(--ink-soft);font-weight:700}.revt .seats{display:block;font-size:14px;color:var(--ink-soft);font-weight:700}
 .revt table{border-collapse:collapse;font-size:.8em;margin:.3em 0}.revt table td{border:1.5px solid currentColor;padding:.1em .5em;font-size:inherit}.revt svg{max-width:220px;height:auto;vertical-align:middle}
 @media print{body>*:not(#rev){display:none!important}#rev{position:static;background:none;padding:0;display:block}.revc{max-height:none;overflow:visible;box-shadow:none;width:auto}.noprint{display:none!important}.revt td{font-size:13pt}}
+.drones{position:fixed;inset:0;z-index:4;pointer-events:none}.drones i{position:absolute;left:0;top:0;width:15px;height:15px;margin:-7px;border-radius:50%;box-shadow:0 0 12px 3px currentColor,0 0 3px 1px #fff inset}
 .sheet{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(75,58,94,.35);overflow:auto;z-index:5}
 .card{width:min(940px,100%);background:var(--panel);border:1.5px solid var(--line);border-radius:22px;padding:22px 26px;display:flex;flex-direction:column;gap:16px;backdrop-filter:blur(8px)}
 .card h2{font-size:clamp(24px,3.2vw,40px);font-weight:900;line-height:1.25;text-wrap:balance}
@@ -160,7 +161,11 @@ body.student #tv{display:none}
 .padGrid .show{grid-column:1/4;background:#fff;border-radius:36px;border:0;box-shadow:0 8px 0 #dd9f14;color:#4a3540;padding:1vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .padGrid .show svg,.padGrid .show img{height:min(58vh,70vw);width:auto}.padGrid .show b{font-size:clamp(36px,9vh,90px);line-height:1.1}
 .padGrid .show.two{flex-direction:row;gap:4vw;background:none;border:0}.padGrid .show.two{box-shadow:none}.padGrid .show.two svg,.padGrid .show.two img{height:min(36vh,36vw);background:#fff;border-radius:30px;box-shadow:0 8px 0 #7fcfa8;animation:pulse .5s ease-in-out infinite alternate}
-.pad.hold{background:#ffd23f;color:#7a4a00}.pad.ny:not(.hold){background:linear-gradient(#6d4fc4,#3d6bd6)}.pad.ny:not(.hold) h2,.pad.ny:not(.hold) p{color:#fff}.pad.hold p{color:#c2352a}.pad.hold .padbar{display:none}
+.pad.hold{background:#ffd23f;color:#7a4a00}.pad.ny:not(.hold){background:linear-gradient(#6d4fc4,#3d6bd6)}.pad.ny:not(.hold) h2,.pad.ny:not(.hold) p{color:#fff}
+.pad.team0:not(.hold){background:linear-gradient(#f0587f,#c93467)}.pad.team1:not(.hold){background:linear-gradient(#3d8bff,#2a5fd0)}
+.pad.hold.team0{background:#f0587f;color:#fff}.pad.hold.team1{background:#3d8bff;color:#fff}.pad.hold.team0 p,.pad.hold.team1 p{color:#fff}
+.pad.team0 .padGrid button{box-shadow:0 0 0 5px #ffd0dc,0 6px 0 rgba(0,0,0,.18)}.pad.team1 .padGrid button{box-shadow:0 0 0 5px #cfe2ff,0 6px 0 rgba(0,0,0,.18)}
+.pad.hold.team0 .show,.pad.hold.team1 .show{background:#fff;border-radius:28px;padding:10px 26px;color:#4b3a5e}.pad.hold p{color:#c2352a}.pad.hold .padbar{display:none}
 .pad.done{background:linear-gradient(180deg,#a8ecd0,#d8f5c0);color:#1f6a50}.pad.done p{color:#1f8a63}
 .bossbar.again{background:#7fd6b4;color:#14573f;box-shadow:inset 0 4px 0 rgba(255,255,255,.5),0 5px 0 #3fa07c}.bossbar.again b{color:#14573f}.bossbar.again .ic path{stroke:#14573f}.bossbar.again .ic path+path{fill:#14573f;stroke:none}
 .tm{display:inline-block;color:#fff;font-weight:900;border-radius:99px;padding:0 12px;margin-left:6px;font-size:.9em}
@@ -1087,7 +1092,7 @@ $("lookGo").onclick = async () => {
     stShow("stQuiz"); nextQ();
     setInterval(push, 1500);
     ST.startedAt = Date.now(); setInterval(() => { if (!ST.over && Date.now() - ST.startedAt > (ST.cfg.min * 60 - 50) * 1000) ST.dirty = true; }, 2000);   // 快結束時多問幾次，才跟得上電視的倒數
-    setInterval(() => { if (!ST.over) { ST.dirty = true; } }, ST.cfg.mode === 1 ? 2500 : 5000);          // 沒在答題時也定期確認挑戰結束了沒
+    setInterval(() => { if (!ST.over) { ST.dirty = true; } }, 2500);          // 沒在答題時也定期確認挑戰結束了沒
   }, 1500);
 };
 function nextQ() {
@@ -1189,12 +1194,12 @@ function padNote(note) {
   const mine = ev.a === ST.seat ? ev.ia : ev.b === ST.seat ? ev.ib : -1;
   $("padBar").style.animation = "none"; void $("padBar").offsetWidth; $("padBar").style.animation = "padbar " + Math.max(5, ev.dur - 3) + "s linear forwards";
   if (mine >= 0) {
-    pad.className = "pad hold" + (NYSET(mine) ? " ny" : ""); $("padT").textContent = (NYSET(mine) ? "跨年任務！" : "年獸來了！") + "快到教室前面，把平板舉高給全班看！"; $("padMsg").textContent = NYSET(mine) ? "你的圖案是「" + ITEMS[mine][0] + "」！" : "年獸最怕「" + ITEMS[mine][0] + "」！";
+    pad.className = "pad hold" + (NYSET(mine) ? " ny" : "") + (ST.cfg.mode === 2 ? " team" + teamOf(ST.seat) : ""); $("padT").textContent = (NYSET(mine) ? (ST.cfg.mode === 2 ? TEAMS[teamOf(ST.seat)][0] + "代表！" : "過關任務！") : "年獸來了！") + "快到教室前面，把平板舉高給全班看！"; $("padMsg").textContent = NYSET(mine) ? "你的圖案是「" + ITEMS[mine][0] + "」！" : "年獸最怕「" + ITEMS[mine][0] + "」！";
     $("padGrid").innerHTML = '<div class="show">' + itemSvg(mine) + "<b>" + ITEMS[mine][0] + "</b></div>";
     padHit(true);
   } else {
     const ny = NYSET(ev.ia);
-    pad.className = "pad" + (ny ? " ny" : ""); $("padT").textContent = ny ? "跨年任務！看台前兩位同學舉的圖案，選出一樣的兩個！" : "年獸來了！看台前兩位同學舉的道具，選出一樣的兩個！"; $("padMsg").textContent = ny ? "選兩個圖案，送上 101！" : "選兩個道具，丟向年獸！";
+    pad.className = "pad" + (ny ? " ny" : "") + (ST.cfg.mode === 2 ? " team" + teamOf(ST.seat) : ""); $("padT").textContent = ny ? (ST.cfg.mode === 2 ? TEAMS[teamOf(ST.seat)][0] + "加油！" : "過關任務！") + "看台前兩位同學舉的圖案，選出一樣的兩個！" : "年獸來了！看台前兩位同學舉的道具，選出一樣的兩個！"; $("padMsg").textContent = ny ? "選兩個圖案，送上 101！" : "選兩個道具，丟向年獸！";
     $("padGrid").innerHTML = itSet(ev.ia).map(i => '<button data-i="' + i + '">' + itemSvg(i) + "<b>" + ITEMS[i][0] + "</b></button>").join("");
     [...$("padGrid").children].forEach(b => b.onclick = () => padPick(b));
   }
@@ -1461,22 +1466,51 @@ async function tick() {
     if (!G.demo && G.known && seats.some(s => !G.known.has(s))) { seats.forEach(s => G.known.add(s)); signal(); }   // 晚到的同學：再發一次開始訊號
     const raw = seats.reduce((n, s) => n + since(s).e, 0);
     if (G.sprint && raw > G.raw) G.extra += raw - G.raw;                       // 最後衝刺：這段時間送出的能量加倍
-    G.raw = raw; G.energy = Math.max(0, raw + G.extra); recal();
+    if (raw + G.extra > capE()) G.extra = capE() - raw;                        // 還沒過關：能量先停在關卡那一層
+    G.raw = raw; G.energy = Math.max(0, raw + G.extra); recal(); gateTick(seats);
     let top = 0, topD = 0; seats.forEach(s => { const e = since(s).e, d = e - (G.prevE[s] || 0); G.prevE[s] = e; if (d > topD || (d === topD && d > 0 && Math.random() < .5)) { topD = d; top = s; } }); if (top) G.topSeat = top;   // 這一輪送最多能量的人：樓層守護者用
     feed(seats); eventTick(seats); teamTick(seats);
     sendOrbs(); drawHud();
-    if (G.energy >= G.target && !G.miles.has("full")) {                          // 亮滿了也不結束：時間還沒到，繼續答題幫煙火加碼
+    if (G.energy >= G.target && !(staged() && G.gate < 3) && !G.miles.has("full")) {                          // 亮滿了也不結束：時間還沒到，繼續答題幫煙火加碼
       G.miles.add("full"); if (G.topSeat) G.keep[101] = G.topSeat; SFX.cheer();
       if (G.T) { G.T.cheer(); G.T.announce("<b>101 樓</b>全部點亮了！時間還沒到，繼續答題，幫煙火<b>加碼</b>！" + (G.mode === 1 ? "小心年獸還在追！" : ""), 5); }
     }
   }
 }
-const floors = () => Math.min(101, Math.floor(G.energy / G.target * 101));
+const GATES = [34, 67, 101], staged = () => G.mode !== 1, capE = () => staged() && G.gate < 3 ? G.target * GATES[G.gate] / 101 : Infinity;
+function gateTick(seats) {
+  if (!staged() || G.gate >= 3 || G.ev || G.gateWait || G.raw + G.extra < capE()) return;
+  if ((G.demo || G.noteOK) && seats.length >= 4) { startPad(seats); return; }
+  gatePass(true);                                                              // 人太少或後台不支援：直接過關
+}
+/* 過關慶祝：一群無人機飛上天，排出過關的樓層數字（煙火留到最後才放） */
+const DIGITS = { 0: "111101101101111", 1: "010110010010111", 2: "111001111100111", 3: "111001111001111", 4: "101101111001001", 5: "111100111001111", 6: "111100111101111", 7: "111001010010010", 8: "111101111101111", 9: "111101111001111" };
+function droneShow(text) {
+  const box = document.createElement("div"); box.className = "drones"; document.body.appendChild(box);
+  const chars = String(text).split(""), cell = Math.min(innerWidth / 26, innerHeight / 13), pts = [];
+  /* 數字排在 101 的左右兩邊（兩位數：左一個、右一個），不擋住大樓 */
+  chars.forEach((ch, ci) => { const d = DIGITS[ch]; if (!d) return; const cx = innerWidth * (chars.length === 1 ? .27 : ci === 0 ? .27 : .73) + (chars.length > 2 ? (ci - 1) * cell * 4 : 0), x0 = cx - cell * 1.5, y0 = innerHeight * .2;
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) if (d[r * 3 + c] === "1") for (const [dx, dy] of [[.25, .25], [.75, .25], [.25, .75], [.75, .75]]) pts.push([x0 + (c + dx) * cell, y0 + (r + dy) * cell * 1.2]); });
+  const cols = ["#7ad7ff", "#ffe27a", "#ff9ac0", "#a6f0c6"];
+  pts.forEach((p, i) => {
+    const o = document.createElement("i"); o.style.background = cols[i % 4]; o.style.color = cols[i % 4]; box.appendChild(o);
+    const sx = innerWidth * (.1 + .8 * Math.random()), sy = innerHeight + 30, T = (x, y) => "translate(" + x + "px," + y + "px)";
+    o.animate([{ transform: T(sx, sy), opacity: 0 }, { transform: T(sx + (p[0] - sx) * .5, sy + (p[1] - sy) * .55), opacity: 1, offset: .09 }, { transform: T(p[0], p[1]), opacity: 1, offset: .2 }, { transform: T(p[0], p[1] - 7), opacity: 1, offset: .45 }, { transform: T(p[0], p[1]), opacity: 1, offset: .65 }, { transform: T(p[0], p[1] - 7), opacity: 1, offset: .85 }, { transform: T(p[0] + (Math.random() - .5) * innerWidth * .9, -40), opacity: 0 }], { duration: 8500, delay: i * 5, easing: "ease-in-out", fill: "both" });
+  });
+  setTimeout(() => box.remove(), 8500 + pts.length * 5 + 300);
+}
+function gatePass(auto) {
+  const n = G.gate + 1; G.gate++; G.gateTry = 0; SFX.evWin(false); SFX.cheer();
+  if (n === 3) return;                                                         // 第三關過了就是 101 全亮，下面「全亮」的地方會宣布
+  droneShow(GATES[n - 1]);
+  if (G.T) { G.T.cheer(); G.T.announce("<b>第 " + "一二"[n - 1] + " 關過關！</b>" + GATES[n - 1] + " 樓亮起來了！無人機飛上天了！下一關：<b>" + GATES[n] + " 樓</b>，繼續答題！", 4.6); }
+}
+const floors = () => Math.min(101, Math.floor(G.energy / G.target * 101 + 1e-6));
 const MILES = [[20, "各位觀眾！<b>20 樓</b>點亮了！好的開始！"], [50, "現在來到 <b>50 樓</b>！一半了，大家超棒！"], [70, "<b>70 樓</b>！煙火快要準備好了！"], [90, "<b>90 樓</b>！只差一點點，衝啊！"]];
 function drawHud() {
   const f = floors();
   const left = Math.max(0, G.target - G.energy);
-  $("hudText").textContent = !left ? "101 全亮了！煙火加碼 ＋" + Math.round(G.energy - G.target) : f ? "亮到 " + f + " 樓了！還差 " + (101 - f) + " 層樓" : "答對 3 題充滿電，按住燈籠送出能量！";
+  $("hudText").textContent = !left ? "101 全亮了！煙火加碼 ＋" + Math.round(G.energy - G.target) : staged() && G.gate < 3 ? "第" + "一二三"[G.gate] + "關　亮到 " + f + " 樓" + (GATES[G.gate] - f > 0 ? "，再 " + (GATES[G.gate] - f) + " 層就到關卡" : "，準備過關！") : f ? "亮到 " + f + " 樓了！還差 " + (101 - f) + " 層樓" : "答對 3 題充滿電，按住燈籠送出能量！";
   $("hudBar").style.width = Math.min(100, G.energy / G.target * 100) + "%";
   if (G.T) G.T.setProgress(G.energy / G.target); SFX.level(G.energy / G.target);
   if (left > 0 && left <= 10 && G.target > 30 && !G.miles.has("near")) { G.miles.add("near"); if (G.T) G.T.announce("只差 <b>" + Math.ceil(left) + " 格</b>能量！誰來送最後一擊？", 3.6); }
@@ -1525,7 +1559,8 @@ function recal() {
   K.i++;
   const pace = G.raw / Math.max(1, el - 6), rem = Math.max(0, total - el), f = Math.min(.9, G.energy / G.target);   // 用開始到現在的平均速度，比較穩
   if (pace <= 0) return;
-  const T2 = Math.max(8, Math.round(G.target * .65), Math.round(pace * Math.max(10, rem + 30 - MARGIN()) / (1 - f)));   // 一次最多調低三成五：剛開始大家還在充電，速度會被低估                   // +30：最後 30 秒能量加倍
+  const gatesLeft = staged() ? 3 - G.gate : 0;
+  const T2 = Math.max(8, Math.round(G.target * .65), Math.round(pace * Math.max(10, rem + 30 - MARGIN() - gatesLeft * 8) / (1 - f)));   // 一次最多調低三成五：剛開始大家還在充電，速度會被低估                   // +30：最後 30 秒能量加倍
   if (Math.abs(T2 - G.target) / G.target >= .06) retarget(T2);
 }
 /* 電視上的即時快報：誰打敗魔王題、誰連續答對 */
@@ -1535,12 +1570,17 @@ const rightSum = seats => seats.reduce((n, s) => n + since(s).right, 0);
 const setNote = note => G.demo ? Promise.resolve() : teacher("note", { note });
 function startPad(seats) {
   const ny = G.mode !== 1;                                                     // 標準闖關：舉的是跨年圖案，成功 101 多亮 5 層
-  const dur = 45, pool = shuffle(seats.filter(s => !(G.held || []).includes(s))), holders = (pool.length >= 2 ? pool : shuffle(seats.slice())).slice(0, 2), its = shuffle(ny ? [6, 7, 8, 9, 10, 11] : [0, 1, 2, 3, 4, 5]).slice(0, 2);
+  const dur = 45, pool = shuffle(seats.filter(s => !(G.held || []).includes(s))); let holders = (pool.length >= 2 ? pool : shuffle(seats.slice())).slice(0, 2);
+  if (G.mode === 2) { const pk = t => { const a = pool.filter(s => teamOf(s) === t), b = shuffle(seats.filter(s => teamOf(s) === t)); return (a.length ? a : b)[0]; }, r = pk(0), bl = pk(1); if (r && bl) holders = [r, bl]; }   // 紅隊、藍隊各一位
+  const its = shuffle(ny ? [6, 7, 8, 9, 10, 11] : [0, 1, 2, 3, 4, 5]).slice(0, 2);
   G.held = (G.held || []).concat(holders);
   const id = 1 + Math.floor(Math.random() * 90000), need = Math.max(2, Math.ceil(seats.length * .7));
   G.ev = { nian: !ny, pad: true, id, holders, its, dur, endAt: Date.now() + dur * 1000, need, got: 0, hit: new Set(), reward: Math.max(3, Math.round(G.target * 5 / 101)) }; G.evDone++;
   setNote(["N", id, holders[0], holders[1], its[0], its[1], dur].join("|")).catch(() => {});
-  if (ny) { $("ev").className = "ev"; $("ev").hidden = false; SFX.alarm(false); if (G.T) G.T.announce("<b>跨年任務</b>！<b>" + holders[0] + " 號</b>和 <b>" + holders[1] + " 號</b>，快把平板拿到台前舉高！其他人看他們舉的圖案，在平板選出一樣的兩個，101 直接多亮 5 層！", 7); drawEvent(); return; }
+  if (ny) { const gn = "一二三"[G.gate] || "", again = G.gateTry > 0; G.ev.gate = true; G.ev.reward = 0;
+    $("ev").className = "ev"; $("ev").hidden = false; SFX.alarm(false);
+    if (G.T) G.T.announce((again ? "再試一次！" : "亮到 <b>" + GATES[G.gate] + " 樓</b>了！<b>第" + gn + "關過關任務</b>！") + (G.mode === 2 ? "紅隊 <b>" + holders[0] + " 號</b>、藍隊 <b>" + holders[1] + " 號</b>" : "<b>" + holders[0] + " 號</b>和 <b>" + holders[1] + " 號</b>") + "，快把平板拿到台前舉高！其他人看他們舉的圖案，在平板選出一樣的兩個" + (G.gate === 2 ? "，101 就全亮！" : "，就過關！"), 7.5);
+    drawEvent(); return; }
   $("ev").className = "ev nian"; $("ev").hidden = false; SFX.alarm(true); if (!G.cz.on) nianDo("show");
   if (G.T) G.T.announce("打年獸時間！<b>" + holders[0] + " 號</b>和 <b>" + holders[1] + " 號</b>，快把平板拿到台前舉高！其他人看他們的道具，在平板選出來丟年獸！", 7);
   drawEvent();
@@ -1577,7 +1617,7 @@ function nianAt() { if (G.T && G.T.nian) return G.T.nian.screen(); const t = $("
 function placeNian() { if (G.T && G.T.nian) return; const p = G.T ? G.T.screenAt(Math.min(1, G.energy / G.target)) : { x: innerWidth / 2, y: innerHeight * .4 }, n = $("nian"); n.style.left = Math.min(innerWidth - 190, p.x + 70) + "px"; n.style.top = Math.max(70, p.y - 80) + "px"; }
 function drawEvent() {
   const e = G.ev; if (!e) return; const left = Math.max(0, Math.ceil((e.endAt - Date.now()) / 1000)), more = Math.max(0, e.need - e.got);
-  $("evT").innerHTML = e.pad && !e.nian ? "" + IC.clock + " 跨年任務！還要 <b>" + more + "</b> 個人選對" : e.pad ? "" + IC.nian + " 打年獸！還要 <b>" + more + "</b> 個人丟中" : (e.nian ? "" + IC.nian + " 趕走年獸！" : "" + IC.clock + " 限時任務！") + "全班再答對 <b>" + more + "</b> 題";
+  $("evT").innerHTML = e.pad && !e.nian ? "" + IC.clock + " 第" + ("一二三"[G.gate] || "") + "關過關任務！還要 <b>" + more + "</b> 個人選對" : e.pad ? "" + IC.nian + " 打年獸！還要 <b>" + more + "</b> 個人丟中" : (e.nian ? "" + IC.nian + " 趕走年獸！" : "" + IC.clock + " 限時任務！") + "全班再答對 <b>" + more + "</b> 題";
   $("evS").textContent = "剩 " + left + " 秒"; $("evBar").style.width = Math.min(100, e.got / e.need * 100) + "%";
   if (e.nian) placeNian();
 }
@@ -1585,6 +1625,12 @@ function endEvent(win, quiet) {
   const e = G.ev; if (!e) return; G.ev = null; $("ev").hidden = true; const n = $("nian");
   if (e.pad) setNote("").catch(() => setTimeout(() => setNote("").catch(() => {}), 1500));
   if (quiet) { if (!G.cz.on) nianDo("hide"); return; }
+  if (e.gate) {                                                                // 過關任務：過了就開下一關；沒過不處罰，換兩位同學再來一次
+    if (win) { gatePass(); G.energy = Math.max(0, G.raw + G.extra); drawHud(); return; }
+    G.gateTry = (G.gateTry || 0) + 1; SFX.evLose(); G.gateWait = true; setTimeout(() => { G.gateWait = false; }, 4500);
+    if (G.T) G.T.announce("差一點點！選對的人還不夠，<b>換兩位同學再試一次</b>！", 4);
+    return;
+  }
   if (e.nian && G.cz.on) {                                                     // 年獸一路追的玩法：打中把牠打退，沒打中牠就衝上來
     const fl = G.target / 101;
     if (win) { G.cz.n = Math.max(0, G.cz.n - 12 * fl); SFX.evWin(true); nianDo("hit"); if (G.T) { G.T.cheer(); G.T.announce("打中了！年獸被打退 <b>12 層</b>！趁現在快往上亮！", 4.2); } }
@@ -1645,7 +1691,7 @@ function eventClock(left) {
   if (G.ev) { if (Date.now() >= G.ev.endAt) endEvent(false); else drawEvent(); return; }
   const el = (Date.now() - G.startAt) / 1000, total = G.cfg.min * 60, dur = G.mode === 1 ? 35 : 40;
   const evN = Math.min(8, Math.max(2, Math.round(G.cfg.min / 2.5)));              // 玩越久，突發事件越多次：大約每兩分半一次
-  if (G.mode < 2 && G.evDone < evN && left > dur + 36 && el >= total * (.2 + G.evDone * .65 / (evN - 1))) startEvent();
+  if (G.mode === 1 && G.evDone < evN && left > dur + 36 && el >= total * (.2 + G.evDone * .65 / (evN - 1))) startEvent();
 }
 /* ===== 紅藍兩隊：單號紅隊、雙號藍隊，101 還是全班一起點亮 ===== */
 function teamScore(seats) { const t = [0, 0]; seats.forEach(s => t[teamOf(s)] += since(s).e); return t; }
@@ -1685,8 +1731,8 @@ function storyPages() {
     ["我是主持人小羊。我聽說這一班的小朋友，這學期學會了好多" + (G.cfg.ed === "自訂" ? "新知識" : G.cfg.ed === "英語" ? "英語單字" : math ? "數學本領" : "國字") + "！你們<b>答對題目</b>，就能幫平板充電，把能量送上去，讓 101 亮高一點。", "host"],
   ];
   if (mode === 1) P.push(["不過要小心！<b>年獸</b>最討厭亮光，牠會從 101 底下<b>一路追上來</b>。被牠追到，最上面 5 層的燈就會被吹熄！", "nian"], ["年獸最怕紅色、火光和很大的聲音。" + (pad ? "聽到「打年獸時間」，會有兩位同學被點名到台前舉道具，其他人看清楚，在平板選出一樣的道具<b>丟向年獸</b>，把牠打退！" : "聽到「趕走年獸」，全班趕快多答對幾題，把牠<b>打退</b>！"), "nian"]);
-  else if (mode === 2) P.push(["今天分成<b>紅隊</b>和<b>藍隊</b>，單號是紅隊，雙號是藍隊，看哪一隊送出的能量多。不過要記得：101 要<b>兩隊一起</b>才點得亮！", "host"]);
-  else P.push(["路上會遇到比較難的<b>魔王題</b>，還有" + (pad ? "<b>跨年任務</b>：會有兩位同學被點名到台前舉圖案，其他人看清楚，在平板選出一樣的兩個，101 就會多亮 5 層" : "全班一起闖的<b>限時任務</b>") + "。別怕，答錯不扣分，勇敢試就對了！", "host"]);
+  else if (mode === 2) P.push(["今天分成<b>紅隊</b>和<b>藍隊</b>，單號是紅隊，雙號是藍隊，看哪一隊送出的能量多。不過要記得：101 要<b>兩隊一起</b>才點得亮！", "host"], ["101 分成<b>三關</b>：34 樓、67 樓、101 樓。" + (pad ? "每到一關，紅隊和藍隊會各有一位同學被點名到台前舉圖案，其他人看清楚，在平板選出一樣的兩個，才能<b>過關</b>！" : "一關一關往上亮！"), "host"]);
+  else P.push(["路上會遇到比較難的<b>魔王題</b>，101 分成<b>三關</b>：34 樓、67 樓、101 樓。" + (pad ? "每到一關，會有兩位同學被點名到台前舉圖案，其他人看清楚，在平板選出一樣的兩個，才能<b>過關</b>" : "一關一關往上亮") + "。別怕，答錯不扣分，勇敢試就對了！", "host"]);
   P.push(["我們有 <b>" + G.cfg.min + " 分鐘</b>。時間一到就放煙火——101 亮得越高，2027 年的第一場煙火就<b>越盛大</b>！每答對 <b>3 題</b>，平板的電就充滿，<b>按住燈籠</b>把能量送上來。準備好了嗎？", "host"]);
   return P;
 }
@@ -1719,7 +1765,7 @@ $("bStart").onclick = async () => {
   G.cz = { on: false, n: 0, caught: 0, t: 0 }; $("lead").hidden = true; $("leadI").innerHTML = IC.nian; document.body.classList.toggle("chase", (G.cfg.mode || 0) === 1);
   G.mode = G.cfg.mode || 0; G.held = []; if (!G.demo && !G.noteOK) setNote("").then(() => G.noteOK = true).catch(() => {}); else if (!G.demo) setNote("").catch(() => {});
   G.ev = null; G.evDone = 0; G.keep = {}; G.prevE = {}; G.topSeat = 0; G.lead = null; G.startAt = Date.now(); $("ev").hidden = true; nianDo("hide"); $("teams").hidden = G.mode !== 2; document.body.classList.toggle("teams", G.mode === 2);
-  G.energy = 0; G.raw = 0; G.extra = 0; G.recal = null; G.sprint = false; G.fseen = {}; $("feed").innerHTML = ""; document.body.classList.remove("sprint"); G.seen = {}; drawCrowd(); G.miles = new Set(); G.phase = "play"; G.endAt = Date.now() + G.cfg.min * 60000;
+  G.energy = 0; G.raw = 0; G.extra = 0; G.recal = null; G.gate = 0; G.gateTry = 0; G.gateWait = false; G.sprint = false; G.fseen = {}; $("feed").innerHTML = ""; document.body.classList.remove("sprint"); G.seen = {}; drawCrowd(); G.miles = new Set(); G.phase = "play"; G.endAt = Date.now() + G.cfg.min * 60000;
   $("hud").hidden = false; $("clock").hidden = false; $("dock").innerHTML = "";
   drawHud(); clearInterval(G.timer); G.timer = setInterval(clock, 250); clock();
   SFX.unlock(); SFX.startMusic(); SFX.level(.05);
@@ -1732,7 +1778,7 @@ function clock() {
   if (left !== G.lastLeft && G.phase === "play") { G.lastLeft = left; if (left <= 10 && left > 0) SFX.tick(); if (left <= 30 && left > 0 && !G.sprint) { G.sprint = true; document.body.classList.add("sprint"); SFX.sprint(true); if (G.T) G.T.announce("最後 <b>30 秒</b>！現在送出的能量<b>通通加倍</b>！", 3.6); } }
   eventClock(left);
   chaseStep();
-  if (left <= 0 && G.phase === "play") { SFX.timeup(); finish(G.energy >= G.target); }   // 時間固定：時間到就放煙火，亮到幾樓，煙火就放多大
+  if (left <= 0 && G.phase === "play") { SFX.timeup(); finish(G.energy >= G.target && !(staged() && G.gate < 3)); }   // 時間固定：時間到就放煙火，亮到幾樓，煙火就放多大
 }
 $("bMore").onclick = () => { $("timeup").hidden = true; G.phase = "play"; G.endAt = Date.now() + 60000; G.timer = setInterval(clock, 250); clock(); };
 $("bFireAnyway").onclick = () => { $("timeup").hidden = true; G.phase = "play"; finish(false); };
@@ -1740,6 +1786,13 @@ function finish(full) {
   if (G.phase !== "play") return;
   endEvent(false, true); G.endFloors = floors(); G.bonus = Math.max(0, G.energy - G.target); $("lead").hidden = true;
   G.phase = "finale"; G.full = full; G.sprint = false; document.body.classList.remove("sprint"); SFX.sprint(false); $("feed").innerHTML = ""; clearInterval(G.timer); clearInterval(G.poll); $("clock").hidden = true;
+  if (!full) {                                                                 // 沒亮到 101：不放煙火，直接看結算，可以再挑戰一次
+    if (!G.demo) { teacher("close").catch(() => {}); setTimeout(() => fetchStats().catch(() => {}), 2500); }
+    if (G.T) G.T.announce("時間到！這次亮到 <b>" + G.endFloors + " 樓</b>，還差 " + (101 - G.endFloors) + " 層。" + (G.mode === 1 ? "年獸守住了 101！" : "") + "沒關係，<b>再挑戰一次</b>！", 5);
+    $("crowd").innerHTML = joined().map(s => avatar(s, G.stats[s].look, true)).join(""); $("crowd").className = "crowd show";
+    setTimeout(() => { $("dock").innerHTML = ""; const b = document.createElement("button"); b.className = "main"; b.textContent = "看結算"; b.onclick = showResults; $("dock").appendChild(b); showResults(); }, 5500);
+    return;
+  }
   /* 結束的儀式：時間到 → 年獸逃走 → 全班慢慢倒數三二一 → 新年快樂、放煙火。平板也會跟著倒數（要新版後台），所以晚一點才關班 */
   const cer = !G.demo && G.noteOK; if (cer) setNote("F|10|" + G.endFloors + "|" + G.mode).catch(() => {});
   if (!G.demo) setTimeout(() => teacher("close").catch(() => {}), cer ? 24000 : 0);
@@ -1769,7 +1822,8 @@ function showResults() {
     top.forEach(x => used.add(x.seat));
     return '<div class="award"><h3>' + name + "</h3><p>" + desc + "</p><ol>" + (top.map((x, i) => "<li><i>" + (i + 1) + "</i>" + avatar(x.seat, x.look, true) + x.seat + " 號<span>" + show(x) + "</span></li>").join("") || "<li>這次沒有人上榜</li>") + "</ol></div>";
   }).join("");
-  $("resTitle").textContent = G.full ? "101 樓全部點亮！" : "點亮了 " + floors() + " 樓！";
+  $("resTitle").textContent = G.full ? "101 樓全部點亮！" : "這次亮到 " + (G.endFloors == null ? floors() : G.endFloors) + " 樓，再挑戰一次！";
+  $("bAgain").textContent = G.full ? "再玩一次" : "再挑戰一次"; $("bBack").hidden = !G.full;
   $("resSum").textContent = "全班 " + st.length + " 個人，一共答對 " + st.reduce((n, x) => n + x.right, 0) + " 題，打敗 " + st.reduce((n, x) => n + x.boss, 0) + " 題魔王題！";
   const ks = Object.keys(G.keep || {}).map(Number).sort((a, b) => a - b);
   let extra = ks.length ? "樓層守護者：" + ks.map(m => m + " 樓 " + G.keep[m] + " 號").join("、") : "";
@@ -2285,7 +2339,8 @@ function start3D() {
     nightMat.material.opacity = night * .9; hemi.intensity = .8 - night * .38; key.intensity = 1 - night * .6; plazaL.intensity = .9 + night * .5;
     scene.fog.color.copy(C(0xd79ad0)).lerp(C(0x5a4390), night);
     halo.material.opacity = .12 + S.frac * .38; tip.material.opacity = .4 + .2 * Math.sin(S.t * 3) + night * .4;
-    crownMat.emissiveMap = S.mode === "play" ? crownMat.userData.dim : crownMat.userData.glow; crownMat.color.copy(offC).lerp(C(0xff9ad0), night);
+    const topLit = mods[MODULES - 1].lit;                                       // 最上面一節亮了，塔頂那兩層也跟著亮
+    crownMat.emissiveMap = S.mode === "play" && !topLit ? crownMat.userData.dim : crownMat.userData.glow; crownMat.color.copy(offC).lerp(C(0xff9ad0), topLit ? 1 : night);
     spireMat.emissiveIntensity = .2 + S.frac * .3 + night * .8; baseMat.emissiveIntensity = .8 + S.frac * .4;
     flash.intensity *= Math.exp(-dt * 5);
     updateToys(dt, S.t, party); updateParticles(dt); updateHost(dt); updateNian(dt);
