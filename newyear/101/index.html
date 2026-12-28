@@ -65,6 +65,11 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .dock{position:fixed;right:16px;bottom:16px;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 
 /* 置中的面板 */
+.revc{width:min(1000px,96vw);max-height:92vh;overflow:auto;text-align:left}.revc{background:#fff}.revc h2{text-align:center}.revc h2 small{display:block;font-size:18px;color:var(--ink-soft);margin-top:4px}#rev{background:rgba(75,58,94,.6);z-index:6}.revc .chk{display:flex;align-items:center;gap:6px;font-weight:700;margin-right:auto}.revc .chk input{width:20px;height:20px}
+.revt{width:100%;border-collapse:collapse;margin-top:10px}.revt th{font-size:14px;color:var(--ink-soft);text-align:left;padding:6px 8px;border-bottom:2px solid var(--line)}
+.revt td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:19px;line-height:1.6;font-weight:700}.revt td.n{white-space:nowrap;color:var(--pink);font-weight:900}.revt td.a{color:#1f8a5b}.revt td small{color:var(--ink-soft);font-weight:700}.revt .seats{display:block;font-size:14px;color:var(--ink-soft);font-weight:700}
+.revt table{border-collapse:collapse;font-size:.8em;margin:.3em 0}.revt table td{border:1.5px solid currentColor;padding:.1em .5em;font-size:inherit}.revt svg{max-width:220px;height:auto;vertical-align:middle}
+@media print{body>*:not(#rev){display:none!important}#rev{position:static;background:none;padding:0;display:block}.revc{max-height:none;overflow:visible;box-shadow:none;width:auto}.noprint{display:none!important}.revt td{font-size:13pt}}
 .sheet{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(75,58,94,.35);overflow:auto;z-index:5}
 .card{width:min(940px,100%);background:var(--panel);border:1.5px solid var(--line);border-radius:22px;padding:22px 26px;display:flex;flex-direction:column;gap:16px;backdrop-filter:blur(8px)}
 .card h2{font-size:clamp(24px,3.2vw,40px);font-weight:900;line-height:1.25;text-wrap:balance}
@@ -414,6 +419,18 @@ button.main{box-shadow:0 5px 0 #c23a60;border-color:#f0587f}
     </div>
   </div>
 
+  <div class="sheet" id="rev" hidden>
+    <div class="card revc">
+      <h2 id="revT">全班錯題檢討</h2>
+      <p id="revNote" style="color:var(--ink-soft);font-weight:700"></p>
+      <div class="rowb noprint">
+        <label class="chk"><input type="checkbox" id="revSeat"> 顯示答錯的座號</label>
+        <button id="revCsv">匯出 Excel 檔</button><button id="revPrint">列印／存成 PDF</button><button id="revX">關閉</button>
+      </div>
+      <div id="revL"></div>
+    </div>
+  </div>
+
   <div class="sheet" id="res" hidden>
     <div class="card">
       <h2 style="text-align:center" id="resTitle">101 樓全部點亮！</h2>
@@ -421,6 +438,7 @@ button.main{box-shadow:0 5px 0 #c23a60;border-color:#f0587f}
       <p style="text-align:center;font-weight:700" id="resKeep"></p>
       <div class="awards" id="awards"></div>
       <div class="rowb" style="justify-content:center">
+        <button id="bRev">全班錯題檢討</button>
         <button id="bBack">回去看煙火</button>
         <button id="bAgain">再玩一次</button>
       </div>
@@ -800,12 +818,13 @@ const MQH = [
 ];
 function mathBank(cfg) {
   const units = MATH[cfg.ed + cfg.gr], kinds = [];
-  for (let u = cfg.from; u <= cfg.to; u++) (MQ[u - 1] || []).forEach(k => kinds.push(k));
+  for (let u = cfg.from; u <= cfg.to; u++) (MQ[u - 1] || []).forEach((k, i) => kinds.push([k[0], () => Object.assign(k[1](), { k: "g" + u + "." + i })]));
   let bag = [];
   return {
     math: true, size: kinds.length, curated: true,
+    desc(key) { const [u, i] = key.slice(1).split(".").map(Number), hard = key[0] === "h", f = hard ? (MQH[u - 1] || [])[i] : ((MQ[u - 1] || [])[i] || [])[1]; if (!f) return null; const q = f(); return [(hard ? "魔王題" : "基本題「" + MQ[u - 1][i][0] + "」") + "（第 " + u + " 單元，數字每次不同）<br>例：" + q.ask + "　" + q.html, q.answer]; },
     units() { return units.slice(cfg.from - 1, cfg.to).map((name, i) => ({ unit: cfg.from + i, name, kinds: MQ[cfg.from + i - 1].map(k => ({ name: k[0], samples: [k[1](), k[1]()] })) })); },
-    next(hard) { if (hard) { const h = []; for (let u = cfg.from; u <= cfg.to; u++) (MQH[u - 1] || []).forEach(f => h.push(f)); if (h.length) return Object.assign(pick(h)(), { boss: true }); } if (!bag.length) bag = shuffle(kinds.slice()); return bag.pop()[1](); },
+    next(hard) { if (hard) { const h = []; for (let u = cfg.from; u <= cfg.to; u++) (MQH[u - 1] || []).forEach((f, i) => h.push(() => Object.assign(f(), { k: "h" + u + "." + i }))); if (h.length) return Object.assign(pick(h)(), { boss: true }); } if (!bag.length) bag = shuffle(kinds.slice()); return bag.pop()[1](); },
   };
 }
 
@@ -824,7 +843,8 @@ function parseCustom(text) {
 function customBank() {
   const Q = CUSTOM; if (!Q.length) return null; let bag = [];
   return { size: Q.length, custom: true, curated: true, idioms: [],
-    next() { if (!bag.length) bag = shuffle(Q.slice()); const r = bag.pop(); return { custom: true, text: r[0], answer: r[1], options: shuffle(r.slice(1)), word: "" }; },
+    next() { if (!bag.length) bag = shuffle(Q.slice()); const r = bag.pop(); return { custom: true, text: r[0], answer: r[1], options: shuffle(r.slice(1)), word: "", k: "u" + Q.indexOf(r) }; },
+    desc(key) { const r = Q[+key.slice(1)]; return r ? [esc(r[0]), esc(r[1])] : null; },
     list() { return []; } };
 }
 /* ===== 數學考古題、英語單字（和聖誕大富翁共用的題庫 xmbank.js） ===== */
@@ -837,26 +857,29 @@ function xmBank(cfg) {
   if (cfg.ed === "英語") {
     const words = []; units.forEach(u => u[1].forEach(w => words.push({ en: w[0], zh: w[1], th: u[1] })));
     const others = (w, key) => { const same = shuffle(w.th.filter(x => x[0] !== w.en && x[1] !== w.zh)), far = shuffle(words.filter(x => x.en !== w.en && x.zh !== w.zh && !same.some(y => y[0] === x.en)).map(x => [x.en, x.zh])); const out = []; [...same, ...far].forEach(x => { if (out.length < 3 && x[key] !== (key ? w.zh : w.en) && !out.includes(x[key])) out.push(x[key]); }); return out; };
+    const ALLW = []; X.H.forEach(h => h[2].forEach(w => ALLW.push(w))); const kOf = w => "e" + ALLW.findIndex(x => x[0] === w.en).toString(36);
     const spell = words.filter(w => /^[a-z]{5,}$/.test(w.en)); let bag = [], sbag = [];
     return { xm: true, en: true, size: words.length, curated: true, idioms: [], unitsList: units,
       list() { return units.map((u, i) => ({ unit: cfg.from + i, name: u[0], rows: u[1].map(w => [esc(w[0]), esc(w[1])]) })); },
+      desc(key) { const w = ALLW[parseInt(key.slice(1), 36)]; return w ? [esc(w[0]), esc(w[1])] : null; },
       next(hard) {
         if (hard && spell.length) {                                           // 魔王題：單字少一個字母
           if (!sbag.length) sbag = shuffle(spell.slice());
           const w = sbag.pop(), i = 1 + Math.floor(Math.random() * (w.en.length - 1)), c = w.en[i];
           const wrong = shuffle(Array.from("abcdefghijklmnopqrstuvwxyz").filter(x => x !== c)).slice(0, 3);
-          return { custom: true, sans: true, boss: true, html: true, ask: "這個單字少了哪一個字母？", text: esc(w.en.slice(0, i)) + "<i>？</i>" + esc(w.en.slice(i + 1)) + "<small>（" + esc(w.zh) + "）</small>", answer: c, options: shuffle([c, ...wrong]), word: "" };
+          return { custom: true, sans: true, boss: true, html: true, ask: "這個單字少了哪一個字母？", text: esc(w.en.slice(0, i)) + "<i>？</i>" + esc(w.en.slice(i + 1)) + "<small>（" + esc(w.zh) + "）</small>", answer: c, options: shuffle([c, ...wrong]), word: "", k: kOf(w) };
         }
         if (!bag.length) bag = shuffle(words.slice());
         const w = bag.pop(), toZh = Math.random() < .5;
-        return toZh ? { custom: true, sans: true, ask: "選出正確的意思", text: w.en, answer: w.zh, options: shuffle([w.zh, ...others(w, 1)]), word: "" }
-                    : { custom: true, sans: true, ask: "選出正確的英文單字", text: w.zh, answer: w.en, options: shuffle([w.en, ...others(w, 0)]), word: "" };
+        return toZh ? { custom: true, sans: true, ask: "選出正確的意思", text: w.en, answer: w.zh, options: shuffle([w.zh, ...others(w, 1)]), word: "", k: kOf(w) }
+                    : { custom: true, sans: true, ask: "選出正確的英文單字", text: w.zh, answer: w.en, options: shuffle([w.en, ...others(w, 0)]), word: "", k: kOf(w) };
       } };
   }
   const ids = []; units.forEach(u => u[1].forEach(i => { if (!ids.includes(i) && X.D[i]) ids.push(i); }));
   const hardIds = ids.filter(i => /學力檢測/.test(X.D[i][3])); let bag = [], hbag = [];
-  const make = (i, boss) => { const d = X.D[i]; return { custom: true, sans: true, html: true, exam: true, boss: !!boss, ask: "選出正確的答案", text: d[0], answer: d[1][d[2]], options: shuffle(d[1].slice()), src: d[3], word: "" }; };
+  const make = (i, boss) => { const d = X.D[i]; return { custom: true, sans: true, html: true, exam: true, boss: !!boss, ask: "選出正確的答案", text: d[0], answer: d[1][d[2]], options: shuffle(d[1].slice()), src: d[3], word: "", k: "m" + i.toString(36) }; };
   return { xm: true, size: ids.length, gen, curated: true, idioms: [], enough: !!gen || ids.length >= 5,
+    desc(key) { if (key[0] !== "m") return gen ? gen.desc(key) : null; const d = X.D[parseInt(key.slice(1), 36)]; return d ? [d[0] + (d[3] ? " <small>（" + esc(d[3]) + "）</small>" : ""), d[1][d[2]]] : null; },
     list() { return units.map((u, i) => ({ unit: cfg.from + i, name: u[0], rows: u[1].filter(k => X.D[k]).map(k => [X.D[k][0] + (X.D[k][3] ? " <small>（" + esc(X.D[k][3]) + "）</small>" : ""), X.D[k][1][X.D[k][2]]]) })); },
     next(hard) {
       if (gen && (!ids.length || Math.random() < .5)) return gen.next(hard);
@@ -884,24 +907,30 @@ function makeBank(cfg) {
   let bag = [], ibag = [];
   return {
     size: chars.length, curated: !!cur, idioms: idi,
+    desc(key) {
+      const t = key[0], c = Array.from(key.slice(1))[0];
+      if (t === "i") { const w = IDIOMS[parseInt(key.slice(1), 36)]; return w ? ["成語填字（魔王題）：" + esc(w), esc(w)] : null; }
+      if (t === "x") { const f = (fixMap[c] || [])[+key.slice(1 + c.length)]; return f ? ["改錯字：" + esc(f[0]), "「" + esc(f[1]) + "」要改成「" + esc(c) + "」"] : null; }
+      const r = curMap[c], words = r ? r[1].split(" ") : two(c); return ["生字「" + esc(c) + "」　語詞：" + esc(words.join("、")) + (r && r[2] ? "<br>句子：" + esc(r[2]) : ""), esc(c)];
+    },
     list() { return list.slice(cfg.from - 1, cfg.to).map((s, i) => ({ lesson: cfg.from + i, rows: Array.from(s).map(c => curMap[c] ? { c, words: curMap[c][1].split(" "), sent: curMap[c][2], fix: fixMap[c] || [] } : { c, words: two(c), sent: "", fix: fixMap[c] || [] }) })); },
     next(hard) {
       if (hard && idi.length) {                                               // 魔王題：成語少一個字
         if (!ibag.length) ibag = shuffle(idi.slice());
         const w = ibag.pop(), cs = Array.from(w), cand = cs.filter(c => idiSet.has(c) && once(w, c)), c = cand[Math.floor(Math.random() * cand.length)];
         const wrong = shuffle(pool.filter(x => !cs.includes(x) && !IDIOMS.includes(w.replace(c, x)))).slice(0, 3);
-        return { boss: true, idiom: w, answer: c, options: shuffle([c, ...wrong]), word: w };
+        return { boss: true, idiom: w, answer: c, options: shuffle([c, ...wrong]), word: w, k: "i" + IDIOMS.indexOf(w).toString(36) };
       }
       if (!bag.length) bag = shuffle(chars.slice());
       const c = bag.pop(), r = curMap[c], words = r ? r[1].split(" ") : two(c);
       const fx = fixMap[c], roll = Math.random();
-      if (fx && roll < (r ? 1 / 3 : .5)) { const f = fx[Math.floor(Math.random() * fx.length)]; return { fix: true, answer: c, bad: f[1], sent: f[0], tip: f[3], options: shuffle([c, ...Array.from(f[2])]), word: "" }; }
+      if (fx && roll < (r ? 1 / 3 : .5)) { const fi = Math.floor(Math.random() * fx.length), f = fx[fi]; return { k: "x" + c + fi, fix: true, answer: c, bad: f[1], sent: f[0], tip: f[3], options: shuffle([c, ...Array.from(f[2])]), word: "" }; }
       const useSent = r && Math.random() < .5;
       const wi = useSent ? 0 : Math.floor(Math.random() * words.length), word = words[wi], pos = Array.from(word).indexOf(c), other = Array.from(word)[1 - pos];
       const make = x => word.replace(c, x), inWord = Array.from(word);
       const wrong = shuffle(pool.filter(x => x !== c && !inWord.includes(x) && !ALLWORDS.has(make(x)))).slice(0, 3);
       const def = useSent ? "" : (r && r[3 + wi]) || (DEFS[word] && !DEFS[word].includes(c) ? DEFS[word] : "");
-      return { answer: c, pos, other, options: shuffle([c, ...wrong]), word, sent: useSent ? r[2] : "", def };
+      return { answer: c, pos, other, options: shuffle([c, ...wrong]), word, sent: useSent ? r[2] : "", def, k: "c" + c };
     },
   };
 }
@@ -955,7 +984,10 @@ async function push() {
   if (!ST.dirty || ST.over || ST.busy) return;
   ST.dirty = false; ST.busy = true;
   try {
-    const plain = new TextEncoder().encode(JSON.stringify([2, ST.right, ST.tries, ST.ms, ST.wrong, ST.look.h, ST.look.g, ST.look.c, ST.bonus, ST.best, ST.boss, ST.lucky, ST.nian || 0]));
+    /* 最後一格是「答錯的題目代號」。加密一次最多放 190 個位元組，放不下時先丟掉比較早的 */
+    const base = [2, ST.right, ST.tries, ST.ms, ST.wrong, ST.look.h, ST.look.g, ST.look.c, ST.bonus, ST.best, ST.boss, ST.lucky, ST.nian || 0], te = new TextEncoder();
+    let wk = (ST.wk || []).slice(), plain = te.encode(JSON.stringify([...base, wk.join(",")]));
+    while (plain.length > 186 && wk.length) { wk.shift(); plain = te.encode(JSON.stringify([...base, wk.join(",")])); }
     const res = await api("/api/class/" + ST.code + "/entry", { seat: ST.seat, data: b64(await crypto.subtle.encrypt(RSA, ST.pub, plain)) });
     ST.closedAt = 0; if (ST.playing && res && res.note != null) padNote(res.note);
   } catch (e) {
@@ -1102,7 +1134,7 @@ function padHit(holder) {
   SFX.bossWin(); $("pad").className = "pad done"; $("padT").textContent = "丟出去了！抬頭看電視，年獸被打中了嗎？"; $("padMsg").innerHTML = "打中年獸！多送 2 格能量 " + IC.bolt + "";
   $("padGrid").innerHTML = '<div class="show two">' + itemSvg(ev.ia) + itemSvg(ev.ib) + "</div>";
 }
-function redoPush(q) { if (!q.again && ST.redo.length < 3) ST.redo.push({ q, at: ST.n + 3 }); }
+function redoPush(q) { if (q.k) { ST.wk = (ST.wk || []).filter(x => x !== q.k); ST.wk.push(q.k); } if (!q.again && ST.redo.length < 3) ST.redo.push({ q, at: ST.n + 3 }); }
 function drawCombo() { const c = $("qCombo"); c.hidden = ST.streak < 2; c.innerHTML = "" + IC.flame + " 連續答對 " + ST.streak + " 題"; c.classList.toggle("on", ST.streak >= 3); }
 function pickBad(u) {
   const q = ST.q; if (ST.lock || ST.over || q.found) return;
@@ -1272,15 +1304,15 @@ async function fetchStats() {
     const now = Date.now(), playing = G.phase === "play";
     for (const b of G.bots) {
       if (now < b.joinAt) continue;
-      if (playing) { const lam = b.speed * G.cfg.rate / 10 * 2.4 * (2 / 60) / .78, n = Math.floor(lam) + (Math.random() < lam % 1 ? 1 : 0); for (let i = 0; i < n; i++) { b.tries++; const hard = b.tries % 5 === 0; if (Math.random() < (hard ? b.acc * .7 : b.acc)) { b.right++; b.st = (b.st || 0) + 1; b.best = Math.max(b.best || 0, b.st); b.bonus = (b.bonus || 0) + (hard ? 2 : 0) + (b.st >= 3 ? 1 : 0); if (hard) b.boss = (b.boss || 0) + 1; else if (Math.random() < .07) { b.lucky = (b.lucky || 0) + 1; b.bonus += 4; } b.ms += rnd(3500, 11000) / b.speed; } else { b.wrong++; b.st = 0; } } }
-      G.stats[b.seat] = { right: b.right, tries: b.tries, ms: b.ms, wrong: b.wrong, look: b.look, bonus: b.bonus || 0, best: b.best || 0, boss: b.boss || 0, lucky: b.lucky || 0, nian: b.nian || 0 };
+      if (playing) { const lam = b.speed * G.cfg.rate / 10 * 2.4 * (2 / 60) / .78, n = Math.floor(lam) + (Math.random() < lam % 1 ? 1 : 0); for (let i = 0; i < n; i++) { b.tries++; const hard = b.tries % 5 === 0; if (Math.random() < (hard ? b.acc * .7 : b.acc)) { b.right++; b.st = (b.st || 0) + 1; b.best = Math.max(b.best || 0, b.st); b.bonus = (b.bonus || 0) + (hard ? 2 : 0) + (b.st >= 3 ? 1 : 0); if (hard) b.boss = (b.boss || 0) + 1; else if (Math.random() < .07) { b.lucky = (b.lucky || 0) + 1; b.bonus += 4; } b.ms += rnd(3500, 11000) / b.speed; } else { b.wrong++; b.st = 0; try { G.dbank = G.dbank || makeBank(G.cfg); const q = G.dbank.next(hard); if (q && q.k) { b.wk = (b.wk || []).filter(x => x !== q.k); b.wk.push(q.k); if (b.wk.length > 25) b.wk.shift(); } } catch (e) {} } } }
+      G.stats[b.seat] = { right: b.right, tries: b.tries, ms: b.ms, wrong: b.wrong, look: b.look, bonus: b.bonus || 0, best: b.best || 0, boss: b.boss || 0, lucky: b.lucky || 0, nian: b.nian || 0, wk: b.wk || [] };
       if (playing && G.ev && G.ev.pad && b.nian !== G.ev.id && (G.ev.holders.includes(b.seat) || Math.random() < .22)) { b.nian = G.ev.id; b.bonus = (b.bonus || 0) + 2; }
     }
     return;
   }
   const d = await teacher("list"), out = {};
   for (const [seat, data] of Object.entries(d.entries)) {
-    try { const a = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt(RSA, G.privKey, unb64(data)))); if (a[0] === 2) out[seat] = { right: a[1], tries: a[2], ms: a[3], wrong: a[4], look: { h: a[5], g: a[6], c: a[7] }, bonus: a[8] || 0, best: a[9] || 0, boss: a[10] || 0, lucky: a[11] || 0, nian: a[12] || 0 }; } catch (e) {}
+    try { const a = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt(RSA, G.privKey, unb64(data)))); if (a[0] === 2) out[seat] = { right: a[1], tries: a[2], ms: a[3], wrong: a[4], look: { h: a[5], g: a[6], c: a[7] }, bonus: a[8] || 0, best: a[9] || 0, boss: a[10] || 0, lucky: a[11] || 0, nian: a[12] || 0, wk: a[13] ? String(a[13]).split(",") : [] }; } catch (e) {}
   }
   G.stats = out;
 }
@@ -1594,6 +1626,32 @@ function showResults() {
   $("resKeep").innerHTML = "時間到的時候，101 亮到 <b>" + (G.endFloors == null ? floors() : G.endFloors) + " 樓</b>" + (G.bonus ? "，煙火加碼 ＋" + G.bonus : "") + "。" + (extra ? "<br>" + extra : "");
   $("res").hidden = false;
 }
+/* 全班錯題檢討：每台平板回報「答錯過的題目」，這裡統計每一題有幾個人錯 */
+function wrongRows() {
+  const bank = makeBank(G.cfg), map = {};
+  if (!bank || !bank.desc) return [];
+  joined().forEach(s => (G.stats[s].wk || []).forEach(k => { if (k) (map[k] = map[k] || []).push(s); }));
+  return Object.keys(map).map(k => { let d = null; try { d = bank.desc(k); } catch (e) {} return d ? { q: d[0], a: d[1], seats: map[k] } : null; }).filter(Boolean).sort((a, b) => b.seats.length - a.seats.length);
+}
+const toText = h => String(h).replace(/<svg[\s\S]*?<\/svg>/g, "（圖）").replace(/<span class="fr"><span>(.*?)<\/span><b>(.*?)<\/b><\/span>/g, " $1/$2 ").replace(/<br>|<\/tr>|<\/p>/g, " ").replace(/<\/td>/g, " ").replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+function drawRev() {
+  const rows = wrongRows(), n = joined().length, show = $("revSeat").checked;
+  $("revT").innerHTML = "全班錯題檢討<small>" + esc(rangeText(G.cfg)) + "</small>";
+  $("revNote").textContent = rows.length ? "全班 " + n + " 個人，一共有 " + rows.length + " 題有人答錯，錯最多人的排在最上面。" + (isMath(G.cfg) || isEn(G.cfg) || G.cfg.ed === "自訂" ? "" : "生字是用「哪一個字」來統計。") + "每台平板最多記最近答錯的二十幾題。" : "這一場沒有收到答錯的題目" + (n ? "，全班都答對，太厲害了！" : "。");
+  $("revL").innerHTML = rows.length ? "<table class='revt'><tr><th></th><th>題目</th><th>正確答案</th><th>答錯人數</th></tr>" + rows.map((r, i) => "<tr><td>" + (i + 1) + "</td><td>" + r.q + "</td><td class='a'>" + r.a + "</td><td class='n'>" + r.seats.length + " 人" + (show ? "<span class='seats'>" + r.seats.join("、") + " 號</span>" : "") + "</td></tr>").join("") + "</table>" : "";
+}
+$("bRev").onclick = () => { drawRev(); $("rev").hidden = false; };
+$("revX").onclick = () => $("rev").hidden = true; $("revSeat").onchange = drawRev; $("revPrint").onclick = () => window.print();
+$("revCsv").onclick = () => {
+  const cell = v => '"' + String(v).replace(/"/g, '""') + '"', rows = wrongRows(), L = [];
+  L.push([rangeText(G.cfg) + " 全班錯題檢討"].map(cell).join(","));
+  L.push(["排名", "題目", "正確答案", "答錯人數", "答錯的座號"].map(cell).join(","));
+  rows.forEach((r, i) => L.push([i + 1, toText(r.q), toText(r.a), r.seats.length, r.seats.join("、")].map(cell).join(",")));
+  L.push(""); L.push(["座號", "答對題數", "答錯次數", "作答次數", "這位同學答錯的題目"].map(cell).join(","));
+  const bank = makeBank(G.cfg);
+  joined().forEach(s => { const x = since(s), ws = (G.stats[s].wk || []).map(k => { try { const d = bank.desc(k); return d ? toText(d[0]) : ""; } catch (e) { return ""; } }).filter(Boolean); L.push([s, x.right, x.wrong, x.tries, ws.join("｜")].map(cell).join(",")); });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + L.join("\r\n")], { type: "text/csv;charset=utf-8" })); a.download = "點亮101_錯題檢討.csv"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+};
 $("bBack").onclick = () => $("res").hidden = true;
 $("bAgain").onclick = () => { keep.del("g101"); location.hash = ""; location.reload(); };
 
@@ -2118,6 +2176,5 @@ function start3D() {
 })();
 window.addEventListener("hashchange", () => location.reload());
 </script>
-<script data-goatcounter="https://teacher-liujikan.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
