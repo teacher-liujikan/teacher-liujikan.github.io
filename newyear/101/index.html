@@ -360,6 +360,12 @@ button.main{box-shadow:0 5px 0 #c23a60;border-color:#f0587f}
 .zyv .zl em{font-style:normal;display:block;height:.42em;line-height:.5}.zyv .zt{margin-left:-.02em;padding-bottom:.12em}
 .stem .word.polyq b{font-weight:400;color:#c2356a;border-bottom:6px solid #ffd23f}
 .choices.zyc button{font-family:var(--sans);font-weight:900;font-size:clamp(30px,5vw,54px);letter-spacing:.04em}
+@font-face{font-family:"ZY-Kai";src:url("zy.woff2") format("woff2");font-weight:400 900;font-display:block}
+body.zy :not(.zyv):not(.zyv *):not(.noz){font-family:"ZY-Kai","TW-Kai","Noto Sans TC",sans-serif!important;font-synthesis:none}
+body.zy .noz{font-family:"TW-Kai",serif!important}
+body.zy #qAsk{font-size:clamp(22px,2.7vw,32px)!important;line-height:1.5}
+body.zy #stQuiz .fb{font-size:clamp(22px,2.7vw,30px)!important;line-height:1.4}
+body.zy #padInfo,body.zy #padGiveUp{font-size:clamp(19px,2.2vw,26px)!important}
 </style>
 </head>
 <body>
@@ -429,7 +435,7 @@ button.main{box-shadow:0 5px 0 #c23a60;border-color:#f0587f}
         <button id="bHome" hidden>回教材包封面</button>
       </div>
       <p class="msg" id="sMsg"></p>
-      <p class="note">要點亮的題數由系統算：進班人數 × 分鐘 × 難度。不用註冊，只記座號，不記姓名；資料 30 天後自動刪除。筆順資料來源：教育部常用國字標準字體筆順學習網。© 老師媽咪／范范老師</p>
+      <p class="note">要點亮的題數由系統算：進班人數 × 分鐘 × 難度。不用註冊，只記座號，不記姓名；資料 30 天後自動刪除。筆順資料來源：教育部常用國字標準字體筆順學習網。注音字型：ㄅ字嗨注音標楷（ButTaiwan/bpmfvs，Apache 2.0）。© 老師媽咪／范范老師</p>
     </div>
   </div>
 
@@ -1022,6 +1028,62 @@ function zyV(z) {
   const light = z[0] === "˙", t = /[ˊˇˋ]$/.test(z) ? z.slice(-1) : "", body = z.replace(/^˙/, "").replace(/[ˊˇˋ]$/, "");
   return '<span class="zyv" aria-label="' + esc(z) + '"><span class="zl">' + (light ? "<em>˙</em>" : "") + Array.from(body).map(x => x === "ㄧ" ? '<b class="yi">ㄧ</b>' : "<b>" + x + "</b>").join("") + "</span>" + (t ? '<span class="zt">' + t + "</span>" : "") + "</span>";
 }
+/* ===== 低年級注音 =====
+   字型：ㄅ字嗨注音標楷（ButTaiwan/bpmfvs，Apache License 2.0）的子集，只在一、二年級的平板載入。
+   破音字：在字後面加「異體字選擇子」挑讀音；課本的習慣「一」「不」標本調。 */
+const ZYT = {"R":{"子":[["?*",1],["主*",0],["分*",0],["王*",0],["種*",0],["粒*",0]],"個":[["*人",0],["一*",1],["三*",1],["兩*",1],["十*",1],["哪*",1],["四*",1],["幾*",1],["每*",1],["這*",1],["那*",1]],"行":[["一*",1]],"便":[["*宜",1],["方*",0]],"思":[["意*",2]],"樂":[["*器",1],["快*",0],["音*",1]],"得":[["*分",0],["*到",0],["?*",1],["捨不*",1]],"中":[["*的",1],["*間",0]],"角":[["*色",1],["主*",1]],"妹":[["妹*",1]],"爸":[["爸*",1]],"校":[["*正",1],["學*",0]],"教":[["*學",0],["*我",1],["*書",1],["*材",0],["*育",0]],"媽":[["媽*",1]],"假":[["*裝",0],["放*",1],["真*",0]],"西":[["東*",1]],"重":[["*新",1],["*複",1]],"朵":[["耳*",1]],"相":[["*加",1],["*反",1],["*差",1],["*撞",1]],"哥":[["哥*",1]],"弟":[["弟*",1]],"分":[["*數",0],["部*",1]],"處":[["*罰",0],["到*",1],["高*",1]],"覺":[["睡*",1]],"長":[["*出",1],["*在",1],["*大",1],["*度",0],["*滿",1],["*短",0]],"係":[["關*",1]],"呀":[["?*",1]],"巴":[["嘴*",1],["尾*",1]],"喝":[["*采",1]],"為":[["因*",1]],"著":[["*急",2],["睡*",3]],"太":[["太*",1]],"奶":[["奶*",1]],"種":[["*子",0],["*田",1],["*花",1],["*菜",1],["耕*",1]],"頭":[["石*",1]],"少":[["*年",1]],"般":[["*若",1],["一*",0]],"調":[["*整",0],["*查",1],["*皮",0],["*色",0],["聲*",1]],"蔔":[["蘿*",1]],"應":[["*用",1],["*該",0]],"扎":[["掙*",1]],"和":[["*平",0],["暖*",4]],"難":[["災*",1]],"爺":[["爺*",1]],"倒":[["跌*",1]],"娃":[["娃*",1]],"興":[["*趣",1],["高*",1]],"若":[["般*",1]],"謝":[["謝*",1]],"盛":[["*大",1]]},"L":{"教":["ㄐㄧㄠˋ","ㄐㄧㄠ"],"倒":["ㄉㄠˋ","ㄉㄠˇ"],"種":["ㄓㄨㄥˇ","ㄓㄨㄥˋ"],"便":["ㄅㄧㄢˋ","ㄆㄧㄢˊ"],"少":["ㄕㄠˇ","ㄕㄠˋ"],"角":["ㄐㄧㄠˇ","ㄐㄩㄝˊ","ㄌㄨˋ"],"喝":["ㄏㄜ","ㄏㄜˋ"],"難":["ㄋㄢˊ","ㄋㄢˋ","ㄋㄨㄛˊ"],"更":["ㄍㄥˋ","ㄍㄥ"],"假":["ㄐㄧㄚˇ","ㄐㄧㄚˋ"],"模":["ㄇㄛˊ"],"調":["ㄊㄧㄠˊ","ㄉㄧㄠˋ"]}};
+function zyIdx(s, i) {                                   // s：整句（陣列），i：第幾個字 → 第幾個讀音（0 是預設）
+  const rs = ZYT.R[s[i]]; if (!rs) return 0;
+  const cjk = x => x >= "\u4e00" && x <= "\u9fff"; let best = -1, n = 0;
+  for (const [p, m] of rs) {
+    const k = p.indexOf("*"), st = i - k; if (st < 0 || st + p.length > s.length) continue;
+    let ok = true, lit = 0;
+    for (let j = 0; j < p.length && ok; j++) { const pc = p[j], x = s[st + j]; if (pc === "*") ok = j === k; else if (pc === "?") ok = cjk(x); else { ok = pc === x; lit++; } }
+    if (ok) { const sc = lit * 10 + p.length; if (sc > best) { best = sc; n = m; } }
+  }
+  return n;
+}
+const ZYVS = /[\u{E01E0}-\u{E01EF}]/gu;
+function zyOn() {
+  if (document.body.classList.contains("zy")) return; document.body.classList.add("zy");
+  const SKIP = ".zyv,.noz,script,style,svg,textarea,input,#qPad", CTX = "#qWord,#qAsk,#qFb,button,p,h1,h2,h3,li,td,th,label";
+  const vs = n => n ? String.fromCodePoint(0xE01E0 + n) : "";
+  const q = () => (typeof ST !== "undefined" && ST.q) || null;
+  const hole = el => { const Q = q(); return Q && !Q.poly && el.tagName === "I" && el.closest("#qWord") && Array.from(Q.answer || "").length === 1 ? Q.answer : null; };
+  function ctxOf(node) {                                   // 這個文字節點所在的整句，和它在句子裡的位置
+    const box = node.parentElement.closest(CTX) || node.parentElement; let s = [], at = 0;
+    (function walk(el) { for (const ch of el.childNodes) {
+      if (ch.nodeType === 3) { if (ch === node) at = s.length; s.push(...Array.from(ch.nodeValue.replace(ZYVS, ""))); }
+      else if (ch.nodeType === 1) { const h = hole(ch); if (h) s.push(h); else if (!ch.matches(".zyv")) walk(ch); }
+    } })(box);
+    return [s, at];
+  }
+  function fix(node) {
+    const pa = node.parentElement; if (!pa || pa.closest(SKIP)) return;
+    const t = node.nodeValue; if (!/[\u4e00-\u9fff]/.test(t) || ZYVS.test(t)) { ZYVS.lastIndex = 0; return; }
+    const Q = q();
+    if (Q && Q.poly && pa.closest("#qAsk,#qWord") && t.includes(Q.ch)) {          // 多音字題：要考的那個字不能有注音
+      const f = document.createDocumentFragment();
+      t.split(Q.ch).forEach((part, k) => { if (k) { const sp = document.createElement("span"); sp.className = "noz"; sp.textContent = Q.ch; f.appendChild(sp); } if (part) f.appendChild(document.createTextNode(part)); });
+      node.replaceWith(f); return;
+    }
+    const [s, at] = ctxOf(node), a = Array.from(t); let out = "", any = false;
+    a.forEach((c, k) => {
+      let n = 0;
+      if (ZYT.R[c]) n = zyIdx(s, at + k);
+      if (Q && a.length === 1 && c === Q.answer && pa.closest("#qChoices") && !Q.poly) {   // 答案那個選項：照它在語詞、句子裡的讀音
+        const F = Array.from(Q.idiom || (Q.fix ? Q.sent.replace(Q.bad, Q.answer) : Q.sent) || Q.word || ""), i = F.indexOf(c); if (i >= 0) n = zyIdx(F, i);
+      }
+      if (Q && Q.poly && c === Q.ch && pa.closest("#qFb")) { const i = (ZYT.L[c] || []).indexOf(Q.answer); if (i >= 0) n = i; }
+      if (n) any = true; out += c + vs(n);
+    });
+    if (any) node.nodeValue = out;
+  }
+  const all = root => { if (root.nodeType === 3) return fix(root); if (root.nodeType !== 1 || root.matches(SKIP)) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), ns = []; while (w.nextNode()) ns.push(w.currentNode); ns.forEach(fix); };
+  all(document.body);
+  new MutationObserver(ms => { for (const m of ms) { if (m.type === "characterData") fix(m.target); else m.addedNodes.forEach(all); } }).observe(document.body, { childList: true, subtree: true, characterData: true });
+}
+function zyMaybe(cfg) { if (cfg && ["南一", "康軒", "翰林"].includes(cfg.ed) && cfg.gr <= 2) zyOn(); }
 function makeBank(cfg) {
   if (cfg.ed === "自訂") return customBank();
   if (cfg.ed === "英語" || /數學$/.test(cfg.ed)) return xmBank(cfg);
@@ -1150,7 +1212,7 @@ async function studentStart(code) {
     if (!ST.cfg) throw new Error("not_found");
     if (!info.open) { stShow("stEnd"); $("endT").textContent = "這一場已經結束了"; $("endP").textContent = "等老師開下一場喔。"; return; }
     if (ST.cfg.ed === "自訂") { try { CUSTOM = JSON.parse(info.bank || "[]"); } catch (e) { CUSTOM = []; } }
-    ST.size = info.size; ST.taken = info.taken || []; ST.pub = await importPub(info.pub); ST.bank = classBank(ST.cfg, ST.code);
+    ST.size = info.size; ST.taken = info.taken || []; ST.pub = await importPub(info.pub); ST.bank = classBank(ST.cfg, ST.code); zyMaybe(ST.cfg);
     if (!ST.bank || !ST.bank.size) throw new Error("server");
     await loadSk(ST.cfg);
   } catch (e) { stShow("stJoin"); $("jCode").value = code; $("jMsg").textContent = errText(e); return; }
