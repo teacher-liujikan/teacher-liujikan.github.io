@@ -20,3 +20,8 @@
 - 一、二年級國語的班級，學生平板整個畫面改用注音字型 `zy.woff2`（ㄅ字嗨注音標楷的子集，ButTaiwan/bpmfvs，Apache 2.0）。
 - 做法在 `zy/`：`patch.py` 套完之後再跑 `zy_patch.py`（把 `zy.js`、`zy.css`、`table.json` 放進去）。破音字用異體字選擇子，規則表由 `zybuild.py` 產生。
 - 頁面裡多了新的國字時要重跑 `zybuild.py --font`，不然新字沒有注音。
+
+## 2026-12-29 補充：加入康軒二年級上學期
+
+- `orig.html` 已含康軒二上題庫 K2；二年級魔王題改讀 `BOSS2[版本+年級]`。
+- `zy.json`、`poly.json` 多了「康軒2」；`sk/k2-01～12.js` 是筆順；`kai2.woff2`、`zy.woff2` 補了新字。
