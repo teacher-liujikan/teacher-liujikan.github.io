@@ -67,7 +67,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 /* 置中的面板 */
 .revc{width:min(1000px,96vw);max-height:92vh;overflow:auto;text-align:left}.revc{background:#fff}.revc h2{text-align:center}.revc h2 small{display:block;font-size:18px;color:var(--ink-soft);margin-top:4px}#rev{background:rgba(75,58,94,.6);z-index:6}.revc .chk{display:flex;align-items:center;gap:6px;font-weight:700;margin-right:auto}.revc .chk input{width:20px;height:20px}
 .revt{width:100%;border-collapse:collapse;margin-top:10px}.revt th{font-size:14px;color:var(--ink-soft);text-align:left;padding:6px 8px;border-bottom:2px solid var(--line)}
-.revt td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:19px;line-height:1.6;font-weight:700}.revt td.n{white-space:nowrap;color:var(--pink);font-weight:900}.revt td.a{color:#1f8a5b}.revt td small{color:var(--ink-soft);font-weight:700}.revt .seats{display:block;font-size:14px;color:var(--ink-soft);font-weight:700}
+.revt td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:19px;line-height:1.6;font-weight:700}.revt td.n{white-space:nowrap;color:var(--pink);font-weight:900}.revt td.a{color:#1f8a5b}.revt td.w span{display:block;color:#c2352a}.revt td.w small{color:var(--ink-soft)}.revt u{text-decoration-color:#f0587f;text-decoration-thickness:3px}.revt td small{color:var(--ink-soft);font-weight:700}.revt .seats{display:block;font-size:14px;color:var(--ink-soft);font-weight:700}
 .revt table{border-collapse:collapse;font-size:.8em;margin:.3em 0}.revt table td{border:1.5px solid currentColor;padding:.1em .5em;font-size:inherit}.revt svg{max-width:220px;height:auto;vertical-align:middle}
 @media print{body>*:not(#rev){display:none!important}#rev{position:static;background:none;padding:0;display:block}.revc{max-height:none;overflow:visible;box-shadow:none;width:auto}.noprint{display:none!important}.revt td{font-size:13pt}}
 .sheet{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(75,58,94,.35);overflow:auto;z-index:5}
@@ -124,6 +124,13 @@ body.student #tv{display:none}
 #lampB img{width:62%;height:62%;object-fit:contain;position:absolute;left:19%;top:19%;pointer-events:none;transition:transform .9s cubic-bezier(.2,.7,.3,1),filter .9s}
 #lampB.hold{transform:scale(.96)}#lampB.hold img{transform:scale(1.16);filter:drop-shadow(0 0 26px #ffe27a) brightness(1.18)}
 #lampB .ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none}#lampB .ring circle{fill:none;stroke-width:13}#lampB .ring .bg{stroke:rgba(255,255,255,.7)}#lampB .ring .fg{stroke:#f0587f;stroke-linecap:round;stroke-dasharray:578;stroke-dashoffset:578}
+#lampG{position:relative;width:min(86vw,760px);height:min(46vh,340px)}#lampG[hidden]{display:none}
+#lampG button{position:absolute;width:19%;aspect-ratio:1;border:0;border-radius:50%;background:rgba(255,255,255,.5);padding:0;transform:translate(-50%,-50%);box-shadow:0 6px 0 rgba(150,70,90,.2);touch-action:manipulation}
+#lampG button img{width:74%;height:74%;object-fit:contain;filter:grayscale(1) brightness(.72);transition:filter .2s,transform .2s;pointer-events:none}
+#lampG button.on{background:#fff6cf}#lampG button.on img{filter:drop-shadow(0 0 14px #ffe27a) brightness(1.15);transform:scale(1.12)}
+#lampG button b{position:absolute;left:50%;top:50%;transform:translate(-50%,-46%);font-size:clamp(26px,5vh,44px);color:#fff;text-shadow:0 2px 0 #7a2a45,0 0 8px #7a2a45;pointer-events:none}
+#lampG button.no{animation:shakeno .35s}@keyframes shakeno{25%{margin-left:-8px}75%{margin-left:8px}}
+.lamp.done #lampG{animation:lampgo .7s ease-out forwards}
 .lamp.done #lampB{animation:lampgo .7s ease-out forwards}.lamp.done #lampB img{filter:drop-shadow(0 0 40px #fff3b0) brightness(1.35)}@keyframes lampgo{40%{transform:scale(1.12)}100%{transform:translateY(-70vh) scale(.5);opacity:0}}
 .pill{background:var(--panel);border:1.5px solid var(--line);border-radius:99px;padding:4px 16px;font-weight:900;font-variant-numeric:tabular-nums}
 .pill b{color:var(--gold)}
@@ -152,7 +159,7 @@ body.student #tv{display:none}
 .padGrid .show{grid-column:1/4;background:#fff;border-radius:36px;border:0;box-shadow:0 8px 0 #dd9f14;color:#4a3540;padding:1vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .padGrid .show svg,.padGrid .show img{height:min(58vh,70vw);width:auto}.padGrid .show b{font-size:clamp(36px,9vh,90px);line-height:1.1}
 .padGrid .show.two{flex-direction:row;gap:4vw;background:none;border:0}.padGrid .show.two{box-shadow:none}.padGrid .show.two svg,.padGrid .show.two img{height:min(36vh,36vw);background:#fff;border-radius:30px;box-shadow:0 8px 0 #7fcfa8;animation:pulse .5s ease-in-out infinite alternate}
-.pad.hold{background:#ffd23f;color:#7a4a00}.pad.hold p{color:#c2352a}.pad.hold .padbar{display:none}
+.pad.hold{background:#ffd23f;color:#7a4a00}.pad.ny:not(.hold){background:linear-gradient(#6d4fc4,#3d6bd6)}.pad.ny:not(.hold) h2,.pad.ny:not(.hold) p{color:#fff}.pad.hold p{color:#c2352a}.pad.hold .padbar{display:none}
 .pad.done{background:linear-gradient(180deg,#a8ecd0,#d8f5c0);color:#1f6a50}.pad.done p{color:#1f8a63}
 .bossbar.again{background:#7fd6b4;color:#14573f;box-shadow:inset 0 4px 0 rgba(255,255,255,.5),0 5px 0 #3fa07c}.bossbar.again b{color:#14573f}.bossbar.again .ic path{stroke:#14573f}.bossbar.again .ic path+path{fill:#14573f;stroke:none}
 .tm{display:inline-block;color:#fff;font-weight:900;border-radius:99px;padding:0 12px;margin-left:6px;font-size:.9em}
@@ -504,6 +511,7 @@ button.main{box-shadow:0 5px 0 #c23a60;border-color:#f0587f}
       <svg viewBox="0 0 200 200" class="ring"><circle cx="100" cy="100" r="92" class="bg"/><circle cx="100" cy="100" r="92" class="fg" id="lampR"/></svg>
       <img src="it1.webp" alt="" draggable="false">
     </button>
+    <div id="lampG" hidden></div>
     <p id="lampP">用手指<b>按住燈籠</b>不要放，把能量送上 101！</p>
   </div>
   <div class="pad" id="pad" hidden><h2 id="padT"></h2><div class="padbar"><i id="padBar"></i></div><div class="padGrid" id="padGrid"></div><p id="padMsg"></p></div>
@@ -952,6 +960,32 @@ function makeBank(cfg) {
   };
 }
 
+function seeded(str) { let h = 2166136261; for (const c of String(str)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } let a = h >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function classBank(cfg, seed) {
+  const R = Math.random, N = [], H = []; let src = null;
+  Math.random = seeded(seed + "|" + [cfg.ed, cfg.gr, cfg.sem || 0, cfg.from, cfg.to].join(","));   // 出題時的亂數換成「同一班都一樣」的亂數
+  try {
+    src = makeBank(cfg); if (!src) return null;
+    const want = Math.min(240, Math.max(40, (cfg.min || 5) * 12, Math.round((src.size || 0) * .75))), /* 時間越長、範圍越大，題目越多 */ wantH = Math.max(8, Math.round(want / 5)), seen = new Set();
+    const sig = q => JSON.stringify([q.text, q.word, q.sent, q.html, q.ask, q.idiom, q.answer]);
+    for (let t = 0; t < want * 8 && N.length < want; t++) { const q = src.next(false); if (!q || q.boss) continue; const k = sig(q); if (seen.has(k)) continue; seen.add(k); N.push(q); }
+    for (let t = 0; t < wantH * 8 && H.length < wantH; t++) { const q = src.next(true); if (!q || !q.boss) break; const k = sig(q); if (seen.has(k)) continue; seen.add(k); H.push(q); }
+  } finally { Math.random = R; }
+  const all = N.concat(H); all.forEach((q, i) => q.i = i);
+  let bag = [], hbag = [];
+  return { fixed: true, size: N.length, all,
+    next(hard) { if (hard && H.length) { if (!hbag.length) hbag = shuffle(H.slice()); return Object.assign({}, hbag.pop()); } if (!bag.length) bag = shuffle(N.slice()); return Object.assign({}, bag.pop()); } };
+}
+/* 檢討用：把一題變成看得懂的文字（題目、正確答案、每個選項） */
+function qView(q) {
+  const hole = "（　）", E = esc;
+  if (q.math) return { q: E(q.ask) + "<br>" + q.html, a: mfmt(q.answer), o: q.options.map(mfmt) };
+  if (q.custom) { const f = x => q.html ? x : E(x), ask = q.ask && q.ask !== "選出正確的答案" ? E(q.ask) + "：" : ""; return { q: ask + f(q.text) + (q.src ? " <small>（" + E(q.src) + "）</small>" : ""), a: f(q.answer), o: q.options.map(f) }; }
+  if (q.fix) return { q: "改錯字：" + E(q.sent).replace(E(q.bad), "<u>" + E(q.bad) + "</u>"), a: "「" + E(q.bad) + "」要改成「" + E(q.answer) + "」", o: q.options.map(E) };
+  if (q.idiom) return { q: "魔王題　四字語詞少一個字：" + E(q.idiom).replace(q.answer, hole), a: E(q.answer) + "（" + E(q.idiom) + "）", o: q.options.map(E) };
+  if (q.sent) return { q: "句子填字：" + E(q.sent).replace(q.answer, hole), a: E(q.answer), o: q.options.map(E) };
+  return { q: (q.def ? "看意思選字：" + E(q.def) + "　" : "語詞填字：") + E(q.word).replace(q.answer, hole), a: E(q.answer) + "（" + E(q.word) + "）", o: q.options.map(E) };
+}
 /* ====================================================================== */
 /*  學生的平板                                                             */
 /* ====================================================================== */
@@ -969,7 +1003,7 @@ async function studentStart(code) {
     if (!ST.cfg) throw new Error("not_found");
     if (!info.open) { stShow("stEnd"); $("endT").textContent = "這一場已經結束了"; $("endP").textContent = "等老師開下一場喔。"; return; }
     if (ST.cfg.ed === "自訂") { try { CUSTOM = JSON.parse(info.bank || "[]"); } catch (e) { CUSTOM = []; } }
-    ST.size = info.size; ST.taken = info.taken || []; ST.pub = await importPub(info.pub); ST.bank = makeBank(ST.cfg);
+    ST.size = info.size; ST.taken = info.taken || []; ST.pub = await importPub(info.pub); ST.bank = classBank(ST.cfg, ST.code);
     if (!ST.bank || !ST.bank.size) throw new Error("server");
   } catch (e) { stShow("stJoin"); $("jCode").value = code; $("jMsg").textContent = errText(e); return; }
   const g = $("seatGrid"); g.innerHTML = "";
@@ -1003,8 +1037,8 @@ async function push() {
   try {
     /* 最後一格是「答錯的題目代號」。加密一次最多放 190 個位元組，放不下時先丟掉比較早的 */
     const base = [2, ST.right, ST.tries, ST.ms, ST.wrong, ST.look.h, ST.look.g, ST.look.c, ST.bonus, ST.best, ST.boss, ST.lucky, ST.nian || 0], te = new TextEncoder();
-    let wk = (ST.wk || []).slice(), plain = te.encode(JSON.stringify([...base, wk.join(","), ST.sent || 0]));
-    while (plain.length > 186 && wk.length) { wk.shift(); plain = te.encode(JSON.stringify([...base, wk.join(","), ST.sent || 0])); }
+    let wk = (ST.wk || []).slice(), plain = te.encode(JSON.stringify([...base, wk.join(""), ST.sent || 0]));
+    while (plain.length > 186 && wk.length) { wk.shift(); plain = te.encode(JSON.stringify([...base, wk.join(""), ST.sent || 0])); }
     const res = await api("/api/class/" + ST.code + "/entry", { seat: ST.seat, data: b64(await crypto.subtle.encrypt(RSA, ST.pub, plain)) });
     ST.closedAt = 0; if (ST.playing && res && res.note != null) padNote(res.note);
   } catch (e) {
@@ -1088,8 +1122,17 @@ const ITEMS = [
   ["火把", '<g' + IT_S + '><path d="M86 108h28l-6 84h-16z" fill="#a06a3c"/><rect x="76" y="96" width="48" height="18" rx="6" fill="#7a5a48"/><path d="M100 6q44 40 26 78q-8 16-26 16t-26-16q-14-30 12-48q0 20 10 22q-6-26 4-52z" fill="#ff8a3d"/></g><path d="M100 52q16 20 8 36q-8 8-16 0q-6-12 8-36z" fill="#ffd84a"/>'],
   ["鑼", '<path d="M56 30l-8-22M144 30l8-22M48 8h104" fill="none"' + IT_L + '/><g' + IT_S + '><circle cx="100" cy="100" r="72" fill="#ffc23a"/><circle cx="100" cy="100" r="46" fill="#ffd84a"/><circle cx="100" cy="100" r="14" fill="#ffc23a"/><path d="M150 150l34 34" stroke="#a06a3c" stroke-width="10" fill="none"/><circle cx="186" cy="186" r="12" fill="#e8483a"/></g>'],
 ];
+ITEMS.push(
+  ["煙火", '<g stroke-linecap="round" fill="none" stroke-width="9"><path d="M100 100V30M100 100l50-50M100 100h70M100 100l50 50M100 100v62M100 100l-50 50M100 100H30M100 100L50 50" stroke="#ff7aa8"/><path d="M100 100V52M100 100l34-34M100 100h48M100 100l34 34M100 100v44M100 100l-34 34M100 100H52M100 100L66 66" stroke="#ffd84a"/></g><circle cx="100" cy="100" r="13" fill="#fff3b0"/><g fill="#7ad7ff"><circle cx="100" cy="18" r="7"/><circle cx="158" cy="42" r="7"/><circle cx="182" cy="100" r="7"/><circle cx="158" cy="158" r="7"/><circle cx="42" cy="158" r="7"/><circle cx="18" cy="100" r="7"/><circle cx="42" cy="42" r="7"/></g>'],
+  ["氣球", '<path d="M70 118q-6 30 20 66M132 110q14 34-22 74" fill="none" stroke="#b9a3d6" stroke-width="5" stroke-linecap="round"/><ellipse cx="68" cy="70" rx="40" ry="50" fill="#ff7aa8"/><path d="M60 118h16l-8 12z" fill="#ff7aa8"/><ellipse cx="134" cy="62" rx="40" ry="50" fill="#5db8ff"/><path d="M126 110h16l-8 12z" fill="#5db8ff"/><ellipse cx="54" cy="52" rx="9" ry="14" fill="#fff" opacity=".55"/><ellipse cx="120" cy="44" rx="9" ry="14" fill="#fff" opacity=".55"/>'],
+  ["倒數時鐘", '<circle cx="100" cy="104" r="78" fill="#7a5cc9"/><circle cx="100" cy="104" r="62" fill="#fff8ea"/><g fill="#7a5cc9"><circle cx="100" cy="52" r="6"/><circle cx="152" cy="104" r="6"/><circle cx="100" cy="156" r="6"/><circle cx="48" cy="104" r="6"/></g><path d="M100 104V58" stroke="#f0587f" stroke-width="10" stroke-linecap="round"/><path d="M100 104L84 66" stroke="#4b3a5e" stroke-width="10" stroke-linecap="round"/><circle cx="100" cy="104" r="9" fill="#4b3a5e"/><rect x="84" y="10" width="32" height="18" rx="7" fill="#ffc23a"/>'],
+  ["彩帶拉炮", '<path d="M28 176L92 84l40 40z" fill="#ffc23a"/><path d="M50 144l44-24M70 116l34 18" stroke="#f0587f" stroke-width="9" stroke-linecap="round"/><ellipse cx="112" cy="104" rx="29" ry="12" fill="#e09a1f" transform="rotate(45 112 104)"/><g fill="none" stroke-width="8" stroke-linecap="round"><path d="M120 92q10-34 44-30" stroke="#5db8ff"/><path d="M124 100q30-12 52 8" stroke="#ff7aa8"/><path d="M112 86q-8-30 14-52" stroke="#3cc48f"/></g><g><circle cx="170" cy="36" r="8" fill="#ffd84a"/><circle cx="182" cy="134" r="8" fill="#3cc48f"/><circle cx="96" cy="28" r="8" fill="#ff7aa8"/><rect x="146" y="74" width="14" height="14" rx="3" fill="#7a5cc9" transform="rotate(20 153 81)"/></g>'],
+  ["星星", '<path d="M100 14l25 54 59 7-44 40 12 58-52-29-52 29 12-58-44-40 59-7z" fill="#ffd84a" stroke="#ffd84a" stroke-width="10" stroke-linejoin="round"/><path d="M100 46l15 33 36 4-27 24 7 35-31-18z" fill="#ffe98a"/><circle cx="84" cy="98" r="6" fill="#4b3a5e"/><circle cx="116" cy="98" r="6" fill="#4b3a5e"/><path d="M88 116q12 10 24 0" fill="none" stroke="#4b3a5e" stroke-width="5" stroke-linecap="round"/>'],
+  ["派對帽", '<path d="M100 26L160 170H40z" fill="#5db8ff" stroke="#5db8ff" stroke-width="10" stroke-linejoin="round"/><path d="M78 80l56 26M62 118l84 38" stroke="#fff" stroke-width="11" stroke-linecap="round" opacity=".85"/><rect x="28" y="160" width="144" height="24" rx="12" fill="#ff7aa8"/><circle cx="100" cy="22" r="17" fill="#ffd84a"/>']
+);
+const NYSET = i => i >= 6, itSet = i => NYSET(i) ? [6, 7, 8, 9, 10, 11] : [0, 1, 2, 3, 4, 5];
 let IT_IMG = true; { const pr = new Image(); pr.onerror = () => IT_IMG = false; pr.src = "it0.webp"; [1, 2, 3, 4, 5].forEach(i => new Image().src = "it" + i + ".webp"); }   // 道具用老師給的圖；載不到就用下面自己畫的
-const itemSvg = i => IT_IMG ? '<img class="itimg" src="it' + i + '.webp" alt="' + ITEMS[i][0] + '">' : '<svg viewBox="0 0 200 200" role="img" aria-label="' + ITEMS[i][0] + '">' + ITEMS[i][1] + "</svg>";
+const itemSvg = i => IT_IMG && i < 6 ? '<img class="itimg" src="it' + i + '.webp" alt="' + ITEMS[i][0] + '">' : '<svg viewBox="0 0 200 200" role="img" aria-label="' + ITEMS[i][0] + '">' + ITEMS[i][1] + "</svg>";
 const readNote = n => { const p = String(n || "").split("|"); return p[0] === "N" && p.length >= 7 ? { id: +p[1], a: +p[2], b: +p[3], ia: +p[4], ib: +p[5], dur: +p[6] } : null; };
 const IC = {"flame": "<svg class=\"ic\" viewBox=\"0 0 24 24\"><path d=\"M12 1.5q8 7 5.5 14.5a6 6 0 0 1-11 0q-2-5 2.5-8.5q0 3.5 2 4q-1.2-5 1-10z\" fill=\"#ff8a3d\"/><path d=\"M12 11q3.2 3.5 2 6.5a2.3 2.3 0 0 1-4 0q-1-2.5 2-6.5z\" fill=\"#ffd84a\"/></svg>", "crown": "<svg class=\"ic\" viewBox=\"0 0 24 24\"><path d=\"M3 8l4.5 4L12 4.5 16.5 12 21 8l-1.8 11H4.8z\" fill=\"#ffc23a\" stroke=\"#fff\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"15\" r=\"1.8\" fill=\"#f0587f\"/></svg>", "clover": "<svg class=\"ic\" viewBox=\"0 0 24 24\"><path d=\"M12 13q3 7 6 9\" fill=\"none\" stroke=\"#2aa58a\" stroke-width=\"2\" stroke-linecap=\"round\"/><g fill=\"#3cc48f\"><circle cx=\"8\" cy=\"8\" r=\"4.3\"/><circle cx=\"16\" cy=\"8\" r=\"4.3\"/><circle cx=\"8\" cy=\"15\" r=\"4.3\"/><circle cx=\"16\" cy=\"15\" r=\"4.3\"/></g></svg>", "clock": "<svg class=\"ic\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"13\" r=\"9\" fill=\"#f0587f\"/><circle cx=\"12\" cy=\"13\" r=\"6.5\" fill=\"#fff\"/><path d=\"M12 9v4.3l3 1.8\" fill=\"none\" stroke=\"#4b3a5e\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M5 4L2.5 6.5M19 4l2.5 2.5\" stroke=\"#f0587f\" stroke-width=\"2.6\" stroke-linecap=\"round\"/></svg>", "bolt": "<svg class=\"ic\" viewBox=\"0 0 24 24\"><path d=\"M14 1.5L4.5 13.5H11L9.5 22.5 19.5 10H13z\" fill=\"#ffd84a\" stroke=\"#ff9d3c\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/></svg>", "again": "<svg class=\"ic\" viewBox=\"0 0 24 24\"><path d=\"M5 12a7 7 0 0 1 12.5-4.3M19 12a7 7 0 0 1-12.5 4.3\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.8\" stroke-linecap=\"round\"/><path d=\"M18.5 3v5h-5zM5.5 21v-5h5z\" fill=\"#fff\"/></svg>", "nian": "<svg class=\"ic\" viewBox=\"0 0 24 24\"><g fill=\"#35b89b\"><circle cx=\"4.5\" cy=\"9\" r=\"3.3\"/><circle cx=\"19.5\" cy=\"9\" r=\"3.3\"/><circle cx=\"4.5\" cy=\"16\" r=\"3.3\"/><circle cx=\"19.5\" cy=\"16\" r=\"3.3\"/><circle cx=\"8\" cy=\"4.5\" r=\"3.3\"/><circle cx=\"16\" cy=\"4.5\" r=\"3.3\"/></g><path d=\"M12 0l1.6 4h-3.2z\" fill=\"#ffc23a\"/><circle cx=\"12\" cy=\"13\" r=\"8.3\" fill=\"#f2603c\"/><circle cx=\"9\" cy=\"11.5\" r=\"2.3\" fill=\"#fff\"/><circle cx=\"15\" cy=\"11.5\" r=\"2.3\" fill=\"#fff\"/><circle cx=\"9.4\" cy=\"12\" r=\"1.1\" fill=\"#3a2226\"/><circle cx=\"14.6\" cy=\"12\" r=\"1.1\" fill=\"#3a2226\"/><path d=\"M8 16.5q4 3 8 0z\" fill=\"#8c1f2b\"/></svg>"};
 const TEAMS = [["紅隊", "#f0587f"], ["藍隊", "#3d8bff"]], teamOf = seat => seat % 2 ? 0 : 1;
@@ -1128,12 +1171,13 @@ function padNote(note) {
   const mine = ev.a === ST.seat ? ev.ia : ev.b === ST.seat ? ev.ib : -1;
   $("padBar").style.animation = "none"; void $("padBar").offsetWidth; $("padBar").style.animation = "padbar " + Math.max(5, ev.dur - 3) + "s linear forwards";
   if (mine >= 0) {
-    pad.className = "pad hold"; $("padT").textContent = "年獸來了！快到教室前面，把平板舉高給全班看！"; $("padMsg").textContent = "年獸最怕「" + ITEMS[mine][0] + "」！";
+    pad.className = "pad hold" + (NYSET(mine) ? " ny" : ""); $("padT").textContent = (NYSET(mine) ? "跨年任務！" : "年獸來了！") + "快到教室前面，把平板舉高給全班看！"; $("padMsg").textContent = NYSET(mine) ? "你的圖案是「" + ITEMS[mine][0] + "」！" : "年獸最怕「" + ITEMS[mine][0] + "」！";
     $("padGrid").innerHTML = '<div class="show">' + itemSvg(mine) + "<b>" + ITEMS[mine][0] + "</b></div>";
     padHit(true);
   } else {
-    pad.className = "pad"; $("padT").textContent = "年獸來了！看台前兩位同學舉的道具，選出一樣的兩個！"; $("padMsg").textContent = "選兩個道具，丟向年獸！";
-    $("padGrid").innerHTML = ITEMS.map((it, i) => '<button data-i="' + i + '">' + itemSvg(i) + "<b>" + it[0] + "</b></button>").join("");
+    const ny = NYSET(ev.ia);
+    pad.className = "pad" + (ny ? " ny" : ""); $("padT").textContent = ny ? "跨年任務！看台前兩位同學舉的圖案，選出一樣的兩個！" : "年獸來了！看台前兩位同學舉的道具，選出一樣的兩個！"; $("padMsg").textContent = ny ? "選兩個圖案，送上 101！" : "選兩個道具，丟向年獸！";
+    $("padGrid").innerHTML = itSet(ev.ia).map(i => '<button data-i="' + i + '">' + itemSvg(i) + "<b>" + ITEMS[i][0] + "</b></button>").join("");
     [...$("padGrid").children].forEach(b => b.onclick = () => padPick(b));
   }
 }
@@ -1142,16 +1186,22 @@ function padPick(b) {
   if (k >= 0) { ST.pick.splice(k, 1); b.classList.remove("on"); return; }
   ST.pick.push(i); b.classList.add("on"); if (ST.pick.length < 2) return;
   if (ST.pick.includes(ev.ia) && ST.pick.includes(ev.ib)) { padHit(false); return; }
-  SFX.wrong(); ST.padLock = true; $("padMsg").textContent = "年獸不怕這兩個！再看一次台前的同學。"; [...$("padGrid").children].forEach(x => { if (x.classList.contains("on")) x.classList.add("no"); });
-  setTimeout(() => { ST.padLock = false; ST.pick = []; [...$("padGrid").children].forEach(x => x.classList.remove("on", "no")); if (ST.ev) $("padMsg").textContent = "選兩個道具，丟向年獸！"; }, 1300);
+  SFX.wrong(); ST.padLock = true; $("padMsg").textContent = (NYSET(ev.ia) ? "不是這兩個！" : "年獸不怕這兩個！") + "再看一次台前的同學。"; [...$("padGrid").children].forEach(x => { if (x.classList.contains("on")) x.classList.add("no"); });
+  setTimeout(() => { ST.padLock = false; ST.pick = []; [...$("padGrid").children].forEach(x => x.classList.remove("on", "no")); if (ST.ev) $("padMsg").textContent = NYSET(ST.ev.ia) ? "選兩個圖案，送上 101！" : "選兩個道具，丟向年獸！"; }, 1300);
 }
 function padHit(holder) {
   const ev = ST.ev; ST.nian = ev.id; ST.bonus += 2; ST.dirty = true; push(); drawBat();
   if (holder) return;
-  SFX.bossWin(); $("pad").className = "pad done"; $("padT").textContent = "丟出去了！抬頭看電視，年獸被打中了嗎？"; $("padMsg").innerHTML = "打中年獸！充電 ＋2 " + IC.bolt + "";
+  SFX.bossWin(); $("pad").className = "pad done"; $("padT").textContent = NYSET(ev.ia) ? "送出去了！抬頭看電視，101 收到了嗎？" : "丟出去了！抬頭看電視，年獸被打中了嗎？"; $("padMsg").innerHTML = (NYSET(ev.ia) ? "選對了！" : "打中年獸！") + "充電 ＋2 " + IC.bolt + "";
   $("padGrid").innerHTML = '<div class="show two">' + itemSvg(ev.ia) + itemSvg(ev.ib) + "</div>";
 }
-function redoPush(q) { if (q.k) { ST.wk = (ST.wk || []).filter(x => x !== q.k); ST.wk.push(q.k); } if (!q.again && ST.redo.length < 3) ST.redo.push({ q, at: ST.n + 3 }); }
+/* 記下答錯的題目：第幾題（36 進位）＋選了哪一個（A～D；X＝改錯字沒找到錯字） */
+function noteWrong(q, ch) {
+  if (q.i == null || !ST.bank || !ST.bank.all) return; const o = ST.bank.all[q.i]; if (!o) return;
+  const k = ch == null ? -1 : o.options.indexOf(ch), code = q.i.toString(36) + (k < 0 || k > 3 ? "X" : "ABCD"[k]);
+  ST.wk = (ST.wk || []).filter(x => x !== code); ST.wk.push(code);
+}
+function redoPush(q) { if (!q.again && ST.redo.length < 3) ST.redo.push({ q, at: ST.n + 3 }); }
 /* 充電與點燈：答對 1 題充 1 格電（魔王題、連擊、金球會多充），充滿 3 格就能按住燈籠，送出 1 格能量給 101 */
 const charge = () => ST.right + ST.bonus - (ST.sent || 0) * 3;
 function drawBat() {
@@ -1164,16 +1214,33 @@ function lampOpen(then) {
   const n = Math.floor(charge() / 3);
   if (n < 1 || ST.fin || ST.over) return then();
   if (navigator.webdriver && !window.__ritual) { sendUnits(); push(); return then(); }     // 自動測試：不用真的按住
-  const box = $("lamp"), btn = $("lampB"), ring = $("lampR"); let t0 = 0, raf = 0, done = false;
-  ST.lamp = true; box.className = "lamp"; box.hidden = false; ring.style.strokeDashoffset = 578;
-  $("lampT").textContent = n > 1 ? "能量充滿了！一次送 " + n + " 格" : "能量充滿了！"; $("lampP").innerHTML = "用手指<b>按住燈籠</b>不要放，把能量送上 101！";
+  const box = $("lamp"), btn = $("lampB"), ring = $("lampR"), G2 = $("lampG"); let t0 = 0, raf = 0, done = false, safe = 0;
+  ST.lampN = (ST.lampN || 0) + 1;
+  const game = window.__lampGame != null ? window.__lampGame : ST.lampN % 4 === 0 ? 1 + Math.floor(Math.random() * 2) : 0;   // 每四次有一次換成小遊戲（十秒內做得完）
+  ST.lamp = true; box.className = "lamp"; box.hidden = false; ring.style.strokeDashoffset = 578; btn.hidden = !!game; G2.hidden = !game; G2.innerHTML = "";
+  const head = n > 1 ? "能量充滿了！一次送 " + n + " 格" : "能量充滿了！";
   const stop = () => { cancelAnimationFrame(raf); if (done) return; t0 = 0; btn.classList.remove("hold"); ring.style.strokeDashoffset = 578; };
   const fin = () => {
-    done = true; cancelAnimationFrame(raf); const sent = sendUnits(); push(); SFX.bossWin(); box.classList.add("done");
+    if (done) return; done = true; cancelAnimationFrame(raf); clearTimeout(safe); const sent = sendUnits(); push(); SFX.bossWin(); box.classList.add("done");
     $("lampT").textContent = "送出 " + sent + " 格能量！"; $("lampP").textContent = "抬頭看電視，101 又亮高了！";
     const pr = $("qRight").parentNode; pr.classList.remove("pop"); void pr.offsetWidth; pr.classList.add("pop");
-    setTimeout(() => { box.hidden = true; ST.lamp = false; btn.onpointerdown = btn.onpointerup = btn.onpointerleave = btn.onpointercancel = null; then(); }, 800);
+    setTimeout(() => { box.hidden = true; ST.lamp = false; G2.innerHTML = ""; btn.onpointerdown = btn.onpointerup = btn.onpointerleave = btn.onpointercancel = null; then(); }, 800);
   };
+  if (game) {
+    /* 小遊戲 1：把 5 盞燈籠全部點亮；小遊戲 2：照 1、2、3 的順序點 */
+    const cnt = game === 1 ? 5 : 3, spots = shuffle([[14, 30], [38, 72], [50, 26], [66, 74], [86, 32], [20, 76], [82, 78]]).slice(0, cnt), order = shuffle(Array.from({ length: cnt }, (_, i) => i)); let lit = 0;
+    $("lampT").textContent = head; $("lampP").innerHTML = game === 1 ? "小任務：把 <b>" + cnt + " 盞燈籠</b>全部點亮！" : "小任務：照 <b>1、2、3</b> 的順序點亮燈籠！";
+    spots.forEach(([x, y], k) => {
+      const b = document.createElement("button"), num = order[k] + 1; b.style.left = x + "%"; b.style.top = y + "%"; b.innerHTML = '<img src="it1.webp" alt="" draggable="false">' + (game === 2 ? "<b>" + num + "</b>" : ""); b.setAttribute("aria-label", game === 2 ? "第 " + num + " 盞燈籠" : "燈籠");
+      b.onpointerdown = e => { e.preventDefault(); if (done || b.classList.contains("on")) return;
+        if (game === 2 && num !== lit + 1) { SFX.wrong(); b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); return; }
+        b.classList.add("on"); lit++; SFX.tap(); if (lit >= cnt) setTimeout(fin, 180); };
+      G2.appendChild(b);
+    });
+    safe = setTimeout(fin, 12000);                                             // 卡住的話 12 秒後自動送出，不會有人被困在這裡
+    return;
+  }
+  $("lampT").textContent = head; $("lampP").innerHTML = "用手指<b>按住燈籠</b>不要放，把能量送上 101！";
   const step = () => { const p = Math.min(1, (performance.now() - t0) / LAMP_MS); ring.style.strokeDashoffset = 578 * (1 - p); if (p >= 1) return fin(); raf = requestAnimationFrame(step); };
   btn.onpointerdown = e => { e.preventDefault(); if (done || t0) return; try { btn.setPointerCapture(e.pointerId); } catch (x) {} t0 = performance.now(); btn.classList.add("hold"); SFX.tap(); raf = requestAnimationFrame(step); };
   btn.onpointerup = btn.onpointerleave = btn.onpointercancel = stop; btn.oncontextmenu = e => e.preventDefault();
@@ -1188,7 +1255,7 @@ function pickBad(u) {
     const box = $("qChoices");
     q.options.forEach(ch => { const b = document.createElement("button"); b.textContent = ch; b.onclick = () => answer(ch, b); box.appendChild(b); });
   } else {
-    SFX.wrong(); ST.lock = true; ST.tries++; ST.wrong++; ST.streak = 0; drawCombo(); redoPush(q); u.classList.add("miss");
+    SFX.wrong(); ST.lock = true; ST.tries++; ST.wrong++; ST.streak = 0; drawCombo(); noteWrong(q, null); redoPush(q); u.classList.add("miss");
     const fb = $("qFb"); fb.className = "fb no"; fb.textContent = "寫錯的是「" + q.bad + "」，應該是「" + q.answer + "」。" + (q.tip || "");
     ST.dirty = true; setTimeout(nextQ, 2600);
   }
@@ -1206,7 +1273,7 @@ function answer(ch, btn) {
     drawBat(); const pr = $("qBatP"); pr.classList.remove("pop"); void pr.offsetWidth; pr.classList.add("pop");
     drawCombo(); ST.dirty = true; setTimeout(() => lampOpen(nextQ), q.boss ? 1100 : 550);
   } else {
-    SFX.wrong(); ST.wrong++; ST.streak = 0; drawCombo(); redoPush(q); btn.classList.add("no");
+    SFX.wrong(); ST.wrong++; ST.streak = 0; drawCombo(); noteWrong(q, ch); redoPush(q); btn.classList.add("no");
     [...$("qChoices").children].forEach(b => { if ((b.dataset.v || b.textContent) === q.answer) b.classList.add("ok"); });
     fb.className = "fb no"; fb.innerHTML = q.custom ? "答案是「" + (q.html ? q.answer : esc(q.answer)) + "」。" : esc( q.math ? "答案是 " + mtext(q.answer) + "。" + q.tip : q.fix ? "應該是「" + q.answer + "」。" + (q.tip || "") : "是「" + q.word + "」的「" + q.answer + "」，記起來，下一題加油！");
     ST.dirty = true; setTimeout(nextQ, q.math || q.exam ? 2800 : q.fix ? 2600 : 1700);
@@ -1327,7 +1394,7 @@ $("bDemo").onclick = () => {
   const cfg = readSetup(); cfg.min = window.__demoMin || 1;
   if (cfg.ed === "自訂" && CUSTOM.length < 5) { $("sMsg").textContent = "自己出題至少要 5 題。"; return; }
   { const bk0 = makeBank(cfg); if (bk0 && bk0.xm && !bk0.en && !bk0.enough) { $("sMsg").textContent = "這個範圍的題目不到 5 題，請多選幾個單元。"; return; } }
-  Object.assign(G, { demo: true, cfg, size: 16, code: "示範", bots: Array.from({ length: 16 }, (_, i) => ({ seat: i + 1, joinAt: Date.now() + i * 350, speed: rnd(.6, 1.7), acc: rnd(.6, .95), right: 0, tries: 0, ms: 0, wrong: 0, look: { h: Math.floor(rnd(0, 3)), g: Math.random() < .3 ? 1 : 0, c: Math.floor(rnd(0, 6)) } })) });
+  Object.assign(G, { demo: true, cfg, size: 16, code: "示範", seed: "demo" + Date.now(), dbank: null, bots: Array.from({ length: 16 }, (_, i) => ({ seat: i + 1, joinAt: Date.now() + i * 350, speed: rnd(.6, 1.7), acc: rnd(.6, .95), right: 0, tries: 0, ms: 0, wrong: 0, look: { h: Math.floor(rnd(0, 3)), g: Math.random() < .3 ? 1 : 0, c: Math.floor(rnd(0, 6)) } })) });
   enterLobby();
 };
 function joinUrl() { return location.origin + location.pathname + "#join-" + G.code; }
@@ -1348,7 +1415,7 @@ async function fetchStats() {
     const now = Date.now(), playing = G.phase === "play";
     for (const b of G.bots) {
       if (now < b.joinAt) continue;
-      if (playing) { const lam = b.speed * (G.botRate || 6) * (2 / 60) / .78, n = Math.floor(lam) + (Math.random() < lam % 1 ? 1 : 0); for (let i = 0; i < n; i++) { b.tries++; const hard = b.tries % 5 === 0; if (Math.random() < (hard ? b.acc * .7 : b.acc)) { b.right++; b.st = (b.st || 0) + 1; b.best = Math.max(b.best || 0, b.st); b.bonus = (b.bonus || 0) + (hard ? 2 : 0) + (b.st >= 3 ? 1 : 0); if (hard) b.boss = (b.boss || 0) + 1; else if (Math.random() < .07) { b.lucky = (b.lucky || 0) + 1; b.bonus += 4; } b.ms += rnd(3500, 11000) / b.speed; } else { b.wrong++; b.st = 0; try { G.dbank = G.dbank || makeBank(G.cfg); const q = G.dbank.next(hard); if (q && q.k) { b.wk = (b.wk || []).filter(x => x !== q.k); b.wk.push(q.k); if (b.wk.length > 25) b.wk.shift(); } } catch (e) {} } } }
+      if (playing) { const lam = b.speed * (G.botRate || 6) * (2 / 60) / .78, n = Math.floor(lam) + (Math.random() < lam % 1 ? 1 : 0); for (let i = 0; i < n; i++) { b.tries++; const hard = b.tries % 5 === 0; if (Math.random() < (hard ? b.acc * .7 : b.acc)) { b.right++; b.st = (b.st || 0) + 1; b.best = Math.max(b.best || 0, b.st); b.bonus = (b.bonus || 0) + (hard ? 2 : 0) + (b.st >= 3 ? 1 : 0); if (hard) b.boss = (b.boss || 0) + 1; else if (Math.random() < .07) { b.lucky = (b.lucky || 0) + 1; b.bonus += 4; } b.ms += rnd(3500, 11000) / b.speed; } else { b.wrong++; b.st = 0; try { G.dbank = G.dbank || classBank(G.cfg, G.demo ? G.seed : G.code); const q = G.dbank.next(hard), w = q.options.filter(o => o !== q.answer), code = q.i.toString(36) + "ABCD"[G.dbank.all[q.i].options.indexOf(w[Math.floor(Math.random() * w.length)])]; b.wk = (b.wk || []).filter(x => x !== code); b.wk.push(code); if (b.wk.length > 45) b.wk.shift(); } catch (e) {} } } }
       G.stats[b.seat] = { right: b.right, tries: b.tries, ms: b.ms, wrong: b.wrong, look: b.look, bonus: b.bonus || 0, best: b.best || 0, boss: b.boss || 0, lucky: b.lucky || 0, nian: b.nian || 0, wk: b.wk || [], sent: Math.floor((b.right + (b.bonus || 0)) / 3) };
       if (playing && G.ev && G.ev.pad && b.nian !== G.ev.id && (G.ev.holders.includes(b.seat) || Math.random() < .22)) { b.nian = G.ev.id; b.bonus = (b.bonus || 0) + 2; }
     }
@@ -1356,7 +1423,7 @@ async function fetchStats() {
   }
   const d = await teacher("list"), out = {};
   for (const [seat, data] of Object.entries(d.entries)) {
-    try { const a = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt(RSA, G.privKey, unb64(data)))); if (a[0] === 2) out[seat] = { right: a[1], tries: a[2], ms: a[3], wrong: a[4], look: { h: a[5], g: a[6], c: a[7] }, bonus: a[8] || 0, best: a[9] || 0, boss: a[10] || 0, lucky: a[11] || 0, nian: a[12] || 0, wk: a[13] ? String(a[13]).split(",") : [], sent: a[14] != null ? a[14] : Math.floor((a[1] + (a[8] || 0)) / 3) }; } catch (e) {}
+    try { const a = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt(RSA, G.privKey, unb64(data)))); if (a[0] === 2) out[seat] = { right: a[1], tries: a[2], ms: a[3], wrong: a[4], look: { h: a[5], g: a[6], c: a[7] }, bonus: a[8] || 0, best: a[9] || 0, boss: a[10] || 0, lucky: a[11] || 0, nian: a[12] || 0, wk: String(a[13] || "").match(/[0-9a-z]+[A-DX]/g) || [], sent: a[14] != null ? a[14] : Math.floor((a[1] + (a[8] || 0)) / 3) }; } catch (e) {}
   }
   G.stats = out;
 }
@@ -1449,11 +1516,13 @@ const NIAN = '<svg viewBox="0 0 200 200"><g stroke-linejoin="round" stroke-linec
 const rightSum = seats => seats.reduce((n, s) => n + since(s).right, 0);
 const setNote = note => G.demo ? Promise.resolve() : teacher("note", { note });
 function startPad(seats) {
-  const dur = 45, pool = shuffle(seats.filter(s => !(G.held || []).includes(s))), holders = (pool.length >= 2 ? pool : shuffle(seats.slice())).slice(0, 2), its = shuffle([0, 1, 2, 3, 4, 5]).slice(0, 2);
+  const ny = G.mode !== 1;                                                     // 標準闖關：舉的是跨年圖案，成功 101 多亮 5 層
+  const dur = 45, pool = shuffle(seats.filter(s => !(G.held || []).includes(s))), holders = (pool.length >= 2 ? pool : shuffle(seats.slice())).slice(0, 2), its = shuffle(ny ? [6, 7, 8, 9, 10, 11] : [0, 1, 2, 3, 4, 5]).slice(0, 2);
   G.held = (G.held || []).concat(holders);
   const id = 1 + Math.floor(Math.random() * 90000), need = Math.max(2, Math.ceil(seats.length * .7));
-  G.ev = { nian: true, pad: true, id, holders, its, dur, endAt: Date.now() + dur * 1000, need, got: 0, hit: new Set(), reward: Math.max(3, Math.round(G.target * 5 / 101)) }; G.evDone++;
+  G.ev = { nian: !ny, pad: true, id, holders, its, dur, endAt: Date.now() + dur * 1000, need, got: 0, hit: new Set(), reward: Math.max(3, Math.round(G.target * 5 / 101)) }; G.evDone++;
   setNote(["N", id, holders[0], holders[1], its[0], its[1], dur].join("|")).catch(() => {});
+  if (ny) { $("ev").className = "ev"; $("ev").hidden = false; SFX.alarm(false); if (G.T) G.T.announce("<b>跨年任務</b>！<b>" + holders[0] + " 號</b>和 <b>" + holders[1] + " 號</b>，快把平板拿到台前舉高！其他人看他們舉的圖案，在平板選出一樣的兩個，101 直接多亮 5 層！", 7); drawEvent(); return; }
   $("ev").className = "ev nian"; $("ev").hidden = false; SFX.alarm(true); if (!G.cz.on) nianDo("show");
   if (G.T) G.T.announce("打年獸時間！<b>" + holders[0] + " 號</b>和 <b>" + holders[1] + " 號</b>，快把平板拿到台前舉高！其他人看他們的道具，在平板選出來丟年獸！", 7);
   drawEvent();
@@ -1462,18 +1531,18 @@ function padTick(seats) {
   const e = G.ev;
   seats.forEach((s, k) => {
     if (e.hit.has(s) || G.stats[s].nian !== e.id) return; e.hit.add(s);
-    const el = $("crowd").querySelector('[data-seat="' + s + '"]'), r = el ? el.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight, width: 0 }, t = nianAt();
+    const el = $("crowd").querySelector('[data-seat="' + s + '"]'), r = el ? el.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight, width: 0 }, t = e.nian ? nianAt() : (G.T ? G.T.screenAt(Math.min(1, G.energy / G.target)) : { x: innerWidth / 2, y: innerHeight * .4 });
     e.its.forEach((it, j) => {
       const o = document.createElement("div"); o.className = "throw"; o.innerHTML = itemSvg(it); document.body.appendChild(o);
       const x0 = r.left + r.width / 2, y0 = r.top, x1 = t.x + (j ? 26 : -26), y1 = t.y, T = (x, y, k2, rot) => "translate(" + x + "px," + y + "px) translate(-50%,-50%) scale(" + k2 + ") rotate(" + rot + "deg)";
-      o.animate([{ transform: T(x0, y0, .4, 0), opacity: 0 }, { transform: T(x0, y0 - 40, 1, 90), opacity: 1, offset: .15 }, { transform: T((x0 + x1) / 2, Math.min(y0, y1) - 120, 1.1, 360), opacity: 1, offset: .6 }, { transform: T(x1, y1, .8, 700), opacity: 1 }], { duration: 900, delay: k % 6 * 90 + j * 140, easing: "ease-in", fill: "both" }).onfinish = () => { o.remove(); SFX.hit(); nianDo("hit"); };
+      o.animate([{ transform: T(x0, y0, .4, 0), opacity: 0 }, { transform: T(x0, y0 - 40, 1, 90), opacity: 1, offset: .15 }, { transform: T((x0 + x1) / 2, Math.min(y0, y1) - 120, 1.1, 360), opacity: 1, offset: .6 }, { transform: T(x1, y1, .8, 700), opacity: 1 }], { duration: 900, delay: k % 6 * 90 + j * 140, easing: "ease-in", fill: "both" }).onfinish = () => { o.remove(); if (e.nian) { SFX.hit(); nianDo("hit"); } else SFX.orb(.6); };
     });
   });
   e.got = e.hit.size;
 }
 function startEvent() {
   const seats = joined(), nian = G.mode === 1, dur = nian ? 35 : 40;
-  if (nian && (G.demo || G.noteOK) && seats.length >= 4) return startPad(seats);
+  if (G.mode !== 2 && (G.demo || G.noteOK) && seats.length >= 4) return startPad(seats);   // 年獸來襲、標準闖關：兩位同學到台前舉圖案
   const el0 = Math.max(20, (Date.now() - G.startAt) / 1000), need = Math.max(3, Math.ceil(rightSum(seats) / el0 * dur * (G.cfg.rate >= 20 ? 1.2 : G.cfg.rate >= 15 ? 1.05 : .9))), reward = Math.max(3, Math.round(G.target * 5 / 101));
   G.ev = { nian, dur, endAt: Date.now() + dur * 1000, need, base: rightSum(seats), got: 0, reward }; G.evDone++;
   $("ev").className = "ev" + (nian ? " nian" : ""); $("ev").hidden = false; SFX.alarm(nian);
@@ -1490,7 +1559,7 @@ function nianAt() { if (G.T && G.T.nian) return G.T.nian.screen(); const t = $("
 function placeNian() { if (G.T && G.T.nian) return; const p = G.T ? G.T.screenAt(Math.min(1, G.energy / G.target)) : { x: innerWidth / 2, y: innerHeight * .4 }, n = $("nian"); n.style.left = Math.min(innerWidth - 190, p.x + 70) + "px"; n.style.top = Math.max(70, p.y - 80) + "px"; }
 function drawEvent() {
   const e = G.ev; if (!e) return; const left = Math.max(0, Math.ceil((e.endAt - Date.now()) / 1000)), more = Math.max(0, e.need - e.got);
-  $("evT").innerHTML = e.pad ? "" + IC.nian + " 打年獸！還要 <b>" + more + "</b> 個人丟中" : (e.nian ? "" + IC.nian + " 趕走年獸！" : "" + IC.clock + " 限時任務！") + "全班再答對 <b>" + more + "</b> 題";
+  $("evT").innerHTML = e.pad && !e.nian ? "" + IC.clock + " 跨年任務！還要 <b>" + more + "</b> 個人選對" : e.pad ? "" + IC.nian + " 打年獸！還要 <b>" + more + "</b> 個人丟中" : (e.nian ? "" + IC.nian + " 趕走年獸！" : "" + IC.clock + " 限時任務！") + "全班再答對 <b>" + more + "</b> 題";
   $("evS").textContent = "剩 " + left + " 秒"; $("evBar").style.width = Math.min(100, e.got / e.need * 100) + "%";
   if (e.nian) placeNian();
 }
@@ -1511,7 +1580,7 @@ function endEvent(win, quiet) {
   } else {
     SFX.evLose();
     if (e.nian) { G.extra -= e.reward; nianDo("blow"); }
-    if (G.T) G.T.announce(e.pad ? "哎呀！丟中的人不夠多，年獸吹熄了 <b>5 層樓</b>！快把燈點回來！" : e.nian ? "哎呀！年獸吹熄了 <b>5 層樓</b>！大家快把燈點回來！" : "差一點點！只差 <b>" + Math.max(1, e.need - e.got) + " 題</b>，下次再挑戰！", 4.2);
+    if (G.T) G.T.announce(e.pad && !e.nian ? "差一點點！選對的人不夠多，下次再挑戰！" : e.pad ? "哎呀！丟中的人不夠多，年獸吹熄了 <b>5 層樓</b>！快把燈點回來！" : e.nian ? "哎呀！年獸吹熄了 <b>5 層樓</b>！大家快把燈點回來！" : "差一點點！只差 <b>" + Math.max(1, e.need - e.got) + " 題</b>，下次再挑戰！", 4.2);
   }
   G.energy = Math.max(0, G.raw + G.extra); drawHud();
 }
@@ -1591,7 +1660,7 @@ async function signal() {
 }
 /* ===== 開場小故事：老師按「開始」後、題目出現前，在電視上播給全班看 ===== */
 function storyPages() {
-  const n = joined().length, math = /數學/.test(G.cfg.ed), mode = G.cfg.mode || 0, pad = mode === 1 && (G.demo || G.noteOK) && n >= 4;
+  const n = joined().length, math = /數學/.test(G.cfg.ed), mode = G.cfg.mode || 0, pad = mode !== 2 && (G.demo || G.noteOK) && n >= 4;
   const P = [
     ["今天是 <b>2026 年的最後一天</b>。每年這個晚上，101 都會亮起來，放出最漂亮的跨年煙火。", "host"],
     ["可是今年……101 的燈，<b>一盞都不亮</b>！原來點亮 101 要用的「知識能量」，已經用光了。", "host"],
@@ -1599,7 +1668,7 @@ function storyPages() {
   ];
   if (mode === 1) P.push(["不過要小心！<b>年獸</b>最討厭亮光，牠會從 101 底下<b>一路追上來</b>。被牠追到，最上面 5 層的燈就會被吹熄！", "nian"], ["年獸最怕紅色、火光和很大的聲音。" + (pad ? "聽到「打年獸時間」，會有兩位同學被點名到台前舉道具，其他人看清楚，在平板選出一樣的道具<b>丟向年獸</b>，把牠打退！" : "聽到「趕走年獸」，全班趕快多答對幾題，把牠<b>打退</b>！"), "nian"]);
   else if (mode === 2) P.push(["今天分成<b>紅隊</b>和<b>藍隊</b>，單號是紅隊，雙號是藍隊，看哪一隊送出的能量多。不過要記得：101 要<b>兩隊一起</b>才點得亮！", "host"]);
-  else P.push(["路上會遇到比較難的<b>魔王題</b>，還有全班一起闖的<b>限時任務</b>。別怕，答錯不扣分，勇敢試就對了！", "host"]);
+  else P.push(["路上會遇到比較難的<b>魔王題</b>，還有" + (pad ? "<b>跨年任務</b>：會有兩位同學被點名到台前舉圖案，其他人看清楚，在平板選出一樣的兩個，101 就會多亮 5 層" : "全班一起闖的<b>限時任務</b>") + "。別怕，答錯不扣分，勇敢試就對了！", "host"]);
   P.push(["我們有 <b>" + G.cfg.min + " 分鐘</b>。時間一到就放煙火——101 亮得越高，2027 年的第一場煙火就<b>越盛大</b>！每答對 <b>3 題</b>，平板的電就充滿，<b>按住燈籠</b>把能量送上來。準備好了嗎？", "host"]);
   return P;
 }
@@ -1693,28 +1762,28 @@ function showResults() {
 }
 /* 全班錯題檢討：每台平板回報「答錯過的題目」，這裡統計每一題有幾個人錯 */
 function wrongRows() {
-  const bank = makeBank(G.cfg), map = {};
-  if (!bank || !bank.desc) return [];
-  joined().forEach(s => (G.stats[s].wk || []).forEach(k => { if (k) (map[k] = map[k] || []).push(s); }));
-  return Object.keys(map).map(k => { let d = null; try { d = bank.desc(k); } catch (e) {} return d ? { q: d[0], a: d[1], seats: map[k] } : null; }).filter(Boolean).sort((a, b) => b.seats.length - a.seats.length);
+  const bank = classBank(G.cfg, G.demo ? G.seed : G.code), map = {};
+  if (!bank) return [];
+  joined().forEach(s => (G.stats[s].wk || []).forEach(code => { const i = parseInt(code.slice(0, -1), 36), c = code.slice(-1); if (!bank.all[i]) return; const m = map[i] || (map[i] = { seats: [], pick: {}, by: {} }); if (!m.seats.includes(s)) m.seats.push(s); m.pick[c] = (m.pick[c] || 0) + 1; (m.by[s] = m.by[s] || []).push(c); }));
+  return Object.keys(map).map(i => { const q = bank.all[i], v = qView(q), m = map[i], name = c => c === "X" ? "沒找到錯字" : v.o["ABCD".indexOf(c)] || "";
+    return { q: v.q, a: v.a, seats: m.seats, picks: Object.keys(m.pick).sort((x, y) => m.pick[y] - m.pick[x]).map(c => [name(c), m.pick[c]]), by: m.by, name, boss: !!q.boss }; }).sort((a, b) => b.seats.length - a.seats.length);
 }
 const toText = h => String(h).replace(/<svg[\s\S]*?<\/svg>/g, "（圖）").replace(/<span class="fr"><span>(.*?)<\/span><b>(.*?)<\/b><\/span>/g, " $1/$2 ").replace(/<br>|<\/tr>|<\/p>/g, " ").replace(/<\/td>/g, " ").replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 function drawRev() {
   const rows = wrongRows(), n = joined().length, show = $("revSeat").checked;
   $("revT").innerHTML = "全班錯題檢討<small>" + esc(rangeText(G.cfg)) + "</small>";
-  $("revNote").textContent = rows.length ? "全班 " + n + " 個人，一共有 " + rows.length + " 題有人答錯，錯最多人的排在最上面。" + (isMath(G.cfg) || isEn(G.cfg) || G.cfg.ed === "自訂" ? "" : "生字是用「哪一個字」來統計。") + "每台平板最多記最近答錯的二十幾題。" : "這一場沒有收到答錯的題目" + (n ? "，全班都答對，太厲害了！" : "。");
-  $("revL").innerHTML = rows.length ? "<table class='revt'><tr><th></th><th>題目</th><th>正確答案</th><th>答錯人數</th></tr>" + rows.map((r, i) => "<tr><td>" + (i + 1) + "</td><td>" + r.q + "</td><td class='a'>" + r.a + "</td><td class='n'>" + r.seats.length + " 人" + (show ? "<span class='seats'>" + r.seats.join("、") + " 號</span>" : "") + "</td></tr>").join("") + "</table>" : "";
+  $("revNote").textContent = rows.length ? "全班 " + n + " 個人，一共有 " + rows.length + " 題有人答錯，錯最多人的排在最上面。這一場全班做的是同一批題目，只是每個人出現的順序不一樣。" : "這一場沒有收到答錯的題目" + (n ? "，全班都答對，太厲害了！" : "。");
+  $("revL").innerHTML = rows.length ? "<table class='revt'><tr><th></th><th>題目</th><th>正確答案</th><th>學生選的答案</th><th>答錯人數</th></tr>" + rows.map((r, i) => "<tr><td>" + (i + 1) + "</td><td>" + r.q + "</td><td class='a'>" + r.a + "</td><td class='w'>" + r.picks.map(p => "<span>" + p[0] + " <small>" + p[1] + " 人</small></span>").join("") + "</td><td class='n'>" + r.seats.length + " 人" + (show ? "<span class='seats'>" + r.seats.join("、") + " 號</span>" : "") + "</td></tr>").join("") + "</table>" : "";
 }
 $("bRev").onclick = () => { drawRev(); $("rev").hidden = false; };
 $("revX").onclick = () => $("rev").hidden = true; $("revSeat").onchange = drawRev; $("revPrint").onclick = () => window.print();
 $("revCsv").onclick = () => {
   const cell = v => '"' + String(v).replace(/"/g, '""') + '"', rows = wrongRows(), L = [];
   L.push([rangeText(G.cfg) + " 全班錯題檢討"].map(cell).join(","));
-  L.push(["排名", "題目", "正確答案", "答錯人數", "答錯的座號"].map(cell).join(","));
-  rows.forEach((r, i) => L.push([i + 1, toText(r.q), toText(r.a), r.seats.length, r.seats.join("、")].map(cell).join(",")));
-  L.push(""); L.push(["座號", "答對題數", "答錯次數", "作答次數", "這位同學答錯的題目"].map(cell).join(","));
-  const bank = makeBank(G.cfg);
-  joined().forEach(s => { const x = since(s), ws = (G.stats[s].wk || []).map(k => { try { const d = bank.desc(k); return d ? toText(d[0]) : ""; } catch (e) { return ""; } }).filter(Boolean); L.push([s, x.right, x.wrong, x.tries, ws.join("｜")].map(cell).join(",")); });
+  L.push(["排名", "題目", "正確答案", "學生選的錯誤答案", "答錯人數", "答錯的座號"].map(cell).join(","));
+  rows.forEach((r, i) => L.push([i + 1, toText(r.q), toText(r.a), r.picks.map(p => toText(p[0]) + "（" + p[1] + " 人）").join("；"), r.seats.length, r.seats.join("、")].map(cell).join(",")));
+  L.push(""); L.push(["座號", "答對題數", "答錯次數", "作答次數", "這位同學答錯的題目（→ 他選的答案）"].map(cell).join(","));
+  joined().forEach(s => { const x = since(s), ws = rows.filter(r => r.by[s]).map(r => toText(r.q) + " → " + r.by[s].map(c => toText(r.name(c))).join("、")); L.push([s, x.right, x.wrong, x.tries, ws.join("｜")].map(cell).join(",")); });
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + L.join("\r\n")], { type: "text/csv;charset=utf-8" })); a.download = "點亮101_錯題檢討.csv"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 };
 $("bBack").onclick = () => $("res").hidden = true;
