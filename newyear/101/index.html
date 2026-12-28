@@ -1690,8 +1690,9 @@ function eventClock(left) {
   if (G.phase !== "play") return;
   if (G.ev) { if (Date.now() >= G.ev.endAt) endEvent(false); else drawEvent(); return; }
   const el = (Date.now() - G.startAt) / 1000, total = G.cfg.min * 60, dur = G.mode === 1 ? 35 : 40;
-  const evN = Math.min(8, Math.max(2, Math.round(G.cfg.min / 2.5)));              // 玩越久，突發事件越多次：大約每兩分半一次
-  if (G.mode === 1 && G.evDone < evN && left > dur + 36 && el >= total * (.2 + G.evDone * .65 / (evN - 1))) startEvent();
+  const evN = Math.min(8, Math.max(2, Math.round(G.cfg.min / 1.7)));              // 年獸來襲：大約每一分半到兩分鐘打一次年獸（5 分鐘 3 次）
+  const lastAt = Math.max(.45, 1 - 85 / total);                                // 最後一次要留時間給大家丟道具，所以排在結束前一分半左右
+  if (G.mode === 1 && G.evDone < evN && left > 50 && el >= total * (.2 + G.evDone * (lastAt - .2) / (evN - 1))) startEvent();
 }
 /* ===== 紅藍兩隊：單號紅隊、雙號藍隊，101 還是全班一起點亮 ===== */
 function teamScore(seats) { const t = [0, 0]; seats.forEach(s => t[teamOf(s)] += since(s).e); return t; }
