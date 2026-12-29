@@ -20,3 +20,4 @@
 #eggFx{position:fixed;inset:0;z-index:3;pointer-events:none}
 .eggTv.wait .note{display:none}
 #egg button{color:#3d2f4d}
+#eggAll{display:none}#egg.solo #eggAll{display:inline-flex}#egg.solo #eggDone{background:#fff;color:#3d2f4d}#egg.solo h2::after{content:"（請同學上台）";font-size:.55em;color:#fff;display:block}

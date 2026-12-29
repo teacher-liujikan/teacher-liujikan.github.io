@@ -407,6 +407,26 @@ body.solo .wrap{min-height:100%}
 #eggFx{position:fixed;inset:0;z-index:3;pointer-events:none}
 .eggTv.wait .note{display:none}
 #egg button{color:#3d2f4d}
+#eggAll{display:none}#egg.solo #eggAll{display:inline-flex}#egg.solo #eggDone{background:#fff;color:#3d2f4d}#egg.solo h2::after{content:"（請同學上台）";font-size:.55em;color:#fff;display:block}
+/* 開始前的設定畫面：分段 */
+#setup .sec{margin-top:16px;padding-top:14px;border-top:2px solid rgba(75,58,94,.1)}
+#setup .sec:first-of-type{margin-top:10px}
+#setup .sec h3{display:flex;align-items:center;gap:9px;margin:0 0 10px;font-size:20px;font-weight:900}
+#setup .sec h3 i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;background:var(--pink,#e0457b);color:#fff;display:grid;place-items:center;font-size:17px}
+#setup .sec h3 small{font-size:14px;font-weight:500;color:var(--ink-soft,#7a6a8c);margin-left:2px}
+#setup .sec .grid+.grid,#setup .sec .grid+#sKindBox,#setup .sec #sKindBox+.grid{margin-top:12px}
+#setup .sec #sInfo{margin-top:10px}
+#setup .eggopt{margin-top:12px;padding:10px 12px;border-radius:14px;border:2px solid rgba(75,58,94,.14);background:rgba(255,255,255,.7);align-items:center}
+#setup .eggopt span b{display:block;font-weight:900}#setup .eggopt span small{display:block;font-weight:500;font-size:13.5px;color:var(--ink-soft,#7a6a8c);line-height:1.45}
+#setup .startcards{display:grid;gap:12px}
+#setup .startcard{border-radius:18px;padding:14px;background:rgba(255,255,255,.8);border:2px solid rgba(75,58,94,.14)}
+#setup .startcard .t{display:block;font-size:18px;font-weight:900}
+#setup .startcard p{margin:2px 0 10px;font-size:14px;color:var(--ink-soft,#7a6a8c);line-height:1.5}
+#setup .startcard button{width:100%}
+#setup .solorow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-weight:700}
+#setup .solorow select{width:auto;min-width:0;flex:none}#setup .solorow #sSoloG{flex:1 1 150px}
+#setup .morebtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+#setup .morebtns button{font-size:15px;min-height:40px;padding:6px 14px}
 </style>
 </head>
 <body>
@@ -617,7 +637,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 </script>
 <script src="shengzi.js"></script>
 <script src="xmbank.js"></script>
-<div id="egg" hidden><canvas id="eggCv"></canvas><div class="side"><h2>畫你的煙火！</h2><div id="eggT">20</div><p id="eggMsg"></p><div id="eggCols"></div><div class="btns"><button id="eggClear">清掉重畫</button><button class="main" id="eggDone">畫好了</button></div></div></div>
+<div id="egg" hidden><canvas id="eggCv"></canvas><div class="side"><h2>畫你的煙火！</h2><div id="eggT">20</div><p id="eggMsg"></p><div id="eggCols"></div><div class="btns"><button id="eggClear">清掉重畫</button><button class="main" id="eggDone">畫好了</button><button class="main" id="eggAll">放煙火！</button></div></div></div>
 <div class="sheet eggTv" id="eggTv" hidden style="z-index:55"><div class="card"><h2 id="eggTvH"></h2><div id="eggTvT"></div><div id="eggTvList"></div><div class="eggBtns"><button class="main" id="eggGo"></button><button id="eggSkip">不放小朋友畫的，直接倒數</button></div><p class="note" style="margin-top:8px">點一下作品可以選「不放」。</p></div></div>
 <script>
 "use strict";
@@ -2847,7 +2867,8 @@ async function eggCollect() {
   return out;
 }
 function eggStage(next) {
-  if (!eggOn(G.cfg) || G.solo || !(G.demo || G.noteOK) || G.eggDone) return next();
+  if (!eggOn(G.cfg) || !(G.demo || G.noteOK) || G.eggDone) return next();
+  if (G.solo) { G.eggDone = true; return eggSolo(next); }
   G.eggDone = true; G.eggRaw = {}; G.eggShow = [];
   const box = $("eggTv"), sec = window.__eggSec || 20; box.hidden = false; box.className = "sheet eggTv wait"; $("eggTvList").innerHTML = "";
   if (!G.demo) setNote("D|" + (Date.now() % 1000000) + "|" + sec).catch(() => {});
@@ -2888,12 +2909,53 @@ function eggFire() {
       s.it.d.strokes.forEach(st => { c.beginPath(); st.forEach((p, i) => { const x = cx + (p[0] - 125) / 125 * R * grow, y = cy + (p[1] - 125) / 125 * R * grow + drop; i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke(); });
       c.shadowBlur = 0; c.fillStyle = "#fff";
       s.it.d.strokes.forEach((st, si) => st.forEach((p, i) => { if ((i + si) % 2) return; const tw = .5 + .5 * Math.sin(b * 9 + i * 1.7 + si), x = cx + (p[0] - 125) / 125 * R * grow * (1 + .04 * tw), y = cy + (p[1] - 125) / 125 * R * grow + drop + (b > 1.2 ? (b - 1.2) * 6 * rnd1(i + si * 13) : 0); c.globalAlpha = fade * tw; c.beginPath(); c.arc(x, y, 2.6, 0, 7); c.fill(); }));
-      if (b < 2.6) { c.globalAlpha = Math.min(1, b * 3) * fade; c.shadowBlur = 0; c.fillStyle = "#fff"; c.font = "900 " + Math.round(H * .03) + "px 'Noto Sans TC',sans-serif"; c.textAlign = "center"; c.fillText(s.it.seat + " 號", cx, cy + R + H * .04); }
+      if (b < 2.6) { c.globalAlpha = Math.min(1, b * 3) * fade; c.shadowBlur = 0; c.fillStyle = "#fff"; c.font = "900 " + Math.round(H * .03) + "px 'Noto Sans TC',sans-serif"; c.textAlign = "center"; c.fillText(s.it.label || s.it.seat + " 號", cx, cy + R + H * .04); }
     }
     c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
     if (t < end && G.phase === "finale") requestAnimationFrame(frame); else c.clearRect(0, 0, cv.width, cv.height);
   })();
 }
+
+/* 沒有平板的玩法：請同學輪流上台，在電視（觸控大屏或滑鼠）上畫；老師在旁邊看著，所以不用再另外檢查 */
+function eggSolo(next) {
+  const box = $("egg"), cv = $("eggCv"), c = cv.getContext("2d"), list = []; let strokes = [], cur = null, col = 0;
+  box.hidden = false; box.classList.remove("done"); box.classList.add("solo");
+  if (G.T) G.T.announce("101 全亮了！放煙火之前，請同學<b>上台畫自己的煙火</b>！", 5.5);
+  const size = () => { const r = cv.getBoundingClientRect(); cv.width = cv.height = Math.round(r.width * (window.devicePixelRatio || 1)); redraw(); };
+  const redraw = () => { const d = { col: EGG_COL[col], strokes: strokes.concat(cur ? [cur] : []).filter(s => s.length > 1) }; c.clearRect(0, 0, cv.width, cv.height); if (d.strokes.length) eggPaint(cv, d, cv.width / 34); };
+  const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 250, (e.clientY - r.top) / r.height * 250]; };
+  const info = () => { $("eggT").textContent = list.length; $("eggMsg").innerHTML = "已經畫了 " + list.length + " 個煙火。<br>畫好按「畫好了，換下一位」；最多 12 個。"; $("eggAll").textContent = list.length ? "放這 " + list.length + " 個煙火！" : "不畫了，直接倒數"; };
+  cv.onpointerdown = e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} cur = [at(e)]; };
+  cv.onpointermove = e => { if (!cur) return; const p = at(e), l = cur[cur.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) > 2) { cur.push(p); redraw(); } };
+  cv.onpointerup = cv.onpointercancel = () => { if (cur && cur.length > 1 && strokes.length < 12) strokes.push(cur); cur = null; redraw(); };
+  $("eggCols").innerHTML = ""; EGG_COL.forEach((cl, i) => { const b = document.createElement("button"); b.style.background = cl; b.setAttribute("aria-pressed", i === col); b.setAttribute("aria-label", "顏色 " + (i + 1)); b.onclick = () => { col = i; [...$("eggCols").children].forEach((x, k) => x.setAttribute("aria-pressed", k === i)); redraw(); }; $("eggCols").appendChild(b); });
+  $("eggClear").onclick = () => { strokes = []; cur = null; redraw(); };
+  $("eggDone").textContent = "畫好了，換下一位";
+  $("eggDone").onclick = () => { const d = eggDecode(eggEncode(strokes, col)); if (d && list.length < 12) { list.push({ seat: list.length + 1, label: "第 " + (list.length + 1) + " 個", d, on: true }); SFX.right(); } strokes = []; cur = null; redraw(); info(); };
+  $("eggAll").onclick = () => { const d = eggDecode(eggEncode(strokes, col)); if (d && list.length < 12) list.push({ seat: list.length + 1, label: "第 " + (list.length + 1) + " 個", d, on: true }); G.eggShow = list; box.hidden = true; box.classList.remove("solo"); next(); };
+  window.__eggSoloSet = s => { strokes = s; redraw(); };
+  info(); setTimeout(size, 30); window.addEventListener("resize", size);
+}
+/* ===== 開始前的設定畫面：分成四段，一段只做一件事 ===== */
+(function () {
+  const card = $("setup").querySelector(".card"), old = card.querySelector(".grid"), rowb = card.querySelector(".rowb");
+  const lab = id => $(id).closest("label");
+  const sec = (n, title, sub) => { const d = document.createElement("section"); d.className = "sec"; d.innerHTML = "<h3><i>" + n + "</i>" + title + (sub ? "<small>" + sub + "</small>" : "") + "</h3>"; return d; };
+  const grid = ids => { const d = document.createElement("div"); d.className = "grid"; ids.forEach(id => d.appendChild(lab(id))); return d; };
+  const s1 = sec(1, "出什麼題", "選版本和範圍"), s2 = sec(2, "怎麼玩", "玩法、時間、難度"), s3 = sec(3, "班級和聲音"), s4 = sec(4, "開始", "選一種");
+  s1.appendChild(grid(["sEd", "sGr", "sFrom", "sTo", "sSem"])); s1.appendChild($("sKindBox")); s1.appendChild($("sCustomBox")); s1.appendChild(grid(["sCnt", "sCntN"])); s1.appendChild($("sInfo"));
+  s2.appendChild(grid(["sMode", "sMin", "sRate"])); s2.appendChild(card.querySelector(".eggopt"));
+  s3.appendChild(grid(["sSize", "sSnd", "sVoice"]));
+  const a = document.createElement("div"); a.className = "startcard"; a.innerHTML = "<b class='t'>班上有平板</b><p>學生掃 QR code 進來，每個人用自己的平板答題。</p>"; a.appendChild($("bOpen"));
+  const solo = card.querySelector(".solobox"), b = document.createElement("div"); b.className = "startcard";
+  b.innerHTML = "<b class='t'>班上沒有平板</b><p>電視出題，全班一起答，老師幫忙點答案。不用連線。</p><div class='solorow'><span>答對</span></div>";
+  const row = b.querySelector(".solorow"); row.appendChild($("sSoloN")); row.insertAdjacentHTML("beforeend", "<span>題就點亮 101</span>"); row.appendChild($("sSoloG")); const bs = $("bSolo"); bs.classList.add("main"); b.appendChild(bs);
+  const cards = document.createElement("div"); cards.className = "startcards"; cards.appendChild(a); cards.appendChild(b); s4.appendChild(cards);
+  const more = document.createElement("div"); more.className = "morebtns"; [...rowb.children].forEach(x => more.appendChild(x)); s4.appendChild(more); s4.appendChild(card.querySelector("#sMsg"));
+  card.insertBefore(s1, old); card.insertBefore(s2, old); card.insertBefore(s3, old); card.insertBefore(s4, old);
+  old.remove(); rowb.remove(); solo.remove();
+  card.querySelector(".eggopt span").innerHTML = "<b>彩蛋：自己畫的煙火</b><small>101 全亮後，小朋友用 20 秒畫煙火；老師先看過，按了才放。</small>";
+})();
 </script>
 </body>
 </html>

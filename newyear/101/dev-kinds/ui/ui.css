@@ -1,0 +1,19 @@
+/* 開始前的設定畫面：分段 */
+#setup .sec{margin-top:16px;padding-top:14px;border-top:2px solid rgba(75,58,94,.1)}
+#setup .sec:first-of-type{margin-top:10px}
+#setup .sec h3{display:flex;align-items:center;gap:9px;margin:0 0 10px;font-size:20px;font-weight:900}
+#setup .sec h3 i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;background:var(--pink,#e0457b);color:#fff;display:grid;place-items:center;font-size:17px}
+#setup .sec h3 small{font-size:14px;font-weight:500;color:var(--ink-soft,#7a6a8c);margin-left:2px}
+#setup .sec .grid+.grid,#setup .sec .grid+#sKindBox,#setup .sec #sKindBox+.grid{margin-top:12px}
+#setup .sec #sInfo{margin-top:10px}
+#setup .eggopt{margin-top:12px;padding:10px 12px;border-radius:14px;border:2px solid rgba(75,58,94,.14);background:rgba(255,255,255,.7);align-items:center}
+#setup .eggopt span b{display:block;font-weight:900}#setup .eggopt span small{display:block;font-weight:500;font-size:13.5px;color:var(--ink-soft,#7a6a8c);line-height:1.45}
+#setup .startcards{display:grid;gap:12px}
+#setup .startcard{border-radius:18px;padding:14px;background:rgba(255,255,255,.8);border:2px solid rgba(75,58,94,.14)}
+#setup .startcard .t{display:block;font-size:18px;font-weight:900}
+#setup .startcard p{margin:2px 0 10px;font-size:14px;color:var(--ink-soft,#7a6a8c);line-height:1.5}
+#setup .startcard button{width:100%}
+#setup .solorow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-weight:700}
+#setup .solorow select{width:auto;min-width:0;flex:none}#setup .solorow #sSoloG{flex:1 1 150px}
+#setup .morebtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+#setup .morebtns button{font-size:15px;min-height:40px;padding:6px 14px}

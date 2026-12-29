@@ -76,7 +76,8 @@ async function eggCollect() {
   return out;
 }
 function eggStage(next) {
-  if (!eggOn(G.cfg) || G.solo || !(G.demo || G.noteOK) || G.eggDone) return next();
+  if (!eggOn(G.cfg) || !(G.demo || G.noteOK) || G.eggDone) return next();
+  if (G.solo) { G.eggDone = true; return eggSolo(next); }
   G.eggDone = true; G.eggRaw = {}; G.eggShow = [];
   const box = $("eggTv"), sec = window.__eggSec || 20; box.hidden = false; box.className = "sheet eggTv wait"; $("eggTvList").innerHTML = "";
   if (!G.demo) setNote("D|" + (Date.now() % 1000000) + "|" + sec).catch(() => {});
@@ -117,9 +118,30 @@ function eggFire() {
       s.it.d.strokes.forEach(st => { c.beginPath(); st.forEach((p, i) => { const x = cx + (p[0] - 125) / 125 * R * grow, y = cy + (p[1] - 125) / 125 * R * grow + drop; i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke(); });
       c.shadowBlur = 0; c.fillStyle = "#fff";
       s.it.d.strokes.forEach((st, si) => st.forEach((p, i) => { if ((i + si) % 2) return; const tw = .5 + .5 * Math.sin(b * 9 + i * 1.7 + si), x = cx + (p[0] - 125) / 125 * R * grow * (1 + .04 * tw), y = cy + (p[1] - 125) / 125 * R * grow + drop + (b > 1.2 ? (b - 1.2) * 6 * rnd1(i + si * 13) : 0); c.globalAlpha = fade * tw; c.beginPath(); c.arc(x, y, 2.6, 0, 7); c.fill(); }));
-      if (b < 2.6) { c.globalAlpha = Math.min(1, b * 3) * fade; c.shadowBlur = 0; c.fillStyle = "#fff"; c.font = "900 " + Math.round(H * .03) + "px 'Noto Sans TC',sans-serif"; c.textAlign = "center"; c.fillText(s.it.seat + " 號", cx, cy + R + H * .04); }
+      if (b < 2.6) { c.globalAlpha = Math.min(1, b * 3) * fade; c.shadowBlur = 0; c.fillStyle = "#fff"; c.font = "900 " + Math.round(H * .03) + "px 'Noto Sans TC',sans-serif"; c.textAlign = "center"; c.fillText(s.it.label || s.it.seat + " 號", cx, cy + R + H * .04); }
     }
     c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
     if (t < end && G.phase === "finale") requestAnimationFrame(frame); else c.clearRect(0, 0, cv.width, cv.height);
   })();
+}
+
+/* 沒有平板的玩法：請同學輪流上台，在電視（觸控大屏或滑鼠）上畫；老師在旁邊看著，所以不用再另外檢查 */
+function eggSolo(next) {
+  const box = $("egg"), cv = $("eggCv"), c = cv.getContext("2d"), list = []; let strokes = [], cur = null, col = 0;
+  box.hidden = false; box.classList.remove("done"); box.classList.add("solo");
+  if (G.T) G.T.announce("101 全亮了！放煙火之前，請同學<b>上台畫自己的煙火</b>！", 5.5);
+  const size = () => { const r = cv.getBoundingClientRect(); cv.width = cv.height = Math.round(r.width * (window.devicePixelRatio || 1)); redraw(); };
+  const redraw = () => { const d = { col: EGG_COL[col], strokes: strokes.concat(cur ? [cur] : []).filter(s => s.length > 1) }; c.clearRect(0, 0, cv.width, cv.height); if (d.strokes.length) eggPaint(cv, d, cv.width / 34); };
+  const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 250, (e.clientY - r.top) / r.height * 250]; };
+  const info = () => { $("eggT").textContent = list.length; $("eggMsg").innerHTML = "已經畫了 " + list.length + " 個煙火。<br>畫好按「畫好了，換下一位」；最多 12 個。"; $("eggAll").textContent = list.length ? "放這 " + list.length + " 個煙火！" : "不畫了，直接倒數"; };
+  cv.onpointerdown = e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} cur = [at(e)]; };
+  cv.onpointermove = e => { if (!cur) return; const p = at(e), l = cur[cur.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) > 2) { cur.push(p); redraw(); } };
+  cv.onpointerup = cv.onpointercancel = () => { if (cur && cur.length > 1 && strokes.length < 12) strokes.push(cur); cur = null; redraw(); };
+  $("eggCols").innerHTML = ""; EGG_COL.forEach((cl, i) => { const b = document.createElement("button"); b.style.background = cl; b.setAttribute("aria-pressed", i === col); b.setAttribute("aria-label", "顏色 " + (i + 1)); b.onclick = () => { col = i; [...$("eggCols").children].forEach((x, k) => x.setAttribute("aria-pressed", k === i)); redraw(); }; $("eggCols").appendChild(b); });
+  $("eggClear").onclick = () => { strokes = []; cur = null; redraw(); };
+  $("eggDone").textContent = "畫好了，換下一位";
+  $("eggDone").onclick = () => { const d = eggDecode(eggEncode(strokes, col)); if (d && list.length < 12) { list.push({ seat: list.length + 1, label: "第 " + (list.length + 1) + " 個", d, on: true }); SFX.right(); } strokes = []; cur = null; redraw(); info(); };
+  $("eggAll").onclick = () => { const d = eggDecode(eggEncode(strokes, col)); if (d && list.length < 12) list.push({ seat: list.length + 1, label: "第 " + (list.length + 1) + " 個", d, on: true }); G.eggShow = list; box.hidden = true; box.classList.remove("solo"); next(); };
+  window.__eggSoloSet = s => { strokes = s; redraw(); };
+  info(); setTimeout(size, 30); window.addEventListener("resize", size);
 }
