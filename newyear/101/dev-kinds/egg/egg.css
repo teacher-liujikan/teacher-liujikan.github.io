@@ -1,0 +1,22 @@
+/* 彩蛋：自己畫的煙火 */
+.eggopt{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-weight:700;line-height:1.5;cursor:pointer}.eggopt input{width:22px;height:22px;margin-top:3px;flex:none}
+#egg{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 30%,#3a2a7a,#17123d 70%);color:#fff;display:flex;gap:2.5vw;align-items:center;justify-content:center;padding:2vh 2vw;touch-action:none;user-select:none;-webkit-user-select:none}
+#egg[hidden]{display:none}
+#eggCv{height:min(88vh,56vw);width:min(88vh,56vw);border-radius:28px;border:4px dashed rgba(255,255,255,.45);background:rgba(10,8,40,.55);touch-action:none}
+#egg .side{display:flex;flex-direction:column;gap:2vh;align-items:center;max-width:34vw;text-align:center}
+#egg h2{font-size:clamp(26px,4.4vw,52px);margin:0;color:#FFE14A}#egg p{font-size:clamp(18px,2.4vw,28px);font-weight:700;margin:0;line-height:1.5}
+#eggT{font-size:clamp(60px,11vw,130px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+#eggCols{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}#eggCols button{width:54px;height:54px;min-height:0;border-radius:50%;border:4px solid rgba(255,255,255,.35);padding:0}#eggCols button[aria-pressed="true"]{border-color:#fff;transform:scale(1.15)}
+#egg .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#egg.done #eggCols,#egg.done .btns,#egg.done #eggT{display:none}
+.eggTv .card{max-width:min(1180px,94vw);max-height:92vh;overflow:auto;text-align:center}
+.eggTv.wait #eggTvList,.eggTv.wait .eggBtns{display:none}.eggTv.pick #eggTvT{display:none}
+#eggTvT{font-size:clamp(90px,18vh,200px);font-weight:900;line-height:1.1;color:var(--pink,#e0457b);font-variant-numeric:tabular-nums}
+#eggTvList{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:12px 0}
+.eggCard{background:#17123d;border-radius:16px;padding:6px 6px 4px;min-height:0;border:3px solid #17123d;display:flex;flex-direction:column;align-items:center;position:relative}
+.eggCard canvas{width:100%;height:auto;display:block}.eggCard span{color:#fff;font-weight:900;font-size:16px}
+.eggCard.off{opacity:.35;border-color:#e0457b}.eggCard.off::after{content:"不放";position:absolute;left:0;right:0;top:36%;color:#fff;font-weight:900;font-size:22px}
+.eggBtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+#eggFx{position:fixed;inset:0;z-index:3;pointer-events:none}
+.eggTv.wait .note{display:none}
+#egg button{color:#3d2f4d}
