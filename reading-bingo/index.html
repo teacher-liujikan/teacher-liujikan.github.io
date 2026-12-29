@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>閱讀賓果｜線上點點看</title>
+<meta name="description" content="讀完一本書，點一格、寫下書名，看看你連成幾條線，也看看全台灣的小朋友都讀了什麼書。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* 版面：手機直拿一欄（分數、賓果格、全台統計）；寬螢幕時賓果格在左、統計在右。 */
+:root{
+  --bg:#eef5f9; --panel:#ffffff; --ink:#22324a; --muted:#566779; --line:#cfdbe5;
+  --orange:#e9781a; --orange-ink:#ffffff; --teal:#23867c; --sky:#3f8fd6; --gold:#f5b400;
+  --t0:#fff0db; --t1:#e0f3ee; --t2:#e2eefb; --free:#ffe08a; --done:#23867c; --done-ink:#ffffff; --focus:#1f6fd1;
+  --ui:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#121a23; --panel:#1b2632; --ink:#e9eff5; --muted:#a3b4c5; --line:#34434f;
+    --orange:#f39a45; --orange-ink:#1c1206; --teal:#58c2b5; --sky:#7db8ee; --gold:#ffcf40;
+    --t0:#3a2c1a; --t1:#17352f; --t2:#1b2f45; --free:#5a4a12; --done:#2c9b8f; --done-ink:#ffffff; --focus:#8cc0ff; color-scheme:dark; }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5}
+.wrap{max-width:1040px;margin:0 auto;padding-block:14px 32px;padding-left:max(12px, env(safe-area-inset-left, 0px));padding-right:max(12px, env(safe-area-inset-right, 0px));display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+h1{margin:0;background:var(--orange);color:var(--orange-ink);font-weight:900;font-size:clamp(24px,6.5vw,36px);letter-spacing:.12em;padding:6px 28px 8px;border-radius:999px}
+header p{margin:0;color:var(--muted);font-weight:500}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+@media (min-width:900px){.cols{grid-template-columns:minmax(0,620px) minmax(0,1fr)}}
+.main{display:flex;flex-direction:column;gap:12px;min-width:0}
+.score{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;font-weight:700;font-size:18px}
+.score b{font-size:30px;color:var(--orange);font-variant-numeric:tabular-nums;line-height:1}
+.stars{display:flex;gap:2px;font-size:24px;line-height:1}
+.stars span{color:var(--line)} .stars span.on{color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;container-type:inline-size}
+.tile{position:relative;aspect-ratio:1/1;border:2px solid var(--ink);border-radius:10px;background:var(--t0);color:var(--ink);font:inherit;font-weight:700;padding:2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;white-space:pre-line;font-size:clamp(10px,2.9cqw,18px);line-height:1.28;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.tile.c1{background:var(--t1)} .tile.c2{background:var(--t2)} .tile.free{background:var(--free)}
+.tile:active{transform:scale(.96)}
+.tile:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.tile.done{background:var(--done);color:var(--done-ink);border-color:var(--done)}
+.tile.done .task{font-size:.78em;opacity:.85;font-weight:500;white-space:normal;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.tile .book{display:none}
+.tile.done .book{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;word-break:break-all}
+.tile.done::before{content:"✓";font-size:1.7em;line-height:1;font-weight:900}
+.tile.inline{box-shadow:0 0 0 3px var(--gold);border-color:var(--gold)}
+.hint{margin:0;text-align:center;color:var(--muted);font-size:14px}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.panel h2{margin:0;font-size:18px}
+.big{font-size:17px} .big b{font-size:32px;color:var(--teal);font-variant-numeric:tabular-nums}
+.bars{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.bars li{display:grid;grid-template-columns:7.2em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:15px}
+.bar{height:14px;background:var(--bg);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sky);border-radius:999px;min-width:0}
+.bars span:last-child{font-variant-numeric:tabular-nums;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.chips li,.chips button{font:inherit;font-size:15px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+.chips button{cursor:pointer}
+.chips small{color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:13px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.link{font:inherit;font-size:13px;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:6px}
+dialog{border:0;border-radius:20px;background:var(--panel);color:var(--ink);padding:0;width:min(460px,calc(100% - 24px));max-height:calc(100% - 24px)}
+dialog::backdrop{background:rgba(10,18,26,.55)}
+.dlg{padding:18px;display:flex;flex-direction:column;gap:12px}
+.dlg h2{margin:0;font-size:22px;white-space:pre-line;text-align:center;line-height:1.35}
+.dlg label{font-weight:700}
+.dlg input{font:inherit;font-size:20px;width:100%;padding:10px 12px;border:3px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{flex:1 1 120px;font:inherit;font-weight:700;font-size:18px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:8px 12px}
+.btn.go{background:var(--orange);border-color:var(--orange);color:var(--orange-ink)}
+.btn[disabled]{opacity:.55}
+.msg{margin:0;padding:10px 12px;border-radius:12px;background:var(--t0);font-weight:500}
+.sub{margin:0;color:var(--muted);font-size:14px}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>閱讀賓果</h1>
+    <p>讀完一本書，點一格，寫下書名！</p>
+  </header>
+
+  <div class="cols">
+    <div class="main">
+      <div class="score" aria-live="polite">
+        <span>你連成了 <b id="lines">0</b> 條線</span>
+        <span class="stars" id="stars" aria-hidden="true"></span>
+        <span>讀了 <b id="count">0</b> 本</span>
+      </div>
+      <div class="grid" id="grid"></div>
+      <p class="hint" id="gridHint">點格子，寫下你讀的書名。不知道讀什麼？點進去看看別人讀了哪些書。</p>
+    </div>
+
+    <section class="panel" id="nation" hidden>
+      <h2>🇹🇼 全台灣一起讀</h2>
+      <div class="big" id="nationBig"></div>
+      <ul class="bars" id="bars"></ul>
+      <div id="topWrap" hidden>
+        <p class="sub">大家最常讀的書</p>
+        <ul class="chips" id="top"></ul>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <span>不用寫名字。進度只記在這台裝置上，請不要輸入自己的姓名、電話或地址。</span>
+    <span id="resetWrap"><button class="link" id="reset" type="button">全部重來</button></span>
+    <span id="resetAsk" hidden>真的要清掉全部的格子嗎？ <button class="link" id="resetYes" type="button">對，全部重來</button><button class="link" id="resetNo" type="button">不要</button></span>
+    <span>© 老師媽咪／范范老師</span>
+  </footer>
+</div>
+
+<dialog id="dlg" aria-labelledby="dTask">
+  <form class="dlg" id="dForm" method="dialog">
+    <h2 id="dTask"></h2>
+    <div id="dEdit">
+      <label for="dTitle">你讀的書叫什麼名字？</label>
+      <input id="dTitle" type="text" maxlength="30" autocomplete="off" placeholder="照著封面打，例如：小狗阿疤" enterkeyhint="done">
+    </div>
+    <p class="msg" id="dMsg" role="status" hidden></p>
+    <div class="row" id="dRowEdit">
+      <button class="btn" type="button" id="dCancel">先不要</button>
+      <button class="btn go" type="submit" id="dOk">送出</button>
+    </div>
+    <div class="row" id="dRowFit" hidden>
+      <button class="btn" type="button" id="dRethink">我再想想</button>
+      <button class="btn go" type="button" id="dKeep">真的有關，用這本</button>
+    </div>
+    <div class="row" id="dRowDone" hidden>
+      <button class="btn" type="button" id="dUndo">取消這一格</button>
+      <button class="btn" type="button" id="dChange">改書名</button>
+      <button class="btn go" type="button" id="dClose">好</button>
+    </div>
+    <div id="dOthers" hidden>
+      <p class="sub">這一格，別的小朋友讀了這些書：</p>
+      <ul class="chips" id="dList"></ul>
+    </div>
+  </form>
+</dialog>
+<canvas id="fx" hidden></canvas>
+
+<script src="pool.js"></script>
+<script>
+(function(){
+"use strict";
+var POOL=window.BINGO_POOL, API=POOL.API_URL;
+var $=function(id){ return document.getElementById(id); };
+
+/* ---------- 讀卡片 ---------- */
+var code=(location.hash||"").replace(/^#/,""), card=POOL.decode(code);
+var idx={}; POOL.FLAT.forEach(function(t,i){ idx[t]=i; });
+if(!card){
+  code="blank"; card=[];
+  for(var i=0;i<25;i++) card.push({text:null});
+  $("gridHint").textContent="照著你的紙本賓果卡，讀完哪一格就點哪一格、寫下書名。";
+}
+card.forEach(function(c,i){
+  c.slot = c.free ? "free" : (c.text!=null && idx[c.text]!==undefined ? idx[c.text] : "custom");
+  c.label = c.text!=null ? c.text : "第 "+(Math.floor(i/5)+1)+" 排\n第 "+(i%5+1)+" 格";
+  c.task = c.text!=null ? c.text.replace(/\n/g,"") : "";
+});
+
+/* ---------- 進度（只存在這台裝置） ---------- */
+var KEY="rb-play:"+code, mem={id:"",done:{}};
+try{ var s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&s.done) mem=s; }catch(e){}
+if(!mem.id){
+  var a=new Uint8Array(16); (window.crypto||window.msCrypto).getRandomValues(a);
+  mem.id=Array.prototype.map.call(a,function(x){ return ("0"+x.toString(16)).slice(-2); }).join("");
+}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(mem)); }catch(e){} }
+
+var LINES=[]; (function(){ var r,c,l;
+  for(r=0;r<5;r++){ l=[]; for(c=0;c<5;c++) l.push(r*5+c); LINES.push(l); }
+  for(c=0;c<5;c++){ l=[]; for(r=0;r<5;r++) l.push(r*5+c); LINES.push(l); }
+  LINES.push([0,6,12,18,24]); LINES.push([4,8,12,16,20]);
+})();
+function doneLines(){ return LINES.filter(function(l){ return l.every(function(i){ return mem.done[i]; }); }); }
+
+/* ---------- 畫面 ---------- */
+var grid=$("grid"), tiles=[];
+card.forEach(function(c,i){
+  var b=document.createElement("button"); b.type="button"; b.id="t"+i;
+  b.className="tile c"+((Math.floor(i/5)+i%5)%3)+(c.free?" free":"");
+  var t=document.createElement("span"); t.className="task"; t.textContent=c.label;
+  var k=document.createElement("span"); k.className="book";
+  b.appendChild(t); b.appendChild(k);
+  b.addEventListener("click",function(){ openCell(i); });
+  grid.appendChild(b); tiles.push(b);
+});
+var lastLines=-1;
+function paint(){
+  var dl=doneLines(), inLine={}; dl.forEach(function(l){ l.forEach(function(i){ inLine[i]=1; }); });
+  var n=0;
+  tiles.forEach(function(b,i){
+    var d=mem.done[i]; if(d) n++;
+    b.classList.toggle("done",!!d); b.classList.toggle("inline",!!inLine[i]);
+    b.querySelector(".task").textContent = d ? card[i].task||card[i].label.replace(/\n/g,"") : card[i].label;
+    b.querySelector(".book").textContent = d ? d.title : "";
+    b.setAttribute("aria-label",(card[i].task||card[i].label.replace(/\n/g,""))+(d?"，已完成，書名："+d.title:"，還沒完成"));
+  });
+  $("lines").textContent=dl.length; $("count").textContent=n;
+  var st=$("stars"); st.textContent="";
+  for(var k=0;k<Math.max(5,Math.min(dl.length,12));k++){ var sp=document.createElement("span"); sp.textContent="★"; if(k<dl.length) sp.className="on"; st.appendChild(sp); }
+  if(lastLines>=0 && dl.length>lastLines) party();
+  lastLines=dl.length;
+  return {lines:dl.length,cells:n};
+}
+
+/* ---------- 全台統計 ---------- */
+function fmt(n){ return Number(n||0).toLocaleString("zh-TW"); }
+function showStats(s){
+  if(!s || typeof s.players!=="number") return;
+  $("nation").hidden=false;
+  var big=$("nationBig"); big.textContent="";
+  if(!s.players){ big.textContent="你是第一個來挑戰的小朋友！"; }
+  else{
+    big.appendChild(document.createTextNode("已經有 ")); var b=document.createElement("b"); b.textContent=fmt(s.players); big.appendChild(b);
+    big.appendChild(document.createTextNode(" 位小朋友一起挑戰，總共讀了 ")); var b2=document.createElement("b"); b2.textContent=fmt(s.books); big.appendChild(b2);
+    big.appendChild(document.createTextNode(" 本書"));
+  }
+  var rows=[["連成 1 條線",s.l1],["連成 3 條線",s.l3],["連成 5 條線",s.l5],["全部連滿",s.l12]], ul=$("bars"); ul.textContent="";
+  rows.forEach(function(r){
+    var li=document.createElement("li"), a=document.createElement("span"), bar=document.createElement("span"), fill=document.createElement("i"), n=document.createElement("span");
+    a.textContent=r[0]; bar.className="bar"; fill.style.width=(s.players?Math.round((r[1]||0)/s.players*100):0)+"%"; bar.appendChild(fill); n.textContent=fmt(r[1])+" 人";
+    li.appendChild(a); li.appendChild(bar); li.appendChild(n); ul.appendChild(li);
+  });
+  var top=s.top||[]; $("topWrap").hidden=!top.length; var tl=$("top"); tl.textContent="";
+  top.forEach(function(t){ var li=document.createElement("li"); li.textContent="《"+t.title+"》"; tl.appendChild(li); });
+}
+function api(path,body){
+  var opt=body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{};
+  var ctl=window.AbortController?new AbortController():null; if(ctl){ opt.signal=ctl.signal; setTimeout(function(){ ctl.abort(); },15000); }
+  return fetch(API+path,opt).then(function(r){ return r.json().then(function(j){ if(!r.ok){ var e=new Error(j.error||"http"); e.status=r.status; throw e; } return j; }); });
+}
+var reportT=null, lastSent="";
+function report(){
+  clearTimeout(reportT);
+  reportT=setTimeout(function(){
+    var p=paintState; var sig=p.lines+"/"+p.cells; if(sig===lastSent) return; lastSent=sig;
+    api("/api/progress",{id:mem.id,lines:p.lines,cells:p.cells}).then(showStats).catch(function(){});
+  },1500);
+}
+var paintState=paint();
+function refresh(){ paintState=paint(); save(); report(); }
+api("/api/stats").then(showStats).catch(function(){});
+if(paintState.cells>0){ lastSent=""; report(); }
+
+/* ---------- 點格子 ---------- */
+var dlg=$("dlg"), cur=-1, pending=null, busy=false;
+function mode(m){
+  $("dEdit").hidden = m!=="edit"; $("dRowEdit").hidden = m!=="edit";
+  $("dRowFit").hidden = m!=="fit"; $("dRowDone").hidden = m!=="done";
+}
+function msg(t){ var el=$("dMsg"); el.textContent=t||""; el.hidden=!t; }
+function openCell(i){
+  cur=i; pending=null; var c=card[i], d=mem.done[i];
+  $("dTask").textContent=c.label; $("dTitle").value="";
+  if(d){ mode("done"); msg("你讀的是《"+d.title+"》"); }
+  else { mode("edit"); msg(""); }
+  loadOthers(c);
+  if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open","");
+  if(!d) $("dTitle").focus();
+}
+function closeDlg(){ if(dlg.close) dlg.close(); else dlg.removeAttribute("open"); }
+dlg.addEventListener("close",function(){ if(cur>=0&&tiles[cur]) tiles[cur].focus(); cur=-1; });
+dlg.addEventListener("click",function(e){ if(e.target===dlg) closeDlg(); });
+function loadOthers(c){
+  var box=$("dOthers"), list=$("dList"); box.hidden=true; list.textContent="";
+  if(c.slot==="custom") return; var at=cur;
+  api("/api/books?slot="+encodeURIComponent(c.slot)).then(function(j){
+    if(at!==cur || !j.books || !j.books.length) return;
+    j.books.forEach(function(b){
+      var li=document.createElement("li"), bt=document.createElement("button"); bt.type="button"; bt.textContent="《"+b.title+"》";
+      bt.addEventListener("click",function(){ if(!$("dEdit").hidden){ $("dTitle").value=b.title; $("dTitle").focus(); } });
+      li.appendChild(bt); list.appendChild(li);
+    });
+    box.hidden=false;
+  }).catch(function(){});
+}
+function finish(title,v,note){
+  mem.done[cur]={title:title,v:v}; refresh(); mode("done"); msg(note);
+}
+$("dForm").addEventListener("submit",function(e){
+  e.preventDefault(); if(busy||cur<0||$("dEdit").hidden) return;
+  var raw=$("dTitle").value.replace(/[《》]/g,"").replace(/\s+/g," ").trim();
+  if(raw.length<2){ msg("先把書名打上去喔！"); $("dTitle").focus(); return; }
+  var c=card[cur], at=cur; busy=true; $("dOk").disabled=true; $("dOk").textContent="確認中…"; msg("小幫手正在找這本書…");
+  api("/api/check",{id:mem.id,slot:c.slot,task:c.task,title:raw}).then(function(r){
+    if(at!==cur) return;
+    if(r.verdict==="no"){ msg("這看起來不像書名耶。照著封面，再打一次看看！"); $("dTitle").focus(); $("dTitle").select(); }
+    else if(r.verdict==="ok" && r.fit===false){ pending=r.title; mode("fit"); msg("《"+r.title+"》好像跟這一格的任務不太一樣。想一想，是要換一本書，還是換一格？"); }
+    else if(r.verdict==="ok"){ finish(r.title,"ok","找到了！《"+r.title+"》，這一格完成 🎉"); }
+    else if(r.verdict==="unsure"){ finish(r.title||raw,"unsure","這本書小幫手沒聽過，先幫你記下來，這一格完成！"); }
+    else { finish(raw,"local","記下來了，這一格完成！"); }
+  }).catch(function(err){
+    if(at!==cur) return;
+    if(err && err.status===429){ msg("今天試太多次了，休息一下，明天再來！"); }
+    else finish(raw,"local","現在連不上小幫手，先幫你記下來，這一格完成！");
+  }).then(function(){ busy=false; $("dOk").disabled=false; $("dOk").textContent="送出"; });
+});
+$("dCancel").addEventListener("click",closeDlg);
+$("dClose").addEventListener("click",closeDlg);
+$("dRethink").addEventListener("click",function(){ mode("edit"); msg(""); $("dTitle").focus(); });
+$("dKeep").addEventListener("click",function(){ if(pending) finish(pending,"nofit","好，記下來了，這一格完成！"); });
+$("dUndo").addEventListener("click",function(){ if(cur<0) return; delete mem.done[cur]; refresh(); closeDlg(); });
+$("dChange").addEventListener("click",function(){ var d=mem.done[cur]; mode("edit"); msg(""); $("dTitle").value=d?d.title:""; $("dTitle").focus(); });
+
+$("reset").addEventListener("click",function(){ $("resetWrap").hidden=true; $("resetAsk").hidden=false; });
+$("resetNo").addEventListener("click",function(){ $("resetWrap").hidden=false; $("resetAsk").hidden=true; });
+$("resetYes").addEventListener("click",function(){ mem.done={}; refresh(); $("resetWrap").hidden=false; $("resetAsk").hidden=true; });
+
+/* ---------- 連線慶祝 ---------- */
+function party(){
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var cv=$("fx"), ctx=cv.getContext("2d"), W=cv.width=innerWidth, H=cv.height=innerHeight, t0=performance.now();
+  var cols=["#e9781a","#23867c","#3f8fd6","#f5b400","#e2557a"], ps=[];
+  for(var i=0;i<90;i++) ps.push({x:W/2,y:H*0.35,vx:(Math.random()-0.5)*14,vy:-Math.random()*13-3,s:5+Math.random()*7,c:cols[i%5],r:Math.random()*6});
+  cv.hidden=false;
+  (function tick(now){
+    var dt=(now-t0)/1000; ctx.clearRect(0,0,W,H);
+    ps.forEach(function(p){ p.x+=p.vx; p.y+=p.vy; p.vy+=0.45; p.r+=0.2; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle=p.c; ctx.globalAlpha=Math.max(0,1-dt/1.8); ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*0.6); ctx.restore(); });
+    if(dt<1.8) requestAnimationFrame(tick); else { ctx.clearRect(0,0,W,H); cv.hidden=true; }
+  })(t0);
+}
+})();
+</script>
+</body>
+</html>

@@ -66,6 +66,7 @@ textarea{resize:vertical;min-height:72px}
 .seg label:has(input:checked){background:var(--teal);color:var(--panel);font-weight:700}
 .seg label:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:-3px}
 .hint{font-size:13px;color:var(--muted);margin:0}
+a.hint{color:var(--teal);font-weight:700}
 .remind{margin:0;padding:8px 10px;border-radius:8px;background:var(--soft);border-left:4px solid var(--accent);font-size:13px;font-weight:500}
 .side{margin:6px 0 -4px;font-weight:700;color:var(--muted);letter-spacing:.2em;font-size:13px}
 input[type=date]{font:inherit;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
@@ -169,6 +170,8 @@ dialog::backdrop{background:rgba(10,18,26,.5)}
         <h2>題庫類別（隨機時從勾選的抽）</h2>
         <div class="checks" id="cats"></div>
         <label class="check"><input type="checkbox" id="freeCenter"> 正中間放「自由選書」格</label>
+        <label class="check"><input type="checkbox" id="qr"> 印上 QR code（小朋友掃了可以線上記錄書名，看大家讀了哪些書）</label>
+        <a id="playLink" class="hint" target="_blank" rel="noopener" href="#">先看看小朋友掃描後的畫面 ↗</a>
       </div>
 
       <div class="group">
@@ -233,22 +236,13 @@ dialog::backdrop{background:rgba(10,18,26,.5)}
 
 <div id="toast" role="status" aria-live="polite" hidden></div>
 
+<script src="pool.js"></script>
+<script src="qrcode.js"></script>
 <script>
 (function(){
 "use strict";
 
-/* ---------- 題庫：100 題 ---------- */
-var TOPICS = ["顏色","朋友","家人","動物","食物","冬天","過年","恐龍","海洋","太空","昆蟲","植物","天氣","交通工具","運動","音樂","畫畫","數字","時間","身體","情緒","勇氣","夢想","旅行","臺灣","節慶","學校","職業","科學","發明","環保","森林","高山","河流","鳥類","貓或狗","魔法","冒險","偵探","機器人","歷史","世界各國","金錢","禮物","月亮","下雨","大樹","分享","幫助別人","睡覺"];
-var LOOKS = ["讀一本\n封面有動物\n的書","讀一本\n封面是藍色\n的書","讀一本\n書名有數字\n的書","讀一本\n書名有顏色\n的書","讀一本書名\n只有兩個字\n的書","讀一本書名\n超過七個字\n的書","讀一本\n沒有文字的\n繪本","讀一本\n橋梁書","讀一本\n童詩集","讀一本\n得過獎的書","讀一本\n外國作家\n寫的書","讀一本\n臺灣作家\n寫的書","讀一本\n超過 100 頁\n的書","讀一套書的\n第一集","讀一本\n比你年紀\n還大的書","讀一本\n主角是動物\n的書","讀一本\n主角是小孩\n的書","讀一本\n真實人物\n的故事","讀一本\n百科或\n知識類的書","讀一本\n食譜或\n手作書"];
-var WAYS = ["念一本書\n給家人聽","請大人\n念一本書\n給你聽","躲在被窩裡\n讀一本書","在戶外\n讀一本書","去圖書館\n借一本書\n來讀","讀一本\n朋友推薦\n的書","讀一本大人\n小時候\n讀過的書","和家人一起\n讀同一本書","一口氣\n讀完一本書","連續三天\n每天讀\n20 分鐘","讀一本\n英文繪本","重讀一本\n你最喜歡\n的書","讀一篇\n報紙或雜誌\n的文章","去書店\n挑一本書\n來讀","讀一本\n你平常\n不會選的書"];
-var TASKS = ["讀完後\n畫出最喜歡\n的一頁","把一個故事\n說給別人聽","抄下書裡\n最喜歡的\n一句話","幫一本書\n重新設計\n封面","寫下三個\n新學到的\n語詞","寫一張卡片\n給書中角色","幫故事想一個\n新結局","用三句話\n介紹一本書","幫一本書\n打星星\n並說出理由","把一本書\n推薦給朋友","查一個書裡\n不懂的語詞","畫出書中的\n主角","照著書\n做一道菜或\n一個實驗","和家人聊聊\n書裡最好笑\n的地方","寫下一個\n想問作者\n的問題"];
-var CATS = [
-  {id:"topic", name:"主題書",   tag:"主題", items:TOPICS.map(function(t){return "讀一本有關\n「"+t+"」\n的書";})},
-  {id:"look",  name:"書的樣子", tag:"樣子", items:LOOKS},
-  {id:"way",   name:"閱讀方式", tag:"方式", items:WAYS},
-  {id:"task",  name:"讀後任務", tag:"任務", items:TASKS}
-];
-var FREE_TEXT = "自由選書\n讀一本你\n最想讀的書";
+var CATS=window.BINGO_POOL.CATS, FREE_TEXT=window.BINGO_POOL.FREE, PLAY_URL=window.BINGO_POOL.PLAY_URL;
 
 /* ---------- 狀態 ---------- */
 var KEY = "reading-bingo-v1";
@@ -256,7 +250,7 @@ var state = {
   title:"寒假閱讀賓果",
   rules:"每讀完一本符合格子任務的書，就在格子裡寫下書名，並把圓圈塗上顏色。直線、橫線、斜線都算，連成 3 條線就挑戰成功！",
   credit:"",
-  theme:"bw", font:"kai", paper:"A4", zodiac:"羊", frame:"sheep", ver:0, freeCenter:true,
+  theme:"bw", font:"kai", paper:"A4", zodiac:"羊", frame:"sheep", ver:0, freeCenter:true, qr:true,
   cats:{topic:true, look:true, way:true, task:true},
   cells:[],
   front:null
@@ -308,7 +302,10 @@ if(state.cells.length!==25) fillRandom();
 
 /* ---------- 畫 A4（單位：mm） ---------- */
 var G = {W:210,H:297,S:36.4,gap:1.2,y0:75,oy:2.5};
+function applyG(){ if(state.qr!==false){ G.S=35.6; G.y0=79.5; } else { G.S=36.4; G.y0=75; } G.x0=(G.W-(G.S*5+G.gap*4))/2; }
 G.x0 = (G.W-(G.S*5+G.gap*4))/2;
+function playLink(){ return PLAY_URL+"#"+window.BINGO_POOL.encode(state.cells); }
+function makeQr(){ try{ var q=qrcode(0,"L"); q.addData(playLink()); q.make(); return q; }catch(e){ return null; } }
 var PAL = {
   color:{ink:"#22324a", sub:"#4c5d72", banner:"#e9781a", bannerInk:"#ffffff", dots:["#e9781a","#23867c","#3f8fd6","#e9781a","#23867c"], dotInk:"#ffffff",
          tints:["#fff0db","#e0f3ee","#e2eefb"], free:"#ffe08a", box:"#f3f7fa", deco:"#8fc4ee", star:"#e9781a"},
@@ -354,6 +351,7 @@ function book(ctx,cx,cy,w,P,fill){
 }
 
 function draw(canvas, k){
+  applyG();
   var ctx=canvas.getContext("2d"), P=PAL[state.theme]||PAL.color, bf=bodyFont();
   ctx.setTransform(k,0,0,k,0,0);
   ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,G.W,G.H);
@@ -381,7 +379,15 @@ function draw(canvas, k){
   parts.forEach(function(p){ var w=ctx.measureText(p[0]).width; ctx.fillText(p[0],x,yb-2); x+=w+1; ctx.beginPath(); ctx.moveTo(x,yb); ctx.lineTo(x+p[1]-2,yb); ctx.stroke(); x+=p[1]-1; });
 
   /* 玩法說明 */
-  var rx=G.x0, ry=45.5, rw=G.W-2*G.x0, rh=16.5;
+  var rx=G.x0, ry=45.5, rw=G.W-2*G.x0, rh=state.qr!==false?20:16.5;
+  if(state.qr!==false){
+    var qs=17.6, qx=rx+rw-qs, q=makeQr();
+    if(q){ var qn=q.getModuleCount(), qm=qs/qn; ctx.fillStyle="#000000";
+      for(var qa=0;qa<qn;qa++) for(var qb=0;qb<qn;qb++) if(q.isDark(qa,qb)) ctx.fillRect(qx+qb*qm,ry+qa*qm,qm+0.02,qm+0.02);
+      ctx.font="700 2.4px "+FONT_HEI; ctx.fillStyle=P.ink; ctx.textAlign="center"; ctx.fillText("掃我記錄書名",qx+qs/2,ry+qs+1.8);
+    }
+    rw-=qs+4;
+  }
   rr(ctx,rx,ry,rw,rh,3); ctx.fillStyle=P.box; ctx.fill();
   if(state.theme==="bw"){ ctx.setLineDash([1.2,1.2]); ctx.lineWidth=0.3; ctx.stroke(); ctx.setLineDash([]); }
   var rs=4.3, rl;
@@ -392,7 +398,7 @@ function draw(canvas, k){
 
   /* B I N G O */
   "BINGO".split("").forEach(function(ch,i){
-    var cx=G.x0+i*(G.S+G.gap)+G.S/2, cy=68.6;
+    var cx=G.x0+i*(G.S+G.gap)+G.S/2, cy=G.y0-6.4;
     ctx.beginPath(); ctx.arc(cx,cy,4.4,0,Math.PI*2); ctx.fillStyle=P.dots[i]; ctx.fill();
     if(state.theme==="bw"){ ctx.lineWidth=0.5; ctx.strokeStyle=P.ink; ctx.stroke(); }
     ctx.font="900 5.4px "+FONT_HEI; ctx.fillStyle=P.dotInk; ctx.textAlign="center"; ctx.fillText(ch,cx,cy+0.4);
@@ -646,11 +652,11 @@ var PAPERS={A4:[210,297],B4:[257,364],A3:[297,420]};
 function paper(){ return PAPERS[state.paper]||PAPERS.A4; }
 var cv=document.getElementById("cv"), cvF=document.getElementById("cvF");
 var fontTimer=null;
-function posCells(){ if(typeof btns==="undefined") return; var f=framed(), k=f?FS:1, ox=f?FX:0, oy=f?FY:0;
+function posCells(){ if(typeof btns==="undefined") return; applyG(); var f=framed(), k=f?FS:1, ox=f?FX:0, oy=f?FY:0;
   btns.forEach(function(b){ b.style.left=((ox+k*(G.x0+b._c*(G.S+G.gap)))/G.W*100)+"%"; b.style.top=((oy+k*(G.y0+G.oy+b._r*(G.S+G.gap)))/G.H*100)+"%";
     b.style.width=(k*G.S/G.W*100)+"%"; b.style.height=(k*G.S/G.H*100)+"%"; }); }
 function drawAll(){
-  posCells(); var zf=document.getElementById("zodField"); if(zf) zf.hidden=framed();
+  posCells(); var pl=document.getElementById("playLink"); if(pl){ pl.href=playLink(); pl.hidden=state.qr===false; } var zf=document.getElementById("zodField"); if(zf) zf.hidden=framed();
   draw(cv, cv.width/G.W);
   var pn=state.paper||"A4"; document.getElementById("lblF").textContent="正面（"+pn+"）"; document.getElementById("lblB").textContent="背面（"+pn+"）";
   var on=state.front.on; ["sheetF","lblF","lblB"].forEach(function(id){ document.getElementById(id).hidden=!on; });
@@ -668,7 +674,7 @@ function render(){
 var lastFontKey="";
 function loadFonts(){
   if(!document.fonts || !document.fonts.load) return;
-  var F0=state.front, all=F0.planItems+F0.selfItems+"每日小計畫每天做完就打勾自學小任務自己選做0123456789/"+F0.title+F0.letter+F0.sign+F0.extra+F0.backNote+F0.openNote+bringItems().join("")+F0.check+HW.join("")+ONLINE.join("")+"親愛的小朋友寒假作業完成後把塗上顏色閱讀賓果卡至少連成條線在背面老師指派的線上任務重要日期開學日要帶返校前我檢查好了嗎做到了就打勾翻到挑戰月日一二三四五六☆➜、："+state.title+state.rules+state.credit+state.cells.join("")+"年班座號姓名書名我連成了條線大人簽名每一就塗顆星BINGO！";
+  var F0=state.front, all=F0.planItems+F0.selfItems+"每日小計畫每天做完就打勾自學小任務自己選做掃我記錄書名0123456789/"+F0.title+F0.letter+F0.sign+F0.extra+F0.backNote+F0.openNote+bringItems().join("")+F0.check+HW.join("")+ONLINE.join("")+"親愛的小朋友寒假作業完成後把塗上顏色閱讀賓果卡至少連成條線在背面老師指派的線上任務重要日期開學日要帶返校前我檢查好了嗎做到了就打勾翻到挑戰月日一二三四五六☆➜、："+state.title+state.rules+state.credit+state.cells.join("")+"年班座號姓名書名我連成了條線大人簽名每一就塗顆星BINGO！";
   var key=state.font+all; if(key===lastFontKey) return; lastFontKey=key;
   var jobs=[document.fonts.load('900 20px "Noto Sans TC"',all), document.fonts.load('500 20px "Noto Sans TC"',all)];
   if(state.font==="kai"){ jobs.push(document.fonts.load('700 20px "LXGW WenKai TC"',all), document.fonts.load('400 20px "LXGW WenKai TC"',all)); }
@@ -768,6 +774,8 @@ fc.addEventListener("change",function(){
   ONLINE.forEach(function(n,i){ var l=document.createElement("label"); var c=document.createElement("input"); c.type="checkbox"; c.id="on-"+i; c.checked=!!F.online[n];
     c.addEventListener("change",function(){ F.online[n]=c.checked; render(); }); l.appendChild(c); l.appendChild(document.createTextNode(n)); $("onlineList").appendChild(l); });
 })();
+var qrBox=document.getElementById("qr"); qrBox.checked=state.qr!==false;
+qrBox.addEventListener("change",function(){ state.qr=qrBox.checked; render(); });
 document.getElementById("shuffle").addEventListener("click",function(){ if(fillRandom()){ render(); labelCells(); } });
 
 /* ---------- 提示 ---------- */
@@ -824,13 +832,20 @@ docBtn.addEventListener("click",function(){
   .then(function(){ var FRAME=frameImg(); if(!framed()||!FRAME.naturalWidth) return null;
     var c=document.createElement("canvas"); c.width=FRAME.naturalWidth; c.height=FRAME.naturalHeight; c.getContext("2d").drawImage(FRAME,0,0);
     return new Promise(function(ok){ c.toBlob(function(bl){ if(!bl) return ok(null); bl.arrayBuffer().then(function(ab){ ok(new Uint8Array(ab)); }); },"image/png"); }); })
-  .then(function(fb){ return window.docx.Packer.toBlob(buildDocx(window.docx, fb)); })
+  .then(function(fb){ return qrPngBytes().then(function(qp){ return window.docx.Packer.toBlob(buildDocx(window.docx, fb, qp)); }); })
   .then(function(blob){ return deliver(fileBase()+".docx", blob); })
   .catch(function(){ toast("Word 檔沒有做成功，請再試一次"); })
   .then(function(){ busy(docBtn,false); });
 });
 
-function buildDocx(D, frameBytes){
+function qrPngBytes(){
+  var q=makeQr(); if(!q||state.qr===false) return Promise.resolve(null);
+  var n=q.getModuleCount(), m=8, c=document.createElement("canvas"); c.width=c.height=(n+2)*m;
+  var x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.fillStyle="#000";
+  for(var a=0;a<n;a++) for(var b=0;b<n;b++) if(q.isDark(a,b)) x.fillRect((b+1)*m,(a+1)*m,m,m);
+  return new Promise(function(ok){ c.toBlob(function(bl){ bl.arrayBuffer().then(function(ab){ ok(new Uint8Array(ab)); }); },"image/png"); });
+}
+function buildDocx(D, frameBytes, qrPng){
   var P=PAL[state.theme]||PAL.color, hex=function(c){ return c.replace("#","").toUpperCase(); };
   var face=state.font==="kai" ? "標楷體" : "微軟正黑體", head="微軟正黑體";
   var PS0=paper()[0]/210, PS=PS0*(frameBytes?0.95:1), PG={width:Math.round(paper()[0]*56.6929),height:Math.round(paper()[1]*56.6929)};
@@ -863,7 +878,7 @@ function buildDocx(D, frameBytes){
           para([run("書名 ……………………",{size:14,color:hex(P.sub),font:head})],{alignment:D.AlignmentType.LEFT})
         ]}));
     }
-    rows.push(new D.TableRow({height:{value:mm(35),rule:D.HeightRule.EXACT},cantSplit:true,children:cells}));
+    rows.push(new D.TableRow({height:{value:mm(34.5),rule:D.HeightRule.EXACT},cantSplit:true,children:cells}));
   }
   var table=new D.Table({rows:rows,width:{size:colW*5,type:D.WidthType.DXA},columnWidths:[colW,colW,colW,colW,colW],alignment:D.AlignmentType.CENTER,layout:D.TableLayoutType.FIXED});
 
@@ -915,6 +930,19 @@ function buildDocx(D, frameBytes){
     fc.push(para([run("➜ 翻到背面，挑戰閱讀賓果！"+(state.credit?"　　　"+state.credit:""),{size:18,color:hex(P.sub)})],{spacing:{before:200}}));
     frontSec.push({properties:pageProps,children:fc});
   }
+  var rulesPara=para([run(state.rules.replace(/\n/g,""),{size:22})],{alignment:D.AlignmentType.LEFT,spacing:{after:100,line:320},
+          shading:{type:D.ShadingType.CLEAR,color:"auto",fill:hex(P.box)},indent:{left:mm(2),right:mm(2)}});
+  var rulesBlock=rulesPara;
+  if(state.qr!==false && qrPng){
+    var nb={top:none,left:none,right:none,bottom:none}, qw=mm(24);
+    rulesBlock=new D.Table({width:{size:colW*5,type:D.WidthType.DXA},columnWidths:[colW*5-qw,qw],alignment:D.AlignmentType.CENTER,layout:D.TableLayoutType.FIXED,
+      rows:[new D.TableRow({children:[
+        new D.TableCell({width:{size:colW*5-qw,type:D.WidthType.DXA},borders:nb,verticalAlign:D.VerticalAlign.CENTER,children:[rulesPara]}),
+        new D.TableCell({width:{size:qw,type:D.WidthType.DXA},borders:nb,verticalAlign:D.VerticalAlign.CENTER,children:[
+          para([new D.ImageRun({data:qrPng,transformation:{width:Math.round(64*PS),height:Math.round(64*PS)}})],{alignment:D.AlignmentType.CENTER}),
+          para([run("掃我記錄書名",{size:12,font:head})],{alignment:D.AlignmentType.CENTER})]})
+      ]})]});
+  }
   return new D.Document({
     styles:{default:{document:{run:{font:face,size:Math.round(24*PS)}}}},
     sections:frontSec.concat([{
@@ -922,8 +950,7 @@ function buildDocx(D, frameBytes){
       children:[
         para((frameBytes?[bgRun()]:[]).concat([run(state.title||"閱讀賓果",{bold:true,size:60,font:head,color:state.theme==="bw"?"000000":hex(P.banner)})]),{alignment:D.AlignmentType.CENTER,spacing:{after:80}}),
         para([run("＿＿年＿＿班　座號＿＿＿　姓名＿＿＿＿＿＿＿＿＿＿",{size:24})],{alignment:D.AlignmentType.CENTER,spacing:{after:120}}),
-        para([run(state.rules.replace(/\n/g,""),{size:22})],{alignment:D.AlignmentType.LEFT,spacing:{after:100,line:320},
-          shading:{type:D.ShadingType.CLEAR,color:"auto",fill:hex(P.box)},indent:{left:mm(2),right:mm(2)}}),
+        rulesBlock,
         table,
         para([run("☆ ☆ ☆ ☆ ☆　我連成了＿＿＿條線！　　　　大人簽名＿＿＿＿＿＿＿＿＿＿",{bold:true,size:24})],{alignment:D.AlignmentType.CENTER,spacing:{before:160,after:40}}),
         para([run("每連成一條線，就塗一顆星星"+(state.credit?"　　　"+state.credit:""),{size:14,color:hex(P.sub)})],{alignment:D.AlignmentType.CENTER})
@@ -933,7 +960,7 @@ function buildDocx(D, frameBytes){
 }
 
 /* 給本機檢查用 */
-window.__bingo={state:state, draw:draw, drawFront:drawFront, animal:animal, buildDocx:buildDocx, CATS:CATS};
+window.__bingo={state:state, draw:draw, drawFront:drawFront, animal:animal, buildDocx:buildDocx, qrPngBytes:qrPngBytes, playLink:playLink, CATS:CATS};
 
 labelCells(); render();
 })();
