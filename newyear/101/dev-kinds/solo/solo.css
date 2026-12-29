@@ -1,0 +1,9 @@
+/* 沒有平板的玩法：答題畫面疊在電視的 101 上面 */
+body.solo #stu{display:block;inset:auto;left:5vw;right:5vw;top:15vh;bottom:2.5vh;z-index:6;background:rgba(255,247,251,.96);border-radius:30px;box-shadow:0 14px 40px rgba(60,30,90,.35);padding:14px 18px;transition:opacity .35s,transform .35s}
+body.solo #stu.peek{opacity:0;transform:translateY(8vh) scale(.96);pointer-events:none}
+body.solo #clock,body.solo .sprintTag{display:none!important}
+body.solo #qBatP,body.solo #qCombo,body.solo #stQuiz .qhead .pill:last-child{display:none}
+#soloN{display:none}body.solo #soloN{display:inline-flex}
+body.solo .wrap{min-height:100%}
+.solobox{margin-top:14px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.7);border:2px dashed rgba(75,58,94,.25)}
+.solobox b{font-weight:900}.solobox select{margin:0 6px}
