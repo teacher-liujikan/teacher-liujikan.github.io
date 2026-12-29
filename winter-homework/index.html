@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>寒假作業產生器</title>
+<meta name="claude:search" content="寒假作業產生器，給老師用。正面是給小朋友的寒假叮嚀單，老師勾選要放哪些：老師的話、每日小計畫日曆、寒假作業、自學小任務、返校日和開學日、開學要帶的東西、開學前自我檢查；背面是閱讀賓果卡，內建 100 個閱讀任務，可以隨機填滿 5×5 或自己改。有黑白和彩色、羊咩咩花邊和十二生肖可愛圖案，紙張可選 A4、B4、A3，下載成雙面的 PDF 或可編輯的 Word 檔。畫面左邊是設定，右邊是紙張預覽。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* 版面：左邊一欄設定面板，右邊一張 A4 紙；手機時疊成一欄，紙張在下。 */
+:root{
+  --bg:#edf2f5; --panel:#ffffff; --ink:#1d2b3a; --muted:#5b6b7c; --line:#d3dde5;
+  --accent:#e9781a; --accent-ink:#ffffff; --teal:#23867c; --soft:#f4f8fa; --focus:#1f6fd1;
+  --shadow:0 1px 2px rgba(29,43,58,.08),0 8px 24px rgba(29,43,58,.10);
+  --ui:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#131b24; --panel:#1c2733; --ink:#e8eef4; --muted:#9db0c2; --line:#33424f;
+    --accent:#f39a45; --accent-ink:#1a1206; --teal:#5cc4b7; --soft:#223040; --focus:#7db5ff;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#131b24; --panel:#1c2733; --ink:#e8eef4; --muted:#9db0c2; --line:#33424f;
+  --accent:#f39a45; --accent-ink:#1a1206; --teal:#5cc4b7; --soft:#223040; --focus:#7db5ff;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35); color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+img{max-width:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.6}
+.wrap{max-width:1120px;margin:0 auto;padding-block:20px 40px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
+  display:flex;flex-direction:column;gap:18px}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+h1{font-size:24px;font-weight:900;margin:0;letter-spacing:.02em;text-wrap:balance}
+header.top p{margin:0;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.group{display:flex;flex-direction:column;gap:8px}
+.group>h2{font-size:13px;font-weight:700;color:var(--muted);margin:0;letter-spacing:.08em}
+label.field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+input[type=text],textarea,select{font:inherit;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+textarea{resize:vertical;min-height:72px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.checks{display:flex;flex-direction:column;gap:6px}
+.check{display:flex;align-items:center;gap:8px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--teal);flex:none}
+.check small{color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
+.btn{font:inherit;font-weight:700;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:10px 14px;cursor:pointer;min-height:44px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:16px}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn[disabled]{opacity:.55;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>.btn{flex:1 1 120px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg label{flex:1;text-align:center;padding:8px 6px;cursor:pointer;background:var(--soft);font-size:14px}
+.seg label+label{border-left:1px solid var(--line)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--teal);color:var(--panel);font-weight:700}
+.seg label:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:-3px}
+.hint{font-size:13px;color:var(--muted);margin:0}
+.remind{margin:0;padding:8px 10px;border-radius:8px;background:var(--soft);border-left:4px solid var(--accent);font-size:13px;font-weight:500}
+.side{margin:6px 0 -4px;font-weight:700;color:var(--muted);letter-spacing:.2em;font-size:13px}
+input[type=date]{font:inherit;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+input.mini{width:3.2em;padding:4px 6px;text-align:center}
+.chipset{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.btn.sm{min-height:36px;font-size:13px;padding:4px 8px;flex:1 1 70px;font-weight:500}
+#zodList label{min-width:2.6em;text-align:center;font-size:15px;display:inline-flex;align-items:center;gap:4px;padding:3px 10px 3px 6px}
+.zthumb{width:26px;height:26px;object-fit:contain;background:#fff;border-radius:50%}
+.chipset label{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer;font-size:14px}
+.chipset input{position:absolute;opacity:0;pointer-events:none}
+.chipset label:has(input:checked){background:var(--teal);border-color:var(--teal);color:var(--panel);font-weight:700}
+.chipset label:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+.stage{display:flex;flex-direction:column;gap:10px;min-width:0;align-items:center}
+.sheet{position:relative;width:100%;max-width:660px;aspect-ratio:210/297;background:#fff;border-radius:4px;box-shadow:var(--shadow);overflow:hidden}
+.sheet canvas{display:block;width:100%;height:100%}
+.cellbtn{position:absolute;background:transparent;border:0;padding:0;cursor:pointer;border-radius:6px}
+.cellbtn:hover{box-shadow:inset 0 0 0 3px rgba(233,120,26,.75)}
+.cellbtn:focus-visible{outline:3px solid #1f6fd1;outline-offset:-3px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:500;max-width:calc(100% - 32px);box-shadow:var(--shadow);z-index:30}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);padding:0;width:min(440px,calc(100% - 32px));max-height:min(640px,calc(100% - 32px))}
+dialog::backdrop{background:rgba(10,18,26,.5)}
+.dlg{display:flex;flex-direction:column;gap:12px;padding:18px;max-height:inherit}
+.dlg h2{margin:0;font-size:18px}
+.pool{overflow:auto;border:1px solid var(--line);border-radius:10px;min-height:120px;max-height:240px;display:flex;flex-direction:column}
+.pool button{font:inherit;text-align:left;background:transparent;color:var(--ink);border:0;border-bottom:1px solid var(--line);padding:8px 10px;cursor:pointer;display:flex;gap:8px;align-items:baseline}
+.pool button:hover{background:var(--soft)}
+.pool button span{font-size:12px;color:var(--teal);flex:none;font-weight:700}
+.pool .empty{padding:14px;color:var(--muted);text-align:center}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>寒假作業產生器</h1>
+    <p>正面是給小朋友的寒假叮嚀單，背面是 100 題隨機抽的閱讀賓果卡，雙面一張 A4。</p>
+  </header>
+
+  <div class="layout">
+    <section class="panel" aria-label="設定">
+      <div class="group">
+        <button class="btn primary" id="shuffle" type="button">🎲 隨機填滿 25 格</button>
+        <div class="row">
+          <button class="btn" id="dlPdf" type="button">下載 PDF</button>
+          <button class="btn" id="dlDocx" type="button">下載 Word</button>
+        </div>
+        <p class="hint">PDF 和預覽長得一模一樣；Word 檔下載後還能再改字。</p>
+      </div>
+
+      <div class="group">
+        <h2>正面：給小朋友的寒假叮嚀單</h2>
+        <label class="check"><input type="checkbox" id="f-on"> 要印正面（不勾就只有賓果卡）</label>
+        <div class="group" id="frontFields">
+          <label class="field">正面標題<input type="text" id="f-title" maxlength="14"></label>
+          <h2>正面要放哪些（打勾的才印）</h2>
+          <div class="checks" id="blockList"></div>
+          <p class="remind" id="fitWarn" hidden>正面放的東西有點多，字變小了。可以少勾一兩個，或把紙張換成 B4。</p>
+          <label class="field">老師的話（開頭的「親愛的小朋友：」會自動加上）<textarea id="f-letter" maxlength="260" rows="5"></textarea></label>
+          <label class="field">署名<input type="text" id="f-sign" maxlength="24" placeholder="例如：三年甲班 ○○老師"></label>
+
+          <h2>寒假作業（打勾的才會印）</h2>
+          <div class="checks" id="hwList"></div>
+          <label class="check"><input type="checkbox" id="f-bingo"> 閱讀賓果卡，至少連成 <input type="text" id="f-lines" inputmode="numeric" maxlength="2" class="mini" aria-label="至少幾條線"> 條線</label>
+          <div class="field">線上任務（點選要指派的）
+            <div class="chipset" id="onlineList"></div>
+          </div>
+          <label class="field">其他作業（一行一項）<textarea id="f-extra" maxlength="200" rows="2" placeholder="例如：寫一張春聯"></textarea></label>
+
+          <h2>重要日期</h2>
+          <label class="check"><input type="checkbox" id="f-hasBack"> 寒假有返校日</label>
+          <div class="group" id="backFields">
+            <label class="field">返校日<input type="date" id="f-backDate"></label>
+            <label class="field">返校日說明<input type="text" id="f-backNote" maxlength="40"></label>
+          </div>
+          <label class="field">開學日<input type="date" id="f-openDate"></label>
+          <label class="field">開學日說明<input type="text" id="f-openNote" maxlength="40" placeholder="例如：正式上課，16:00 放學，有課後班"></label>
+          <div class="group" id="planFields">
+            <h2>每日小計畫</h2>
+            <label class="field">寒假第一天<input type="date" id="f-startDate"></label>
+            <label class="field">每天要做的事（一行一項，最多 4 項）<textarea id="f-planItems" maxlength="60" rows="3"></textarea></label>
+            <p class="hint" id="planHint">會從寒假第一天排到開學前一天，週末用淺橘色標出來。</p>
+          </div>
+          <div class="group" id="selfFields">
+            <h2>自學小任務</h2>
+            <label class="field">一行一項，每項前面會有一個框框<textarea id="f-selfItems" maxlength="240" rows="3"></textarea></label>
+          </div>
+          <p class="hint">日期沒填的話，會印成空格讓您手寫。</p>
+          <p class="remind" role="note">📌 印之前記得確認開學當天：有沒有課後班、幾點放學，還有學校交代要寫進去的事項。</p>
+          <div class="field">開學日要帶的東西（點選要印的）
+            <div class="row"><button type="button" class="btn sm" data-grade="L">低年級常用</button><button type="button" class="btn sm" data-grade="M">中年級常用</button><button type="button" class="btn sm" data-grade="H">高年級常用</button><button type="button" class="btn sm" data-grade="">全部清掉</button></div>
+            <div class="chipset" id="bringList"></div>
+          </div>
+          <label class="field">其他要帶的（一行一項）<textarea id="f-bringExtra" maxlength="160" rows="2" placeholder="例如：美勞用具"></textarea></label>
+          <label class="field">開學前自己檢查（一行一項）<textarea id="f-check" maxlength="400" rows="6"></textarea></label>
+        </div>
+      </div>
+
+      <div class="group"><h2>背面：閱讀賓果卡</h2></div>
+
+      <div class="group">
+        <h2>題庫類別（隨機時從勾選的抽）</h2>
+        <div class="checks" id="cats"></div>
+        <label class="check"><input type="checkbox" id="freeCenter"> 正中間放「自由選書」格</label>
+      </div>
+
+      <div class="group">
+        <h2>卡片文字</h2>
+        <label class="field">賓果卡標題<input type="text" id="title" maxlength="14"></label>
+        <label class="field">玩法說明<textarea id="rules" maxlength="90"></textarea></label>
+        <label class="field">頁尾署名（可留空）<input type="text" id="credit" maxlength="30"></label>
+      </div>
+
+      <div class="group">
+        <h2>樣式</h2>
+        <div class="seg" role="radiogroup" aria-label="顏色">
+          <label><input type="radio" name="theme" value="bw">黑白</label>
+          <label><input type="radio" name="theme" value="color">彩色</label>
+        </div>
+        <div class="seg" role="radiogroup" aria-label="字體">
+          <label><input type="radio" name="font" value="kai">楷體</label>
+          <label><input type="radio" name="font" value="hei">黑體</label>
+        </div>
+        <div class="field" id="zodField">生肖圖案（不要花邊時，印在標題兩邊和作業旁邊）
+          <div class="chipset" role="radiogroup" aria-label="生肖圖案" id="zodList"></div>
+        </div>
+        <div class="seg" role="radiogroup" aria-label="花邊">
+          <label><input type="radio" name="frame" value="sheep">羊咩咩花邊</label>
+          <label><input type="radio" name="frame" value="none">不要花邊</label>
+        </div>
+        <div class="seg" role="radiogroup" aria-label="紙張大小">
+          <label><input type="radio" name="paper" value="A4">A4</label>
+          <label><input type="radio" name="paper" value="B4">B4</label>
+          <label><input type="radio" name="paper" value="A3">A3</label>
+        </div>
+        <p class="hint">紙張大小：版面會跟著等比例放大，下載的 PDF 和 Word 就是這個尺寸。B4 是學校影印常用的大小。</p>
+      </div>
+    </section>
+
+    <section class="stage" aria-label="A4 預覽">
+      <p class="side" id="lblF">正面</p>
+      <div class="sheet" id="sheetF">
+        <canvas id="cvF" width="1680" height="2376" aria-label="寒假叮嚀單預覽"></canvas>
+      </div>
+      <p class="side" id="lblB">背面</p>
+      <div class="sheet" id="sheet">
+        <canvas id="cv" width="1680" height="2376" aria-label="閱讀賓果卡預覽"></canvas>
+      </div>
+      <p class="hint">點格子可以改文字、換一題，或從題庫挑。</p>
+    </section>
+  </div>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form class="dlg" method="dialog" id="dlgForm">
+    <h2 id="dlgTitle">修改這一格</h2>
+    <label class="field">格子文字（按 Enter 可以自己斷行）<textarea id="cellText" maxlength="40" rows="3"></textarea></label>
+    <div class="row">
+      <button class="btn" type="button" id="reroll">🎲 換一題</button>
+      <button class="btn primary" type="submit" id="done">完成</button>
+    </div>
+    <label class="field">從題庫挑<input type="text" id="search" placeholder="搜尋，例如：動物、封面、圖書館"></label>
+    <div class="pool" id="pool"></div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- 題庫：100 題 ---------- */
+var TOPICS = ["顏色","朋友","家人","動物","食物","冬天","過年","恐龍","海洋","太空","昆蟲","植物","天氣","交通工具","運動","音樂","畫畫","數字","時間","身體","情緒","勇氣","夢想","旅行","臺灣","節慶","學校","職業","科學","發明","環保","森林","高山","河流","鳥類","貓或狗","魔法","冒險","偵探","機器人","歷史","世界各國","金錢","禮物","月亮","下雨","大樹","分享","幫助別人","睡覺"];
+var LOOKS = ["讀一本\n封面有動物\n的書","讀一本\n封面是藍色\n的書","讀一本\n書名有數字\n的書","讀一本\n書名有顏色\n的書","讀一本書名\n只有兩個字\n的書","讀一本書名\n超過七個字\n的書","讀一本\n沒有文字的\n繪本","讀一本\n橋梁書","讀一本\n童詩集","讀一本\n得過獎的書","讀一本\n外國作家\n寫的書","讀一本\n臺灣作家\n寫的書","讀一本\n超過 100 頁\n的書","讀一套書的\n第一集","讀一本\n比你年紀\n還大的書","讀一本\n主角是動物\n的書","讀一本\n主角是小孩\n的書","讀一本\n真實人物\n的故事","讀一本\n百科或\n知識類的書","讀一本\n食譜或\n手作書"];
+var WAYS = ["念一本書\n給家人聽","請大人\n念一本書\n給你聽","躲在被窩裡\n讀一本書","在戶外\n讀一本書","去圖書館\n借一本書\n來讀","讀一本\n朋友推薦\n的書","讀一本大人\n小時候\n讀過的書","和家人一起\n讀同一本書","一口氣\n讀完一本書","連續三天\n每天讀\n20 分鐘","讀一本\n英文繪本","重讀一本\n你最喜歡\n的書","讀一篇\n報紙或雜誌\n的文章","去書店\n挑一本書\n來讀","讀一本\n你平常\n不會選的書"];
+var TASKS = ["讀完後\n畫出最喜歡\n的一頁","把一個故事\n說給別人聽","抄下書裡\n最喜歡的\n一句話","幫一本書\n重新設計\n封面","寫下三個\n新學到的\n語詞","寫一張卡片\n給書中角色","幫故事想一個\n新結局","用三句話\n介紹一本書","幫一本書\n打星星\n並說出理由","把一本書\n推薦給朋友","查一個書裡\n不懂的語詞","畫出書中的\n主角","照著書\n做一道菜或\n一個實驗","和家人聊聊\n書裡最好笑\n的地方","寫下一個\n想問作者\n的問題"];
+var CATS = [
+  {id:"topic", name:"主題書",   tag:"主題", items:TOPICS.map(function(t){return "讀一本有關\n「"+t+"」\n的書";})},
+  {id:"look",  name:"書的樣子", tag:"樣子", items:LOOKS},
+  {id:"way",   name:"閱讀方式", tag:"方式", items:WAYS},
+  {id:"task",  name:"讀後任務", tag:"任務", items:TASKS}
+];
+var FREE_TEXT = "自由選書\n讀一本你\n最想讀的書";
+
+/* ---------- 狀態 ---------- */
+var KEY = "reading-bingo-v1";
+var state = {
+  title:"寒假閱讀賓果",
+  rules:"每讀完一本符合格子任務的書，就在格子裡寫下書名，並把圓圈塗上顏色。直線、橫線、斜線都算，連成 3 條線就挑戰成功！",
+  credit:"",
+  theme:"bw", font:"kai", paper:"A4", zodiac:"羊", frame:"sheep", ver:0, freeCenter:true,
+  cats:{topic:true, look:true, way:true, task:true},
+  cells:[],
+  front:null
+};
+var ZOD="鼠牛虎兔龍蛇馬羊猴雞狗豬".split("");
+var BRING=[["書包","LMH"],["鉛筆盒","LMH"],["聯絡簿","LMH"],["寒假作業","LMH"],["簽好名的成績單","LMH"],["水壺","LMH"],["餐具（碗、筷子、湯匙）","LMH"],["餐袋","LMH"],["牙刷、牙膏、漱口杯","LMH"],["抹布","LM"],["防災頭套（套子洗乾淨）","LMH"],["室內鞋",""],["面紙、手帕",""],["L 夾或資料袋",""],["午睡用品",""],["桌墊","L"],["姓名貼","L"],["彩色筆、蠟筆","L"],["剪刀、膠水",""],["直尺","M"],["直笛","M"],["紅筆、藍筆","H"],["量角器、圓規","H"],["螢光筆",""],["字典",""]];
+function bringPreset(g){ var o={}; BRING.forEach(function(b){ if(g && b[1].indexOf(g)>=0) o[b[0]]=true; }); return o; }
+var OLD_BRING="寒假作業、簽好名的成績單、學用品、水壺、餐袋和餐具";
+var HW=[["report","成績單請大人簽名"],["book","寒假作業本全部完成"],["essay","閱讀心得一篇"],["sport","每天運動 30 分鐘"],["chore","每天幫忙做一件家事"]];
+var ONLINE=["均一","因材網","酷英","布可星球","PaGamO"];
+var DEF_FRONT={
+  on:true, title:"快樂 FUN 寒假",
+  letter:"寒假到了！希望你利用這段時間，學習規劃自己的生活：運動、做家事、畫畫、閱讀……養成規律的生活習慣，吃營養的食物，睡眠充足，保持愉快的心情，讓每一天都充實有意義。祝你寒假快樂、新年平安！",
+  sign:"", blocks:{letter:true,plan:false,hw:true,self:false,dates:true,check:true}, startDate:"", planItems:"寫寒假作業\n閱讀賓果\n運動 30 分鐘", selfItems:"均一：完成老師指派的影片\n因材網：每天 15 分鐘\n練習寫春聯", hw:{report:true,book:true,essay:false,sport:false,chore:false}, bingo:true, lines:"2", online:{}, extra:"",
+  hasBack:false, backDate:"", backNote:"上午到校，記得帶寒假作業", openDate:"", openNote:"正式上課，16:00 放學",
+  bring:"", bringSel:bringPreset("M"), bringExtra:"",
+  check:"寒假作業都完成了\n成績單請大人簽名了\n書包和鉛筆盒整理好了\n鉛筆削好了，橡皮擦和尺都在\n水壺、餐具、餐袋洗乾淨了\n制服和運動服準備好了\n這幾天開始早睡早起"
+};
+try{
+  var saved = JSON.parse(localStorage.getItem(KEY) || "null");
+  if(saved && Array.isArray(saved.cells) && saved.cells.length===25){
+    Object.keys(state).forEach(function(k){ if(saved[k]!==undefined) state[k]=saved[k]; });
+  }
+}catch(e){}
+if(state.ver!==2){ state.theme="bw"; state.ver=2; }
+if(ZOD.indexOf(state.zodiac)<0) state.zodiac="羊";
+(function(){ var f=state.front||{}, hadSel=!!f.bringSel, d=JSON.parse(JSON.stringify(DEF_FRONT)), k;
+  if(!hadSel && f.bring && f.bring!==OLD_BRING) f.bringExtra=f.bring;
+  for(k in d) if(f[k]===undefined) f[k]=d[k];
+  for(k in d.hw) if(f.hw[k]===undefined) f.hw[k]=d.hw[k];
+  for(k in d.blocks) if(f.blocks[k]===undefined) f.blocks[k]=d.blocks[k];
+  f.check=String(f.check||"").replace(/\n?指甲剪短了，頭髮整理乾淨了/,"");
+  state.front=f; })();
+if(state.credit==="老師媽咪／范范老師 設計") state.credit="";
+function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+
+function pool(){
+  var out=[]; CATS.forEach(function(c){ if(state.cats[c.id]) out=out.concat(c.items); }); return out;
+}
+function shuffled(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; }
+function fillRandom(){
+  var p = pool();
+  if(p.length<25){ toast("勾選的題庫不到 25 題，請多勾一類"); return false; }
+  var pick = shuffled(p).slice(0,25);
+  if(state.freeCenter) pick[12]=FREE_TEXT;
+  state.cells=pick; return true;
+}
+if(state.cells.length!==25) fillRandom();
+
+/* ---------- 畫 A4（單位：mm） ---------- */
+var G = {W:210,H:297,S:36.4,gap:1.2,y0:75,oy:2.5};
+G.x0 = (G.W-(G.S*5+G.gap*4))/2;
+var PAL = {
+  color:{ink:"#22324a", sub:"#4c5d72", banner:"#e9781a", bannerInk:"#ffffff", dots:["#e9781a","#23867c","#3f8fd6","#e9781a","#23867c"], dotInk:"#ffffff",
+         tints:["#fff0db","#e0f3ee","#e2eefb"], free:"#ffe08a", box:"#f3f7fa", deco:"#8fc4ee", star:"#e9781a"},
+  bw:{ink:"#000000", sub:"#333333", banner:"#ffffff", bannerInk:"#000000", dots:["#ffffff","#ffffff","#ffffff","#ffffff","#ffffff"], dotInk:"#000000",
+         tints:["#ffffff","#ffffff","#ffffff"], free:"#ffffff", box:"#ffffff", deco:"#555555", star:"#000000"}
+};
+var FONT_HEI = '"Noto Sans TC","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif';
+var FONT_KAI = '"LXGW WenKai TC","BiauKai","DFKai-SB","標楷體","Kaiti TC",'+FONT_HEI;
+function bodyFont(){ return state.font==="kai" ? FONT_KAI : FONT_HEI; }
+
+var NO_START="」』，。！？、）：；", NO_END="「『（";
+function wrap(ctx, text, maxW){
+  var lines=[];
+  String(text).split("\n").forEach(function(par){
+    var cur="";
+    for(var i=0;i<par.length;i++){
+      var ch=par[i], test=cur+ch;
+      if(cur && ctx.measureText(test).width>maxW && NO_START.indexOf(ch)<0){
+        var carry="";
+        if(cur.length>1 && NO_END.indexOf(cur[cur.length-1])>=0){ carry=cur[cur.length-1]; cur=cur.slice(0,-1); }
+        lines.push(cur); cur=carry+ch;
+      } else cur=test;
+    }
+    if(cur.trim()) lines.push(cur);
+  });
+  return lines;
+}
+function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function star(ctx,cx,cy,R){ ctx.beginPath(); for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5, r=i%2?R*0.45:R; ctx[i?"lineTo":"moveTo"](cx+Math.cos(a)*r, cy+Math.sin(a)*r);} ctx.closePath(); }
+function flake(ctx,cx,cy,R){
+  for(var i=0;i<6;i++){ var a=i*Math.PI/3, c=Math.cos(a), s=Math.sin(a);
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+c*R,cy+s*R); ctx.stroke();
+    [0.55].forEach(function(t){ var bx=cx+c*R*t, by=cy+s*R*t, L=R*0.3;
+      [a+Math.PI/4,a-Math.PI/4].forEach(function(b){ ctx.beginPath(); ctx.moveTo(bx,by); ctx.lineTo(bx+Math.cos(b)*L,by+Math.sin(b)*L); ctx.stroke(); });
+    });
+  }
+}
+function book(ctx,cx,cy,w,P,fill){
+  var h=w*0.7; ctx.save(); ctx.translate(cx,cy);
+  ctx.fillStyle=fill; ctx.strokeStyle=P.ink; ctx.lineWidth=0.4; ctx.lineJoin="round";
+  [-1,1].forEach(function(d){ ctx.beginPath(); ctx.moveTo(0,-h/2+h*0.12); ctx.quadraticCurveTo(d*w*0.25,-h/2-h*0.08,d*w/2,-h/2+h*0.06); ctx.lineTo(d*w/2,h/2); ctx.quadraticCurveTo(d*w*0.25,h/2-h*0.14,0,h/2+h*0.06); ctx.closePath(); ctx.fill(); ctx.stroke(); });
+  ctx.restore();
+}
+
+function draw(canvas, k){
+  var ctx=canvas.getContext("2d"), P=PAL[state.theme]||PAL.color, bf=bodyFont();
+  ctx.setTransform(k,0,0,k,0,0);
+  ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,G.W,G.H);
+  ctx.textBaseline="middle"; ctx.lineCap="round"; startPage(ctx);
+
+  /* 標題橫幅 */
+  var ts=14; ctx.font="900 "+ts+"px "+FONT_HEI;
+  var title=state.title||" ", tw=ctx.measureText(title).width;
+  while(tw>(framed()?100:118) && ts>7){ ts-=0.5; ctx.font="900 "+ts+"px "+FONT_HEI; tw=ctx.measureText(title).width; }
+  var bw=tw+26, bx=(G.W-bw)/2, by=12, bh=21;
+  rr(ctx,bx,by,bw,bh,bh/2); ctx.fillStyle=P.banner; ctx.fill();
+  if(state.theme==="bw"){ ctx.lineWidth=0.7; ctx.strokeStyle=P.ink; ctx.stroke(); }
+  ctx.fillStyle=P.bannerInk; ctx.textAlign="center"; ctx.fillText(title,G.W/2,by+bh/2+0.6);
+  /* 兩側裝飾：雪花和書 */
+  ctx.strokeStyle=P.deco; ctx.lineWidth=0.5;
+  var side=(G.W-bw)/2;
+  if(side>20 && !framed()){ flake(ctx,15,17,3.6); flake(ctx,G.W-15,17,3.6); }
+  if(side>30 && !framed()){ animal(ctx,bx-14,22,19,state.zodiac,P); animal(ctx,bx+bw+14,22,19,state.zodiac,P); }
+
+  /* 班級姓名 */
+  ctx.font="500 4.6px "+bf; ctx.fillStyle=P.ink; ctx.textAlign="left"; ctx.strokeStyle=P.ink; ctx.lineWidth=0.3;
+  var parts=[["",9],["年",9],["班　座號",11],["　姓名",42]], total=0;
+  parts.forEach(function(p){ total+=ctx.measureText(p[0]).width+p[1]; });
+  var x=(G.W-total)/2, yb=41;
+  parts.forEach(function(p){ var w=ctx.measureText(p[0]).width; ctx.fillText(p[0],x,yb-2); x+=w+1; ctx.beginPath(); ctx.moveTo(x,yb); ctx.lineTo(x+p[1]-2,yb); ctx.stroke(); x+=p[1]-1; });
+
+  /* 玩法說明 */
+  var rx=G.x0, ry=45.5, rw=G.W-2*G.x0, rh=16.5;
+  rr(ctx,rx,ry,rw,rh,3); ctx.fillStyle=P.box; ctx.fill();
+  if(state.theme==="bw"){ ctx.setLineDash([1.2,1.2]); ctx.lineWidth=0.3; ctx.stroke(); ctx.setLineDash([]); }
+  var rs=4.3, rl;
+  do{ ctx.font="500 "+rs+"px "+bf; rl=wrap(ctx,state.rules.replace(/\n/g,""),rw-10); if(rl.length*rs*1.38<=rh-2) break; rs-=0.2; }while(rs>2.6);
+  ctx.fillStyle=P.ink; ctx.textAlign="left";
+  var ty=ry+rh/2-(rl.length-1)*rs*1.38/2;
+  rl.forEach(function(l,i){ ctx.fillText(l,rx+5,ty+i*rs*1.38+0.3); });
+
+  /* B I N G O */
+  "BINGO".split("").forEach(function(ch,i){
+    var cx=G.x0+i*(G.S+G.gap)+G.S/2, cy=68.6;
+    ctx.beginPath(); ctx.arc(cx,cy,4.4,0,Math.PI*2); ctx.fillStyle=P.dots[i]; ctx.fill();
+    if(state.theme==="bw"){ ctx.lineWidth=0.5; ctx.strokeStyle=P.ink; ctx.stroke(); }
+    ctx.font="900 5.4px "+FONT_HEI; ctx.fillStyle=P.dotInk; ctx.textAlign="center"; ctx.fillText(ch,cx,cy+0.4);
+  });
+
+  /* 25 格 */
+  for(var i=0;i<25;i++){
+    var r=Math.floor(i/5), c=i%5, cx0=G.x0+c*(G.S+G.gap), cy0=G.y0+r*(G.S+G.gap), S=G.S;
+    var isFree = state.freeCenter && i===12;
+    rr(ctx,cx0,cy0,S,S,2.6); ctx.fillStyle=isFree?P.free:P.tints[(r+c)%3]; ctx.fill();
+    ctx.lineWidth=isFree?0.8:0.4; ctx.strokeStyle=P.ink; ctx.stroke();
+    /* 塗色圓圈 / 星星 */
+    ctx.lineWidth=0.35; ctx.fillStyle="#ffffff";
+    if(isFree){ star(ctx,cx0+4.6,cy0+4.8,2.9); ctx.fill(); ctx.stroke(); }
+    else { ctx.beginPath(); ctx.arc(cx0+4.4,cy0+4.4,2.2,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
+    /* 任務文字 */
+    var txt=state.cells[i]||"", fs=4.7, lines, aw=S-5, ah=20;
+    do{ ctx.font="700 "+fs+"px "+bf; lines=wrap(ctx,txt,aw); if(lines.length*fs*1.3<=ah) break; fs-=0.2; }while(fs>2.4);
+    ctx.fillStyle=P.ink; ctx.textAlign="center";
+    var mid=cy0+7.2+ah/2, lh=fs*1.3;
+    lines.forEach(function(l,j){ ctx.fillText(l,cx0+S/2,mid-(lines.length-1)*lh/2+j*lh); });
+    /* 書名線 */
+    ctx.font="500 2.5px "+FONT_HEI; ctx.fillStyle=P.sub; ctx.textAlign="left"; ctx.fillText("書名",cx0+2.4,cy0+S-4.6);
+    ctx.setLineDash([0.1,1]); ctx.lineWidth=0.35; ctx.strokeStyle=P.sub;
+    ctx.beginPath(); ctx.moveTo(cx0+8.4,cy0+S-3.4); ctx.lineTo(cx0+S-2.4,cy0+S-3.4); ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  /* 頁尾 */
+  var fy=G.y0+5*G.S+4*G.gap+9.5;
+  ctx.strokeStyle=P.star; ctx.lineWidth=0.45; ctx.fillStyle="#ffffff";
+  for(var s=0;s<5;s++){ star(ctx,G.x0+4+s*8.4,fy,3.5); ctx.fill(); ctx.stroke(); }
+  ctx.font="700 4.8px "+bf; ctx.fillStyle=P.ink; ctx.textAlign="left"; ctx.strokeStyle=P.ink; ctx.lineWidth=0.3;
+  var fx=G.x0+44; ctx.fillText("我連成了",fx,fy); fx+=ctx.measureText("我連成了").width+1;
+  ctx.beginPath(); ctx.moveTo(fx,fy+2.6); ctx.lineTo(fx+11,fy+2.6); ctx.stroke(); fx+=12; ctx.fillText("條線！",fx,fy);
+  var fr=framed(), sEnd=fr?166:G.W-G.x0, sx=fr?fx+18:G.W-G.x0-58; ctx.fillText("大人簽名",sx,fy); sx+=ctx.measureText("大人簽名").width+1.5;
+  ctx.beginPath(); ctx.moveTo(sx,fy+2.6); ctx.lineTo(sEnd,fy+2.6); ctx.stroke();
+  ctx.font="400 2.6px "+bf; ctx.fillStyle=P.sub; ctx.textAlign="left"; ctx.fillText("每連成一條線，就塗一顆星星",G.x0,fy+7.2);
+  if(state.credit){ ctx.textAlign="right"; ctx.fillText(state.credit,sEnd,fy+7.2); }
+}
+
+function fmtDate(v){
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||""); if(!m) return "＿＿月＿＿日（＿）";
+  var d=new Date(+m[1],+m[2]-1,+m[3]); return (+m[2])+" 月 "+(+m[3])+" 日（"+"日一二三四五六"[d.getDay()]+"）";
+}
+function hwItems(){
+  var F=state.front, out=[];
+  HW.forEach(function(h){ if(F.hw[h[0]]) out.push(h[1]); });
+  if(F.bingo) out.push("閱讀賓果卡：至少連成 "+(parseInt(F.lines,10)||1)+" 條線（在背面）");
+  var on=ONLINE.filter(function(n){ return F.online[n]; });
+  if(on.length) out.push("完成老師指派的線上任務："+on.join("、"));
+  String(F.extra||"").split("\n").forEach(function(l){ l=l.trim(); if(l) out.push(l); });
+  return out;
+}
+function lineList(v){ return String(v||"").split("\n").map(function(l){return l.trim();}).filter(Boolean); }
+function parseD(v){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||""); return m?new Date(+m[1],+m[2]-1,+m[3]):null; }
+function planDays(){ var F=state.front, a=parseD(F.startDate), b=parseD(F.openDate), out=[]; if(!a||!b||b<=a) return out;
+  for(var d=new Date(a); d<b && out.length<70; d.setDate(d.getDate()+1)) out.push(new Date(d)); return out; }
+function bringItems(){ var F=state.front, out=[]; BRING.forEach(function(b){ if(F.bringSel[b[0]]) out.push(b[0]); }); return out.concat(lineList(F.bringExtra)); }
+function checkItems(){ return String(state.front.check||"").split("\n").map(function(l){return l.trim();}).filter(Boolean); }
+function dateRows(){
+  var F=state.front, rows=[];
+  if(F.hasBack) rows.push(["返校日", fmtDate(F.backDate), F.backNote]);
+  rows.push(["開學日", fmtDate(F.openDate), F.openNote]);
+  return rows;
+}
+function sheep(ctx,cx,cy,s,P){
+  var bw=state.theme==="bw", wool="#ffffff", face=bw?"#ffffff":"#4a3b36", ink=P.ink;
+  ctx.save(); ctx.translate(cx,cy); ctx.scale(s/20,s/20); ctx.lineWidth=0.5; ctx.strokeStyle=ink; ctx.lineJoin="round";
+  ctx.fillStyle=face; [[-4,7],[3.5,7]].forEach(function(l){ rr(ctx,l[0]-1,l[1],2,5,0.9); ctx.fill(); ctx.stroke(); });
+  var puffs=[[-7,0,4.2],[-3.5,-4.2,4.4],[1.5,-4.6,4.4],[6,-1.5,4.2],[6,3.2,4],[1.5,5.4,4.2],[-3.5,5.2,4.2],[-7.4,3.6,3.8]];
+  ctx.fillStyle=wool; puffs.forEach(function(p){ ctx.beginPath(); ctx.arc(p[0],p[1],p[2],0,Math.PI*2); ctx.fill(); ctx.stroke(); });
+  ctx.beginPath(); ctx.arc(0,0.5,6.2,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=face;
+  ctx.beginPath(); ctx.ellipse(-13,-4.5,2.6,1.3,-0.5,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(-5.6,-5.5,2.6,1.3,0.5,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(-9.4,-1.6,4.1,4.8,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle=wool; ctx.beginPath(); ctx.arc(-9.4,-6.2,2.5,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle=bw?ink:"#ffffff"; [[-11,-1.8],[-7.8,-1.8]].forEach(function(e){ ctx.beginPath(); ctx.arc(e[0],e[1],0.75,0,Math.PI*2); ctx.fill(); });
+  ctx.strokeStyle=bw?ink:"#ffffff"; ctx.lineWidth=0.45; ctx.beginPath(); ctx.arc(-9.4,0.4,1.3,0.15*Math.PI,0.85*Math.PI); ctx.stroke();
+  ctx.strokeStyle=ink; ctx.lineWidth=0.5; ctx.fillStyle=bw?"#ffffff":P.banner; rr(ctx,-13.4,2.4,8,2.2,1); ctx.fill(); ctx.stroke(); rr(ctx,-8.2,3.4,2.2,5,1); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+var FUR={"鼠":"#c9c3d1","牛":"#a07a60","虎":"#f2a23c","兔":"#ffffff","龍":"#6cc4a1","蛇":"#9ccf6b","馬":"#c4925f","羊":"#ffffff","猴":"#b7835a","雞":"#ffffff","狗":"#e8c08a","豬":"#f7b8c4"};
+var FRAMES={bw:new Image(),color:new Image()};
+FRAMES.bw.onload=FRAMES.color.onload=function(){ try{ drawAll(); }catch(e){} };
+FRAMES.bw.src="frame/sheep.png"; FRAMES.color.src="frame/sheep-color.png";
+function frameImg(){ return state.theme==="color"?FRAMES.color:FRAMES.bw; }
+var FS=0.96, FX=4.06, FY=3.6;
+function framed(){ return state.frame!=="none"; }
+function startPage(ctx){
+  if(framed()){ var FRAME=frameImg(); if(FRAME.complete&&FRAME.naturalWidth) ctx.drawImage(FRAME,0,0,G.W,G.H); ctx.translate(FX,FY); ctx.scale(FS,FS); }
+  ctx.translate(0,G.oy);
+}
+var ZIMG={};
+ZOD.forEach(function(z,i){ var im=new Image(); im.onload=function(){ try{ drawAll(); }catch(e){} }; im.src="zodiac/"+(i<10?"0":"")+i+".png"; ZIMG[z]=im; });
+function animal(ctx,cx,cy,s,kind,P){
+  var im=ZIMG[kind];
+  if(im && im.complete && im.naturalWidth){ var w=im.naturalWidth, h=im.naturalHeight, sc=s*0.95/Math.max(w,h); ctx.drawImage(im,cx-w*sc/2,cy-h*sc/2,w*sc,h*sc); return; }
+  var bw=state.theme==="bw", ink=P.ink, fur=bw?"#ffffff":(FUR[kind]||"#ffffff"), soft=bw?"#ececec":"#ffffff", blush=bw?"#d4d4d4":"#ff9fb0", acc=bw?"#d0d0d0":P.banner;
+  ctx.save(); ctx.translate(cx,cy); ctx.scale(s/26,s/26); ctx.lineWidth=0.75; ctx.strokeStyle=ink; ctx.lineJoin="round"; ctx.lineCap="round";
+  function C(x,y,r,fill){ ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle=fill; ctx.fill(); ctx.stroke(); }
+  function E(x,y,rx,ry,rot,fill,no){ ctx.beginPath(); ctx.ellipse(x,y,rx,ry,rot||0,0,Math.PI*2); ctx.fillStyle=fill; ctx.fill(); if(!no) ctx.stroke(); }
+  function L(a){ ctx.beginPath(); ctx.moveTo(a[0],a[1]); for(var i=2;i<a.length;i+=2) ctx.lineTo(a[i],a[i+1]); ctx.stroke(); }
+  function T(a,fill){ ctx.beginPath(); ctx.moveTo(a[0],a[1]); for(var i=2;i<a.length;i+=2) ctx.lineTo(a[i],a[i+1]); ctx.closePath(); ctx.fillStyle=fill; ctx.fill(); ctx.stroke(); }
+  function face(){ C(0,1,8,fur); }
+  function eyes(y){ ctx.fillStyle=ink; [-3,3].forEach(function(x){ ctx.beginPath(); ctx.arc(x,y,1,0,Math.PI*2); ctx.fill(); }); ctx.fillStyle="#ffffff"; [-3,3].forEach(function(x){ ctx.beginPath(); ctx.arc(x+0.35,y-0.35,0.33,0,Math.PI*2); ctx.fill(); }); }
+  function cheeks(y){ E(-5.3,y,1.5,0.9,0,blush,true); E(5.3,y,1.5,0.9,0,blush,true); }
+  function mouth(y){ ctx.beginPath(); ctx.arc(-0.9,y,0.9,0.1*Math.PI,0.9*Math.PI); ctx.stroke(); ctx.beginPath(); ctx.arc(0.9,y,0.9,0.1*Math.PI,0.9*Math.PI); ctx.stroke(); }
+  function whisk(y){ [-1,1].forEach(function(d){ L([d*6.4,y-0.6,d*10,y-1.5]); L([d*6.4,y+0.7,d*10,y+1.3]); }); }
+  function nostr(y,dx){ E(-dx,y,0.55,0.75,0,ink,true); E(dx,y,0.55,0.75,0,ink,true); }
+  switch(kind){
+   case "鼠": C(-6.5,-5.5,4,fur); C(6.5,-5.5,4,fur); E(-6.5,-5.5,2.3,2.3,0,soft,true); E(6.5,-5.5,2.3,2.3,0,soft,true); face(); eyes(0.3); cheeks(3); E(0,2.4,1,0.8,0,ink,true); whisk(2.8); break;
+   case "牛": [-1,1].forEach(function(d){ ctx.beginPath(); ctx.moveTo(d*4,-5.6); ctx.quadraticCurveTo(d*9.5,-7,d*8.6,-12); ctx.quadraticCurveTo(d*7.2,-8.6,d*2.4,-6.8); ctx.closePath(); ctx.fillStyle=soft; ctx.fill(); ctx.stroke(); E(d*9,-1.5,3,1.6,d*0.3,fur); }); face(); eyes(-0.8); E(0,4.2,5,3,0,bw?"#ffffff":"#f3c9b8"); nostr(4,1.7); break;
+   case "虎": C(-6,-6,3,fur); C(6,-6,3,fur); E(-6,-6,1.6,1.6,0,soft,true); E(6,-6,1.6,1.6,0,soft,true); face(); L([-2,-5.3,2,-5.3]); L([-2.4,-3.9,2.4,-3.9]); L([0,-6.1,0,-3.9]); L([-1.6,-2.6,1.6,-2.6]); L([-7.9,-1,-5.9,-0.5]); L([-7.9,1.6,-6,1.7]); L([7.9,-1,5.9,-0.5]); L([7.9,1.6,6,1.7]); eyes(0.4); cheeks(3.2); T([-1,2,1,2,0,3],ink); mouth(3.6); break;
+   case "兔": E(-3.2,-10,2.6,6.5,-0.15,fur); E(3.2,-10,2.6,6.5,0.15,fur); E(-3.2,-10,1.2,4.2,-0.15,blush,true); E(3.2,-10,1.2,4.2,0.15,blush,true); face(); eyes(0.6); cheeks(3.2); E(0,2.6,0.8,0.6,0,ink,true); mouth(3.6); break;
+   case "龍": [-1,1].forEach(function(d){ L([d*3.5,-6.2,d*5,-12]); L([d*4.4,-9.6,d*7,-10.6]); T([d*7.4,-3.5,d*11,-5.6,d*8,-1],fur); }); T([-1.3,-7.4,0,-10.4,1.3,-7.4],acc); face(); eyes(-0.2); E(0,4,4.6,2.8,0,soft); nostr(3.6,1.6); [-1,1].forEach(function(d){ ctx.beginPath(); ctx.moveTo(d*4.4,3.4); ctx.quadraticCurveTo(d*9,2,d*10.5,5.5); ctx.stroke(); }); break;
+   case "蛇": E(0,8.6,10.5,3.4,0,fur); E(0,8.3,6,1.3,0,soft,true); ctx.beginPath(); ctx.moveTo(9.6,7); ctx.quadraticCurveTo(13,4,11,1.5); ctx.stroke(); E(0,0,7,6.2,0,fur); eyes(-0.8); cheeks(1.8); L([0,4.4,0,6.2]); L([0,6.2,-0.9,7.2]); L([0,6.2,0.9,7.2]); mouth(2.6); break;
+   case "馬": T([-6.2,-6,-4.5,-12,-2.2,-7],fur); T([6.2,-6,4.5,-12,2.2,-7],fur); E(0,0.5,6.8,9,0,fur); [-2,0,2].forEach(function(x){ E(x,-8.2,1.8,2.4,0,acc); }); eyes(-1.5); E(0,5.2,4.6,3.2,0,soft); nostr(5,1.6); break;
+   case "羊": [-1,1].forEach(function(d){ C(d*8.3,-1,2.8,acc); ctx.beginPath(); ctx.arc(d*8.3,-1,1.3,0,Math.PI*1.5); ctx.stroke(); }); [[-6,-5],[-2.6,-7.6],[2.6,-7.6],[6,-5],[0,-8.6]].forEach(function(q){ C(q[0],q[1],3.2,"#ffffff"); }); C(0,1.6,7,bw?"#ffffff":"#f6e3cf"); [[-3,-5],[0,-5.7],[3,-5]].forEach(function(q){ E(q[0],q[1],2.3,1.9,0,"#ffffff",true); }); eyes(1); cheeks(3.8); mouth(4); break;
+   case "猴": C(-8.6,1,3.2,fur); C(8.6,1,3.2,fur); E(-8.6,1,1.8,1.8,0,soft,true); E(8.6,1,1.8,1.8,0,soft,true); face(); ctx.fillStyle=bw?"#ffffff":"#f6d9bd"; ctx.beginPath(); ctx.arc(-2.4,-0.4,3.2,0,Math.PI*2); ctx.arc(2.4,-0.4,3.2,0,Math.PI*2); ctx.fill(); E(0,3.2,5,3.4,0,bw?"#ffffff":"#f6d9bd",true); ctx.beginPath(); ctx.arc(-2.4,-0.4,3.2,Math.PI*0.85,Math.PI*1.95); ctx.stroke(); ctx.beginPath(); ctx.arc(2.4,-0.4,3.2,Math.PI*1.05,Math.PI*2.15); ctx.stroke(); L([-1,-7,0,-9.6,1,-7]); eyes(-0.2); mouth(3.4); break;
+   case "雞": [[-2.6,-8.4],[0,-9.6],[2.6,-8.4]].forEach(function(q){ C(q[0],q[1],2.1,bw?"#dedede":"#e9453a"); }); face(); eyes(-0.2); cheeks(2.8); T([-1.6,1.6,1.6,1.6,0,4],bw?"#ffffff":"#f5b400"); E(0,5.4,0.9,1.4,0,bw?"#dedede":"#e9453a"); break;
+   case "狗": face(); E(-7.4,-0.5,3,5.6,0.35,bw?"#dedede":"#a36b3f"); E(7.4,-0.5,3,5.6,-0.35,bw?"#dedede":"#a36b3f"); eyes(0); cheeks(3.2); E(0,2.3,1.4,1,0,ink,true); mouth(3.4); E(0,5,0.9,1.1,0,bw?"#ffffff":"#ff8fa0"); break;
+   case "豬": T([-7,-4.5,-6.8,-10,-2.6,-6.8],fur); T([7,-4.5,6.8,-10,2.6,-6.8],fur); face(); eyes(-0.6); cheeks(2.4); E(0,3.2,3.4,2.4,0,bw?"#ffffff":"#f39aae"); E(-1.2,3.2,0.6,0.9,0,ink,true); E(1.2,3.2,0.6,0.9,0,ink,true); break;
+  }
+  ctx.restore();
+}
+function drawFront(canvas,k){
+  var ctx=canvas.getContext("2d"), P=PAL[state.theme]||PAL.color, bf=bodyFont(), F=state.front, bw=state.theme==="bw";
+  ctx.setTransform(k,0,0,k,0,0); ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,G.W,G.H);
+  ctx.textBaseline="middle"; ctx.lineCap="round"; startPage(ctx);
+  var X=14, W=G.W-28;
+
+  /* 標題橫幅（和背面同一套） */
+  var ts=14; ctx.font="900 "+ts+"px "+FONT_HEI; var title=F.title||" ", tw=ctx.measureText(title).width;
+  while(tw>(framed()?100:118) && ts>7){ ts-=0.5; ctx.font="900 "+ts+"px "+FONT_HEI; tw=ctx.measureText(title).width; }
+  var bwid=tw+26, bx=(G.W-bwid)/2, by=12, bh=21;
+  rr(ctx,bx,by,bwid,bh,bh/2); ctx.fillStyle=P.banner; ctx.fill(); if(bw){ ctx.lineWidth=0.7; ctx.strokeStyle=P.ink; ctx.stroke(); }
+  ctx.fillStyle=P.bannerInk; ctx.textAlign="center"; ctx.fillText(title,G.W/2,by+bh/2+0.6);
+  ctx.strokeStyle=P.deco; ctx.lineWidth=0.5; var side=(G.W-bwid)/2;
+  if(side>20 && !framed()){ flake(ctx,15,17,3.6); flake(ctx,G.W-15,17,3.6); }
+  if(side>30 && !framed()){ animal(ctx,bx-14,22,19,state.zodiac,P); animal(ctx,bx+bwid+14,22,19,state.zodiac,P); }
+  ctx.font="500 4.6px "+bf; ctx.fillStyle=P.ink; ctx.textAlign="left"; ctx.strokeStyle=P.ink; ctx.lineWidth=0.3;
+  var parts=[["",9],["年",9],["班　座號",11],["　姓名",42]], total=0; parts.forEach(function(p){ total+=ctx.measureText(p[0]).width+p[1]; });
+  var x=(G.W-total)/2, yb=41;
+  parts.forEach(function(p){ var w=ctx.measureText(p[0]).width; ctx.fillText(p[0],x,yb-2); x+=w+1; ctx.beginPath(); ctx.moveTo(x,yb); ctx.lineTo(x+p[1]-2,yb); ctx.stroke(); x+=p[1]-1; });
+
+  var hw=hwItems(), chk=checkItems(), dates=dateRows(), top=47, bottom=framed()?266:276, avail=bottom-top;
+  function box(x,y,w,h,fill){ rr(ctx,x,y,w,h,3); ctx.fillStyle=fill; ctx.fill(); if(bw){ ctx.lineWidth=0.35; ctx.strokeStyle=P.ink; ctx.stroke(); } }
+  function pill(x,y,text,color,f){ ctx.font="900 "+f+"px "+FONT_HEI; var w=ctx.measureText(text).width+f*1.6, h=f*1.75;
+    rr(ctx,x,y,w,h,h/2); ctx.fillStyle=bw?"#ffffff":color; ctx.fill(); if(bw){ ctx.lineWidth=0.45; ctx.strokeStyle=P.ink; ctx.stroke(); }
+    ctx.fillStyle=bw?P.ink:"#ffffff"; ctx.textAlign="left"; ctx.fillText(text,x+f*0.8,y+h/2+0.2); return w; }
+  function plan(f){
+    var lh=f*1.55, pad=f*1.05, B=[], colW=(W-6)/2;
+    var BK=F.blocks;
+    function boxList(title,note,items,fill,color,dashed){
+      var cw=(W-pad*2-6)/2; ctx.font="500 "+f+"px "+bf; var CL=items.map(function(t){ return wrap(ctx,t,cw-f*1.7); }), rows=[], rh=0;
+      for(var i=0;i<CL.length;i+=2){ var m=Math.max(CL[i].length,CL[i+1]?CL[i+1].length:0); rows.push(m); rh+=m*lh+f*0.3; }
+      return {h:pad*2+f*2.4+rh, draw:function(y){
+        box(X,y,W,this.h,fill); if(dashed&&!bw){ ctx.setLineDash([1.2,1.2]); ctx.lineWidth=0.3; ctx.strokeStyle=P.sub; rr(ctx,X,y,W,this.h,3); ctx.stroke(); ctx.setLineDash([]); }
+        var pw=pill(X+pad,y+pad,title,color,f*0.95); ctx.font="500 "+(f*0.82)+"px "+bf; ctx.fillStyle=P.sub; ctx.textAlign="left"; ctx.fillText(note,X+pad+pw+3,y+pad+f*0.85);
+        var yy=y+pad+f*2.4; rows.forEach(function(m,r){ [0,1].forEach(function(c){ var it=CL[r*2+c]; if(!it) return; var xx=X+pad+c*(cw+6);
+            ctx.lineWidth=0.4; ctx.strokeStyle=P.ink; ctx.fillStyle="#ffffff"; rr(ctx,xx,yy+lh/2-f*0.45,f*0.9,f*0.9,0.6); ctx.fill(); ctx.stroke();
+            ctx.font="500 "+f+"px "+bf; ctx.fillStyle=P.ink; ctx.textAlign="left"; it.forEach(function(l,j){ ctx.fillText(l,xx+f*1.5,yy+lh*(j+0.5)); }); });
+          yy+=m*lh+f*0.3; });
+      }};
+    }
+    /* 信 */
+    if(BK.letter){
+    ctx.font="500 "+f+"px "+bf; var L=[]; String(F.letter||"").split("\n").forEach(function(par){ if(par.trim()) L=L.concat(wrap(ctx,par.trim(),W-pad*2)); });
+    B.push({h:pad*2+(1+L.length+(F.sign?1.15:0))*lh, draw:function(y){
+      box(X,y,W,this.h,P.tints[0]); ctx.textAlign="left"; ctx.fillStyle=P.ink;
+      ctx.font="700 "+f+"px "+bf; ctx.fillText("親愛的小朋友：",X+pad,y+pad+lh/2);
+      ctx.font="500 "+f+"px "+bf; L.forEach(function(l,i){ ctx.fillText(l,X+pad,y+pad+lh*(i+1.5)); });
+      if(F.sign){ ctx.font="700 "+f+"px "+bf; ctx.textAlign="right"; ctx.fillText(F.sign,X+W-pad,y+pad+lh*(L.length+1.75)); }
+    }});
+    }
+    /* 每日小計畫 */
+    var days=planDays(), items=lineList(F.planItems).slice(0,4);
+    if(BK.plan && days.length){
+      var off=(days[0].getDay()+6)%7, nrow=Math.ceil((off+days.length)/7), cwid=W/7, sf=f*0.74;
+      ctx.font="500 "+sf+"px "+bf; var longest=0; items.forEach(function(t){ longest=Math.max(longest,ctx.measureText(t).width); });
+      var itf=Math.min(sf, sf*(cwid-sf*1.6-2)/Math.max(1,longest)), rowH=sf*1.45+items.length*itf*1.5+sf*0.5, headH=sf*1.7;
+      B.push({h:f*2.5+headH+nrow*rowH, draw:function(y){
+        var pw=pill(X,y,"每日小計畫",P.dots[2],f*1.05); ctx.font="500 "+(f*0.82)+"px "+bf; ctx.fillStyle=P.sub; ctx.textAlign="left"; ctx.fillText("每天做完就打勾",X+pw+3,y+f*0.95);
+        var gy=y+f*2.5; ctx.fillStyle=P.box; ctx.fillRect(X,gy,W,headH);
+        "一二三四五六日".split("").forEach(function(c,i){ ctx.font="700 "+sf+"px "+FONT_HEI; ctx.fillStyle=i>4?P.banner:P.ink; ctx.textAlign="center"; ctx.fillText(c,X+cwid*(i+0.5),gy+headH/2+0.2); });
+        gy+=headH;
+        for(var cI=0;cI<nrow*7;cI++){
+          var r=Math.floor(cI/7), c=cI%7, cx=X+c*cwid, cy=gy+r*rowH, di=cI-off, d=days[di];
+          ctx.fillStyle=d?(c>4?P.tints[0]:"#ffffff"):P.box; ctx.fillRect(cx,cy,cwid,rowH);
+          if(d){
+            ctx.font="700 "+sf+"px "+FONT_HEI; ctx.fillStyle=c>4?P.banner:P.ink; ctx.textAlign="left"; ctx.fillText((d.getMonth()+1)+"/"+d.getDate(),cx+1.4,cy+sf*0.85);
+            items.forEach(function(t,j){ var iy=cy+sf*1.45+itf*1.5*(j+0.5);
+              ctx.lineWidth=0.3; ctx.strokeStyle=P.ink; ctx.fillStyle="#ffffff"; rr(ctx,cx+1.4,iy-itf*0.42,itf*0.84,itf*0.84,0.4); ctx.fill(); ctx.stroke();
+              ctx.font="500 "+itf+"px "+bf; ctx.fillStyle=P.ink; ctx.textAlign="left"; ctx.fillText(t,cx+1.4+itf*1.2,iy+0.1); });
+          }
+        }
+        ctx.lineWidth=0.3; ctx.strokeStyle=P.ink;
+        for(var i=0;i<=7;i++){ ctx.beginPath(); ctx.moveTo(X+i*cwid,y+f*2.5); ctx.lineTo(X+i*cwid,gy+nrow*rowH); ctx.stroke(); }
+        for(var j=0;j<=nrow;j++){ ctx.beginPath(); ctx.moveTo(X,gy+j*rowH); ctx.lineTo(X+W,gy+j*rowH); ctx.stroke(); }
+        ctx.beginPath(); ctx.moveTo(X,y+f*2.5); ctx.lineTo(X+W,y+f*2.5); ctx.stroke();
+      }});
+    }
+    /* 作業 */
+    if(BK.hw && hw.length){
+      var sheepW=W>150?30:0, HL=hw.map(function(t){ ctx.font="700 "+f+"px "+bf; return wrap(ctx,t,W-sheepW-f*2.4-4); }), n=0; HL.forEach(function(l){ n+=l.length; });
+      B.push({h:f*2.5+n*lh+ (HL.length-1)*f*0.25, draw:function(y){
+        var pw=pill(X,y,"寒假作業",P.dots[1],f*1.05); ctx.font="500 "+(f*0.82)+"px "+bf; ctx.fillStyle=P.sub; ctx.textAlign="left"; ctx.fillText("完成後，把 ☆ 塗上顏色",X+pw+3,y+f*0.95);
+        var yy=y+f*2.5; HL.forEach(function(lines){
+          ctx.strokeStyle=P.star; ctx.fillStyle="#ffffff"; ctx.lineWidth=0.4; star(ctx,X+4+f*0.55,yy+lh/2,f*0.62); ctx.fill(); ctx.stroke();
+          ctx.font="700 "+f+"px "+bf; ctx.fillStyle=P.ink; ctx.textAlign="left";
+          lines.forEach(function(l,i){ ctx.fillText(l,X+4+f*1.9,yy+lh*(i+0.5)); }); yy+=lines.length*lh+f*0.25; });
+        if(this.h>=18 && !framed()) animal(ctx,X+W-15,y+this.h/2+1,Math.min(30,this.h*1.05),state.zodiac,P);
+      }});
+    }
+    /* 自學小任務 */
+    var selfI=lineList(F.selfItems);
+    if(BK.self && selfI.length) B.push(boxList("自學小任務","自己選做，做完就打勾",selfI,P.tints[1],P.dots[1],false));
+    /* 日期＋要帶的東西 */
+    if(BK.dates){
+    ctx.font="500 "+f+"px "+bf; var BI=bringItems(), BR=[], cur=[], lx=0, maxw=colW-pad*2, bxw=f*1.4, gx=f*0.9;
+    BI.forEach(function(t){ var w=bxw+ctx.measureText(t).width; if(lx>0 && lx+w>maxw){ BR.push(cur); cur=[]; lx=0; } cur.push({t:t,x:lx}); lx+=w+gx; }); if(cur.length) BR.push(cur);
+    var DUMMY=0, DN=dates.map(function(d){ return d[2]?wrap(ctx,d[2],colW-pad*2):[]; }), dl=0; DN.forEach(function(l){ dl+=1+l.length; });
+    var hL=pad*2+f*2.4+dl*lh+(dates.length-1)*f*0.4, hR=pad*2+f*2.4+Math.max(1,BR.length)*lh;
+    B.push({h:Math.max(hL,hR), draw:function(y){
+      box(X,y,colW,this.h,P.tints[2]); box(X+colW+6,y,colW,this.h,P.tints[1]);
+      pill(X+pad,y+pad,"重要日期",P.dots[2],f*0.95); pill(X+colW+6+pad,y+pad,"開學日要帶",P.dots[1],f*0.95);
+      var yy=y+pad+f*2.4; ctx.textAlign="left";
+      dates.forEach(function(d,i){ ctx.font="900 "+f+"px "+FONT_HEI; ctx.fillStyle=P.ink; ctx.fillText(d[0],X+pad,yy+lh/2); var w=ctx.measureText(d[0]).width;
+        ctx.font="700 "+f+"px "+bf; ctx.fillText(d[1],X+pad+w+f*0.7,yy+lh/2); yy+=lh;
+        ctx.font="500 "+f+"px "+bf; DN[i].forEach(function(l){ ctx.fillText(l,X+pad,yy+lh/2); yy+=lh; }); yy+=f*0.4; });
+      BR.forEach(function(line,i){ var ly=y+pad+f*2.4+lh*(i+0.5); line.forEach(function(tk){ var tx=X+colW+6+pad+tk.x;
+        ctx.lineWidth=0.4; ctx.strokeStyle=P.ink; ctx.fillStyle="#ffffff"; rr(ctx,tx,ly-f*0.45,f*0.9,f*0.9,0.6); ctx.fill(); ctx.stroke();
+        ctx.font="500 "+f+"px "+bf; ctx.fillStyle=P.ink; ctx.textAlign="left"; ctx.fillText(tk.t,tx+bxw,ly); }); });
+    }});
+    }
+    /* 開學前檢查 */
+    if(BK.check && chk.length) B.push(boxList("開學前，我檢查好了嗎？","做到了就打勾",chk,P.box,P.dots[0],true));
+    var sum=0; B.forEach(function(b){ sum+=b.h; }); return {B:B,sum:sum};
+  }
+  var f=5.4, pl; do{ pl=plan(f); if(pl.sum+(pl.B.length-1)*4<=avail) break; f-=0.1; }while(f>2.6);
+  window.__frontFont=f;
+  var gap=pl.B.length>1 ? Math.min(9,(avail-pl.sum)/(pl.B.length-1)) : 0, y=top;
+  pl.B.forEach(function(b){ b.draw(y); y+=b.h+gap; });
+
+  ctx.font="700 3.6px "+bf; ctx.fillStyle=P.ink; ctx.textAlign="left"; var fy2=framed()?272:282; ctx.fillText("➜ 翻到背面，挑戰閱讀賓果！",X,fy2);
+  if(state.credit){ ctx.font="400 2.6px "+bf; ctx.fillStyle=P.sub; ctx.textAlign="right"; ctx.fillText(state.credit,framed()?166:X+W,fy2); }
+}
+
+var PAPERS={A4:[210,297],B4:[257,364],A3:[297,420]};
+function paper(){ return PAPERS[state.paper]||PAPERS.A4; }
+var cv=document.getElementById("cv"), cvF=document.getElementById("cvF");
+var fontTimer=null;
+function posCells(){ if(typeof btns==="undefined") return; var f=framed(), k=f?FS:1, ox=f?FX:0, oy=f?FY:0;
+  btns.forEach(function(b){ b.style.left=((ox+k*(G.x0+b._c*(G.S+G.gap)))/G.W*100)+"%"; b.style.top=((oy+k*(G.y0+G.oy+b._r*(G.S+G.gap)))/G.H*100)+"%";
+    b.style.width=(k*G.S/G.W*100)+"%"; b.style.height=(k*G.S/G.H*100)+"%"; }); }
+function drawAll(){
+  posCells(); var zf=document.getElementById("zodField"); if(zf) zf.hidden=framed();
+  draw(cv, cv.width/G.W);
+  var pn=state.paper||"A4"; document.getElementById("lblF").textContent="正面（"+pn+"）"; document.getElementById("lblB").textContent="背面（"+pn+"）";
+  var on=state.front.on; ["sheetF","lblF","lblB"].forEach(function(id){ document.getElementById(id).hidden=!on; });
+  if(on) drawFront(cvF, cvF.width/G.W);
+  var fw=document.getElementById("fitWarn"); if(fw) fw.hidden=!(on && window.__frontFont<4.2);
+  var ph=document.getElementById("planHint"); if(ph){ var n=planDays().length;
+    ph.textContent = n ? "會從寒假第一天排到開學前一天，共 "+n+" 天，週末用淺橘色標出來。" : "請填寒假第一天和上面的開學日，才排得出日曆。"; }
+}
+function render(){
+  drawAll();
+  persist();
+  clearTimeout(fontTimer);
+  fontTimer=setTimeout(loadFonts,60);
+}
+var lastFontKey="";
+function loadFonts(){
+  if(!document.fonts || !document.fonts.load) return;
+  var F0=state.front, all=F0.planItems+F0.selfItems+"每日小計畫每天做完就打勾自學小任務自己選做0123456789/"+F0.title+F0.letter+F0.sign+F0.extra+F0.backNote+F0.openNote+bringItems().join("")+F0.check+HW.join("")+ONLINE.join("")+"親愛的小朋友寒假作業完成後把塗上顏色閱讀賓果卡至少連成條線在背面老師指派的線上任務重要日期開學日要帶返校前我檢查好了嗎做到了就打勾翻到挑戰月日一二三四五六☆➜、："+state.title+state.rules+state.credit+state.cells.join("")+"年班座號姓名書名我連成了條線大人簽名每一就塗顆星BINGO！";
+  var key=state.font+all; if(key===lastFontKey) return; lastFontKey=key;
+  var jobs=[document.fonts.load('900 20px "Noto Sans TC"',all), document.fonts.load('500 20px "Noto Sans TC"',all)];
+  if(state.font==="kai"){ jobs.push(document.fonts.load('700 20px "LXGW WenKai TC"',all), document.fonts.load('400 20px "LXGW WenKai TC"',all)); }
+  else jobs.push(document.fonts.load('700 20px "Noto Sans TC"',all), document.fonts.load('400 20px "Noto Sans TC"',all));
+  return Promise.all(jobs.map(function(p){return p.catch(function(){});})).then(function(){ drawAll(); });
+}
+
+/* ---------- 格子按鈕 ---------- */
+var sheet=document.getElementById("sheet"), btns=[];
+for(var i=0;i<25;i++){ (function(i){
+  var b=document.createElement("button"); b.type="button"; b.className="cellbtn"; b.id="cell"+i;
+  var r=Math.floor(i/5), c=i%5;
+  b._r=r; b._c=c;
+  b.addEventListener("click",function(){ openCell(i); });
+  sheet.appendChild(b); btns.push(b);
+})(i); }
+function labelCells(){ btns.forEach(function(b,i){ b.setAttribute("aria-label","第 "+(Math.floor(i/5)+1)+" 列第 "+(i%5+1)+" 格："+(state.cells[i]||"").replace(/\n/g,"")+"，按下修改"); }); }
+
+/* ---------- 編輯視窗 ---------- */
+var dlg=document.getElementById("dlg"), cellText=document.getElementById("cellText"), search=document.getElementById("search"), poolEl=document.getElementById("pool"), editing=-1;
+function openCell(i){
+  editing=i; cellText.value=state.cells[i]||""; search.value=""; renderPool();
+  document.getElementById("dlgTitle").textContent="修改第 "+(Math.floor(i/5)+1)+" 列第 "+(i%5+1)+" 格";
+  if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open","");
+  cellText.focus(); cellText.select();
+}
+function setCell(v){ if(editing<0) return; state.cells[editing]=v; render(); labelCells(); }
+cellText.addEventListener("input",function(){ setCell(cellText.value); });
+function flat(s){ return s.replace(/\n/g,""); }
+function renderPool(){
+  var q=search.value.trim(), used={}; state.cells.forEach(function(t){ used[flat(t)]=1; });
+  poolEl.textContent=""; var n=0;
+  CATS.forEach(function(cat){ cat.items.forEach(function(it){
+    var f=flat(it); if(q && f.indexOf(q)<0) return; if(used[f]) return; n++;
+    var b=document.createElement("button"); b.type="button";
+    var tag=document.createElement("span"); tag.textContent=cat.tag; b.appendChild(tag); b.appendChild(document.createTextNode(f));
+    b.addEventListener("click",function(){ cellText.value=it; setCell(it); renderPool(); });
+    poolEl.appendChild(b);
+  }); });
+  if(!n){ var e=document.createElement("div"); e.className="empty"; e.textContent=q?"找不到符合的題目":"題庫都用完了"; poolEl.appendChild(e); }
+}
+search.addEventListener("input",renderPool);
+document.getElementById("reroll").addEventListener("click",function(){
+  var used={}; state.cells.forEach(function(t){ used[flat(t)]=1; });
+  var p=pool(); if(!p.length) p=CATS[0].items;
+  var rest=p.filter(function(t){ return !used[flat(t)]; });
+  if(!rest.length){ toast("勾選的題庫都用完了"); return; }
+  var v=rest[Math.floor(Math.random()*rest.length)]; cellText.value=v; setCell(v); renderPool();
+});
+document.getElementById("dlgForm").addEventListener("submit",function(e){ e.preventDefault(); if(dlg.close) dlg.close(); else dlg.removeAttribute("open"); });
+dlg.addEventListener("close",function(){ if(editing>=0 && btns[editing]) btns[editing].focus(); editing=-1; });
+dlg.addEventListener("click",function(e){ if(e.target===dlg && dlg.close) dlg.close(); });
+
+/* ---------- 設定面板 ---------- */
+var catsEl=document.getElementById("cats");
+CATS.forEach(function(cat){
+  var l=document.createElement("label"); l.className="check";
+  var c=document.createElement("input"); c.type="checkbox"; c.id="cat-"+cat.id; c.checked=!!state.cats[cat.id];
+  c.addEventListener("change",function(){ state.cats[cat.id]=c.checked; persist(); });
+  var s=document.createElement("small"); s.textContent=cat.items.length+" 題";
+  l.appendChild(c); l.appendChild(document.createTextNode(cat.name)); l.appendChild(s); catsEl.appendChild(l);
+});
+function bindText(id,key){ var el=document.getElementById(id); el.value=state[key]; el.addEventListener("input",function(){ state[key]=el.value; render(); }); }
+bindText("title","title"); bindText("rules","rules"); bindText("credit","credit");
+var fc=document.getElementById("freeCenter"); fc.checked=state.freeCenter;
+fc.addEventListener("change",function(){
+  state.freeCenter=fc.checked;
+  if(fc.checked) state.cells[12]=FREE_TEXT;
+  else if(state.cells[12]===FREE_TEXT){ var used={}; state.cells.forEach(function(t){used[flat(t)]=1;}); var rest=(pool().length?pool():CATS[0].items).filter(function(t){return !used[flat(t)];}); if(rest.length) state.cells[12]=rest[Math.floor(Math.random()*rest.length)]; }
+  render(); labelCells();
+});
+["theme","font","paper","frame"].forEach(function(name){
+  document.querySelectorAll('input[name="'+name+'"]').forEach(function(r){
+    r.id=name+"-"+r.value; r.checked=(state[name]===r.value);
+    r.addEventListener("change",function(){ if(r.checked){ state[name]=r.value; render(); } });
+  });
+});
+(function(){
+  var F=state.front, $=function(id){ return document.getElementById(id); };
+  function txt(id,key){ var el=$(id); el.value=F[key]||""; el.addEventListener("input",function(){ F[key]=el.value; render(); }); }
+  function chk(id,key,after){ var el=$(id); el.checked=!!F[key]; el.addEventListener("change",function(){ F[key]=el.checked; if(after) after(); render(); }); }
+  ["bringExtra","startDate","planItems","selfItems","title","letter","sign","extra","backNote","openNote","check","lines","backDate","openDate"].forEach(function(k){ txt("f-"+k,k); });
+  function drawBring(){ var box=$("bringList"); box.textContent=""; BRING.forEach(function(b,i){ var l=document.createElement("label"), c=document.createElement("input"); c.type="checkbox"; c.id="br-"+i; c.checked=!!F.bringSel[b[0]];
+      c.addEventListener("change",function(){ F.bringSel[b[0]]=c.checked; render(); }); l.appendChild(c); l.appendChild(document.createTextNode(b[0])); box.appendChild(l); }); }
+  drawBring();
+  document.querySelectorAll("[data-grade]").forEach(function(btn){ btn.addEventListener("click",function(){ F.bringSel=bringPreset(btn.getAttribute("data-grade")); drawBring(); render(); }); });
+  ZOD.forEach(function(z){ var l=document.createElement("label"), r=document.createElement("input"); r.type="radio"; r.name="zodiac"; r.value=z; r.id="zod-"+ZOD.indexOf(z); r.checked=(state.zodiac===z);
+    r.addEventListener("change",function(){ if(r.checked){ state.zodiac=z; render(); } }); l.appendChild(r);
+    var th=document.createElement("img"); th.src="zodiac/"+(ZOD.indexOf(z)<10?"0":"")+ZOD.indexOf(z)+".png"; th.alt=""; th.width=26; th.height=26; th.className="zthumb"; l.appendChild(th); l.appendChild(document.createTextNode(z)); $("zodList").appendChild(l); });
+  function vis(){ $("frontFields").hidden=!F.on; $("backFields").hidden=!F.hasBack; $("planFields").hidden=!F.blocks.plan; $("selfFields").hidden=!F.blocks.self; }
+  [["letter","老師的信"],["plan","每日小計畫（日曆表格）"],["hw","寒假作業"],["self","自學小任務"],["dates","重要日期和開學要帶的東西"],["check","開學前自我檢查"]].forEach(function(b){
+    var l=document.createElement("label"); l.className="check"; var c=document.createElement("input"); c.type="checkbox"; c.id="bk-"+b[0]; c.checked=!!F.blocks[b[0]];
+    c.addEventListener("change",function(){ F.blocks[b[0]]=c.checked; vis(); render(); }); l.appendChild(c); l.appendChild(document.createTextNode(b[1])); $("blockList").appendChild(l); });
+  chk("f-on","on",vis); chk("f-hasBack","hasBack",vis); chk("f-bingo","bingo"); vis();
+  HW.forEach(function(h){ var l=document.createElement("label"); l.className="check"; var c=document.createElement("input"); c.type="checkbox"; c.id="hw-"+h[0]; c.checked=!!F.hw[h[0]];
+    c.addEventListener("change",function(){ F.hw[h[0]]=c.checked; render(); }); l.appendChild(c); l.appendChild(document.createTextNode(h[1])); $("hwList").appendChild(l); });
+  ONLINE.forEach(function(n,i){ var l=document.createElement("label"); var c=document.createElement("input"); c.type="checkbox"; c.id="on-"+i; c.checked=!!F.online[n];
+    c.addEventListener("change",function(){ F.online[n]=c.checked; render(); }); l.appendChild(c); l.appendChild(document.createTextNode(n)); $("onlineList").appendChild(l); });
+})();
+document.getElementById("shuffle").addEventListener("click",function(){ if(fillRandom()){ render(); labelCells(); } });
+
+/* ---------- 提示 ---------- */
+var toastEl=document.getElementById("toast"), toastT=null;
+function toast(msg){ toastEl.textContent=msg; toastEl.hidden=false; clearTimeout(toastT); toastT=setTimeout(function(){ toastEl.hidden=true; },3600); }
+
+/* ---------- 下載 ---------- */
+var dlCap = (window.claude && window.claude.use) ? window.claude.use("downloads").catch(function(){return null;}) : Promise.resolve(null);
+function wait(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+function loadScript(src, test){
+  if(test()) return Promise.resolve();
+  return new Promise(function(ok,bad){ var s=document.createElement("script"); s.src=src; s.onload=function(){ok();}; s.onerror=function(){bad(new Error("load"));}; document.head.appendChild(s); });
+}
+function fileBase(){ return (state.paper&&state.paper!=="A4"?state.paper+" ":"")+((state.front.on&&state.front.title)||state.title||"閱讀賓果卡").replace(/[^一-鿿A-Za-z0-9 _-]/g,"").trim() || "閱讀賓果卡"; }
+function deliver(filename, blob){
+  return Promise.race([dlCap, wait(1500).then(function(){return undefined;})]).then(function(dl){
+    if(dl){
+      return dl.save({filename:filename, data:blob}).then(function(){ toast("已下載 "+filename); }, function(e){
+        var code=e&&e.code;
+        if(code==="declined") toast("已取消下載");
+        else if(code==="rate_limited") toast("請稍等一下再按一次");
+        else if(code==="host_unavailable") toast("這個 App 不能存檔，請改用電腦或瀏覽器開啟");
+        else toast("這個畫面沒辦法下載檔案");
+      });
+    }
+    var a=document.createElement("a"), url=URL.createObjectURL(blob); a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); },20000);
+    toast(window.claude ? "如果沒有開始下載，請登入 Claude 後再開啟這一頁" : "已開始下載 "+filename);
+  });
+}
+function busy(btn, on, label){ btn.disabled=on; if(on){ btn.dataset.label=btn.textContent; btn.textContent=label; } else if(btn.dataset.label){ btn.textContent=btn.dataset.label; } }
+
+var pdfBtn=document.getElementById("dlPdf"), docBtn=document.getElementById("dlDocx");
+pdfBtn.addEventListener("click",function(){
+  busy(pdfBtn,true,"製作中…");
+  loadScript("https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js",function(){ return !!(window.jspdf&&window.jspdf.jsPDF); })
+  .then(function(){ lastFontKey=""; return loadFonts(); })
+  .then(function(){
+    var pw=paper()[0], ph=paper()[1], ih=pw*G.H/G.W, iy=(ph-ih)/2;
+    var big=document.createElement("canvas"); big.width=Math.round(pw/25.4*300); big.height=Math.round(big.width*G.H/G.W);
+    var pdf=new window.jspdf.jsPDF({unit:"mm",format:[pw,ph],orientation:"portrait"});
+    if(state.front.on){ drawFront(big, big.width/G.W); pdf.addImage(big.toDataURL("image/jpeg",0.93),"JPEG",0,iy,pw,ih); pdf.addPage([pw,ph],"portrait"); }
+    draw(big, big.width/G.W);
+    pdf.addImage(big.toDataURL("image/jpeg",0.93),"JPEG",0,iy,pw,ih);
+    return deliver(fileBase()+".pdf", pdf.output("blob"));
+  })
+  .catch(function(){ toast("PDF 沒有做成功，請再試一次"); })
+  .then(function(){ busy(pdfBtn,false); });
+});
+
+docBtn.addEventListener("click",function(){
+  busy(docBtn,true,"製作中…");
+  loadScript("https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js",function(){ return !!(window.docx&&window.docx.Packer); })
+  .then(function(){ var FRAME=frameImg(); if(!framed()||!FRAME.naturalWidth) return null;
+    var c=document.createElement("canvas"); c.width=FRAME.naturalWidth; c.height=FRAME.naturalHeight; c.getContext("2d").drawImage(FRAME,0,0);
+    return new Promise(function(ok){ c.toBlob(function(bl){ if(!bl) return ok(null); bl.arrayBuffer().then(function(ab){ ok(new Uint8Array(ab)); }); },"image/png"); }); })
+  .then(function(fb){ return window.docx.Packer.toBlob(buildDocx(window.docx, fb)); })
+  .then(function(blob){ return deliver(fileBase()+".docx", blob); })
+  .catch(function(){ toast("Word 檔沒有做成功，請再試一次"); })
+  .then(function(){ busy(docBtn,false); });
+});
+
+function buildDocx(D, frameBytes){
+  var P=PAL[state.theme]||PAL.color, hex=function(c){ return c.replace("#","").toUpperCase(); };
+  var face=state.font==="kai" ? "標楷體" : "微軟正黑體", head="微軟正黑體";
+  var PS0=paper()[0]/210, PS=PS0*(frameBytes?0.95:1), PG={width:Math.round(paper()[0]*56.6929),height:Math.round(paper()[1]*56.6929)};
+  var mm=function(v){ return Math.round(v*56.6929*PS); };
+  var colW=mm(36.4), ink=hex(P.ink);
+  var border={style:D.BorderStyle.SINGLE,size:8,color:ink}, none={style:D.BorderStyle.NONE,size:0,color:"FFFFFF"};
+  var run=function(t,o){ o=o||{}; o.text=t; o.size=Math.round((o.size||24)*PS); o.font=o.font||face; o.color=o.color||ink; return new D.TextRun(o); };
+  var para=function(children,o){ o=o||{}; o.children=children; return new D.Paragraph(o); };
+
+  var headRow=new D.TableRow({height:{value:mm(9),rule:D.HeightRule.EXACT}, children:"BINGO".split("").map(function(ch,i){
+    return new D.TableCell({width:{size:colW,type:D.WidthType.DXA}, verticalAlign:D.VerticalAlign.CENTER,
+      borders:{top:none,left:none,right:none,bottom:none},
+      children:[para([run(ch,{bold:true,size:36,font:head,color:state.theme==="bw"?"000000":hex(P.dots[i])})],{alignment:D.AlignmentType.CENTER})]});
+  })});
+  var rows=[headRow];
+  for(var r=0;r<5;r++){
+    var cells=[];
+    for(var c=0;c<5;c++){
+      var i=r*5+c, isFree=state.freeCenter&&i===12, lines=(state.cells[i]||"").split("\n").filter(function(l){return l.trim();});
+      var longest=lines.reduce(function(m,l){return Math.max(m,l.length);},0);
+      var size = (lines.length>3||longest>7) ? 22 : 26;
+      var runs=[run(isFree?"★ ":"○ ",{size:18})];
+      lines.forEach(function(l,j){ runs.push(run(l,{bold:true,size:size,break:j?1:0})); });
+      cells.push(new D.TableCell({width:{size:colW,type:D.WidthType.DXA}, verticalAlign:D.VerticalAlign.CENTER,
+        margins:{top:mm(1),bottom:mm(1),left:mm(1.2),right:mm(1.2)},
+        shading:{type:D.ShadingType.CLEAR,color:"auto",fill:hex(isFree?P.free:P.tints[(r+c)%3])},
+        borders:{top:border,left:border,right:border,bottom:border},
+        children:[
+          para(runs,{alignment:D.AlignmentType.CENTER,spacing:{after:60,line:300}}),
+          para([run("書名 ……………………",{size:14,color:hex(P.sub),font:head})],{alignment:D.AlignmentType.LEFT})
+        ]}));
+    }
+    rows.push(new D.TableRow({height:{value:mm(35),rule:D.HeightRule.EXACT},cantSplit:true,children:cells}));
+  }
+  var table=new D.Table({rows:rows,width:{size:colW*5,type:D.WidthType.DXA},columnWidths:[colW,colW,colW,colW,colW],alignment:D.AlignmentType.CENTER,layout:D.TableLayoutType.FIXED});
+
+  var rawmm=function(v){ return Math.round(v*56.6929*PS0); };
+  var MARG=frameBytes?{top:rawmm(18),bottom:rawmm(20),left:rawmm(18),right:rawmm(18)}:{top:mm(12),bottom:mm(10),left:mm(14),right:mm(14)};
+  var bgRun=function(){ return new D.ImageRun({data:frameBytes,transformation:{width:Math.round(793.7*PS0),height:Math.round(1122.5*PS0)},
+    floating:{horizontalPosition:{relative:D.HorizontalPositionRelativeFrom.PAGE,offset:0},verticalPosition:{relative:D.VerticalPositionRelativeFrom.PAGE,offset:0},behindDocument:true,allowOverlap:true,wrap:{type:D.TextWrappingType.NONE}}}); };
+  var pageProps={page:{size:PG,margin:MARG}};
+  var frontSec=[];
+  if(state.front.on){
+    var F=state.front, fc=[], tint=function(i){ return {type:D.ShadingType.CLEAR,color:"auto",fill:hex(P.tints[i])}; };
+    var headP=function(t,col){ return para([run(t,{bold:true,size:28,font:head,color:state.theme==="bw"?"000000":hex(col)})],{spacing:{before:200,after:80}}); };
+    fc.push(para((frameBytes?[bgRun()]:[]).concat([run(F.title||"寒假",{bold:true,size:60,font:head,color:state.theme==="bw"?"000000":hex(P.banner)})]),{alignment:D.AlignmentType.CENTER,spacing:{after:80}}));
+    fc.push(para([run("＿＿年＿＿班　座號＿＿＿　姓名＿＿＿＿＿＿＿＿＿＿",{size:24})],{alignment:D.AlignmentType.CENTER,spacing:{after:160}}));
+    var BK=F.blocks;
+    if(BK.letter){
+    fc.push(para([run("親愛的小朋友：",{bold:true,size:26})],{shading:tint(0),spacing:{line:360}}));
+    String(F.letter||"").split("\n").forEach(function(t){ if(t.trim()) fc.push(para([run(t.trim(),{size:26})],{shading:tint(0),spacing:{line:360}})); });
+    if(F.sign) fc.push(para([run(F.sign,{bold:true,size:26})],{alignment:D.AlignmentType.RIGHT,shading:tint(0),spacing:{line:360}}));
+    }
+    var pdays=planDays(), pit=lineList(F.planItems).slice(0,4);
+    if(BK.plan && pdays.length){
+      fc.push(headP("每日小計畫（每天做完就打勾）",P.dots[2]));
+      var off=(pdays[0].getDay()+6)%7, nrow=Math.ceil((off+pdays.length)/7), cwd=mm(26), cb={style:D.BorderStyle.SINGLE,size:4,color:ink};
+      var cbs={top:cb,left:cb,right:cb,bottom:cb}, prow=[];
+      prow.push(new D.TableRow({children:"一二三四五六日".split("").map(function(c,i){ return new D.TableCell({width:{size:cwd,type:D.WidthType.DXA},borders:cbs,shading:{type:D.ShadingType.CLEAR,color:"auto",fill:hex(P.box)},
+        children:[para([run(c,{bold:true,size:20,font:head,color:i>4&&state.theme!=="bw"?hex(P.banner):ink})],{alignment:D.AlignmentType.CENTER})]}); })}));
+      for(var r=0;r<nrow;r++){ var cells=[];
+        for(var c=0;c<7;c++){ var d=pdays[r*7+c-off], ch=[];
+          if(d){ ch.push(para([run((d.getMonth()+1)+"/"+d.getDate(),{bold:true,size:18,font:head,color:c>4&&state.theme!=="bw"?hex(P.banner):ink})]));
+            pit.forEach(function(t){ ch.push(para([run("□"+t,{size:15})])); }); }
+          else ch.push(para([run("",{size:15})]));
+          cells.push(new D.TableCell({width:{size:cwd,type:D.WidthType.DXA},borders:cbs,margins:{left:mm(0.8),right:mm(0.5),top:mm(0.4),bottom:mm(0.4)},
+            shading:{type:D.ShadingType.CLEAR,color:"auto",fill:d?(c>4?hex(P.tints[0]):"FFFFFF"):hex(P.box)},children:ch})); }
+        prow.push(new D.TableRow({cantSplit:true,children:cells})); }
+      fc.push(new D.Table({rows:prow,width:{size:cwd*7,type:D.WidthType.DXA},columnWidths:[cwd,cwd,cwd,cwd,cwd,cwd,cwd],layout:D.TableLayoutType.FIXED}));
+    }
+    var hwI=hwItems();
+    if(BK.hw && hwI.length){ fc.push(headP("寒假作業（完成後，把 ☆ 塗上顏色）",P.dots[1])); hwI.forEach(function(t){ fc.push(para([run("☆ "+t,{bold:true,size:26})],{spacing:{after:60}})); }); }
+    var sI=lineList(F.selfItems);
+    if(BK.self && sI.length){ fc.push(headP("自學小任務（自己選做，做完就打勾）",P.dots[1])); sI.forEach(function(t){ fc.push(para([run("□ "+t,{size:26})],{spacing:{after:50}})); }); }
+    if(BK.dates){
+    fc.push(headP("重要日期",P.dots[2]));
+    dateRows().forEach(function(d){ fc.push(para([run("★ "+d[0]+"："+d[1],{bold:true,size:26}),run(d[2]?"　"+d[2]:"",{size:26})],{spacing:{after:60}})); });
+    fc.push(para([run("★ 開學日要帶：",{bold:true,size:26}),run(bringItems().map(function(t){ return "□"+t; }).join("　"),{size:26})],{spacing:{after:60}}));
+    }
+    var ck=checkItems();
+    if(BK.check && ck.length){ fc.push(headP("開學前，我檢查好了嗎？（做到了就打勾）",P.dots[0])); ck.forEach(function(t){ fc.push(para([run("□ "+t,{size:26})],{spacing:{after:50}})); }); }
+    fc.push(para([run("➜ 翻到背面，挑戰閱讀賓果！"+(state.credit?"　　　"+state.credit:""),{size:18,color:hex(P.sub)})],{spacing:{before:200}}));
+    frontSec.push({properties:pageProps,children:fc});
+  }
+  return new D.Document({
+    styles:{default:{document:{run:{font:face,size:Math.round(24*PS)}}}},
+    sections:frontSec.concat([{
+      properties:pageProps,
+      children:[
+        para((frameBytes?[bgRun()]:[]).concat([run(state.title||"閱讀賓果",{bold:true,size:60,font:head,color:state.theme==="bw"?"000000":hex(P.banner)})]),{alignment:D.AlignmentType.CENTER,spacing:{after:80}}),
+        para([run("＿＿年＿＿班　座號＿＿＿　姓名＿＿＿＿＿＿＿＿＿＿",{size:24})],{alignment:D.AlignmentType.CENTER,spacing:{after:120}}),
+        para([run(state.rules.replace(/\n/g,""),{size:22})],{alignment:D.AlignmentType.LEFT,spacing:{after:100,line:320},
+          shading:{type:D.ShadingType.CLEAR,color:"auto",fill:hex(P.box)},indent:{left:mm(2),right:mm(2)}}),
+        table,
+        para([run("☆ ☆ ☆ ☆ ☆　我連成了＿＿＿條線！　　　　大人簽名＿＿＿＿＿＿＿＿＿＿",{bold:true,size:24})],{alignment:D.AlignmentType.CENTER,spacing:{before:160,after:40}}),
+        para([run("每連成一條線，就塗一顆星星"+(state.credit?"　　　"+state.credit:""),{size:14,color:hex(P.sub)})],{alignment:D.AlignmentType.CENTER})
+      ]
+    }])
+  });
+}
+
+/* 給本機檢查用 */
+window.__bingo={state:state, draw:draw, drawFront:drawFront, animal:animal, buildDocx:buildDocx, CATS:CATS};
+
+labelCells(); render();
+})();
+</script>
+
+</body>
+</html>
