@@ -489,7 +489,7 @@ body.solo .wrap{min-height:100%}
         <label>班上最大座號<input class="txt" id="sSize" inputmode="numeric" maxlength="2" value="30"></label>
         <label>玩法<select id="sMode"><option value="0">標準闖關（中途有全班限時任務）</option><option value="1">年獸來襲（要把年獸趕走）</option><option value="2">紅藍兩隊（單號紅隊、雙號藍隊）</option></select></label>
         <label>聲音<select id="sSnd"><option value="3">電視和平板都有聲音</option><option value="1">只有電視有聲音</option><option value="0">全部靜音</option></select></label>
-        <label>主持人的聲音<select id="sVoice"><option value="0">一句話「咩」一聲（配字幕）</option><option value="4">電腦唸字幕</option><option value="8">不出聲，只有字幕</option></select></label>
+        <label>主持人的聲音<select id="sVoice"><option value="0">一句話「咩」一聲（配字幕）</option><option value="32">小羊主持人說話（台灣口音，新）</option><option value="4">電腦唸字幕</option><option value="8">不出聲，只有字幕</option></select></label>
       </div>
       <div id="sKindBox" hidden>
         <p class="note" style="margin:10px 0 2px"><b>要出哪些題型？</b>（可以複選，只會出打勾的）</p>
@@ -512,7 +512,7 @@ body.solo .wrap{min-height:100%}
         <select id="sSoloG"><option value="1">全班一起答</option><option value="2">分 2 組輪流</option><option value="3">分 3 組輪流</option><option value="4">分 4 組輪流</option><option value="5">分 5 組輪流</option><option value="6">分 6 組輪流</option></select>
         <button id="bSolo">不用平板，直接開始</button></div>
       <p class="msg" id="sMsg"></p>
-      <p class="note">要點亮的題數由系統算：進班人數 × 分鐘 × 難度。不用註冊，只記座號，不記姓名；資料 30 天後自動刪除。筆順資料來源：教育部常用國字標準字體筆順學習網。注音字型：ㄅ字嗨注音標楷（ButTaiwan/bpmfvs，Apache 2.0）。© 老師媽咪／范范老師</p>
+      <p class="note">要點亮的題數由系統算：進班人數 × 分鐘 × 難度。不用註冊，只記座號，不記姓名；資料 30 天後自動刪除。筆順資料來源：教育部常用國字標準字體筆順學習網。主持人語音：Built with Furedo-TTS（Furedo Community License 1.0）。注音字型：ㄅ字嗨注音標楷（ButTaiwan/bpmfvs，Apache 2.0）。© 老師媽咪／范范老師</p>
     </div>
   </div>
 
@@ -728,6 +728,40 @@ const FIX = {"南一3":{"些":[["桌上有一此水果。","此","柴紫","「�
 const BADW = /[殺死屍姦毒賭罪囚匪寇淫妓奸]|自盡|短命|內衣|骨灰|滾蛋|敲詐|橫肉|獨裁|火藥|圍剿|罷免|階級|要命|逃命|打尖|般若|太祖|結髮|封泥/;
 const IDIOMS = "一五一十 一元復始 一寸光陰 一帆風順 一心一意 一擁而上 一日千里 一望無際 一清二楚 一目十行 一石二鳥 一絲不苟 一舉兩得 一見如故 一言為定 一路平安 一路順風 一針見血 一馬當先 一鼓作氣 七上八下 七嘴八舌 七零八落 三心二意 三思而行 三言兩語 三陽開泰 上山下海 不屈不撓 不恥下問 不慌不忙 不相上下 不知不覺 不知所措 不緊不慢 不虛此行 不遠千里 世外桃源 久別重逢 乘勝追擊 乘風破浪 九牛一毛 亂七八糟 事半功倍 互相幫助 五光十色 五湖四海 五福臨門 五顏六色 井底之蛙 井然有序 亡羊補牢 亭亭玉立 人來人往 人多勢眾 人山人海 人才濟濟 人間仙境 以身作則 任重道遠 似曾相識 來去自如 來日方長 依依不捨 健步如飛 兄友弟恭 先見之明 光彩奪目 光明正大 光陰似箭 全力以赴 全心全意 全神貫注 兩小無猜 再接再厲 冰天雪地 冰雪聰明 出口成章 出爾反爾 出類拔萃 分秒必爭 別出心裁 別有洞天 前功盡棄 力爭上游 功虧一簣 助人為樂 勇往直前 勇敢無畏 勢均力敵 勢如破竹 勤儉持家 勤能補拙 化險為夷 十全十美 千奇百怪 千家萬戶 千山萬水 千言萬語 千變萬化 千里迢迢 半信半疑 半途而廢 南來北往 博學多聞 又驚又喜 反敗為勝 口乾舌燥 口是心非 口若懸河 口齒清晰 司空見慣 各式各樣 各有千秋 吉祥如意 同心協力 同舟共濟 名不副實 名列前茅 名副其實 名山大川 否極泰來 和藹可親 咫尺天涯 哈哈大笑 啞口無言 喜上眉梢 喜出望外 喜氣洋洋 嘆為觀止 四分五裂 四面八方 回味無窮 回頭是岸 因禍得福 團團圓圓 團結合作 坐立不安 垂頭喪氣 堅持到底 塞翁失馬 壽比南山 多才多藝 多采多姿 夜以繼日 夜深人靜 夢想成真 大功告成 大吃一驚 大吉大利 大同小異 大名鼎鼎 大器晚成 大搖大擺 大街小巷 大開眼界 大驚小怪 天倫之樂 天南地北 天寒地凍 天涯海角 天真爛漫 奮不顧身 奮發向上 如獲至寶 如詩如畫 如願以償 如魚得水 妙手回春 妙筆生花 字正腔圓 孜孜不倦 孝順父母 學無止境 守望相助 守株待兔 安然無恙 完璧歸趙 家喻戶曉 家家戶戶 寂靜無聲 實事求是 將信將疑 專心一意 專心致志 尊師重道 對牛彈琴 對症下藥 對答如流 小心翼翼 小題大作 少年老成 少見多怪 居安思危 山明水秀 山珍海味 川流不息 左顧右盼 巧奪天工 平分秋色 平安喜樂 平安無事 平易近人 年年有餘 座無虛席 廢寢忘食 引人入勝 張冠李戴 張燈結綵 形形色色 形影不離 彬彬有禮 後來居上 後會有期 得心應手 得意洋洋 從容不迫 循序漸進 心平氣和 心急如焚 心想事成 心曠神怡 心滿意足 心花怒放 心靈手巧 忐忑不安 志同道合 念念不忘 怡然自得 恍然大悟 恭喜發財 悠然自得 悶悶不樂 情同手足 惟妙惟肖 愁眉苦臉 愚公移山 愛不釋手 慢條斯理 應有盡有 懸崖勒馬 戀戀不捨 戰無不勝 所向無敵 手忙腳亂 手舞足蹈 扣人心弦 披星戴月 拍案叫絕 拐彎抹角 拾金不昧 持之以恆 指鹿為馬 按部就班 挺身而出 掌聲雷動 接二連三 提心吊膽 揚眉吐氣 支離破碎 改過自新 整整齊齊 數一數二 文不對題 料事如神 斤斤計較 新年快樂 旗開得勝 旗鼓相當 日以繼夜 日新月異 日積月累 早出晚歸 明明白白 明辨是非 易如反掌 星光燦爛 春暖花開 是非分明 晴空萬里 有備無患 有口皆碑 有名無實 有始有終 有條不紊 有說有笑 有頭有尾 朝氣蓬勃 未卜先知 未雨綢繆 東倒西歪 東張西望 東拉西扯 柳暗花明 栩栩如生 棋逢對手 樂於助人 樂此不疲 樂而忘返 欣喜若狂 欣欣向榮 歡呼雀躍 歡天喜地 歡聚一堂 歡聲雷動 步步高升 歲歲平安 氣喘吁吁 水到渠成 水天一色 水滴石穿 汗流浹背 沉著冷靜 波光粼粼 洋洋得意 洗心革面 津津有味 活潑可愛 活蹦亂跳 活靈活現 流連忘返 浪子回頭 淚流滿面 深思熟慮 清清楚楚 湖光山色 溫故知新 滔滔不絕 滴水穿石 滿載而歸 滿頭大汗 火上加油 無奇不有 無影無蹤 無憂無慮 無聲無息 無邊無際 煥然一新 熟能生巧 熱情好客 熱淚盈眶 熱鬧非凡 爭先恐後 爭分奪秒 物歸原主 物美價廉 狐假虎威 狼吞虎嚥 獨一無二 獨具匠心 理所當然 理直氣壯 琳瑯滿目 生氣勃勃 生龍活虎 男女老少 畫蛇添足 畫龍點睛 異口同聲 當仁不讓 痛改前非 登高望遠 白雪皚皚 白頭偕老 百戰百勝 百折不撓 百發百中 目不轉睛 目瞪口呆 直截了當 相親相愛 省吃儉用 眉清目秀 眉開眼笑 眉飛色舞 眼明手快 眾志成城 眾所周知 眾說紛紜 知恩圖報 知錯能改 神出鬼沒 神機妙算 神清氣爽 神采飛揚 福如東海 禮尚往來 秋高氣爽 積少成多 童叟無欺 笑容滿面 筋疲力盡 答非所問 精打細算 精疲力盡 精益求精 精神抖擻 精衛填海 細嚼慢嚥 絕處逢生 絡繹不絕 綠草如茵 繩鋸木斷 羊入虎口 羊腸小道 美不勝收 義不容辭 習以為常 翻山越嶺 老當益壯 老老少少 耳目一新 耳聰目明 聚沙成塔 聚精會神 聰明伶俐 胸有成竹 能言善道 腰酸背痛 腳踏實地 膽大心細 臥虎藏龍 自以為是 自作聰明 自告奮勇 自由自在 自相矛盾 自言自語 與眾不同 興高采烈 舉一反三 花好月圓 苦盡甘來 茅塞頓開 華而不實 萬事如意 萬人空巷 萬眾一心 萬籟俱寂 萬紫千紅 萬象更新 萬里無雲 落落大方 落葉歸根 蒸蒸日上 藥到病除 虎頭蛇尾 融會貫通 表裡如一 見多識廣 見義勇為 視如珍寶 言不由衷 言簡意賅 言而有信 言行一致 討價還價 詩情畫意 誠實守信 說到做到 議論紛紛 變化多端 豁然開朗 貨真價實 責無旁貸 賓至如歸 走馬看花 起早貪黑 起死回生 足智多謀 跋山涉水 躡手躡腳 身強體壯 身歷其境 車水馬龍 載欣載奔 載歌載舞 輕手輕腳 輕而易舉 轉危為安 轉敗為勝 近在眼前 返老還童 迷途知返 逍遙自在 通宵達旦 逢凶化吉 遊刃有餘 遊山玩水 過目不忘 遠道而來 重新做人 金光閃閃 錦上添花 鐵杵成針 鑼鼓喧天 長命百歲 長江後浪 長話短說 長途跋涉 門庭若市 開門見山 闔家歡樂 防患未然 雜亂無章 離題萬里 難分難捨 雨過天晴 雪上加霜 震耳欲聾 青出於藍 青山綠水 青梅竹馬 響徹雲霄 順手牽羊 順水推舟 顛倒黑白 風和日麗 風平浪靜 風景如畫 風雨無阻 飢腸轆轆 飲水思源 首屈一指 馬到成功 駕輕就熟 驚慌失措 高朋滿座 高樓大廈 高聳入雲 鳥語花香 鴉雀無聲 黑白分明 齊心協力 龍飛鳳舞".split(" ");
 /* ===== 聲音：音樂和音效都是瀏覽器現場合成的，主持人說的「咩咩羊語」也是合成的，不用下載任何音檔 ===== */
+/* ===== 主持人語音（預先錄好的片段，Built with Furedo-TTS）：一句話拆成小段，照順序接起來播 ===== */
+const HostVoice = (() => {
+  const TOK = /\d+(?:分鐘|層樓|號|題|秒|格|樓|層|組|年)?|[^\d。！？，、：；…—「」]+|[。！？，、：；…—「」]+/g;
+  let tab = null, base = 0, raw = null, loading = null, cache = new Map(), cur = null, seq = 0;
+  const dec = (ac, ab) => new Promise((ok, no) => { try { const p = ac.decodeAudioData(ab, ok, no); if (p && p.catch) p.catch(no); } catch (e) { no(e); } });
+  function load() {
+    if (loading) return loading;
+    loading = fetch("host.pack").then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => {
+      const n = new DataView(b).getUint32(0, true); tab = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); base = 4 + n; raw = b;
+    }).catch(() => { loading = null; });
+    return loading;
+  }
+  function clip(ac, k) {
+    if (cache.has(k)) return cache.get(k);
+    const [o, l] = tab[k], p = dec(ac, raw.slice(base + o, base + o + l)).catch(() => null); cache.set(k, p); return p;
+  }
+  function stop(ac) { seq++; if (cur) { try { cur.gain.setTargetAtTime(0, ac ? ac.currentTime : 0, .02); } catch (e) {} const c = cur; setTimeout(() => { try { c.disconnect(); } catch (e) {} }, 300); cur = null; } }
+  /* 回傳 true 代表這句話會用錄好的聲音唸；找不到任何片段就回傳 false，讓原本的「咩」接手 */
+  function play(ac, dest, plain, onDur) {
+    if (!tab) return false;
+    const toks = String(plain).replace(/……/g, "，").replace(/\s+/g, "").match(TOK) || [], plan = [];
+    for (const k of toks) { if ("。！？；".includes(k[0])) plan.push(.24); else if ("，、：…—「」".includes(k[0])) plan.push(.11); else if (tab[k]) plan.push(k); else (window.__hvMiss = window.__hvMiss || []).push(k); }
+    if (!plan.some(x => typeof x === "string")) return false;
+    stop(ac); const me = ++seq, out = ac.createGain(); out.gain.value = 1.15; out.connect(dest); cur = out;
+    Promise.all(plan.map(x => typeof x === "string" ? clip(ac, x) : x)).then(parts => {
+      if (me !== seq) return; let t = ac.currentTime + .05; const t0 = t;
+      for (const p of parts) { if (typeof p === "number") { t += p; continue; } if (!p) continue; const s = ac.createBufferSource(); s.buffer = p; s.connect(out); s.start(t); t += p.duration + .02; }
+      if (onDur) onDur(t - t0);
+    });
+    return true;
+  }
+  return { load, play, stop, get ready() { return !!tab; } };
+})();
+
 const SFX = (() => {
   let ac = null, master, music, fx, noiseBuf, tvOn = true, padOn = true, playing = false, timer = null, step = 0, nextT = 0, level = 0, lastBoom = 0, voice = null, duckT = null, vmode = 0, rush = false;
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -777,7 +811,7 @@ const SFX = (() => {
   }
 
   return {
-    setup(tv, pad, vm) { tvOn = !!tv; padOn = !!pad; if (vm != null) vmode = vm; if (!tvOn) this.stopMusic(); if (master) master.gain.value = tvOn || padOn ? 1.15 : 0; },
+    setup(tv, pad, vm) { tvOn = !!tv; padOn = !!pad; if (vm != null) { vmode = vm; if (vmode === 32) HostVoice.load(); } if (!tvOn) this.stopMusic(); if (master) master.gain.value = tvOn || padOn ? 1.15 : 0; },
     get tv() { return tvOn; },
     get info() { return [ac && ac.state, playing, level, ac && ac.currentTime, nextT, step, music && music.gain.value, master && master.gain.value]; },
     unlock() { ctx(); try { if (window.speechSynthesis) speechSynthesis.getVoices(); } catch (e) {} },
@@ -818,6 +852,7 @@ const SFX = (() => {
       if (!tvOn || vmode === 8) return;
       const html = String(text), plain = html.replace(/<[^>]+>/g, "");
       const back = () => { if (music) music.gain.setTargetAtTime(.6, ac.currentTime, .25); };
+      if (vmode === 32 && ctx() && HostVoice.ready && HostVoice.play(ac, fx, plain, d => { clearTimeout(duckT); duckT = setTimeout(back, d * 1000 + 250); })) { if (music) { music.gain.setTargetAtTime(.2, ac.currentTime, .08); clearTimeout(duckT); duckT = setTimeout(back, 9000); } return; }
       if (vmode !== 4) {
         if (!ctx()) return;
         const out = ac.createGain(), soft = ac.createBiquadFilter(); out.gain.value = .4; soft.type = "lowpass"; soft.frequency.value = 2600; out.connect(soft); soft.connect(fx);   // 小聲、柔一點，不要蓋過老師說話
@@ -852,7 +887,7 @@ const SFX = (() => {
         speechSynthesis.cancel(); speechSynthesis.speak(u);
       } catch (e) {}
     },
-    hush() { if (this._v && ac) { try { this._v.gain.setTargetAtTime(0, ac.currentTime, .02); } catch (e) {} } try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} },
+    hush() { HostVoice.stop(ac); if (this._v && ac) { try { this._v.gain.setTargetAtTime(0, ac.currentTime, .02); } catch (e) {} } try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} },
   };
 })();
 

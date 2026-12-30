@@ -50,3 +50,5 @@
 - `egg.js` 多了 `eggSolo`：不用平板時請同學輪流上台在電視上畫。
 
 - 2026-12-30：彩蛋「老師先看」改成畫面最下面一排小縮圖（egg.css 的 .eggTv.pick），不再整面蓋住遊戲。
+
+- 2026-12-30：新增主持人語音選項（hv/）。「主持人的聲音」多一個「小羊主持人說話」，值是 32。台詞拆成小段，預先用 Furedo-TTS-1-Nano 唸好，包成 host.pack（約 3 MB，只有選這個選項才下載）。build.py 最後一步是 hv/hv_patch.py。要改台詞：改 hv/make_clips.py 裡的句子，重跑 make_clips.py 和 pack_clips.py（需要自己準備模型檔，模型沒有放進這裡）。找不到的片段會記在 window.__hvMiss。
