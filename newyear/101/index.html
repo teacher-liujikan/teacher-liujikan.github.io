@@ -408,6 +408,17 @@ body.solo .wrap{min-height:100%}
 .eggTv.wait .note{display:none}
 #egg button{color:#3d2f4d}
 #eggAll{display:none}#egg.solo #eggAll{display:inline-flex}#egg.solo #eggDone{background:#fff;color:#3d2f4d}#egg.solo h2::after{content:"（請同學上台）";font-size:.55em;color:#fff;display:block}
+/* 老師挑選時：縮成畫面最下面一排小圖，不蓋住遊戲 */
+.eggTv.pick{inset:auto 0 0 0;display:block;padding:0;background:none;overflow:visible}
+.eggTv.pick .card{width:100%;max-width:none;max-height:none;box-sizing:border-box;border-radius:20px 20px 0 0;border-width:3px 0 0;padding:8px 14px;gap:10px;flex-direction:row;align-items:center;background:rgba(23,18,61,.9);box-shadow:none;overflow:visible}
+.eggTv.pick #eggTvH{font-size:clamp(13px,1.2vw,18px);color:#fff;margin:0;flex:none;max-width:9em;line-height:1.35;text-align:left}
+.eggTv.pick #eggTvList{display:flex;flex-wrap:wrap;gap:5px;margin:0;flex:1;justify-content:center}
+.eggTv.pick .eggCard{width:clamp(42px,3.9vw,66px);padding:2px;border-radius:9px;border-width:2px;border-color:rgba(255,255,255,.35)}
+.eggTv.pick .eggCard span{font-size:10px;line-height:1.2}
+.eggTv.pick .eggCard.off::after{font-size:11px;top:26%}
+.eggTv.pick .eggBtns{flex:none;flex-direction:column;gap:6px}
+.eggTv.pick .eggBtns button{min-height:0;padding:7px 14px;font-size:clamp(13px,1.2vw,17px)}
+.eggTv.pick .note{display:none}
 /* 開始前的設定畫面：分段 */
 #setup .sec{margin-top:16px;padding-top:14px;border-top:2px solid rgba(75,58,94,.1)}
 #setup .sec:first-of-type{margin-top:10px}
@@ -638,7 +649,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shengzi.js"></script>
 <script src="xmbank.js"></script>
 <div id="egg" hidden><canvas id="eggCv"></canvas><div class="side"><h2>畫你的煙火！</h2><div id="eggT">20</div><p id="eggMsg"></p><div id="eggCols"></div><div class="btns"><button id="eggClear">清掉重畫</button><button class="main" id="eggDone">畫好了</button><button class="main" id="eggAll">放煙火！</button></div></div></div>
-<div class="sheet eggTv" id="eggTv" hidden style="z-index:55"><div class="card"><h2 id="eggTvH"></h2><div id="eggTvT"></div><div id="eggTvList"></div><div class="eggBtns"><button class="main" id="eggGo"></button><button id="eggSkip">不放小朋友畫的，直接倒數</button></div><p class="note" style="margin-top:8px">點一下作品可以選「不放」。</p></div></div>
+<div class="sheet eggTv" id="eggTv" hidden style="z-index:55"><div class="card"><h2 id="eggTvH"></h2><div id="eggTvT"></div><div id="eggTvList"></div><div class="eggBtns"><button class="main" id="eggGo"></button><button id="eggSkip">都不放</button></div><p class="note" style="margin-top:8px">點一下作品可以選「不放」。</p></div></div>
 <script>
 "use strict";
 /* ====== 後台網址（和「我的年度代表字」共用同一個）。留空就只能看示範。 ====== */
@@ -2881,7 +2892,7 @@ function eggStage(next) {
     clearInterval(iv);
     if (!G.demo) { try { await fetchStats(); } catch (e) {} }
     const list = await eggCollect(); if (!list.length) { box.hidden = true; return next(); }
-    box.className = "sheet eggTv pick"; $("eggTvH").textContent = "全班畫了 " + list.length + " 個煙火，老師先看一下";
+    box.className = "sheet eggTv pick"; $("eggTvH").textContent = "畫了 " + list.length + " 個，老師先看。點一下＝不放";
     const count = () => { const n = list.filter(x => x.on).length; $("eggGo").textContent = n ? "放這 " + n + " 個煙火！" : "都不放，直接倒數"; };
     list.forEach(it => { const b = document.createElement("button"); b.className = "eggCard"; b.innerHTML = "<canvas width='220' height='220'></canvas><span>" + it.seat + " 號</span>"; eggPaint(b.firstChild, it.d);
       b.onclick = () => { it.on = !it.on; b.classList.toggle("off", !it.on); count(); }; $("eggTvList").appendChild(b); });

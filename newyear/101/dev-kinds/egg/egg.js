@@ -90,7 +90,7 @@ function eggStage(next) {
     clearInterval(iv);
     if (!G.demo) { try { await fetchStats(); } catch (e) {} }
     const list = await eggCollect(); if (!list.length) { box.hidden = true; return next(); }
-    box.className = "sheet eggTv pick"; $("eggTvH").textContent = "全班畫了 " + list.length + " 個煙火，老師先看一下";
+    box.className = "sheet eggTv pick"; $("eggTvH").textContent = "畫了 " + list.length + " 個，老師先看。點一下＝不放";
     const count = () => { const n = list.filter(x => x.on).length; $("eggGo").textContent = n ? "放這 " + n + " 個煙火！" : "都不放，直接倒數"; };
     list.forEach(it => { const b = document.createElement("button"); b.className = "eggCard"; b.innerHTML = "<canvas width='220' height='220'></canvas><span>" + it.seat + " 號</span>"; eggPaint(b.firstChild, it.d);
       b.onclick = () => { it.on = !it.on; b.classList.toggle("off", !it.on); count(); }; $("eggTvList").appendChild(b); });
