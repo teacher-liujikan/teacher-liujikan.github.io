@@ -5,23 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2027 跨年煙火直播牆</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  /* 夜空牆：深藍底、一格一格的直播框，正在播的往前排 */
-  --sky:#0b1024; --panel:#141b38; --line:#2a335c;
-  --ink:#f3efe2; --dim:#9aa3c7;
-  --gold:#f2c14e; --live:#ff5d5d; --done:#5c668f;
-  --display:"Noto Serif TC","PMingLiU",serif;
+  /* 粉嫩煙火牆：薰衣草到蜜桃的漸層天空、白色圓角卡片，跟「點亮 101」同一個調子 */
+  --sky:#cfc4ff; --panel:rgba(255,255,255,.94); --line:#ecd7e6;
+  --ink:#4b3a5e; --dim:#857595;
+  --gold:#f0587f; --live:#ffb63d; --done:#b9aec6;
+  --display:"Huninn","Noto Sans TC","Microsoft JhengHei",sans-serif;
   --body:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;
-  color-scheme:dark;
+  color-scheme:light;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
-body{background:var(--sky);color:var(--ink);font-family:var(--body);line-height:1.5;
-  background-image:radial-gradient(circle at 15% 0%,#1d2a5e 0,transparent 45%),radial-gradient(circle at 90% 10%,#3a1d4d 0,transparent 40%)}
-a{color:var(--gold)}
+body{background:radial-gradient(circle,#fff 0 3px,transparent 4px) 0 0/140px 140px fixed,radial-gradient(circle,#ffe08a 0 4px,transparent 5px) 70px 50px/180px 180px fixed,radial-gradient(circle,#ff9fbe 0 3px,transparent 4px) 30px 100px/160px 160px fixed,linear-gradient(180deg,#cfc4ff 0,#ffd3e4 60%,#ffe6c9 100%) fixed;color:var(--ink);font-family:var(--body);line-height:1.5;min-height:100vh}
+a{color:#c93a63}
 button,input{font:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -29,83 +28,101 @@ button{cursor:pointer}
 
 .map{position:fixed;inset:0;z-index:0;pointer-events:none}
 .map svg{width:100%;height:100%;display:block}
-.map path{fill:rgba(111,127,196,.04);stroke:#7f8fd6;stroke-opacity:.2;stroke-width:1;vector-effect:non-scaling-stroke}
+.map path{fill:rgba(255,255,255,.22);stroke:#fff;stroke-opacity:.75;stroke-width:1;vector-effect:non-scaling-stroke}
 .map circle{fill:var(--dim);opacity:.45}
 .map circle.on{fill:var(--live);opacity:.9;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
 header,main,footer{position:relative;z-index:1}
-.stage{position:relative;height:clamp(320px,52vh,560px);margin-bottom:20px;display:flex;justify-content:center;align-items:center}
-.globe{position:relative;height:100%;aspect-ratio:1;max-width:100%}
+.stage{position:relative;margin-bottom:20px;display:flex;justify-content:center;align-items:center}
+.globe{position:relative;width:min(100%,60vh,640px);aspect-ratio:1}
 .globe canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 .mark{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;padding:0;
-  color:var(--ink);font-size:.78rem;font-weight:700;text-shadow:0 1px 4px #000,0 0 8px #000;white-space:nowrap}
-.mark svg{width:28px;height:42px;overflow:visible;filter:drop-shadow(0 3px 3px rgba(0,0,0,.6))}
-.a{fill:var(--gold)} .b{fill:#8a6a1c}
-.on .a{fill:var(--live)} .on .b{fill:#8f2c2c}
+  color:var(--ink);font-size:.78rem;font-weight:700;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px #fff;white-space:nowrap}
+.mark svg{width:28px;height:42px;overflow:visible;filter:drop-shadow(0 3px 2px rgba(75,58,94,.35))}
+.a{fill:var(--gold)} .b{fill:#b53a5c}
+.on .a{fill:#ff9d1c} .on .b{fill:#c56f00}
 .mark.on svg{animation:pulse 1.6s ease-in-out infinite}
-.free{position:absolute;right:0;bottom:0;background:var(--panel);color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.82rem}
-#iso{height:100%;max-width:100%;overflow:visible}
+.mini{position:absolute;width:44%;min-width:150px;z-index:2000;background:#fff;border:3px solid #fff;border-radius:14px;overflow:hidden;box-shadow:0 6px 16px rgba(75,58,94,.35)}
+.mscreen{position:relative;aspect-ratio:16/9;background:#2b2140}
+.mscreen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.mwait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;font-size:.78rem;text-align:center;padding:6px}
+.mwait button{background:var(--gold);color:#fff;border:0;border-radius:999px;padding:4px 12px;font-weight:700;font-size:.78rem}
+.mcap{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 8px;font-size:.8rem;font-weight:700}
+.mcap button{background:none;border:0;padding:0;color:#c93a63;text-decoration:underline;font-size:.76rem;white-space:nowrap}
+.free{position:absolute;right:0;bottom:0;background:#fff;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.82rem}
+#iso{width:100%;height:min(62vh,680px);overflow:visible}
+@media (min-width:1100px){
+  main{display:grid;grid-template-columns:minmax(300px,30%) minmax(0,1fr);gap:20px;align-items:start}
+  .stage{position:sticky;top:124px;height:calc(100vh - 148px);margin:0}
+  .globe{width:min(100%,calc(100vh - 160px))}
+  #iso{height:100%}
+}
+@media (max-width:560px){.cols{display:none} #iso text{font-size:21px}}
 #iso .side{fill:#1b2350;stroke:#1b2350;stroke-width:1}
-#iso .top{fill:#3d4b8f;stroke:#c9d3ff;stroke-width:1;stroke-linejoin:round}
-#iso .lines{fill:none;stroke:#aab8f2;stroke-opacity:.45;stroke-width:.6}
-#iso .foot{fill:rgba(0,0,0,.45)}
+#iso .top{fill:#c9f0d6;stroke:#fff;stroke-width:3;paint-order:stroke;filter:drop-shadow(0 5px 0 rgba(120,90,160,.22));stroke-linejoin:round}
+#iso .lines{fill:none;stroke:#fff;stroke-opacity:.9;stroke-width:1.2}
+#iso .foot{fill:rgba(75,58,94,.3)}
 #iso .pole{stroke:var(--gold);stroke-width:1.6}
 #iso .on .pole{stroke:var(--live)}
-#iso text{fill:var(--ink);font-size:13px;font-weight:700;paint-order:stroke;stroke:#0b1024;stroke-width:3.5px;stroke-linejoin:round}
+#iso text{fill:var(--ink);font-size:17px;font-weight:900;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
 #iso .pin{cursor:pointer}
+@media (min-width:1700px){html{font-size:20px}}
+.tabs button,.cols button,.wait button,.wait a.btn,.free{min-height:40px}
+.acts button,.acts a{padding:6px 0}
 header{padding:20px 20px 12px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
-h1{font-family:var(--display);font-weight:900;font-size:clamp(1.5rem,3.2vw,2.4rem);margin:0;letter-spacing:.04em;text-wrap:balance}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(1.6rem,3.4vw,2.6rem);margin:0;letter-spacing:.04em;text-wrap:balance}
 h1 span{color:var(--gold)}
+h1::after{content:" 🎆"}
 .clock{font-variant-numeric:tabular-nums;color:var(--dim);font-size:.95rem}
-.clock b{color:var(--ink);font-size:1.35rem;margin-left:6px}
+.clock b{font-family:var(--display);color:var(--ink);font-size:1.35rem;margin-left:6px}
 
-.bar{position:sticky;top:0;z-index:5;background:rgba(11,16,36,.94);border-block:1px solid var(--line);
+.bar{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.82);border-block:2px solid #fff;backdrop-filter:blur(6px);
   padding:10px 20px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 .tabs{display:flex;gap:6px}
-.tabs button{background:transparent;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:8px 20px;font-weight:700;font-size:1.05rem}
-.tabs button[aria-selected="true"]{background:var(--gold);color:#1a1300;border-color:var(--gold)}
+.tabs button{background:#fff;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:8px 20px;font-weight:700;font-size:1.05rem}
+.tabs button[aria-selected="true"]{background:var(--gold);color:#fff;border-color:var(--gold)}
 .opts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-left:auto;color:var(--dim);font-size:.9rem}
 .opts label{display:flex;gap:6px;align-items:center}
-.cols button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;width:36px;height:34px}
+.cols button{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:8px;width:36px;height:34px}
 .cols button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
 .next{flex-basis:100%;color:var(--dim);font-size:.92rem}
-.next b{color:var(--gold);font-variant-numeric:tabular-nums}
+.next b{color:#c93a63;font-variant-numeric:tabular-nums}
 
 main{padding:18px 20px 40px}
 .grid{display:grid;gap:16px;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}
 @media (max-width:900px){.grid{grid-template-columns:repeat(min(var(--cols,3),2),minmax(0,1fr))}}
 @media (max-width:560px){.grid{grid-template-columns:1fr}}
 
-.card{background:rgba(20,27,56,.88);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card{background:var(--panel);border:2px solid #fff;border-radius:20px;box-shadow:0 6px 18px rgba(120,90,160,.18);overflow:hidden;display:flex;flex-direction:column;min-width:0}
 .card.is-live{border-color:var(--live)}
 .card.is-big{grid-column:1/-1}
-.screen{position:relative;aspect-ratio:16/9;background:#05070f}
-.screen iframe{background:#05070f;position:absolute;inset:0;width:100%;height:100%;border:0}
+.screen{position:relative;aspect-ratio:16/9;background:#2b2140}
+.screen iframe{background:#2b2140;position:absolute;inset:0;width:100%;height:100%;border:0}
 .wait{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center;padding:12px;
-  background:radial-gradient(circle at 50% 120%,#27306a 0,#05070f 70%)}
-.wait .big{font-family:var(--display);font-size:clamp(1.3rem,2.4vw,2rem);font-variant-numeric:tabular-nums;color:var(--gold)}
+  background:linear-gradient(160deg,#e6dcff,#ffe0ec 70%,#fff0d9)}
+.wait .big{font-family:var(--display);color:#c93a63;font-size:clamp(1.3rem,2.4vw,2rem);font-variant-numeric:tabular-nums;color:var(--gold)}
 .wait .small{color:var(--dim);font-size:.88rem}
-.wait button,.wait a.btn{background:var(--gold);color:#1a1300;border:0;border-radius:999px;padding:8px 18px;font-weight:700;text-decoration:none}
+.wait button,.wait a.btn{background:var(--gold);color:#fff;box-shadow:0 3px 0 #c93a63;border:0;border-radius:999px;padding:8px 18px;font-weight:700;text-decoration:none}
 .info{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px}
 .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.name{font-weight:700;font-size:1.08rem;margin:0}
+.name{font-family:var(--display);font-weight:400;font-size:1.08rem;margin:0}
 .pill{font-size:.75rem;font-weight:700;border-radius:999px;padding:2px 10px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
-.is-live .pill{background:var(--live);border-color:var(--live);color:#fff}
+.is-live .pill{background:var(--live);border-color:var(--live);color:#4b3a5e}
 .is-done .pill{color:var(--done)}
-.fire{color:var(--gold);font-size:.95rem;font-variant-numeric:tabular-nums}
+.fire{color:#c93a63;font-weight:700;font-size:.95rem;font-variant-numeric:tabular-nums}
 .meta{color:var(--dim);font-size:.86rem}
 .acts{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.85rem;margin-top:2px}
 .acts button{background:none;border:0;color:var(--dim);padding:0;text-decoration:underline}
 .swap{display:none;gap:6px;margin-top:4px}
 .swap.on{display:flex}
-.swap input{flex:1;min-width:0;background:#0b1024;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
-.swap button{background:var(--gold);border:0;border-radius:8px;padding:6px 12px;font-weight:700;color:#1a1300}
+.swap input{flex:1;min-width:0;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.swap button{background:var(--gold);border:0;border-radius:8px;padding:6px 12px;font-weight:700;color:#fff}
 footer{padding:0 20px 40px;color:var(--dim);font-size:.85rem;max-width:70ch}
 </style>
 </head>
 <body>
 <div class="map" aria-hidden="true">
-  <svg id="map-tw" viewBox="0 0 600 760" preserveAspectRatio="xMidYMid meet"></svg>
+  <svg id="map-tw" viewBox="0 0 600 760" hidden></svg>
   <svg id="map-world" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" hidden></svg>
 </div>
 <header>
@@ -129,6 +146,7 @@ footer{padding:0 20px 40px;color:var(--dim);font-size:.85rem;max-width:70ch}
 <main>
   <section class="stage" aria-label="地圖">
     <div class="globe" id="globe" hidden><canvas id="gl" width="900" height="900"></canvas><div id="marks"></div>
+      <div class="mini" id="mini" hidden><div class="mscreen" id="mscreen"></div><div class="mcap"><span id="mname"></span><button type="button" id="mbig">看大的</button></div></div>
       <button type="button" class="free" id="free">讓地球自己慢慢轉</button></div>
     <svg id="iso" preserveAspectRatio="xMidYMid meet"></svg>
   </section>
@@ -136,7 +154,7 @@ footer{padding:0 20px 40px;color:var(--dim);font-size:.85rem;max-width:70ch}
 </main>
 
 <footer>
-  <p>全球版的地球會轉向下一個要放煙火的城市，也可以用手指或滑鼠拖著轉；點地標或台灣地圖上的點，會跳到那一場的直播框。</p>
+  <p>全球版的地球會轉向下一個要放煙火的城市，那個地標旁邊會跳出直播小框；點別的地標，地球就轉過去換成那個城市。也可以用手指或滑鼠拖著轉。台灣地圖上的標記點一下，會跳到那一場的直播框。</p>
   <p>畫面一開始是靜音，要聽聲音請在那一格的播放器按喇叭。點「放大」可以把一格拉成整排。</p>
   <p>製作：老師媽咪／范范老師</p>
   <p>時間都是台灣時間。直播連結整理自 2026/12/30 各媒體公布的資料，主辦單位可能臨時換網址；如果某一格播不出來，按「換直播網址」貼上新的 YouTube 連結就可以，這台電腦會記住。</p>
@@ -292,13 +310,13 @@ function stop(e){
 
 // ── 淡淡的地圖背景：每一場一個點，直播時段會亮起來 ──
 const NS = 'http://www.w3.org/2000/svg';
-for (const k of ['tw', 'world']){
+for (const k of ['world']){
   const svg = document.getElementById('map-' + k);
   const path = document.createElementNS(NS, 'path'); path.setAttribute('d', MAPS[k]); svg.appendChild(path);
 }
 
 // ── 3D 地圖舞台：全球版是會轉的地球，台灣版是斜斜立起來的台灣，地標站在上面 ──
-const LL = {sky:[174.76,-36.85],syd2:[151.21,-33.86],sel:[127.0,37.57],sin:[103.86,1.28],hkg:[114.17,22.29],tpe101:[121.565,25.033],bkk:[100.5,13.72],dxb:[55.27,25.2],lon:[-0.12,51.5],nyc:[-73.99,40.76]};
+const LL = {sky:[174.76,-36.85],syd1:[151.21,-33.86],syd2:[151.21,-33.86],sel:[127.0,37.57],sin:[103.86,1.28],hkg:[114.17,22.29],tpe101:[121.565,25.033],bkk:[100.5,13.72],dxb:[55.27,25.2],lon:[-0.12,51.5],nyc:[-73.99,40.76]};
 const SHORT = {sky:'奧克蘭',syd2:'雪梨',sel:'首爾',sin:'新加坡',hkg:'香港',tpe101:'台北',bkk:'曼谷',dxb:'杜拜',lon:'倫敦',nyc:'紐約',
   tpe:'台北 101',ntpc:'淡水',kee:'基隆',tyn:'桃園',hsz:'新竹',txg:'台中',lihpao:'麗寶',chw:'彰化',yun:'斗六',janfusun:'劍湖山',cyi:'嘉義',tnn:'台南',khh:'夢時代',eda:'義大',pif:'東港',ila:'宜蘭',luodong:'羅東',hun:'花蓮',ttt:'台東',kin:'金門',matsu:'馬祖'};
 const t101 = 'M15 58V46h10V58Z' + [0,1,2,3,4,5,6,7].map(i => `M16.5 ${46 - i * 4.5}l-1.5-4.5h10l-1.5 4.5Z`).join('') + 'M19.6 10V2h.8V10Z';
@@ -325,26 +343,32 @@ const proj = d3.geoOrthographic().translate([450, 450]).scale(430).clipAngle(90)
 const gpath = d3.geoPath(proj, ctx), grat = d3.geoGraticule10();
 let rot = [-135, -15], target = null, holdUntil = 0, drag = null;
 const marks = document.getElementById('marks');
-for (const e of EVENTS) if (LL[e.id]){
+let manual = null, focusEv = null, miniKey = '';
+const mini = document.getElementById('mini'), mscreen = document.getElementById('mscreen');
+for (const e of EVENTS) if (LL[e.id] && e.id !== 'syd1'){
   const b = e.mark = document.createElement('button');
   b.type = 'button'; b.className = 'mark'; b.title = e.name;
   b.innerHTML = '<span></span>' + iconSvg(e.id);
   b.querySelector('span').textContent = SHORT[e.id];
-  b.onclick = () => goCard(e);
+  b.onclick = () => {
+    manual = {e, until: Date.now() + 180000}; holdUntil = 0;
+    if (target === false){ target = null; document.getElementById('free').textContent = '讓地球自己慢慢轉'; }
+    tick();
+  };
   marks.appendChild(b);
 }
 function drawGlobe(){
   proj.rotate(rot);
   ctx.clearRect(0, 0, 900, 900);
   const sea = ctx.createRadialGradient(330, 300, 40, 450, 450, 440);
-  sea.addColorStop(0, '#34468f'); sea.addColorStop(.6, '#1a2456'); sea.addColorStop(1, '#070b1c');
+  sea.addColorStop(0, '#d9f1ff'); sea.addColorStop(.6, '#9ccdf7'); sea.addColorStop(1, '#7aa6ea');
   ctx.beginPath(); gpath({type:'Sphere'}); ctx.fillStyle = sea; ctx.fill();
-  ctx.beginPath(); gpath(grat); ctx.strokeStyle = 'rgba(160,175,235,.13)'; ctx.lineWidth = 1; ctx.stroke();
-  ctx.beginPath(); gpath(LAND); ctx.fillStyle = '#5767a8'; ctx.fill(); ctx.strokeStyle = '#9fb0ee'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.beginPath(); gpath(grat); ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.beginPath(); gpath(LAND); ctx.fillStyle = '#c9f0d6'; ctx.fill(); ctx.strokeStyle = '#6fc79b'; ctx.lineWidth = 1; ctx.stroke();
   const shade = ctx.createRadialGradient(330, 300, 200, 450, 450, 440);
-  shade.addColorStop(0, 'rgba(0,0,0,0)'); shade.addColorStop(1, 'rgba(3,5,14,.6)');
+  shade.addColorStop(0, 'rgba(0,0,0,0)'); shade.addColorStop(1, 'rgba(90,70,160,.28)');
   ctx.beginPath(); gpath({type:'Sphere'}); ctx.fillStyle = shade; ctx.fill();
-  ctx.strokeStyle = 'rgba(242,193,78,.45)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.stroke();
   const c = [-rot[0], -rot[1]];
   for (const e of EVENTS) if (e.mark){
     const p = proj(LL[e.id]), far = d3.geoDistance(LL[e.id], c);
@@ -352,6 +376,39 @@ function drawGlobe(){
     e.mark.style.left = p[0] / 9 + '%'; e.mark.style.top = p[1] / 9 + '%';
     e.mark.style.zIndex = Math.round(p[1]);
   }
+  if (focusEv){
+    const ll = LL[focusEv.id], p = proj(ll);
+    mini.hidden = d3.geoDistance(ll, c) > 1.2;
+    mini.style.left = (p[0] < 470 ? p[0] / 9 + 6 : p[0] / 9 - 50) + '%';
+    mini.style.top = Math.max(2, Math.min(66, p[1] / 9 - 16)) + '%';
+  } else mini.hidden = true;
+}
+// 地球轉到哪個城市，那個地標旁邊就跳出直播小框
+function updateMini(e, t){
+  focusEv = e;
+  if (!e){ miniKey = ''; mscreen.textContent = ''; return; }
+  const state = t < e.s ? 'soon' : t <= e.e ? 'live' : 'done';
+  const playing = e.src && (e.miniOn || (state === 'live' && auto.checked));
+  const key = e.id + state + playing + JSON.stringify(e.src);
+  if (key !== miniKey){
+    miniKey = key;
+    document.getElementById('mname').textContent = SHORT[e.id === 'syd1' ? 'syd2' : e.id];
+    document.getElementById('mbig').onclick = () => goCard(e);
+    mscreen.textContent = '';
+    if (playing){
+      const f = document.createElement('iframe');
+      f.src = embedUrl(e.src); f.title = e.name; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
+      mscreen.appendChild(f);
+    } else {
+      const w = document.createElement('div'); w.className = 'mwait';
+      w.innerHTML = '<span></span>' + (e.src ? '<button type="button">打開畫面</button>' : '');
+      const b = w.querySelector('button'); if (b) b.onclick = () => { e.miniOn = true; tick(); };
+      mscreen.appendChild(w);
+    }
+  }
+  const sp = mscreen.querySelector('.mwait span');
+  if (sp) sp.textContent = state === 'soon' ? '距離開播 ' + left(e.s - t) : state === 'live' ? (e.src ? '直播時段中' : '還沒有直播網址') : '這一場結束了';
 }
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 function spin(){
@@ -376,10 +433,9 @@ document.getElementById('free').onclick = ev => {
 
 // 立起來的台灣
 const iso = document.getElementById('iso'), NS2 = 'http://www.w3.org/2000/svg';
-const M = new DOMMatrix().translate(300, 300).scale(1, .58).rotate(-18).translate(-300, -380);
+const M = new DOMMatrix();
 const mstr = `matrix(${M.a} ${M.b} ${M.c} ${M.d} ${M.e} ${M.f})`;
 const mk = (tag, attrs, parent) => { const x = document.createElementNS(NS2, tag); for (const k in attrs) x.setAttribute(k, attrs[k]); (parent || iso).appendChild(x); return x; };
-for (let k = 14; k >= 1; k--) mk('path', {d: TWFILL, transform: `translate(0 ${k}) ${mstr}`, class: 'side'});
 mk('path', {d: TWFILL, transform: mstr, class: 'top'});
 mk('path', {d: MAPS.tw, transform: mstr, class: 'lines'});
 const twPins = EVENTS.filter(e => e.tab === 'tw').map((e, i) => ({e, i, p: M.transformPoint({x: MAPS.dots[e.id][0], y: MAPS.dots[e.id][1]}), right: MAPS.dots[e.id][0] > 330}))
@@ -402,10 +458,7 @@ for (const {e, i, p, right} of twPins){
   g.addEventListener('click', () => goCard(e));
   g.addEventListener('keydown', ev => { if (ev.key === 'Enter') goCard(e); });
 }
-{ const cs = [[0,0],[600,0],[0,760],[600,760]].map(([x, y]) => M.transformPoint({x, y}));
-  const xs = cs.map(c => c.x), ys = cs.map(c => c.y);
-  const x0 = Math.min(...xs) + 40, x1 = Math.max(...xs) - 40, y0 = Math.min(...ys) + 20, y1 = Math.max(...ys);
-  iso.setAttribute('viewBox', `${x0} ${y0} ${x1 - x0} ${y1 - y0}`); }
+iso.setAttribute('viewBox', '0 0 620 760');
 
 // ── 每秒更新 ──
 const auto = document.getElementById('auto');
@@ -446,7 +499,9 @@ function tick(){
       if (b) b.textContent = state === 'soon' ? '先打開畫面' : state === 'live' ? '打開畫面' : '看重播';
     }
   }
-  if (tab === 'world' && target !== false && nextFire && LL[nextFire.id]) target = [-LL[nextFire.id][0], -LL[nextFire.id][1] * .6];
+  const fe = tab !== 'world' ? null : (manual && manual.until > Date.now()) ? manual.e : (nextFire && LL[nextFire.id] ? nextFire : null);
+  if (fe && target !== false) target = [-LL[fe.id][0] - 14, -LL[fe.id][1] * .6];
+  updateMini(target === false && !(manual && manual.until > Date.now()) ? null : fe, t);
   document.getElementById('next').innerHTML = nextFire
     ? '下一場煙火：' + nextFire.name.replace(/</g, '&lt;') + '　<b>' + left(nextFire.f - t) + '</b>'
     : '這一頁的煙火都放完了，新年快樂！';
@@ -457,7 +512,6 @@ function setTab(x){
   tab = x;
   document.getElementById('iso').toggleAttribute('hidden', x !== 'tw');
   document.getElementById('globe').toggleAttribute('hidden', x !== 'world');
-  document.getElementById('map-tw').toggleAttribute('hidden', x !== 'tw');
   document.getElementById('map-world').toggleAttribute('hidden', x !== 'world');
   document.getElementById('tab-tw').setAttribute('aria-selected', x === 'tw');
   document.getElementById('tab-world').setAttribute('aria-selected', x === 'world');
@@ -471,7 +525,7 @@ function setCols(c){
   document.querySelectorAll('.cols button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c == c));
 }
 document.querySelectorAll('.cols button').forEach(b => b.onclick = () => setCols(+b.dataset.c));
-setCols(store.get('nye2027-cols', 3));
+setCols(store.get('nye2027-cols', innerWidth >= 1700 ? 3 : 2));
 setTab(tab);
 setInterval(tick, 1000);
 spin();
