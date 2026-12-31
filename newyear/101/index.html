@@ -1367,7 +1367,20 @@ function drawLook() {
 }
 async function push() {
   if (G.solo) return;
-  if (!ST.dirty || ST.over || ST.busy || Date.now() < (ST.holdUntil || 0)) return;
+  if (ST.over || ST.busy || Date.now() < (ST.holdUntil || 0)) return;
+  if (!ST.dirty) {
+    /* 沒有新成績要送的時候，只「讀」一下電視的廣播，不寫進資料庫。全台幾千台平板同時玩，後台才撐得住 */
+    if (!ST.poll || Date.now() - (ST.lastOk || 0) < 2300) return;
+    ST.poll = false; ST.busy = true;
+    try {
+      const r = await api("/api/class/" + ST.code); ST.lastOk = Date.now();
+      if (r && r.open === false) { ST.closedAt = ST.closedAt || Date.now(); if (!ST.playing || Date.now() - ST.closedAt > 8000) stuOver(); }
+      else { ST.closedAt = 0; if (ST.playing && r && r.note != null) padNote(r.note); }
+    } catch (e) {
+      if (e.message === "not_found") stuOver(); else ST.holdUntil = Date.now() + 3000 + Math.random() * 3000;
+    }
+    ST.busy = false; return;
+  }
   ST.dirty = false; ST.busy = true;
   try {
     /* 最後一格是「答錯的題目代號」。加密一次最多放 190 個位元組，放不下時先丟掉比較早的 */
@@ -1375,7 +1388,7 @@ async function push() {
     let wk = (ST.wk || []).slice(), plain = te.encode(JSON.stringify([...base, wk.join(""), ST.sent || 0]));
     while (plain.length > 186 && wk.length) { wk.shift(); plain = te.encode(JSON.stringify([...base, wk.join(""), ST.sent || 0])); }
     const res = await api("/api/class/" + ST.code + "/entry", { seat: ST.seat, data: b64(await eggPack(await crypto.subtle.encrypt(RSA, ST.pub, plain))) });
-    ST.closedAt = 0; if (ST.playing && res && res.note != null) padNote(res.note);
+    ST.closedAt = 0; ST.lastOk = Date.now(); if (ST.playing && res && res.note != null) padNote(res.note);
   } catch (e) {
     /* 老師讓晚到的同學進來時，班級會關幾秒再開；關超過 8 秒才是真的結束 */
     if (e.message === "not_found") stuOver();
@@ -1403,8 +1416,8 @@ $("lookGo").onclick = async () => {
     $("qWho").innerHTML = "<b>" + ST.seat + "</b> 號" + (ST.cfg.mode === 2 ? teamTag(ST.seat) : "");
     stShow("stQuiz"); nextQ();
     setInterval(push, 1500);
-    ST.startedAt = Date.now(); setInterval(() => { if (!ST.over && Date.now() - ST.startedAt > (ST.cfg.min * 60 - 50) * 1000) ST.dirty = true; }, 2000);   // 快結束時多問幾次，才跟得上電視的倒數
-    setInterval(() => { if (!ST.over) { ST.dirty = true; } }, 2500);          // 沒在答題時也定期確認挑戰結束了沒
+    ST.startedAt = Date.now(); setInterval(() => { if (!ST.over && Date.now() - ST.startedAt > (ST.cfg.min * 60 - 50) * 1000) ST.poll = true; }, 2000);   // 快結束時多問幾次，才跟得上電視的倒數
+    setInterval(() => { if (!ST.over) { ST.poll = true; } }, 2500);          // 沒在答題時也定期確認挑戰結束了沒
   }, 1500);
 };
 function nextQ() {
