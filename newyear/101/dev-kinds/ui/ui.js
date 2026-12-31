@@ -15,6 +15,8 @@
   const cards = document.createElement("div"); cards.className = "startcards"; cards.appendChild(a); cards.appendChild(b); s4.appendChild(cards);
   const more = document.createElement("div"); more.className = "morebtns"; [...rowb.children].forEach(x => more.appendChild(x)); s4.appendChild(more); s4.appendChild(card.querySelector("#sMsg"));
   card.insertBefore(s1, old); card.insertBefore(s2, old); card.insertBefore(s3, old); card.insertBefore(s4, old);
+  /* 跨年當天後台塞車的臨時提醒；之後不需要就把這一行拿掉 */
+  s1.insertAdjacentHTML("beforebegin", "<div class='busynote'><b>現在使用的班級很多，平板連線可能不穩。</b>建議改用下面的「不用平板，直接在電視玩」，一樣能全班答題、點亮 101、放煙火，而且不會卡。</div>");
   old.remove(); rowb.remove(); solo.remove();
   card.querySelector(".eggopt span").innerHTML = "<b>彩蛋：自己畫的煙火</b><small>101 全亮後，小朋友用 20 秒畫煙火；老師先看過，按了才放。</small>";
 })();

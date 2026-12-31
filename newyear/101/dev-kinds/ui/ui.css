@@ -17,3 +17,6 @@
 #setup .solorow select{width:auto;min-width:0;flex:none}#setup .solorow #sSoloG{flex:1 1 150px}
 #setup .morebtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
 #setup .morebtns button{font-size:15px;min-height:40px;padding:6px 14px}
+
+.busynote{background:#fff3c4;border:2px solid #f0b400;color:#5a4200;border-radius:14px;padding:10px 14px;margin:0 0 12px;font-size:15px;line-height:1.6}
+.busynote b{color:#b23a00}
