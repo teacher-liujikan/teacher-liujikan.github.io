@@ -1370,7 +1370,8 @@ async function push() {
   if (ST.over || ST.busy || Date.now() < (ST.holdUntil || 0)) return;
   if (!ST.dirty) {
     /* 沒有新成績要送的時候，只「讀」一下電視的廣播，不寫進資料庫。全台幾千台平板同時玩，後台才撐得住 */
-    if (!ST.poll || Date.now() - (ST.lastOk || 0) < 2300) return;
+    const late = ST.startedAt && Date.now() - ST.startedAt > (ST.cfg.min * 60 - 50) * 1000;   // 平常 5 秒問一次；最後 50 秒要跟上倒數，才問得勤一點
+    if (!ST.poll || Date.now() - (ST.lastOk || 0) < (late ? 1800 : 4500)) return;
     ST.poll = false; ST.busy = true;
     try {
       const r = await api("/api/class/" + ST.code); ST.lastOk = Date.now();
@@ -1417,7 +1418,7 @@ $("lookGo").onclick = async () => {
     stShow("stQuiz"); nextQ();
     setInterval(push, 1500);
     ST.startedAt = Date.now(); setInterval(() => { if (!ST.over && Date.now() - ST.startedAt > (ST.cfg.min * 60 - 50) * 1000) ST.poll = true; }, 2000);   // 快結束時多問幾次，才跟得上電視的倒數
-    setInterval(() => { if (!ST.over) { ST.poll = true; } }, 2500);          // 沒在答題時也定期確認挑戰結束了沒
+    setInterval(() => { if (!ST.over) { ST.poll = true; } }, 5000);          // 沒在答題時也定期確認挑戰結束了沒
   }, 1500);
 };
 function nextQ() {
