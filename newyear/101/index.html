@@ -1971,7 +1971,15 @@ function recal() {
 /* ===== 突發事件：標準玩法是「全班限時任務」，年獸玩法是「年獸來襲」 ===== */
 const NIAN = '<svg viewBox="0 0 200 200"><g stroke-linejoin="round" stroke-linecap="round"><path d="M150 150q34 4 30-28q-3-18-20-12" fill="none" stroke-width="6" stroke="#35b89b"/>' + [[38, 62], [30, 96], [42, 130], [70, 34], [104, 24], [138, 36], [164, 64], [172, 98], [160, 130]].map(([x, y], i) => '<circle cx="' + x + '" cy="' + y + '" r="24" fill="' + (i % 2 ? "#35b89b" : "#2aa58a") + '"/>').join("") + '<ellipse cx="100" cy="150" rx="52" ry="36" fill="#f2603c"/><ellipse cx="100" cy="160" rx="30" ry="20" fill="#ffe9c9"/><ellipse cx="68" cy="184" rx="16" ry="10" fill="#f2603c"/><ellipse cx="132" cy="184" rx="16" ry="10" fill="#f2603c"/><circle cx="100" cy="92" r="60" fill="#f2603c"/><path d="M92 36l8-26l8 26z" fill="#ffd84a"/><circle cx="76" cy="84" r="17" fill="#fff"/><circle cx="124" cy="84" r="17" fill="#fff"/><circle cx="80" cy="88" r="8" fill="#3a2226" stroke="none"/><circle cx="120" cy="88" r="8" fill="#3a2226" stroke="none"/><path d="M56 62l26 10M144 62l-26 10" fill="none" stroke="#3a2226" stroke-width="7"/><path d="M66 112q34 34 68 0q-34 12-68 0z" fill="#8c1f2b"/><path d="M78 116l6 14l7-12zM122 116l-6 14l-7-12z" fill="#fff" stroke-width="3"/><ellipse cx="100" cy="104" rx="9" ry="6" fill="#ffd84a"/></g><circle cx="52" cy="104" r="9" fill="#ff9a9a" opacity=".8"/><circle cx="148" cy="104" r="9" fill="#ff9a9a" opacity=".8"/></svg>';
 const rightSum = seats => seats.reduce((n, s) => n + since(s).right, 0);
-const setNote = note => G.demo ? Promise.resolve() : teacher("note", { note });
+/* 廣播排隊一個一個送，順序才不會亂；畫煙火的時候只放行「開始畫」和「結束」 */
+let noteQ = Promise.resolve();
+const setNote = note => {
+  if (G.demo) return Promise.resolve();
+  if (G.eggLive && !/^[DF]\|/.test(note)) return Promise.resolve();
+  const p = noteQ.then(() => teacher("note", { note }));
+  noteQ = Promise.race([p.catch(() => {}), new Promise(r => setTimeout(r, 5000))]);
+  return p;
+};
 function startPad(seats) {
   const ny = G.mode !== 1;                                                     // 標準闖關：舉的是跨年圖案，成功 101 多亮 5 層
   const dur = 45, pool = shuffle(seats.filter(s => !(G.held || []).includes(s))); let holders = (pool.length >= 2 ? pool : shuffle(seats.slice())).slice(0, 2);
@@ -2917,14 +2925,16 @@ function eggStage(next) {
   if (G.solo) { G.eggDone = true; return eggSolo(next); }
   G.eggDone = true; G.eggRaw = {}; G.eggShow = [];
   const box = $("eggTv"), sec = window.__eggSec || 20; box.hidden = false; box.className = "sheet eggTv wait"; $("eggTvList").innerHTML = "";
-  if (!G.demo) setNote("D|" + (Date.now() % 1000000) + "|" + sec).catch(() => {});
+  /* 網路慢的時候，別的廣播可能晚到、把「開始畫」蓋掉，所以畫的這段時間每兩秒重送一次，並且告訴平板還剩幾秒 */
+  const eid = Date.now() % 1000000, sendD = n => { if (!G.demo && n > 5) setNote("D|" + eid + "|" + n).catch(() => {}); };
+  G.eggLive = true; sendD(sec);
   if (G.T) G.T.announce("101 全亮了！放煙火之前，請大家用 <b>" + sec + " 秒</b>，畫出<b>自己的煙火</b>！", 5.5);
   $("eggTvH").textContent = "小朋友正在畫自己的煙火"; let left = sec; $("eggTvT").textContent = left;
   const iv = setInterval(async () => {
-    left--; $("eggTvT").textContent = Math.max(0, left);
+    left--; $("eggTvT").textContent = Math.max(0, left); if (left % 2 === 0) sendD(left);
     if (left === 0) $("eggTvH").textContent = "時間到！作品飛過來了……";
     if (left > -5) { if (left <= 0 && !G.demo) fetchStats().catch(() => {}); return; }                 // 多等幾秒，把最後送出的作品收齊
-    clearInterval(iv);
+    clearInterval(iv); G.eggLive = false;
     if (!G.demo) { try { await fetchStats(); } catch (e) {} }
     const list = await eggCollect(); if (!list.length) { box.hidden = true; return next(); }
     box.className = "sheet eggTv pick"; $("eggTvH").textContent = "畫了 " + list.length + " 個，老師先看。點一下＝不放";

@@ -22,4 +22,13 @@ html='''<div id="egg" hidden><canvas id="eggCv"></canvas><div class="side"><h2>�
 k=s.rindex('<script>'); s=s[:k]+html+s[k:]
 rep('</style>',open('egg.css',encoding='utf-8').read()+'</style>')
 k=s.rindex('</script>'); s=s[:k]+open('egg.js',encoding='utf-8').read()+s[k:]
+rep('const setNote = note => G.demo ? Promise.resolve() : teacher("note", { note });','''/* 廣播排隊一個一個送，順序才不會亂；畫煙火的時候只放行「開始畫」和「結束」 */
+let noteQ = Promise.resolve();
+const setNote = note => {
+  if (G.demo) return Promise.resolve();
+  if (G.eggLive && !/^[DF]\\|/.test(note)) return Promise.resolve();
+  const p = noteQ.then(() => teacher("note", { note }));
+  noteQ = Promise.race([p.catch(() => {}), new Promise(r => setTimeout(r, 5000))]);
+  return p;
+};''')
 open(dst,'w',encoding='utf-8').write(s); print('egg ok',len(s))

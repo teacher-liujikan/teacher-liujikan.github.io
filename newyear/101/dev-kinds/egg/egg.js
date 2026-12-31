@@ -80,14 +80,16 @@ function eggStage(next) {
   if (G.solo) { G.eggDone = true; return eggSolo(next); }
   G.eggDone = true; G.eggRaw = {}; G.eggShow = [];
   const box = $("eggTv"), sec = window.__eggSec || 20; box.hidden = false; box.className = "sheet eggTv wait"; $("eggTvList").innerHTML = "";
-  if (!G.demo) setNote("D|" + (Date.now() % 1000000) + "|" + sec).catch(() => {});
+  /* 網路慢的時候，別的廣播可能晚到、把「開始畫」蓋掉，所以畫的這段時間每兩秒重送一次，並且告訴平板還剩幾秒 */
+  const eid = Date.now() % 1000000, sendD = n => { if (!G.demo && n > 5) setNote("D|" + eid + "|" + n).catch(() => {}); };
+  G.eggLive = true; sendD(sec);
   if (G.T) G.T.announce("101 全亮了！放煙火之前，請大家用 <b>" + sec + " 秒</b>，畫出<b>自己的煙火</b>！", 5.5);
   $("eggTvH").textContent = "小朋友正在畫自己的煙火"; let left = sec; $("eggTvT").textContent = left;
   const iv = setInterval(async () => {
-    left--; $("eggTvT").textContent = Math.max(0, left);
+    left--; $("eggTvT").textContent = Math.max(0, left); if (left % 2 === 0) sendD(left);
     if (left === 0) $("eggTvH").textContent = "時間到！作品飛過來了……";
     if (left > -5) { if (left <= 0 && !G.demo) fetchStats().catch(() => {}); return; }                 // 多等幾秒，把最後送出的作品收齊
-    clearInterval(iv);
+    clearInterval(iv); G.eggLive = false;
     if (!G.demo) { try { await fetchStats(); } catch (e) {} }
     const list = await eggCollect(); if (!list.length) { box.hidden = true; return next(); }
     box.className = "sheet eggTv pick"; $("eggTvH").textContent = "畫了 " + list.length + " 個，老師先看。點一下＝不放";
