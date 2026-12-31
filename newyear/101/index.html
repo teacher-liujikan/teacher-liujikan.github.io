@@ -1367,7 +1367,7 @@ function drawLook() {
 }
 async function push() {
   if (G.solo) return;
-  if (!ST.dirty || ST.over || ST.busy) return;
+  if (!ST.dirty || ST.over || ST.busy || Date.now() < (ST.holdUntil || 0)) return;
   ST.dirty = false; ST.busy = true;
   try {
     /* 最後一格是「答錯的題目代號」。加密一次最多放 190 個位元組，放不下時先丟掉比較早的 */
@@ -1380,7 +1380,7 @@ async function push() {
     /* 老師讓晚到的同學進來時，班級會關幾秒再開；關超過 8 秒才是真的結束 */
     if (e.message === "not_found") stuOver();
     else if (e.message === "closed") { ST.dirty = true; ST.closedAt = ST.closedAt || Date.now(); if (!ST.playing || Date.now() - ST.closedAt > 8000) stuOver(); }
-    else ST.dirty = true;
+    else { ST.dirty = true; ST.holdUntil = Date.now() + 3000 + Math.random() * 3000; }   // 後台忙碌或網路斷了：隨機等 3～6 秒再試，不要全班一起馬上重送
   }
   ST.busy = false;
 }
