@@ -415,7 +415,9 @@ const SHEEP=[
  {id:'h_rainbow',name:'彩虹羊（頭）',pic:'art/h_rainbow.webp',ar:1.0563,hx:0.0066,hy:0.0983,hr:0.2795,back:'h_rainbow_back',bs:0.9946},
  {id:'h_gold',name:'金羊（頭）',pic:'art/h_gold.webp',ar:1.0299,hx:-0.0002,hy:0.1136,hr:0.2685,back:'h_gold_back',bs:0.9973},
  {id:'h_pink',name:'蝴蝶結羊（頭）',pic:'art/h_pink.webp',ar:0.9059,hx:-0.0081,hy:0.0642,hr:0.2809,back:'h_pink_back',bs:0.9891},
- {id:'h_king',name:'羊王（頭）',pic:'art/h_king.webp',ar:1.0068,hx:0.0045,hy:0.1158,hr:0.2803,back:'h_king_back',bs:0.9945}];
+ {id:'h_king',name:'羊王（頭）',pic:'art/h_king.webp',ar:1.0068,hx:0.0045,hy:0.1158,hr:0.2803,back:'h_king_back',bs:0.9945},
+ /* 福字春聯：「口」放大成圓窗，照片放在口裡 */
+ {id:'x_fu',name:'福字',pic:'art/x_fu.webp',ar:0.955,hx:0.1607,hy:-0.0472,hr:0.168,fu:1}];
 const RB=['#ffb3ba','#ffdfba','#ffffba','#baffc9','#bae1ff','#d9c2ff'], LINE='#5a3a2e';
 const kindOf=it=>SHEEP.find(x=>x.id===it.kind)||SHEEP[0];
 const ASP=kind=>{const q=kindOf({kind});return q.pic?q.ar:q.hood?1.7:q.body?1.5:1.08;};
@@ -765,7 +767,7 @@ $('ed').addEventListener('pointerdown',e=>{if(e.target.id==='ed')edDone(false);}
 
 /* ---------- 圖層清單 ---------- */
 let laySig='';
-function layName(it){if(it.t==='sheep')return'小羊・'+kindOf(it).name.replace('（頭）','').replace('綿羊裝','');
+function layName(it){if(it.kind==='x_fu')return'福字';if(it.t==='sheep')return'小羊・'+kindOf(it).name.replace('（頭）','').replace('綿羊裝','');
   if(it.t==='txt')return'文字「'+it.text+'」';if(it.t==='seal')return'吉祥字「'+it.text+'」';
   if(it.t==='art'){const a=ART_LIST.find(a=>a.id===it.art);return a?a.name:'小羊背影';}
   return it.t==='img'?'圖片':(it.text||'圖案');}
@@ -791,8 +793,9 @@ const PUNS=['神采飛羊','喜氣羊羊','好榜羊','羊光小孩','羊眉吐�
 const punSheep=()=>S.items.filter(i=>i.t==='sheep'&&i.pun);
 function sheepSize(kind,ch,cw){return Math.min((cw||999)/1.05,ch/ASP(kind))*.95;}
 function applyPun(ph){
-  const old=(sel&&sel.t==='sheep'?sel:null)||punSheep()[0]||S.items.find(i=>i.t==='sheep');
-  const base=old?{kind:old.kind,pimg:old.pimg,psrc:old.psrc,piw:old.piw,pih:old.pih,px:old.px,py:old.py,pz:old.pz,pr:old.pr,cut:old.cut}:{kind:'g_bag'};
+  const notFu=i=>i.t==='sheep'&&i.kind!=='x_fu';
+  const old=(sel&&notFu(sel)?sel:null)||punSheep().find(notFu)||S.items.find(notFu)||punSheep()[0];
+  const base=old?{kind:old.kind==='x_fu'?'g_bag':old.kind,pimg:old.pimg,psrc:old.psrc,piw:old.piw,pih:old.pih,px:old.px,py:old.py,pz:old.pz,pr:old.pr,cut:old.cut}:{kind:'g_bag'};
   S.items=S.items.filter(i=>!i.pun);
   const col=lightBg()?'#c8281e':'#ffe033',m=ph.match(/^([^羊咩]+)([羊咩]+)$/);let first=null;
   const slot=g=>g==='羊'||g==='咩';
@@ -824,10 +827,15 @@ function applyPun(ph){
     ch.forEach((g,i)=>{const wide=ch.length===3&&i===2,x=wide?ox+cw:ox+(i%2+.5)*cw,y=oy+(Math.floor(i/2)+.5)*cw;
       if(slot(g)){sheep(x,y+(wide?4:0),cw+(wide?8:-2),g==='咩'?cw-20:wide?110:cw-2,sqKind);if(g==='咩')kou(20);}
       else S.items.push({t:'txt',text:g,s:46,vert:false,font:'round',fx:'outline',color:col,x,y,r:(i%2?1:-1)*.06,pun:1});});}
+  /* 春聯選了「福」：這一面不排四個字，改放一個大福字，照片放在「口」裡 */
+  if(S.sqFu){S.items=S.items.filter(i=>!(i.pun&&panelOf(i)==='sq'));S.items.push(Object.assign({t:'sheep',x:SQC[0]-4,y:SQC[1],r:0,pun:1},base,{kind:'x_fu',s:130}));}
   S.ph=ph;loadFont(ph+(PUN_ANS[ph]||''));setView('front');select(first);
 }
-PUNS.forEach(t=>$('puns').append(btn(t,()=>applyPun(t),{cls:'chip'})));
+function setFu(){S.sqFu=true;applyPun(S.ph||'神采飛羊');setView('sq');select(S.items.find(i=>i.kind==='x_fu'));}
+PUNS.forEach(t=>$('puns').append(btn(t,()=>{S.sqFu=false;applyPun(t);},{cls:'chip'})));
 function pickSheep(k){
+  if(k.fu){setFu();return;}
+  if(S.sqFu&&S.view==='sq')S.sqFu=false; /* 在春聯這一面改選小羊：換回四個字的春聯 */
   /* 沒有先點羊也沒關係：直接換掉這一面的小朋友羊，正面、背面、春聯一起跟著換（背影才會對得上） */
   const t=sel&&sel.t==='sheep'?sel:punSheep().find(i=>panelOf(i)===S.view)||punSheep()[0];
   if(t){const v=S.view;(t.pun?punSheep():[t]).forEach(i=>{i.kind=k.id;if(i.cell)i.s=sheepSize(k.id,i.cell,i.cellW);});
@@ -835,12 +843,12 @@ function pickSheep(k){
     select(t);return;}
   add({t:'sheep',kind:k.id,s:k.pic?50:k.hood?44:k.body?46:58});}
 function buildSheeps(){const box=$('sheeps');box.textContent='';const grids={};
-  [['f','全身造型（紅包袋用）'],['h','頭像造型（春聯用）']].forEach(([key,label])=>{const h=document.createElement('h2');h.dataset.s=label.slice(0,4);const sp=document.createElement('span');sp.textContent=label;h.append(sp);
+  [['f','全身造型（紅包袋用）'],['h','頭像造型（春聯用）'],['x','福字春聯（照片放在「口」裡）']].forEach(([key,label])=>{const h=document.createElement('h2');h.dataset.s=label.slice(0,4);const sp=document.createElement('span');sp.textContent=label;h.append(sp);
     const g=document.createElement('div');g.className='grid sheepgrid';grids[key]=g;box.append(h,g);});
   SHEEP.forEach(k=>{const b=btn('',()=>pickSheep(k),{aria:k.name});
   const c=document.createElement('canvas');c.width=150;c.height=k.pic?222:k.hood?236:k.body?210:156;const g=c.getContext('2d');
   g.translate(75,c.height/2);drawSheep(g,{kind:k.id,s:132},false);
-  const n=document.createElement('span');n.textContent=k.name.replace('（頭）','').replace('綿羊裝','');b.append(c,n);grids[k.id[0]==='h'?'h':'f'].append(b);});}
+  const n=document.createElement('span');n.textContent=k.name.replace('（頭）','').replace('綿羊裝','');b.append(c,n);grids[k.id[0]==='h'?'h':k.id[0]==='x'?'x':'f'].append(b);});}
 buildSheeps();
 SHEEP.filter(k=>k.pic).forEach(k=>{k.im=new Image();k.im.onload=()=>{buildSheeps();draw();};k.im.src=k.pic;});
 
@@ -989,10 +997,10 @@ document.addEventListener('keydown',e=>{
 
 /* ---------- 復原／重做（像修圖 App 一樣，按錯了可以退回上一步） ---------- */
 const hist={u:[],r:[]};
-function snapNow(){return{bg:S.bg,pat:S.pat,ph:S.ph,items:S.items.map(i=>Object.assign({},i))};}
-const sig=x=>JSON.stringify([x.bg,x.pat,x.ph,x.items.map(i=>{const o=Object.assign({},i);delete o.img;delete o.pimg;delete o.psrc;delete o.src;o._p=i.pimg?(i.psrc||'').length:0;o._i=i.img?(i.src||'').length:0;return o;})]);
+function snapNow(){return{bg:S.bg,pat:S.pat,ph:S.ph,sqFu:!!S.sqFu,items:S.items.map(i=>Object.assign({},i))};}
+const sig=x=>JSON.stringify([x.bg,x.pat,x.ph,x.sqFu,x.items.map(i=>{const o=Object.assign({},i);delete o.img;delete o.pimg;delete o.psrc;delete o.src;o._p=i.pimg?(i.psrc||'').length:0;o._i=i.img?(i.src||'').length:0;return o;})]);
 function remember(){const now=snapNow();const last=hist.u[hist.u.length-1];if(last&&sig(last)===sig(now))return;hist.u.push(now);if(hist.u.length>60)hist.u.shift();hist.r=[];histUI();}
-function restore(x){S.bg=x.bg;S.pat=x.pat;S.ph=x.ph;S.items=x.items.map(i=>Object.assign({},i));syncBg();select(null);draw();}
+function restore(x){S.bg=x.bg;S.pat=x.pat;S.ph=x.ph;S.sqFu=!!x.sqFu;S.items=x.items.map(i=>Object.assign({},i));syncBg();select(null);draw();}
 function histStep(from,to){const cur=snapNow(),cs=sig(cur);while(from.length&&sig(from[from.length-1])===cs)from.pop();if(!from.length){histUI();return;}
   to.push(cur);restore(from.pop());histUI();}
 function histUI(){const cs=sig(snapNow());$('btnUndo').disabled=!hist.u.some(x=>sig(x)!==cs);$('btnRedo').disabled=!hist.r.length;}
@@ -1009,7 +1017,7 @@ let toastT=0;function toast(t){const el=$('toast');el.textContent=t;el.hidden=fa
 $('btnNew').onclick=()=>{$('nw').hidden=false;};
 $('nwNo').onclick=()=>{$('nw').hidden=true;};
 function fresh(keep){remember();const ph=punSheep()[0],k=keep&&ph&&ph.pimg?ph:null;
-  S.items=k?[Object.assign({},k,{kind:'g_bag'})]:[];S.bg=BGS[0][1];S.pat='sparkle';S.ph=null;sel=null;applyPun('神采飛羊');syncBg();setView('front');select(null);$('nw').hidden=true;histUI();
+  S.items=k?[Object.assign({},k,{kind:'g_bag'})]:[];S.bg=BGS[0][1];S.pat='sparkle';S.ph=null;S.sqFu=false;sel=null;applyPun('神采飛羊');syncBg();setView('front');select(null);$('nw').hidden=true;histUI();
   toast(keep&&k?'已經換成新紅包，照片留著':'已經換成新紅包');}
 $('nwKeep').onclick=()=>fresh(true);$('nwAll').onclick=()=>fresh(false);
 $('nw').addEventListener('pointerdown',e=>{if(e.target.id==='nw')$('nw').hidden=true;});
@@ -1017,10 +1025,10 @@ $('nw').addEventListener('pointerdown',e=>{if(e.target.id==='nw')$('nw').hidden=
 /* ---------- 開始 ---------- */
 const hot=self.claude&&self.claude.hot;
 /* 重新載入時只還原版面與文字；照片一律不交出去，所以上傳圖片與頭像不會被保存 */
-function ser(){return{bg:S.bg,pat:S.pat,view:S.view,ph:S.ph,items:S.items.filter(it=>it.t!=='img').map(it=>{const o=Object.assign({},it);delete o.img;delete o.pimg;delete o.psrc;delete o.src;return o;})};}
+function ser(){return{bg:S.bg,pat:S.pat,view:S.view,ph:S.ph,sqFu:!!S.sqFu,items:S.items.filter(it=>it.t!=='img').map(it=>{const o=Object.assign({},it);delete o.img;delete o.pimg;delete o.psrc;delete o.src;return o;})};}
 function start(d){
   if(d&&Array.isArray(d.items)){
-    S.bg=d.bg||S.bg;S.pat=d.pat||S.pat;S.ph=d.ph;S.view=VIEWS[d.view]?d.view:'front';
+    S.bg=d.bg||S.bg;S.pat=d.pat||S.pat;S.ph=d.ph;S.sqFu=!!d.sqFu;S.view=VIEWS[d.view]?d.view:'front';
     S.items=d.items.filter(it=>it&&['img','txt','emo','seal','sheep','art'].includes(it.t));
     S.items.forEach(it=>{if(it.t==='img')loadImg(it.src).then(im=>{it.img=im;draw();}).catch(()=>{});
       if(it.t==='sheep'&&it.psrc)loadImg(it.psrc).then(im=>{it.pimg=im;draw();}).catch(()=>{});});
