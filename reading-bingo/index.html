@@ -77,11 +77,13 @@ dialog::backdrop{background:rgba(10,18,26,.55)}
 .wormHead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
 .wormHead b{font-size:26px;color:var(--orange);font-variant-numeric:tabular-nums}
 .worm{position:relative;width:100%}
-.seg2{position:absolute;border-radius:50%;border:2.5px solid var(--ink);background:var(--t1);color:var(--ink);font:inherit;font-weight:700;font-size:11px;line-height:1.15;padding:3px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;word-break:break-all;-webkit-tap-highlight-color:transparent}
-.seg2.c1{background:var(--t0)} .seg2.c2{background:var(--t2)}
-.seg2[aria-pressed="true"]{box-shadow:0 0 0 4px var(--gold)}
-.seg2 span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.wormFace{position:absolute}
+.seg2{position:absolute;border:0;background:none;padding:0;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+.seg2 img,.wormFace img,.wormTail img{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
+.seg2 span{position:absolute;left:17%;right:17%;top:13%;height:62%;display:flex;align-items:center;justify-content:center;text-align:center;color:#4a3424;font-weight:700;font-size:11px;line-height:1.18;word-break:break-all;overflow:hidden}
+.seg2 span i{font-style:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.seg2:hover,.seg2:focus-visible{transform:translateY(-3px)}
+.seg2[aria-pressed="true"]{filter:drop-shadow(0 0 0 #f5b400) drop-shadow(0 0 5px #f5b400);transform:translateY(-3px)}
+.wormFace,.wormTail{position:absolute;pointer-events:none}
 .wormInfo{margin:0;padding:10px 12px;border-radius:12px;background:var(--t0);font-weight:500;min-height:44px}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:50}
 </style>
@@ -269,33 +271,26 @@ if(paintState.cells>0){ lastSent=""; report(); }
 /* ---------- 全台小書蟲＋剛剛有人讀了 ---------- */
 var wormData=null, wormSel=-1;
 function taskOf(slot){ if(slot==="free") return "自由選書"; var n=parseInt(String(slot).slice(1),10); return (POOL.FLAT[n]||"").replace(/\n/g,""); }
-function faceSvg(n,d){
-  var acc="";
-  if(n>=100) acc='<path d="M20 6 L26 16 L32 8 L38 16 L44 6 L44 20 L20 20 Z" fill="#f5b400" stroke="#22324a" stroke-width="2" stroke-linejoin="round"/>';
-  else if(n>=50) acc='<path d="M18 18 Q32 -6 46 18 Z" fill="#e9781a" stroke="#22324a" stroke-width="2"/><circle cx="32" cy="3" r="3.5" fill="#fff" stroke="#22324a" stroke-width="2"/>';
-  else if(n>=20) acc='<path d="M24 12 Q32 4 40 12 Q32 18 24 12 Z" fill="#e2557a" stroke="#22324a" stroke-width="2"/>';
-  return '<svg viewBox="0 0 64 64" width="'+d+'" height="'+d+'" aria-hidden="true"><path d="M22 14 Q18 2 12 4 M42 14 Q46 2 52 4" fill="none" stroke="#22324a" stroke-width="2.5" stroke-linecap="round"/><circle cx="12" cy="4" r="3" fill="#22324a"/><circle cx="52" cy="4" r="3" fill="#22324a"/>'+
-    '<circle cx="32" cy="36" r="25" fill="#9ad27a" stroke="#22324a" stroke-width="2.5"/>'+acc+
-    '<circle cx="23" cy="34" r="8" fill="#fff" stroke="#22324a" stroke-width="2.5"/><circle cx="41" cy="34" r="8" fill="#fff" stroke="#22324a" stroke-width="2.5"/><path d="M31 34 h2" stroke="#22324a" stroke-width="2.5"/>'+
-    '<circle cx="24" cy="35" r="2.6" fill="#22324a"/><circle cx="40" cy="35" r="2.6" fill="#22324a"/><path d="M25 48 Q32 54 39 48" fill="none" stroke="#22324a" stroke-width="2.5" stroke-linecap="round"/>'+
-    '<ellipse cx="14" cy="45" rx="4" ry="2.5" fill="#ff9fb0"/><ellipse cx="50" cy="45" rx="4" ry="2.5" fill="#ff9fb0"/></svg>';
-}
 function drawWorm(){
   var box=$("worm"); if(!wormData) return; var books=wormData.books||[], W=box.clientWidth; if(!W) return;
   box.textContent="";
-  var d=W<520?62:76, step=d*0.95, per=Math.max(3,Math.floor((W-d)/step)+1), rowH=d*1.0, n=books.length+1, rows=Math.ceil(n/per);
-  box.style.height=(rows*rowH+d*0.35)+"px";
-  function pos(i){ var r=Math.floor(i/per), c=i%per; if(r%2) c=per-1-c; return {x:c*step, y:r*rowH+d*0.18}; }
-  var h=document.createElement("div"); h.className="wormFace"; var p0=pos(0); h.style.left=p0.x+"px"; h.style.top=(p0.y-d*0.12)+"px"; h.style.zIndex=n+1; h.innerHTML=faceSvg(books.length,d*1.1); box.appendChild(h);
+  var d=W<520?70:88, segH=d*245/235, step=d*0.9, per=Math.max(3,Math.floor((W-d)/step)+1), rowH=d*1.06, n=books.length, total=n+1+(n?1:0), rows=Math.ceil(total/per);
+  var hk=n>=100?3:n>=50?2:n>=20?1:0, hw=d*0.98, hh=hw*(hk===2?267/234:249/228), padTop=Math.max(0,hh-segH*0.9)+4;
+  box.style.height=(padTop+(rows-1)*rowH+segH+4)+"px";
+  function pos(i){ var r=Math.floor(i/per), c=i%per, rev=r%2===1; if(rev) c=per-1-c; return {x:c*step, y:padTop+r*rowH, rev:rev}; }
+  function pic(src){ var im=document.createElement("img"); im.src=src; im.alt=""; im.draggable=false; return im; }
+  var p0=pos(0), h=document.createElement("div"); h.className="wormFace"; h.style.width=hw+"px"; h.style.left=(p0.x+(d-hw)/2)+"px"; h.style.top=(p0.y+segH*0.9-hh)+"px"; h.style.zIndex=total+1; h.appendChild(pic("worm/head"+hk+".png")); box.appendChild(h);
   books.forEach(function(b,i){
-    var p=pos(i+1), k=Math.min(1.12,1+(Math.max(1,b.n)-1)*0.03), sz=d*k, el=document.createElement("button"); el.type="button"; el.className="seg2 c"+(i%3);
-    el.style.width=el.style.height=sz+"px"; el.style.left=(p.x-(sz-d)/2)+"px"; el.style.top=(p.y-(sz-d)/2)+"px"; el.style.zIndex=n-i;
-    var sp=document.createElement("span"); sp.textContent=b.title; el.appendChild(sp);
+    var p=pos(i+1), el=document.createElement("button"); el.type="button"; el.className="seg2";
+    el.style.width=d+"px"; el.style.left=p.x+"px"; el.style.top=p.y+"px"; el.style.zIndex=total-i;
+    el.appendChild(pic("worm/seg"+(i%3)+".png"));
+    var sp=document.createElement("span"), tx=document.createElement("i"); tx.textContent=b.title; if(b.title.length>12) sp.style.fontSize="10px"; sp.appendChild(tx); el.appendChild(sp);
     el.setAttribute("aria-label","《"+b.title+"》，"+b.n+" 位小朋友讀過"); el.setAttribute("aria-pressed",i===wormSel?"true":"false");
     el.addEventListener("click",function(){ wormSel=i; var info=$("wormInfo"); info.hidden=false; info.textContent="《"+b.title+"》　"+b.n+" 位小朋友讀過　｜　任務："+taskOf(b.slot);
       box.querySelectorAll(".seg2").forEach(function(o){ o.setAttribute("aria-pressed","false"); }); el.setAttribute("aria-pressed","true"); });
     box.appendChild(el);
   });
+  if(n){ var pt=pos(n+1), t=document.createElement("div"); t.className="wormTail"; t.style.width=d+"px"; t.style.left=pt.x+"px"; t.style.top=(pt.y+segH*0.06)+"px"; t.style.zIndex=0; if(pt.rev) t.style.transform="scaleX(-1)"; t.appendChild(pic("worm/tail.png")); box.appendChild(t); }
 }
 function showWorm(j){
   if(!j||!j.books) return; wormData=j; $("wormBox").hidden=false; var n=j.books.length, wl=$("wormLen"); wl.textContent="";
