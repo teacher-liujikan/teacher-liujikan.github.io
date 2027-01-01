@@ -118,6 +118,14 @@ header h1{font:700 20px/1.2 var(--display);margin:0;margin-right:auto;letter-spa
 .credit a{color:inherit}
 header .by{display:none;margin-right:auto;color:rgba(255,255,255,.8);font-size:13px;text-decoration:none;white-space:nowrap}
 header .by:hover{color:#fff;text-decoration:underline}
+#bar .szrow{flex:none;display:flex;align-items:center;gap:8px;width:230px;min-height:50px;padding:0 4px}
+#bar .szrow .sa{font-size:13px;color:var(--mute)}#bar .szrow .sb{font-size:21px;color:var(--mute);font-weight:700}
+#bar .szrow input{flex:1;min-width:0;height:44px;margin:0;touch-action:pan-y;cursor:pointer;-webkit-appearance:none;appearance:none;background:none}
+#bar .szrow input::-webkit-slider-runnable-track{height:10px;border-radius:99px;background:#eadfce}
+#bar .szrow input::-moz-range-track{height:10px;border-radius:99px;background:#eadfce}
+/* 圓鈕做大一點，小朋友的手指比較好抓 */
+#bar .szrow input::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-11px;border-radius:50%;background:var(--red);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+#bar .szrow input::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--red);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 #bar .gap{width:1px;height:36px;background:var(--line);flex:none}
 </style>
 <div id="bar" aria-live="polite"></div>
@@ -198,6 +206,7 @@ header .by:hover{color:#fff;text-decoration:underline}
   header{grid-column:1/4}
   #bar{grid-column:1;grid-row:2;height:auto;min-height:0;flex-wrap:wrap;align-content:flex-start;align-items:center;overflow-x:hidden;overflow-y:auto;white-space:normal;
     border:0;border-right:1px solid var(--line);padding:14px 12px;gap:8px}
+  #bar .szrow{width:100%}
   #bar button:not(.sw){flex:1 1 calc(50% - 4px);padding:10px 4px;font-size:16px;min-height:48px}
   #bar .sw,#bar .pick{width:40px;height:40px}
   #bar .gap{width:100%;height:1px;margin:4px 0}
@@ -625,6 +634,7 @@ function render(c,k,ox,oy,editor,panel){
   }
 }
 function draw(){
+  {const r=$('szRange');if(r&&sel&&document.activeElement!==r)r.value=s2v(sel.s);} /* 用手指或藍鈕縮放時，滑桿跟著動 */
   const [vx,vy,vw,vh]=VIEWS[S.view];
   cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);
   const W=cv.width-($('minis').offsetWidth+14)*DPR; /* 右邊留給示意圖 */
@@ -698,12 +708,18 @@ function loadFont(t){if(document.fonts&&document.fonts.load)['"LXGW WenKai TC"',
 /* ---------- 選取工具列 ---------- */
 function btn(label,fn,o={}){const b=document.createElement('button');b.textContent=label;b.onclick=fn;
   if(o.cls)b.className=o.cls;if(o.pressed!=null)b.setAttribute('aria-pressed',o.pressed);if(o.aria)b.setAttribute('aria-label',o.aria);return b;}
+/* 大小用滑桿調：往右拉變大、往左拉變小（6～160，用倍數刻度，小的時候也調得細） */
+const SZ=[6,160],s2v=s=>Math.round(1000*Math.log(Math.max(SZ[0],Math.min(SZ[1],s))/SZ[0])/Math.log(SZ[1]/SZ[0])),v2s=v=>SZ[0]*Math.pow(SZ[1]/SZ[0],v/1000);
+function sizeSlider(it){const w=document.createElement('label');w.className='szrow';
+  const a=document.createElement('span');a.className='sa';a.textContent='小';const b=document.createElement('span');b.className='sb';b.textContent='大';
+  const r=document.createElement('input');r.type='range';r.id='szRange';r.min=0;r.max=1000;r.step=1;r.value=s2v(it.s);r.setAttribute('aria-label','大小');
+  r.oninput=()=>{it.s=v2s(+r.value);draw();};w.append(a,r,b);return w;}
 function select(it){sel=it;const bar=$('bar');bar.textContent='';
   if(!it){const s=document.createElement('span');s.className='hint';s.textContent='點一下選取，點兩下改字或換照片，長按看更多。右下藍鈕拖曳可放大和旋轉。';bar.append(s);draw();return;}
   const re=f=>()=>{f();draw();};
   const gap=()=>{const d=document.createElement('span');d.className='gap';return d;};
   bar.append(
-    btn('縮小',re(()=>it.s=clampS(it.s/1.12))),btn('放大',re(()=>it.s=clampS(it.s*1.12))),
+    sizeSlider(it),
     btn('左轉',re(()=>it.r-=Math.PI/12)),btn('右轉',re(()=>it.r+=Math.PI/12)),gap());
   if(it.t==='sheep'){const b=btn(it.pimg?'調整頭像':'放入頭像',()=>fdOpen(it));b.className='go';bar.append(b);
     if(it.pimg)bar.append(btn('照片已去背',()=>{const v=!it.cut;(it.pun?punSheep():[it]).forEach(i=>i.cut=v);select(it);},{pressed:!!it.cut,aria:'照片已經去背，不要裁成圓形'}),
