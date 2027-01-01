@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>寒假作業產生器</title>
-<meta name="claude:search" content="寒假作業產生器，給老師用。正面是給小朋友的寒假叮嚀單，老師勾選要放哪些：老師的話、每日小計畫日曆、寒假作業、自學小任務、返校日和開學日、開學要帶的東西、開學前自我檢查；背面是閱讀賓果卡，內建 100 個閱讀任務，可以隨機填滿 5×5 或自己改。有黑白和彩色、羊咩咩花邊和十二生肖可愛圖案，紙張可選 A4、B4、A3，下載成雙面的 PDF 或可編輯的 Word 檔。畫面左邊是設定，右邊是紙張預覽。">
+<meta name="claude:search" content="寒假作業產生器，給老師用。正面是給小朋友的寒假叮嚀單，老師勾選要放哪些：老師的話、每日小計畫日曆、寒假作業、自學小任務、返校日和開學日、開學要帶的東西、開學前自我檢查；背面是閱讀賓果卡，內建 100 個閱讀任務，可以隨機填滿 5×5 或自己改。有黑白和彩色、看書羊線框、小圖案花邊和十二生肖可愛圖案，老師的話有四種風格共 16 種寫法可以切換，紙張可選 A4、B4、A3，下載成雙面的 PDF 或可編輯的 Word 檔。畫面左邊是設定，右邊是紙張預覽。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
@@ -125,6 +125,10 @@ dialog::backdrop{background:rgba(10,18,26,.5)}
           <div class="checks" id="blockList"></div>
           <p class="remind" id="fitWarn" hidden>正面放的東西有點多，字變小了。可以少勾一兩個，或把紙張換成 B4。</p>
           <label class="field">老師的話（開頭的「親愛的小朋友：」會自動加上）<textarea id="f-letter" maxlength="260" rows="5"></textarea></label>
+          <div class="field">換一種說法（四種風格，各有 4 種寫法；選了之後還是可以自己改）
+            <div class="chipset" role="radiogroup" aria-label="老師的話風格" id="letterStyles"></div>
+            <div class="row" style="margin-top:6px"><button type="button" class="btn sm" id="letterNext">🔄 同風格換一句</button><span class="hint" id="letterPos" style="align-self:center"></span></div>
+          </div>
           <label class="field">署名<input type="text" id="f-sign" maxlength="24" placeholder="例如：三年甲班 ○○老師"></label>
 
           <h2>寒假作業（打勾的才會印）</h2>
@@ -195,7 +199,8 @@ dialog::backdrop{background:rgba(10,18,26,.5)}
           <div class="chipset" role="radiogroup" aria-label="生肖圖案" id="zodList"></div>
         </div>
         <div class="seg" role="radiogroup" aria-label="花邊">
-          <label><input type="radio" name="frame" value="sheep">羊咩咩花邊</label>
+          <label><input type="radio" name="frame" value="reader">看書羊線框</label>
+          <label><input type="radio" name="frame" value="sheep">小圖案花邊</label>
           <label><input type="radio" name="frame" value="none">不要花邊</label>
         </div>
         <div class="seg" role="radiogroup" aria-label="紙張大小">
@@ -250,7 +255,7 @@ var state = {
   title:"寒假閱讀賓果",
   rules:"每讀完一本符合格子任務的書，就在格子裡寫下書名，並把圓圈塗上顏色。直線、橫線、斜線都算，連成 3 條線就挑戰成功！",
   credit:"",
-  theme:"bw", font:"kai", paper:"A4", zodiac:"羊", frame:"sheep", ver:0, freeCenter:true, qr:true,
+  theme:"bw", font:"kai", paper:"A4", zodiac:"羊", frame:"reader", ver:0, freeCenter:true, qr:true,
   cats:{topic:true, look:true, way:true, task:true},
   cells:[],
   front:null
@@ -259,6 +264,28 @@ var ZOD="鼠牛虎兔龍蛇馬羊猴雞狗豬".split("");
 var BRING=[["書包","LMH"],["鉛筆盒","LMH"],["聯絡簿","LMH"],["寒假作業","LMH"],["簽好名的成績單","LMH"],["水壺","LMH"],["餐具（碗、筷子、湯匙）","LMH"],["餐袋","LMH"],["牙刷、牙膏、漱口杯","LMH"],["抹布","LM"],["防災頭套（套子洗乾淨）","LMH"],["室內鞋",""],["面紙、手帕",""],["L 夾或資料袋",""],["午睡用品",""],["桌墊","L"],["姓名貼","L"],["彩色筆、蠟筆","L"],["剪刀、膠水",""],["直尺","M"],["直笛","M"],["紅筆、藍筆","H"],["量角器、圓規","H"],["螢光筆",""],["字典",""]];
 function bringPreset(g){ var o={}; BRING.forEach(function(b){ if(g && b[1].indexOf(g)>=0) o[b[0]]=true; }); return o; }
 var OLD_BRING="寒假作業、簽好名的成績單、學用品、水壺、餐袋和餐具";
+var LETTERS=[
+ ["溫暖鼓勵",[
+  "寒假到了！希望你利用這段時間，學習規劃自己的生活：運動、做家事、畫畫、閱讀……養成規律的生活習慣，吃營養的食物，睡眠充足，保持愉快的心情，讓每一天都充實有意義。祝你寒假快樂、新年平安！",
+  "這學期你進步了好多，老師都看在眼裡。寒假是讓自己休息、也讓自己長大的好時光。每天留一點時間給書本，留一點時間給家人，也留一點時間給自己喜歡的事。期待開學時，聽你分享寒假的故事。",
+  "謝謝你這學期的努力！寒假裡，希望你每天都能找到一件讓自己開心的事，也能做一件幫助家人的事。慢慢來沒關係，每天進步一點點就很棒。老師祝你過一個溫暖又平安的新年。",
+  "放寒假了，你值得好好休息。休息之餘，別忘了翻翻書、動動身體、和家人說說話。老師相信你可以把自己照顧得很好，開學見面時，你一定又長大了一些。新年快樂！"]],
+ ["活潑俏皮",[
+  "耶！寒假來了！老師交給你三個祕密任務：第一，每天笑三次；第二，讀幾本讓你捨不得放下的書；第三，幫家人做一件事讓他們嚇一跳。任務完成，開學來找老師報到！新年快樂！",
+  "寒假闖關開始！關卡一：早睡早起打敗賴床怪。關卡二：完成作業打敗拖延怪。關卡三：多看書、多運動，讓腦袋和身體一起升級。老師在開學日等你破關回來！",
+  "叮咚！你的寒假已送達，請簽收。內容物有：滿滿的時間、好看的書、好吃的年菜，還有一點點作業。請小心使用，不要只拿來滑手機和看電視喔！祝你拆開每一天都有驚喜。",
+  "寒假就像一包綜合口味的糖果，有玩耍口味、閱讀口味、運動口味，還有一顆作業口味。每一顆都要吃到，才是完整的寒假！記得作業口味不要留到最後一天。新年快樂！"]],
+ ["簡短精要",[
+  "寒假快樂！記得三件事：作息正常、每天閱讀、注意安全。開學見！",
+  "好好休息，好好玩，也別忘了好好讀書。祝你新年快樂，我們開學見！",
+  "寒假期間，請按時完成作業，多閱讀、多運動、多幫忙家事。祝你平安快樂。",
+  "這學期辛苦了！寒假請照顧好自己，每天進步一點點。新年快樂，開學見！"]],
+ ["生活叮嚀",[
+  "寒假期間，請記得：每天早睡早起，三餐正常；出門要告訴家人去哪裡、和誰去、幾點回家；不到危險的地方玩，過馬路要小心。使用手機和平板要有節制，每用三十分鐘就讓眼睛休息十分鐘。祝你平安健康過好年。",
+  "放假不放鬆安全！出門遊玩要跟緊大人，不玩火、不到水邊嬉戲；放鞭炮一定要有大人陪。天氣冷記得多穿衣服、勤洗手。作業每天寫一點，不要堆到最後。祝你寒假平安又充實。",
+  "寒假作息表請自己訂、自己遵守：固定時間起床、寫作業、閱讀和運動。零食飲料少一點，青菜水果多一點。紅包記得和家人討論怎麼存、怎麼用。老師祝你新年快樂、健康平安。",
+  "提醒你幾件重要的事：一、網路上不認識的人不要加好友，也不要給個人資料。二、看螢幕的時間要和家人約定好。三、每天至少運動三十分鐘。四、作業按進度完成。做到這四件事，你的寒假就很棒了！"]]
+];
 var HW=[["report","成績單請大人簽名"],["book","寒假作業本全部完成"],["essay","閱讀心得一篇"],["sport","每天運動 30 分鐘"],["chore","每天幫忙做一件家事"]];
 var ONLINE=["均一","因材網","酷英","布可星球","PaGamO"];
 var DEF_FRONT={
@@ -275,7 +302,8 @@ try{
     Object.keys(state).forEach(function(k){ if(saved[k]!==undefined) state[k]=saved[k]; });
   }
 }catch(e){}
-if(state.ver!==2){ state.theme="bw"; state.ver=2; }
+if(state.ver!==2 && state.ver!==3){ state.theme="bw"; }
+if(state.ver!==3){ state.frame="reader"; state.ver=3; }
 if(ZOD.indexOf(state.zodiac)<0) state.zodiac="羊";
 (function(){ var f=state.front||{}, hadSel=!!f.bringSel, d=JSON.parse(JSON.stringify(DEF_FRONT)), k;
   if(!hadSel && f.bring && f.bring!==OLD_BRING) f.bringExtra=f.bring;
@@ -360,7 +388,7 @@ function draw(canvas, k){
   /* 標題橫幅 */
   var ts=14; ctx.font="900 "+ts+"px "+FONT_HEI;
   var title=state.title||" ", tw=ctx.measureText(title).width;
-  while(tw>(framed()?100:118) && ts>7){ ts-=0.5; ctx.font="900 "+ts+"px "+FONT_HEI; tw=ctx.measureText(title).width; }
+  while(tw>(framed()?fcfg().tmax:118) && ts>7){ ts-=0.5; ctx.font="900 "+ts+"px "+FONT_HEI; tw=ctx.measureText(title).width; }
   var bw=tw+26, bx=(G.W-bw)/2, by=12, bh=21;
   rr(ctx,bx,by,bw,bh,bh/2); ctx.fillStyle=P.banner; ctx.fill();
   if(state.theme==="bw"){ ctx.lineWidth=0.7; ctx.strokeStyle=P.ink; ctx.stroke(); }
@@ -429,13 +457,14 @@ function draw(canvas, k){
   /* 頁尾 */
   var fy=G.y0+5*G.S+4*G.gap+9.5;
   ctx.strokeStyle=P.star; ctx.lineWidth=0.45; ctx.fillStyle="#ffffff";
-  for(var s=0;s<5;s++){ star(ctx,G.x0+4+s*8.4,fy,3.5); ctx.fill(); ctx.stroke(); }
+  var FC=fcfg(), f0=(FC&&FC.foot)||G.x0, stp=FC?FC.step:8.4, sr=stp<8?2.9:3.5;
+  for(var s=0;s<5;s++){ star(ctx,f0+4+s*stp,fy,sr); ctx.fill(); ctx.stroke(); }
   ctx.font="700 4.8px "+bf; ctx.fillStyle=P.ink; ctx.textAlign="left"; ctx.strokeStyle=P.ink; ctx.lineWidth=0.3;
-  var fx=G.x0+44; ctx.fillText("我連成了",fx,fy); fx+=ctx.measureText("我連成了").width+1;
+  var fx=f0+5*stp+2; ctx.fillText("我連成了",fx,fy); fx+=ctx.measureText("我連成了").width+1;
   ctx.beginPath(); ctx.moveTo(fx,fy+2.6); ctx.lineTo(fx+11,fy+2.6); ctx.stroke(); fx+=12; ctx.fillText("條線！",fx,fy);
-  var fr=framed(), sEnd=fr?166:G.W-G.x0, sx=fr?fx+18:G.W-G.x0-58; ctx.fillText("大人簽名",sx,fy); sx+=ctx.measureText("大人簽名").width+1.5;
+  var fr=framed(), sEnd=fr?FC.sEnd:G.W-G.x0, sx=fr?fx+(FC.foot?15.5:18):G.W-G.x0-58; ctx.fillText("大人簽名",sx,fy); sx+=ctx.measureText("大人簽名").width+1.5;
   ctx.beginPath(); ctx.moveTo(sx,fy+2.6); ctx.lineTo(sEnd,fy+2.6); ctx.stroke();
-  ctx.font="400 2.6px "+bf; ctx.fillStyle=P.sub; ctx.textAlign="left"; ctx.fillText("每連成一條線，就塗一顆星星",G.x0,fy+7.2);
+  ctx.font="400 2.6px "+bf; ctx.fillStyle=P.sub; ctx.textAlign="left"; ctx.fillText("每連成一條線，就塗一顆星星",f0,fy+7.2);
   if(state.credit){ ctx.textAlign="right"; ctx.fillText(state.credit,sEnd,fy+7.2); }
 }
 
@@ -482,14 +511,18 @@ function sheep(ctx,cx,cy,s,P){
   ctx.restore();
 }
 var FUR={"鼠":"#c9c3d1","牛":"#a07a60","虎":"#f2a23c","兔":"#ffffff","龍":"#6cc4a1","蛇":"#9ccf6b","馬":"#c4925f","羊":"#ffffff","猴":"#b7835a","雞":"#ffffff","狗":"#e8c08a","豬":"#f7b8c4"};
-var FRAMES={bw:new Image(),color:new Image()};
-FRAMES.bw.onload=FRAMES.color.onload=function(){ try{ drawAll(); }catch(e){} };
-FRAMES.bw.src="frame/sheep.png"; FRAMES.color.src="frame/sheep-color.png";
-function frameImg(){ return state.theme==="color"?FRAMES.color:FRAMES.bw; }
-var FS=0.96, FX=4.06, FY=3.6;
-function framed(){ return state.frame!=="none"; }
+var FRAMES={bw:new Image(),color:new Image(),reader:new Image()};
+FRAMES.bw.onload=FRAMES.color.onload=FRAMES.reader.onload=function(){ try{ drawAll(); }catch(e){} };
+FRAMES.bw.src="frame/sheep.png"; FRAMES.color.src="frame/sheep-color.png"; FRAMES.reader.src="frame/reader.png";
+var FCFG={
+  sheep:{FS:0.96,FX:4.06,FY:3.6,tmax:100,bottom:266,fy2:272,sEnd:166,foot:0,step:8.4,wS:0.95,wM:[18,20,18,18]},
+  reader:{FS:0.967,FX:3.46,FY:3.8,tmax:84,bottom:261,fy2:273.8,sEnd:174,foot:46,step:6.5,wS:0.95,wM:[19,19,18,18]}
+};
+function fcfg(){ return FCFG[state.frame]||null; }
+function frameImg(){ return state.frame==="reader"?FRAMES.reader:(state.theme==="color"?FRAMES.color:FRAMES.bw); }
+function framed(){ return !!fcfg(); }
 function startPage(ctx){
-  if(framed()){ var FRAME=frameImg(); if(FRAME.complete&&FRAME.naturalWidth) ctx.drawImage(FRAME,0,0,G.W,G.H); ctx.translate(FX,FY); ctx.scale(FS,FS); }
+  if(framed()){ var FRAME=frameImg(); if(FRAME.complete&&FRAME.naturalWidth) ctx.drawImage(FRAME,0,0,G.W,G.H); var C=fcfg(); ctx.translate(C.FX,C.FY); ctx.scale(C.FS,C.FS); }
   ctx.translate(0,G.oy);
 }
 var ZIMG={};
@@ -533,7 +566,7 @@ function drawFront(canvas,k){
 
   /* 標題橫幅（和背面同一套） */
   var ts=14; ctx.font="900 "+ts+"px "+FONT_HEI; var title=F.title||" ", tw=ctx.measureText(title).width;
-  while(tw>(framed()?100:118) && ts>7){ ts-=0.5; ctx.font="900 "+ts+"px "+FONT_HEI; tw=ctx.measureText(title).width; }
+  while(tw>(framed()?fcfg().tmax:118) && ts>7){ ts-=0.5; ctx.font="900 "+ts+"px "+FONT_HEI; tw=ctx.measureText(title).width; }
   var bwid=tw+26, bx=(G.W-bwid)/2, by=12, bh=21;
   rr(ctx,bx,by,bwid,bh,bh/2); ctx.fillStyle=P.banner; ctx.fill(); if(bw){ ctx.lineWidth=0.7; ctx.strokeStyle=P.ink; ctx.stroke(); }
   ctx.fillStyle=P.bannerInk; ctx.textAlign="center"; ctx.fillText(title,G.W/2,by+bh/2+0.6);
@@ -545,7 +578,7 @@ function drawFront(canvas,k){
   var x=(G.W-total)/2, yb=41;
   parts.forEach(function(p){ var w=ctx.measureText(p[0]).width; ctx.fillText(p[0],x,yb-2); x+=w+1; ctx.beginPath(); ctx.moveTo(x,yb); ctx.lineTo(x+p[1]-2,yb); ctx.stroke(); x+=p[1]-1; });
 
-  var hw=hwItems(), chk=checkItems(), dates=dateRows(), top=47, bottom=framed()?266:276, avail=bottom-top;
+  var hw=hwItems(), chk=checkItems(), dates=dateRows(), top=47, bottom=framed()?fcfg().bottom:276, avail=bottom-top;
   function box(x,y,w,h,fill){ rr(ctx,x,y,w,h,3); ctx.fillStyle=fill; ctx.fill(); if(bw){ ctx.lineWidth=0.35; ctx.strokeStyle=P.ink; ctx.stroke(); } }
   function pill(x,y,text,color,f){ ctx.font="900 "+f+"px "+FONT_HEI; var w=ctx.measureText(text).width+f*1.6, h=f*1.75;
     rr(ctx,x,y,w,h,h/2); ctx.fillStyle=bw?"#ffffff":color; ctx.fill(); if(bw){ ctx.lineWidth=0.45; ctx.strokeStyle=P.ink; ctx.stroke(); }
@@ -644,15 +677,15 @@ function drawFront(canvas,k){
   var gap=pl.B.length>1 ? Math.min(9,(avail-pl.sum)/(pl.B.length-1)) : 0, y=top;
   pl.B.forEach(function(b){ b.draw(y); y+=b.h+gap; });
 
-  ctx.font="700 3.6px "+bf; ctx.fillStyle=P.ink; ctx.textAlign="left"; var fy2=framed()?272:282; ctx.fillText("➜ 翻到背面，挑戰閱讀賓果！",X,fy2);
-  if(state.credit){ ctx.font="400 2.6px "+bf; ctx.fillStyle=P.sub; ctx.textAlign="right"; ctx.fillText(state.credit,framed()?166:X+W,fy2); }
+  ctx.font="700 3.6px "+bf; ctx.fillStyle=P.ink; ctx.textAlign="left"; var FC2=fcfg(), fy2=FC2?FC2.fy2:282; ctx.fillText("➜ 翻到背面，挑戰閱讀賓果！",(FC2&&FC2.foot)||X,fy2);
+  if(state.credit){ ctx.font="400 2.6px "+bf; ctx.fillStyle=P.sub; ctx.textAlign="right"; ctx.fillText(state.credit,FC2?FC2.sEnd:X+W,fy2); }
 }
 
 var PAPERS={A4:[210,297],B4:[257,364],A3:[297,420]};
 function paper(){ return PAPERS[state.paper]||PAPERS.A4; }
 var cv=document.getElementById("cv"), cvF=document.getElementById("cvF");
 var fontTimer=null;
-function posCells(){ if(typeof btns==="undefined") return; applyG(); var f=framed(), k=f?FS:1, ox=f?FX:0, oy=f?FY:0;
+function posCells(){ if(typeof btns==="undefined") return; applyG(); var f=fcfg(), k=f?f.FS:1, ox=f?f.FX:0, oy=f?f.FY:0;
   btns.forEach(function(b){ b.style.left=((ox+k*(G.x0+b._c*(G.S+G.gap)))/G.W*100)+"%"; b.style.top=((oy+k*(G.y0+G.oy+b._r*(G.S+G.gap)))/G.H*100)+"%";
     b.style.width=(k*G.S/G.W*100)+"%"; b.style.height=(k*G.S/G.H*100)+"%"; }); }
 function drawAll(){
@@ -674,7 +707,7 @@ function render(){
 var lastFontKey="";
 function loadFonts(){
   if(!document.fonts || !document.fonts.load) return;
-  var F0=state.front, all=F0.planItems+F0.selfItems+"每日小計畫每天做完就打勾自學小任務自己選做掃我記錄書名0123456789/"+F0.title+F0.letter+F0.sign+F0.extra+F0.backNote+F0.openNote+bringItems().join("")+F0.check+HW.join("")+ONLINE.join("")+"親愛的小朋友寒假作業完成後把塗上顏色閱讀賓果卡至少連成條線在背面老師指派的線上任務重要日期開學日要帶返校前我檢查好了嗎做到了就打勾翻到挑戰月日一二三四五六☆➜、："+state.title+state.rules+state.credit+state.cells.join("")+"年班座號姓名書名我連成了條線大人簽名每一就塗顆星BINGO！";
+  var F0=state.front, all=LETTERS.map(function(L){return L[1].join("");}).join("")+F0.planItems+F0.selfItems+"每日小計畫每天做完就打勾自學小任務自己選做掃我記錄書名0123456789/"+F0.title+F0.letter+F0.sign+F0.extra+F0.backNote+F0.openNote+bringItems().join("")+F0.check+HW.join("")+ONLINE.join("")+"親愛的小朋友寒假作業完成後把塗上顏色閱讀賓果卡至少連成條線在背面老師指派的線上任務重要日期開學日要帶返校前我檢查好了嗎做到了就打勾翻到挑戰月日一二三四五六☆➜、："+state.title+state.rules+state.credit+state.cells.join("")+"年班座號姓名書名我連成了條線大人簽名每一就塗顆星BINGO！";
   var key=state.font+all; if(key===lastFontKey) return; lastFontKey=key;
   var jobs=[document.fonts.load('900 20px "Noto Sans TC"',all), document.fonts.load('500 20px "Noto Sans TC"',all)];
   if(state.font==="kai"){ jobs.push(document.fonts.load('700 20px "LXGW WenKai TC"',all), document.fonts.load('400 20px "LXGW WenKai TC"',all)); }
@@ -764,6 +797,17 @@ fc.addEventListener("change",function(){
   ZOD.forEach(function(z){ var l=document.createElement("label"), r=document.createElement("input"); r.type="radio"; r.name="zodiac"; r.value=z; r.id="zod-"+ZOD.indexOf(z); r.checked=(state.zodiac===z);
     r.addEventListener("change",function(){ if(r.checked){ state.zodiac=z; render(); } }); l.appendChild(r);
     var th=document.createElement("img"); th.src="zodiac/"+(ZOD.indexOf(z)<10?"0":"")+ZOD.indexOf(z)+".png"; th.alt=""; th.width=26; th.height=26; th.className="zthumb"; l.appendChild(th); l.appendChild(document.createTextNode(z)); $("zodList").appendChild(l); });
+  (function(){ var box=$("letterStyles"), cur=-1, idx=0;
+    LETTERS.forEach(function(L,i){ L[1].forEach(function(t,j){ if(t===F.letter){ cur=i; idx=j; } }); });
+    function show(){ $("letterPos").textContent = cur>=0 ? (LETTERS[cur][0]+"　第 "+(idx+1)+" / 4 種") : "目前是您自己寫的內容";
+      document.querySelectorAll('input[name="letterStyle"]').forEach(function(r,i){ r.checked=(i===cur); }); }
+    function apply(){ F.letter=LETTERS[cur][1][idx]; $("f-letter").value=F.letter; show(); render(); }
+    LETTERS.forEach(function(L,i){ var l=document.createElement("label"), r=document.createElement("input"); r.type="radio"; r.name="letterStyle"; r.id="ls-"+i;
+      r.addEventListener("change",function(){ if(r.checked){ cur=i; idx=0; apply(); } }); l.appendChild(r); l.appendChild(document.createTextNode(L[0])); box.appendChild(l); });
+    $("letterNext").addEventListener("click",function(){ if(cur<0){ cur=0; idx=0; } else idx=(idx+1)%4; apply(); });
+    $("f-letter").addEventListener("input",function(){ cur=-1; show(); });
+    show();
+  })();
   function vis(){ $("frontFields").hidden=!F.on; $("backFields").hidden=!F.hasBack; $("planFields").hidden=!F.blocks.plan; $("selfFields").hidden=!F.blocks.self; }
   [["letter","老師的信"],["plan","每日小計畫（日曆表格）"],["hw","寒假作業"],["self","自學小任務"],["dates","重要日期和開學要帶的東西"],["check","開學前自我檢查"]].forEach(function(b){
     var l=document.createElement("label"); l.className="check"; var c=document.createElement("input"); c.type="checkbox"; c.id="bk-"+b[0]; c.checked=!!F.blocks[b[0]];
@@ -848,7 +892,7 @@ function qrPngBytes(){
 function buildDocx(D, frameBytes, qrPng){
   var P=PAL[state.theme]||PAL.color, hex=function(c){ return c.replace("#","").toUpperCase(); };
   var face=state.font==="kai" ? "標楷體" : "微軟正黑體", head="微軟正黑體";
-  var PS0=paper()[0]/210, PS=PS0*(frameBytes?0.95:1), PG={width:Math.round(paper()[0]*56.6929),height:Math.round(paper()[1]*56.6929)};
+  var PS0=paper()[0]/210, PS=PS0*(frameBytes?0.95:1), WM=(fcfg()||FCFG.sheep).wM, PG={width:Math.round(paper()[0]*56.6929),height:Math.round(paper()[1]*56.6929)};
   var mm=function(v){ return Math.round(v*56.6929*PS); };
   var colW=mm(36.4), ink=hex(P.ink);
   var border={style:D.BorderStyle.SINGLE,size:8,color:ink}, none={style:D.BorderStyle.NONE,size:0,color:"FFFFFF"};
@@ -883,7 +927,7 @@ function buildDocx(D, frameBytes, qrPng){
   var table=new D.Table({rows:rows,width:{size:colW*5,type:D.WidthType.DXA},columnWidths:[colW,colW,colW,colW,colW],alignment:D.AlignmentType.CENTER,layout:D.TableLayoutType.FIXED});
 
   var rawmm=function(v){ return Math.round(v*56.6929*PS0); };
-  var MARG=frameBytes?{top:rawmm(18),bottom:rawmm(20),left:rawmm(18),right:rawmm(18)}:{top:mm(12),bottom:mm(10),left:mm(14),right:mm(14)};
+  var MARG=frameBytes?{top:rawmm(WM[0]),bottom:rawmm(WM[1]),left:rawmm(WM[2]),right:rawmm(WM[3])}:{top:mm(12),bottom:mm(10),left:mm(14),right:mm(14)};
   var bgRun=function(){ return new D.ImageRun({data:frameBytes,transformation:{width:Math.round(793.7*PS0),height:Math.round(1122.5*PS0)},
     floating:{horizontalPosition:{relative:D.HorizontalPositionRelativeFrom.PAGE,offset:0},verticalPosition:{relative:D.VerticalPositionRelativeFrom.PAGE,offset:0},behindDocument:true,allowOverlap:true,wrap:{type:D.TextWrappingType.NONE}}}); };
   var pageProps={page:{size:PG,margin:MARG}};
