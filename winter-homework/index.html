@@ -47,6 +47,7 @@ header.top p{margin:0;color:var(--muted)}
 label.field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
 input[type=text],textarea,select{font:inherit;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
 textarea{resize:vertical;min-height:72px}
+textarea.short{min-height:54px}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .checks{display:flex;flex-direction:column;gap:6px}
 .check{display:flex;align-items:center;gap:8px;cursor:pointer}
@@ -139,10 +140,10 @@ dialog::backdrop{background:rgba(10,18,26,.5)}
           <label class="check"><input type="checkbox" id="f-hasBack"> 寒假有返校日</label>
           <div class="group" id="backFields">
             <label class="field">返校日<input type="date" id="f-backDate"></label>
-            <label class="field">返校日說明<input type="text" id="f-backNote" maxlength="40"></label>
+            <label class="field">返校日說明（可以按 Enter 換行）<textarea id="f-backNote" maxlength="100" rows="2" class="short"></textarea></label>
           </div>
           <label class="field">開學日<input type="date" id="f-openDate"></label>
-          <label class="field">開學日說明<input type="text" id="f-openNote" maxlength="40" placeholder="例如：正式上課，16:00 放學，有課後班"></label>
+          <label class="field">開學日說明（可以按 Enter 換行）<textarea id="f-openNote" maxlength="100" rows="2" class="short" placeholder="例如：正式上課，16:00 放學&#10;有課後班"></textarea></label>
           <p class="hint">日期沒填的話，會印成空格讓您手寫。</p>
           <p class="remind" role="note">📌 印之前記得確認開學當天：有沒有課後班、幾點放學，還有學校交代要寫進去的事項。</p>
         </div>
@@ -162,7 +163,7 @@ dialog::backdrop{background:rgba(10,18,26,.5)}
       <details class="acc frontOnly" data-side="F">
         <summary><span class="num">3</span>老師的話</summary>
         <div class="group">
-          <label class="field">老師的話（開頭的「親愛的小朋友：」會自動加上）<textarea id="f-letter" maxlength="260" rows="5"></textarea></label>
+          <label class="field">老師的話（開頭的「親愛的小朋友：」會自動加上，可以按 Enter 分段）<textarea id="f-letter" maxlength="260" rows="5"></textarea></label>
           <div class="field">換一種說法（四種風格，各有 4 種寫法；選了之後還是可以自己改）
             <div class="chipset" role="radiogroup" aria-label="老師的話風格" id="letterStyles"></div>
             <div class="row" style="margin-top:6px"><button type="button" class="btn sm" id="letterNext">🔄 同風格換一句</button><span class="hint" id="letterPos" style="align-self:center"></span></div>
@@ -215,7 +216,7 @@ dialog::backdrop{background:rgba(10,18,26,.5)}
           <label class="check"><input type="checkbox" id="qr"> 印上 QR code（小朋友掃了可以線上記錄書名，看大家讀了哪些書）</label>
           <a id="playLink" class="hint" target="_blank" rel="noopener" href="#">先看看小朋友掃描後的畫面 ↗</a>
           <label class="field">賓果卡標題<input type="text" id="title" maxlength="14"></label>
-          <label class="field">玩法說明<textarea id="rules" maxlength="90"></textarea></label>
+          <label class="field">玩法說明（可以按 Enter 換行）<textarea id="rules" maxlength="120"></textarea></label>
         </div>
       </details>
 
@@ -462,7 +463,7 @@ function draw(canvas, k){
   rr(ctx,rx,ry,rw,rh,3); ctx.fillStyle=P.box; ctx.fill();
   if(state.theme==="bw"){ ctx.setLineDash([1.2,1.2]); ctx.lineWidth=0.3; ctx.stroke(); ctx.setLineDash([]); }
   var rs=4.3, rl;
-  do{ ctx.font="500 "+rs+"px "+bf; rl=wrap(ctx,state.rules.replace(/\n/g,""),rw-10); if(rl.length*rs*1.38<=rh-2) break; rs-=0.2; }while(rs>2.6);
+  do{ ctx.font="500 "+rs+"px "+bf; rl=wrap(ctx,state.rules,rw-10); if(rl.length*rs*1.38<=rh-2) break; rs-=0.2; }while(rs>2.6);
   ctx.fillStyle=P.ink; ctx.textAlign="left";
   var ty=ry+rh/2-(rl.length-1)*rs*1.38/2;
   rl.forEach(function(l,i){ ctx.fillText(l,rx+5,ty+i*rs*1.38+0.3); });
@@ -953,6 +954,7 @@ function buildDocx(D, frameBytes, qrPng){
   var colW=mm(36.4), ink=hex(P.ink);
   var border={style:D.BorderStyle.SINGLE,size:8,color:ink}, none={style:D.BorderStyle.NONE,size:0,color:"FFFFFF"};
   var run=function(t,o){ o=o||{}; o.text=t; o.size=Math.round((o.size||24)*PS); o.font=o.font||face; o.color=o.color||ink; return new D.TextRun(o); };
+  var brRuns=function(t,o){ return String(t||"").split("\n").filter(function(l,i,a){ return l.trim()||a.length===1; }).map(function(l,i){ var c={}; for(var k in o) c[k]=o[k]; if(i) c.break=1; return run(l,c); }); };
   var para=function(children,o){ o=o||{}; o.children=children; return new D.Paragraph(o); };
 
   var headRow=new D.TableRow({height:{value:mm(9),rule:D.HeightRule.EXACT}, children:"BINGO".split("").map(function(ch,i){
@@ -1022,7 +1024,7 @@ function buildDocx(D, frameBytes, qrPng){
     if(BK.self && sI.length){ fc.push(headP("自學小任務（自己選做，做完就打勾）",P.dots[1])); sI.forEach(function(t){ fc.push(para([run("□ "+t,{size:26})],{spacing:{after:50}})); }); }
     if(BK.dates){
     fc.push(headP("重要日期",P.dots[2]));
-    dateRows().forEach(function(d){ fc.push(para([run("★ "+d[0]+"："+d[1],{bold:true,size:26}),run(d[2]?"　"+d[2]:"",{size:26})],{spacing:{after:60}})); });
+    dateRows().forEach(function(d){ fc.push(para([run("★ "+d[0]+"："+d[1],{bold:true,size:26}),].concat(brRuns(d[2]?"　"+d[2]:"",{size:26})),{spacing:{after:60}})); });
     fc.push(para([run("★ 開學日要帶：",{bold:true,size:26}),run(bringItems().map(function(t){ return "□"+t; }).join("　"),{size:26})],{spacing:{after:60}}));
     }
     var ck=checkItems();
@@ -1030,7 +1032,7 @@ function buildDocx(D, frameBytes, qrPng){
     fc.push(para([run("➜ 翻到背面，挑戰閱讀賓果！"+(state.credit?"　　　"+state.credit:""),{size:18,color:hex(P.sub)})],{spacing:{before:200}}));
     frontSec.push({properties:pageProps,children:fc});
   }
-  var rulesPara=para([run(state.rules.replace(/\n/g,""),{size:22})],{alignment:D.AlignmentType.LEFT,spacing:{after:100,line:320},
+  var rulesPara=para(brRuns(state.rules,{size:22}),{alignment:D.AlignmentType.LEFT,spacing:{after:100,line:320},
           shading:{type:D.ShadingType.CLEAR,color:"auto",fill:hex(P.box)},indent:{left:mm(2),right:mm(2)}});
   var rulesBlock=rulesPara;
   if(state.qr!==false && qrPng){
