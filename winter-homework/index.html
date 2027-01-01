@@ -39,9 +39,9 @@ body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;
 header.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
 h1{font-size:24px;font-weight:900;margin:0;letter-spacing:.02em;text-wrap:balance}
 header.top p{margin:0;color:var(--muted)}
-.layout{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:22px;align-items:start}
-@media (max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.layout{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:820px){.layout{grid-template-columns:minmax(0,1fr)} .sheet{width:100%}}
+.panel{display:flex;flex-direction:column;gap:10px;min-width:0}
 .group{display:flex;flex-direction:column;gap:8px}
 .group>h2{font-size:13px;font-weight:700;color:var(--muted);margin:0;letter-spacing:.08em}
 label.field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
@@ -79,8 +79,21 @@ input.mini{width:3.2em;padding:4px 6px;text-align:center}
 .chipset input{position:absolute;opacity:0;pointer-events:none}
 .chipset label:has(input:checked){background:var(--teal);border-color:var(--teal);color:var(--panel);font-weight:700}
 .chipset label:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
-.stage{display:flex;flex-direction:column;gap:10px;min-width:0;align-items:center}
-.sheet{position:relative;width:100%;max-width:660px;aspect-ratio:210/297;background:#fff;border-radius:4px;box-shadow:var(--shadow);overflow:hidden}
+.stage{display:flex;flex-direction:column;gap:10px;min-width:0;align-items:center;position:sticky;top:calc(10px + env(safe-area-inset-top,0px))}
+@media (max-width:820px){.stage{position:static}}
+.sidetabs{width:min(100%,320px)}
+.tabbtn{flex:1;font:inherit;font-size:14px;padding:8px 6px;border:0;background:var(--soft);color:var(--ink);cursor:pointer}
+.tabbtn+.tabbtn{border-left:1px solid var(--line)}
+.tabbtn[aria-selected="true"]{background:var(--teal);color:var(--panel);font-weight:700}
+details.acc{border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+details.acc>summary{list-style:none;cursor:pointer;padding:12px 14px;font-weight:700;display:flex;align-items:center;gap:10px;border-radius:12px}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::after{content:"＋";margin-left:auto;color:var(--muted);font-weight:400}
+details.acc[open]>summary::after{content:"－"}
+details.acc[open]>summary{background:var(--soft);border-radius:12px 12px 0 0}
+details.acc>.group{padding:12px 14px 14px}
+.num{flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+.sheet{position:relative;width:min(100%,calc((100vh - 84px)*210/297));max-width:660px;aspect-ratio:210/297;background:#fff;border-radius:4px;box-shadow:var(--shadow);overflow:hidden}
 .sheet canvas{display:block;width:100%;height:100%}
 .cellbtn{position:absolute;background:transparent;border:0;padding:0;cursor:pointer;border-radius:6px}
 .cellbtn:hover{box-shadow:inset 0 0 0 3px rgba(233,120,26,.75)}
@@ -102,44 +115,23 @@ dialog::backdrop{background:rgba(10,18,26,.5)}
 <div class="wrap">
   <header class="top">
     <h1>寒假作業產生器</h1>
-    <p>正面是給小朋友的寒假叮嚀單，背面是 100 題隨機抽的閱讀賓果卡，雙面一張 A4。</p>
+    <p>正面是給小朋友的寒假叮嚀單，背面是閱讀賓果卡，雙面一張。</p>
   </header>
 
   <div class="layout">
     <section class="panel" aria-label="設定">
       <div class="group">
-        <button class="btn primary" id="shuffle" type="button">🎲 隨機填滿 25 格</button>
         <div class="row">
-          <button class="btn" id="dlPdf" type="button">下載 PDF</button>
+          <button class="btn primary" id="dlPdf" type="button">下載 PDF</button>
           <button class="btn" id="dlDocx" type="button">下載 Word</button>
         </div>
-        <p class="hint">PDF 和預覽長得一模一樣；Word 檔下載後還能再改字。</p>
+        <p class="hint">照順序一段一段設定，右邊會跟著切到正面或背面。PDF 和預覽一模一樣；Word 檔還能再改字。</p>
       </div>
 
-      <div class="group">
-        <h2>正面：給小朋友的寒假叮嚀單</h2>
-        <label class="check"><input type="checkbox" id="f-on"> 要印正面（不勾就只有賓果卡）</label>
-        <div class="group" id="frontFields">
-          <label class="field">正面標題<input type="text" id="f-title" maxlength="14"></label>
-          <h2>正面要放哪些（打勾的才印）</h2>
-          <div class="checks" id="blockList"></div>
-          <p class="remind" id="fitWarn" hidden>正面放的東西有點多，字變小了。可以少勾一兩個，或把紙張換成 B4。</p>
-          <label class="field">老師的話（開頭的「親愛的小朋友：」會自動加上）<textarea id="f-letter" maxlength="260" rows="5"></textarea></label>
-          <div class="field">換一種說法（四種風格，各有 4 種寫法；選了之後還是可以自己改）
-            <div class="chipset" role="radiogroup" aria-label="老師的話風格" id="letterStyles"></div>
-            <div class="row" style="margin-top:6px"><button type="button" class="btn sm" id="letterNext">🔄 同風格換一句</button><span class="hint" id="letterPos" style="align-self:center"></span></div>
-          </div>
-          <label class="field">署名<input type="text" id="f-sign" maxlength="24" placeholder="例如：三年甲班 ○○老師"></label>
-
-          <h2>寒假作業（打勾的才會印）</h2>
-          <div class="checks" id="hwList"></div>
-          <label class="check"><input type="checkbox" id="f-bingo"> 閱讀賓果卡，至少連成 <input type="text" id="f-lines" inputmode="numeric" maxlength="2" class="mini" aria-label="至少幾條線"> 條線</label>
-          <div class="field">線上任務（點選要指派的）
-            <div class="chipset" id="onlineList"></div>
-          </div>
-          <label class="field">其他作業（一行一項）<textarea id="f-extra" maxlength="200" rows="2" placeholder="例如：寫一張春聯"></textarea></label>
-
-          <h2>重要日期</h2>
+      <details class="acc" data-side="F" open>
+        <summary><span class="num">1</span>日期：返校日和開學日</summary>
+        <div class="group">
+          <label class="field">寒假第一天（要排每日小計畫才需要填）<input type="date" id="f-startDate"></label>
           <label class="check"><input type="checkbox" id="f-hasBack"> 寒假有返校日</label>
           <div class="group" id="backFields">
             <label class="field">返校日<input type="date" id="f-backDate"></label>
@@ -147,18 +139,58 @@ dialog::backdrop{background:rgba(10,18,26,.5)}
           </div>
           <label class="field">開學日<input type="date" id="f-openDate"></label>
           <label class="field">開學日說明<input type="text" id="f-openNote" maxlength="40" placeholder="例如：正式上課，16:00 放學，有課後班"></label>
+          <p class="hint">日期沒填的話，會印成空格讓您手寫。</p>
+          <p class="remind" role="note">📌 印之前記得確認開學當天：有沒有課後班、幾點放學，還有學校交代要寫進去的事項。</p>
+        </div>
+      </details>
+
+      <details class="acc" data-side="F">
+        <summary><span class="num">2</span>正面要放哪些</summary>
+        <div class="group">
+          <label class="check"><input type="checkbox" id="f-on"> 要印正面（不勾就只有賓果卡）</label>
+          <label class="field frontOnly">正面標題<input type="text" id="f-title" maxlength="14"></label>
+          <div class="checks frontOnly" id="blockList"></div>
+          <p class="hint frontOnly">打勾的才會印。勾了之後，到下面對應的段落填內容。</p>
+          <p class="remind" id="fitWarn" hidden>正面放的東西有點多，字變小了。可以少勾一兩個，或把紙張換成 B4。</p>
+        </div>
+      </details>
+
+      <details class="acc frontOnly" data-side="F">
+        <summary><span class="num">3</span>老師的話</summary>
+        <div class="group">
+          <label class="field">老師的話（開頭的「親愛的小朋友：」會自動加上）<textarea id="f-letter" maxlength="260" rows="5"></textarea></label>
+          <div class="field">換一種說法（四種風格，各有 4 種寫法；選了之後還是可以自己改）
+            <div class="chipset" role="radiogroup" aria-label="老師的話風格" id="letterStyles"></div>
+            <div class="row" style="margin-top:6px"><button type="button" class="btn sm" id="letterNext">🔄 同風格換一句</button><span class="hint" id="letterPos" style="align-self:center"></span></div>
+          </div>
+          <label class="field">署名<input type="text" id="f-sign" maxlength="24" placeholder="例如：三年甲班 ○○老師"></label>
+        </div>
+      </details>
+
+      <details class="acc frontOnly" data-side="F">
+        <summary><span class="num">4</span>寒假作業和每日計畫</summary>
+        <div class="group">
+          <div class="checks" id="hwList"></div>
+          <label class="check"><input type="checkbox" id="f-bingo"> 閱讀賓果卡，至少連成 <input type="text" id="f-lines" inputmode="numeric" maxlength="2" class="mini" aria-label="至少幾條線"> 條線</label>
+          <div class="field">線上任務（點選要指派的）
+            <div class="chipset" id="onlineList"></div>
+          </div>
+          <label class="field">其他作業（一行一項）<textarea id="f-extra" maxlength="200" rows="2" placeholder="例如：寫一張春聯"></textarea></label>
           <div class="group" id="planFields">
             <h2>每日小計畫</h2>
-            <label class="field">寒假第一天<input type="date" id="f-startDate"></label>
             <label class="field">每天要做的事（一行一項，最多 4 項）<textarea id="f-planItems" maxlength="60" rows="3"></textarea></label>
-            <p class="hint" id="planHint">會從寒假第一天排到開學前一天，週末用淺橘色標出來。</p>
+            <p class="hint" id="planHint"></p>
           </div>
           <div class="group" id="selfFields">
             <h2>自學小任務</h2>
             <label class="field">一行一項，每項前面會有一個框框<textarea id="f-selfItems" maxlength="240" rows="3"></textarea></label>
           </div>
-          <p class="hint">日期沒填的話，會印成空格讓您手寫。</p>
-          <p class="remind" role="note">📌 印之前記得確認開學當天：有沒有課後班、幾點放學，還有學校交代要寫進去的事項。</p>
+        </div>
+      </details>
+
+      <details class="acc frontOnly" data-side="F">
+        <summary><span class="num">5</span>開學要帶的東西和自我檢查</summary>
+        <div class="group">
           <div class="field">開學日要帶的東西（點選要印的）
             <div class="row"><button type="button" class="btn sm" data-grade="L">低年級常用</button><button type="button" class="btn sm" data-grade="M">中年級常用</button><button type="button" class="btn sm" data-grade="H">高年級常用</button><button type="button" class="btn sm" data-grade="">全部清掉</button></div>
             <div class="chipset" id="bringList"></div>
@@ -166,62 +198,64 @@ dialog::backdrop{background:rgba(10,18,26,.5)}
           <label class="field">其他要帶的（一行一項）<textarea id="f-bringExtra" maxlength="160" rows="2" placeholder="例如：美勞用具"></textarea></label>
           <label class="field">開學前自己檢查（一行一項）<textarea id="f-check" maxlength="400" rows="6"></textarea></label>
         </div>
-      </div>
+      </details>
 
-      <div class="group"><h2>背面：閱讀賓果卡</h2></div>
+      <details class="acc" data-side="B">
+        <summary><span class="num">6</span>背面：閱讀賓果卡</summary>
+        <div class="group">
+          <button class="btn" id="shuffle" type="button">🎲 隨機填滿 25 格</button>
+          <p class="hint">在右邊點任一格，可以改文字、換一題，或從題庫挑。</p>
+          <h2>題庫類別（隨機時從勾選的抽）</h2>
+          <div class="checks" id="cats"></div>
+          <label class="check"><input type="checkbox" id="freeCenter"> 正中間放「自由選書」格</label>
+          <label class="check"><input type="checkbox" id="qr"> 印上 QR code（小朋友掃了可以線上記錄書名，看大家讀了哪些書）</label>
+          <a id="playLink" class="hint" target="_blank" rel="noopener" href="#">先看看小朋友掃描後的畫面 ↗</a>
+          <label class="field">賓果卡標題<input type="text" id="title" maxlength="14"></label>
+          <label class="field">玩法說明<textarea id="rules" maxlength="90"></textarea></label>
+        </div>
+      </details>
 
-      <div class="group">
-        <h2>題庫類別（隨機時從勾選的抽）</h2>
-        <div class="checks" id="cats"></div>
-        <label class="check"><input type="checkbox" id="freeCenter"> 正中間放「自由選書」格</label>
-        <label class="check"><input type="checkbox" id="qr"> 印上 QR code（小朋友掃了可以線上記錄書名，看大家讀了哪些書）</label>
-        <a id="playLink" class="hint" target="_blank" rel="noopener" href="#">先看看小朋友掃描後的畫面 ↗</a>
-      </div>
-
-      <div class="group">
-        <h2>卡片文字</h2>
-        <label class="field">賓果卡標題<input type="text" id="title" maxlength="14"></label>
-        <label class="field">玩法說明<textarea id="rules" maxlength="90"></textarea></label>
-        <label class="field">頁尾署名（可留空）<input type="text" id="credit" maxlength="30"></label>
-      </div>
-
-      <div class="group">
-        <h2>樣式</h2>
-        <div class="seg" role="radiogroup" aria-label="顏色">
-          <label><input type="radio" name="theme" value="bw">黑白</label>
-          <label><input type="radio" name="theme" value="color">彩色</label>
+      <details class="acc" data-side="">
+        <summary><span class="num">7</span>樣式和紙張</summary>
+        <div class="group">
+          <div class="seg" role="radiogroup" aria-label="顏色">
+            <label><input type="radio" name="theme" value="bw">黑白</label>
+            <label><input type="radio" name="theme" value="color">彩色</label>
+          </div>
+          <div class="seg" role="radiogroup" aria-label="字體">
+            <label><input type="radio" name="font" value="kai">楷體</label>
+            <label><input type="radio" name="font" value="hei">黑體</label>
+          </div>
+          <div class="seg" role="radiogroup" aria-label="花邊">
+            <label><input type="radio" name="frame" value="reader">看書羊線框</label>
+            <label><input type="radio" name="frame" value="sheep">小圖案花邊</label>
+            <label><input type="radio" name="frame" value="none">不要花邊</label>
+          </div>
+          <div class="field" id="zodField">生肖圖案（不要花邊時，印在標題兩邊和作業旁邊）
+            <div class="chipset" role="radiogroup" aria-label="生肖圖案" id="zodList"></div>
+          </div>
+          <div class="seg" role="radiogroup" aria-label="紙張大小">
+            <label><input type="radio" name="paper" value="A4">A4</label>
+            <label><input type="radio" name="paper" value="B4">B4</label>
+            <label><input type="radio" name="paper" value="A3">A3</label>
+          </div>
+          <p class="hint">紙張大小：版面會跟著等比例放大，下載的 PDF 和 Word 就是這個尺寸。B4 是學校影印常用的大小。</p>
+          <label class="field">頁尾署名（可留空）<input type="text" id="credit" maxlength="30"></label>
         </div>
-        <div class="seg" role="radiogroup" aria-label="字體">
-          <label><input type="radio" name="font" value="kai">楷體</label>
-          <label><input type="radio" name="font" value="hei">黑體</label>
-        </div>
-        <div class="field" id="zodField">生肖圖案（不要花邊時，印在標題兩邊和作業旁邊）
-          <div class="chipset" role="radiogroup" aria-label="生肖圖案" id="zodList"></div>
-        </div>
-        <div class="seg" role="radiogroup" aria-label="花邊">
-          <label><input type="radio" name="frame" value="reader">看書羊線框</label>
-          <label><input type="radio" name="frame" value="sheep">小圖案花邊</label>
-          <label><input type="radio" name="frame" value="none">不要花邊</label>
-        </div>
-        <div class="seg" role="radiogroup" aria-label="紙張大小">
-          <label><input type="radio" name="paper" value="A4">A4</label>
-          <label><input type="radio" name="paper" value="B4">B4</label>
-          <label><input type="radio" name="paper" value="A3">A3</label>
-        </div>
-        <p class="hint">紙張大小：版面會跟著等比例放大，下載的 PDF 和 Word 就是這個尺寸。B4 是學校影印常用的大小。</p>
-      </div>
+      </details>
     </section>
 
     <section class="stage" aria-label="A4 預覽">
-      <p class="side" id="lblF">正面</p>
+      <div class="seg sidetabs" role="tablist" aria-label="預覽哪一面">
+        <button type="button" class="tabbtn" id="lblF" role="tab">正面</button>
+        <button type="button" class="tabbtn" id="lblB" role="tab">背面</button>
+      </div>
       <div class="sheet" id="sheetF">
         <canvas id="cvF" width="1680" height="2376" aria-label="寒假叮嚀單預覽"></canvas>
       </div>
-      <p class="side" id="lblB">背面</p>
       <div class="sheet" id="sheet">
         <canvas id="cv" width="1680" height="2376" aria-label="閱讀賓果卡預覽"></canvas>
       </div>
-      <p class="hint">點格子可以改文字、換一題，或從題庫挑。</p>
     </section>
   </div>
 </div>
@@ -688,15 +722,25 @@ var fontTimer=null;
 function posCells(){ if(typeof btns==="undefined") return; applyG(); var f=fcfg(), k=f?f.FS:1, ox=f?f.FX:0, oy=f?f.FY:0;
   btns.forEach(function(b){ b.style.left=((ox+k*(G.x0+b._c*(G.S+G.gap)))/G.W*100)+"%"; b.style.top=((oy+k*(G.y0+G.oy+b._r*(G.S+G.gap)))/G.H*100)+"%";
     b.style.width=(k*G.S/G.W*100)+"%"; b.style.height=(k*G.S/G.H*100)+"%"; }); }
+window.__side="F";
+function setSide(v){ window.__side=v; try{ drawAll(); }catch(e){} }
+document.getElementById("lblF").addEventListener("click",function(){ setSide("F"); });
+document.getElementById("lblB").addEventListener("click",function(){ setSide("B"); });
+document.querySelectorAll("details.acc").forEach(function(d){ d.addEventListener("toggle",function(){ if(!d.open) return;
+  document.querySelectorAll("details.acc").forEach(function(o){ if(o!==d) o.open=false; });
+  var sd=d.getAttribute("data-side"); if(sd) setSide(sd); }); });
 function drawAll(){
   posCells(); var pl=document.getElementById("playLink"); if(pl){ pl.href=playLink(); pl.hidden=state.qr===false; } var zf=document.getElementById("zodField"); if(zf) zf.hidden=framed();
   draw(cv, cv.width/G.W);
-  var pn=state.paper||"A4"; document.getElementById("lblF").textContent="正面（"+pn+"）"; document.getElementById("lblB").textContent="背面（"+pn+"）";
-  var on=state.front.on; ["sheetF","lblF","lblB"].forEach(function(id){ document.getElementById(id).hidden=!on; });
+  var pn=state.paper||"A4", on=state.front.on, lf=document.getElementById("lblF"), lb=document.getElementById("lblB");
+  lf.textContent="正面（"+pn+"）"; lb.textContent="背面（"+pn+"）";
+  var showF=on && window.__side!=="B"; lf.hidden=!on;
+  document.getElementById("sheetF").hidden=!showF; document.getElementById("sheet").hidden=showF;
+  lf.setAttribute("aria-selected",showF?"true":"false"); lb.setAttribute("aria-selected",showF?"false":"true");
   if(on) drawFront(cvF, cvF.width/G.W);
   var fw=document.getElementById("fitWarn"); if(fw) fw.hidden=!(on && window.__frontFont<4.2);
   var ph=document.getElementById("planHint"); if(ph){ var n=planDays().length;
-    ph.textContent = n ? "會從寒假第一天排到開學前一天，共 "+n+" 天，週末用淺橘色標出來。" : "請填寒假第一天和上面的開學日，才排得出日曆。"; }
+    ph.textContent = n ? "會從寒假第一天排到開學前一天，共 "+n+" 天，週末用淺橘色標出來。" : "請先到第 1 段填寒假第一天和開學日，才排得出日曆。"; }
 }
 function render(){
   drawAll();
@@ -808,7 +852,7 @@ fc.addEventListener("change",function(){
     $("f-letter").addEventListener("input",function(){ cur=-1; show(); });
     show();
   })();
-  function vis(){ $("frontFields").hidden=!F.on; $("backFields").hidden=!F.hasBack; $("planFields").hidden=!F.blocks.plan; $("selfFields").hidden=!F.blocks.self; }
+  function vis(){ document.querySelectorAll(".frontOnly").forEach(function(el){ el.hidden=!F.on; }); $("backFields").hidden=!F.hasBack; $("planFields").hidden=!F.blocks.plan; $("selfFields").hidden=!F.blocks.self; }
   [["letter","老師的信"],["plan","每日小計畫（日曆表格）"],["hw","寒假作業"],["self","自學小任務"],["dates","重要日期和開學要帶的東西"],["check","開學前自我檢查"]].forEach(function(b){
     var l=document.createElement("label"); l.className="check"; var c=document.createElement("input"); c.type="checkbox"; c.id="bk-"+b[0]; c.checked=!!F.blocks[b[0]];
     c.addEventListener("change",function(){ F.blocks[b[0]]=c.checked; vis(); render(); }); l.appendChild(c); l.appendChild(document.createTextNode(b[1])); $("blockList").appendChild(l); });
