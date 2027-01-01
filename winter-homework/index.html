@@ -453,10 +453,10 @@ function draw(canvas, k){
   /* 玩法說明 */
   var rx=G.x0, ry=45.5, rw=G.W-2*G.x0, rh=state.qr!==false?20:16.5;
   if(state.qr!==false){
-    var qs=17.6, qx=rx+rw-qs, q=makeQr();
+    var qs=16.6, qx=rx+rw-qs, q=makeQr();
     if(q){ var qn=q.getModuleCount(), qm=qs/qn; ctx.fillStyle="#000000";
       for(var qa=0;qa<qn;qa++) for(var qb=0;qb<qn;qb++) if(q.isDark(qa,qb)) ctx.fillRect(qx+qb*qm,ry+qa*qm,qm+0.02,qm+0.02);
-      ctx.font="700 2.4px "+FONT_HEI; ctx.fillStyle=P.ink; ctx.textAlign="center"; ctx.fillText("掃我記錄書名",qx+qs/2,ry+qs+1.8);
+      ctx.font="700 2.3px "+FONT_HEI; ctx.fillStyle=P.ink; ctx.textAlign="center"; ctx.fillText("其他小朋友",qx+qs/2,ry+qs+1.7); ctx.fillText("都在讀什麼書",qx+qs/2,ry+qs+4.3);
     }
     rw-=qs+4;
   }
@@ -764,7 +764,7 @@ function render(){
 var lastFontKey="";
 function loadFonts(){
   if(!document.fonts || !document.fonts.load) return;
-  var F0=state.front, all=LETTERS.map(function(L){return L[1].join("");}).join("")+F0.planItems+F0.selfItems+"每日小計畫每天做完就打勾自學小任務自己選做掃我記錄書名0123456789/"+F0.title+F0.letter+F0.sign+F0.extra+F0.backNote+F0.openNote+bringItems().join("")+F0.check+HW.join("")+ONLINE.join("")+"親愛的小朋友寒假作業完成後把塗上顏色閱讀賓果卡至少連成條線在背面老師指派的線上任務重要日期開學日要帶返校前我檢查好了嗎做到了就打勾翻到挑戰月日一二三四五六☆➜、："+state.title+state.rules+state.credit+state.cells.join("")+"年班座號姓名書名我連成了條線大人簽名每一就塗顆星BINGO！";
+  var F0=state.front, all=LETTERS.map(function(L){return L[1].join("");}).join("")+F0.planItems+F0.selfItems+"每日小計畫每天做完就打勾自學小任務自己選做其他小朋友都在讀什麼書0123456789/"+F0.title+F0.letter+F0.sign+F0.extra+F0.backNote+F0.openNote+bringItems().join("")+F0.check+HW.join("")+ONLINE.join("")+"親愛的小朋友寒假作業完成後把塗上顏色閱讀賓果卡至少連成條線在背面老師指派的線上任務重要日期開學日要帶返校前我檢查好了嗎做到了就打勾翻到挑戰月日一二三四五六☆➜、："+state.title+state.rules+state.credit+state.cells.join("")+"年班座號姓名書名我連成了條線大人簽名每一就塗顆星BINGO！";
   var key=state.font+all; if(key===lastFontKey) return; lastFontKey=key;
   var jobs=[document.fonts.load('900 20px "Noto Sans TC"',all), document.fonts.load('500 20px "Noto Sans TC"',all)];
   if(state.font==="kai"){ jobs.push(document.fonts.load('700 20px "LXGW WenKai TC"',all), document.fonts.load('400 20px "LXGW WenKai TC"',all)); }
@@ -1042,7 +1042,7 @@ function buildDocx(D, frameBytes, qrPng){
         new D.TableCell({width:{size:colW*5-qw,type:D.WidthType.DXA},borders:nb,verticalAlign:D.VerticalAlign.CENTER,children:[rulesPara]}),
         new D.TableCell({width:{size:qw,type:D.WidthType.DXA},borders:nb,verticalAlign:D.VerticalAlign.CENTER,children:[
           para([new D.ImageRun({data:qrPng,transformation:{width:Math.round(64*PS),height:Math.round(64*PS)}})],{alignment:D.AlignmentType.CENTER}),
-          para([run("掃我記錄書名",{size:12,font:head})],{alignment:D.AlignmentType.CENTER})]})
+          para([run("其他小朋友",{size:12,font:head}),run("都在讀什麼書",{size:12,font:head,break:1})],{alignment:D.AlignmentType.CENTER})]})
       ]})]});
   }
   return new D.Document({
