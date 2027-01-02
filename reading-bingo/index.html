@@ -139,7 +139,7 @@ dialog::backdrop{background:rgba(10,18,26,.55)}
         <p class="tourSay" id="tourSay"></p>
         <div class="tourBar" aria-hidden="true"><i id="tourBar" style="width:0"></i></div>
         <div class="tour" id="tour"></div>
-        <p class="sub" style="text-align:center">全台灣的小朋友每讀一本書，小書蟲就往前爬一步。讀滿 100 本就環島一圈！</p>
+        <p class="sub" style="text-align:center">全台灣的小朋友每讀一本書，小書蟲就往前爬一點。<span id="tourLap"></span></p>
       </div>
       <div class="main">
         <p class="sub" id="wormSub"></p>
@@ -295,7 +295,8 @@ if(paintState.cells>0){ lastSent=""; report(); }
 /* ---------- 全台小書蟲＋剛剛有人讀了 ---------- */
 var wormData=null, wormSel=-1;
 function taskOf(slot){ if(slot==="free") return "自由選書"; var n=parseInt(String(slot).slice(1),10); return (POOL.FLAT[n]||"").replace(/\n/g,""); }
-var LAP=100;
+var LAPS=[120,240,480,960], LAPMAX=1200;
+function lapOf(total){ var lap=0, left=total; for(;;){ var size=lap<LAPS.length?LAPS[lap]:LAPMAX; if(left<size) return {lap:lap,inLap:left,size:size}; left-=size; lap++; } }
 var TWN=[[121.54,25.30],[121.74,25.15],[122.00,25.01],[121.82,24.86],[121.87,24.59],[121.62,23.98],[121.51,23.48],[121.38,23.10],[121.15,22.75],[120.90,22.34],[120.85,21.90],[120.74,21.92],[120.70,22.07],[120.59,22.37],[120.45,22.46],[120.27,22.62],[120.15,23.00],[120.05,23.12],[120.15,23.38],[120.18,23.80],[120.42,24.06],[120.50,24.27],[120.67,24.49],[120.85,24.69],[120.92,24.85],[121.08,25.04],[121.24,25.12],[121.41,25.18]];
 function PJ(lon,lat){ return [100+(lon-120.0)*0.917*120, 24+(25.35-lat)*120]; }
 var STOPS=[
@@ -309,7 +310,7 @@ var tourGeo=(function(){ var pts=STOPS.map(function(s){ return PJ(s.p[0],s.p[1])
 function tourAt(f){ var g=tourGeo, d=f*g.len; for(var i=1;i<g.pts.length;i++){ if(d<=g.cum[i]||i===g.pts.length-1){ var t=(d-g.cum[i-1])/(g.cum[i]-g.cum[i-1]||1); t=Math.max(0,Math.min(1,t));
     return [g.pts[i-1][0]+(g.pts[i][0]-g.pts[i-1][0])*t, g.pts[i-1][1]+(g.pts[i][1]-g.pts[i-1][1])*t, i-1]; } } return [g.pts[0][0],g.pts[0][1],0]; }
 function drawTour(total){
-  var g=tourGeo, lap=Math.floor(total/LAP), inLap=total%LAP, f=inLap/LAP, me=tourAt(f), ICON=58;
+  var g=tourGeo, L=lapOf(total), lap=L.lap, inLap=L.inLap, LAP=L.size, f=inLap/LAP, me=tourAt(f), ICON=58;
   var land=TWN.map(function(q){ var a=PJ(q[0],q[1]); return a[0].toFixed(1)+","+a[1].toFixed(1); }).join(" ");
   var route=g.pts.map(function(a){ return a[0].toFixed(1)+","+a[1].toFixed(1); }).join(" ");
   var done=[]; for(var i=0;i<g.pts.length;i++){ if(g.cum[i]<=f*g.len) done.push(g.pts[i][0].toFixed(1)+","+g.pts[i][1].toFixed(1)); } done.push(me[0].toFixed(1)+","+me[1].toFixed(1));
@@ -331,6 +332,7 @@ function drawTour(total){
   function add(t,bold){ if(bold){ var b=document.createElement("b"); b.textContent=t; say.appendChild(b); } else say.appendChild(document.createTextNode(t)); }
   if(!total){ add("小書蟲在"+STOPS[0].n+"準備出發！"); }
   else { if(lap) add("第 "+(lap+1)+" 圈　"); add("剛經過"+hereName+"，再 "); add(String(need),true); add(" 本書就到"+nextName+"！"); }
+  $("tourLap").textContent="這一圈要讀滿 "+LAP+" 本"+(LAP<LAPMAX?"，愈後面的圈路愈長喔！":"！");
   $("tourBar").style.width=(f*100).toFixed(1)+"%";
   box.querySelectorAll(".stop").forEach(function(el){ function show(){ var s=STOPS[+el.getAttribute("data-i")], info=$("wormInfo"); info.hidden=false; info.textContent="📍 "+s.n+(el.classList.contains("todo")?"：小書蟲還沒爬到這裡，再多讀幾本書吧！":"：小書蟲到過這裡了！"); }
     el.addEventListener("click",show); el.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); show(); } }); });
